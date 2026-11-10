@@ -1,50 +1,27 @@
 import { useEffect, useRef, useState } from "react";
-import { Flag, type FlagCode } from "@/components/flags";
+import { Flag } from "@/components/flags";
 import { Icon } from "@/components/icons";
 import { contact } from "@/data/gold-estates";
+import { locales, localeHome, useI18n, type LocaleInfo } from "@/i18n";
 import { searchActions } from "@/lib/search-store";
 
-/**
- * Languages offered in the switcher (same set as gold-estates.com). Only English has content
- * so far; set `ready: true` (and add the translated routes, e.g. /nl, /fr) once a translation
- * is available. `code` is the HTML lang code, `flag` the flag shown next to the short code.
- */
-const languages: ReadonlyArray<{
-  code: string;
-  short: string;
-  label: string;
-  flag: FlagCode;
-  ready: boolean;
-}> = [
-  { code: "nl", short: "NL", label: "Nederlands", flag: "nl", ready: false },
-  { code: "nl-BE", short: "BE", label: "Belgisch", flag: "be", ready: false },
-  { code: "en", short: "EN", label: "English", flag: "gb", ready: true },
-  { code: "fr", short: "FR", label: "Français", flag: "fr", ready: false },
-  { code: "es", short: "ES", label: "Español", flag: "es", ready: false },
-  { code: "pl", short: "PL", label: "Polski", flag: "pl", ready: false },
-  { code: "de", short: "DE", label: "Deutsch", flag: "de", ready: false },
-];
+function useNavItems() {
+  const { t, prefix } = useI18n();
+  const home = `${prefix}/`;
+  return [
+    { label: t.countries.es, href: `${home}#board`, onClick: () => searchActions.browse("es") },
+    { label: t.countries.ae, href: `${home}#board`, onClick: () => searchActions.browse("ae") },
+    { label: t.nav.properties, href: `${home}#results` },
+    { label: t.nav.about, href: `${home}#builder` },
+    { label: t.nav.clients, href: `${home}#voices` },
+  ];
+}
 
-type LangCode = string;
-
-const navItems = [
-  { label: "Spain", href: "/#board", onClick: () => searchActions.browse("es") },
-  { label: "Dubai", href: "/#board", onClick: () => searchActions.browse("ae") },
-  { label: "Properties", href: "/#results" },
-  { label: "About", href: "/#builder" },
-  { label: "Clients", href: "/#voices" },
-];
-
-function LanguageSwitcher({
-  lang,
-  onChange,
-}: {
-  lang: LangCode;
-  onChange: (code: LangCode) => void;
-}) {
+/** Language links point to the home page of each language (/, /nl, /nl-be, …). */
+function LanguageSwitcher({ current }: { current: LocaleInfo }) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
-  const current = languages.find((l) => l.code === lang) ?? languages[2]!;
 
   useEffect(() => {
     if (!open) return;
@@ -67,34 +44,28 @@ function LanguageSwitcher({
         type="button"
         aria-haspopup="true"
         aria-expanded={open}
-        aria-label={`Language: ${current.label}`}
+        aria-label={`${t.nav.language}: ${current.label}`}
         onClick={() => setOpen((o) => !o)}
       >
         <Flag code={current.flag} />
         <span>{current.short}</span>
       </button>
       {open && (
-        <ul className="lang-menu" aria-label="Choose language">
-          {languages.map((l) => (
+        <ul className="lang-menu" aria-label={t.nav.chooseLanguage}>
+          {locales.map((l) => (
             <li key={l.code}>
-              <button
-                type="button"
-                lang={l.code}
-                title={l.ready ? l.label : `${l.label} — coming soon`}
-                aria-current={l.code === lang ? "true" : undefined}
-                disabled={!l.ready}
-                onClick={() => {
-                  onChange(l.code);
-                  setOpen(false);
-                }}
+              <a
+                href={localeHome(l.code)}
+                hrefLang={l.htmlLang}
+                lang={l.htmlLang}
+                title={l.label}
+                aria-current={l.code === current.code ? "true" : undefined}
+                onClick={() => setOpen(false)}
               >
                 <Flag code={l.flag} />
                 <span className="lang-code">{l.short}</span>
-                <span className="visually-hidden">
-                  {l.label}
-                  {!l.ready && " (coming soon)"}
-                </span>
-              </button>
+                <span className="visually-hidden">{l.label}</span>
+              </a>
             </li>
           ))}
         </ul>
@@ -103,17 +74,9 @@ function LanguageSwitcher({
   );
 }
 
-function MobileMenu({
-  open,
-  onClose,
-  lang,
-  onLang,
-}: {
-  open: boolean;
-  onClose: () => void;
-  lang: LangCode;
-  onLang: (code: LangCode) => void;
-}) {
+function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t, locale, prefix } = useI18n();
+  const navItems = useNavItems();
   return (
     <div
       id="mobile-menu"
@@ -121,10 +84,10 @@ function MobileMenu({
       aria-hidden={!open}
       inert={!open}
     >
-      <nav className="mobile-menu-nav" aria-label="Mobile">
+      <nav className="mobile-menu-nav" aria-label={t.nav.mobile}>
         {navItems.map((item, i) => (
           <a
-            key={item.label}
+            key={item.href + item.label}
             href={item.href}
             style={{ transitionDelay: open ? `${80 + i * 40}ms` : "0ms" }}
             onClick={() => {
@@ -138,30 +101,29 @@ function MobileMenu({
         ))}
       </nav>
       <div className="mobile-menu-foot">
-        <a className="btn btn-gold" href="/#talk" onClick={onClose}>
-          Let’s talk <Icon name="arrow" />
+        <a className="btn btn-gold" href={`${prefix}/#talk`} onClick={onClose}>
+          {t.nav.letsTalk} <Icon name="arrow" />
         </a>
         <div className="mobile-menu-vip">
-          <span className="label">VIP service, 24/7</span>
+          <span className="label">{t.contact.vipLabel}</span>
           <a className="num" href={contact.vipPhoneHref}>
             {contact.vipPhone}
           </a>
         </div>
-        <div className="mobile-menu-lang" role="group" aria-label="Language">
-          {languages.map((l) => (
-            <button
+        <div className="mobile-menu-lang" role="group" aria-label={t.nav.language}>
+          {locales.map((l) => (
+            <a
               key={l.code}
-              type="button"
-              lang={l.code}
-              aria-pressed={l.code === lang}
-              disabled={!l.ready}
-              aria-label={l.ready ? l.label : `${l.label} (coming soon)`}
-              title={l.ready ? l.label : `${l.label} — coming soon`}
-              onClick={() => onLang(l.code)}
+              href={localeHome(l.code)}
+              hrefLang={l.htmlLang}
+              lang={l.htmlLang}
+              aria-current={l.code === locale.code ? "true" : undefined}
+              aria-label={l.label}
+              title={l.label}
             >
               <Flag code={l.flag} />
               <span>{l.short}</span>
-            </button>
+            </a>
           ))}
         </div>
       </div>
@@ -170,8 +132,9 @@ function MobileMenu({
 }
 
 export function SiteHeader() {
+  const { t, locale, prefix } = useI18n();
+  const navItems = useNavItems();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [lang, setLang] = useState<LangCode>("en");
 
   // Lock page scroll while the menu is open; close with Escape or when the screen gets wide.
   useEffect(() => {
@@ -194,8 +157,8 @@ export function SiteHeader() {
       <div className="wrap header-row">
         <a
           className="logo"
-          href="/#top"
-          aria-label="Gold Estates — home"
+          href={`${prefix}/#top`}
+          aria-label={t.nav.home}
           onClick={() => setMenuOpen(false)}
         >
           <img
@@ -205,25 +168,25 @@ export function SiteHeader() {
             height={89}
           />
         </a>
-        <nav className="main-nav" aria-label="Main">
+        <nav className="main-nav" aria-label={t.nav.main}>
           {navItems.map((item) => (
-            <a key={item.label} href={item.href} onClick={item.onClick}>
+            <a key={item.href + item.label} href={item.href} onClick={item.onClick}>
               {item.label}
             </a>
           ))}
         </nav>
         <div className="header-tools">
-          <LanguageSwitcher lang={lang} onChange={setLang} />
-          <a className="tool" href="/#results" aria-label="Favourites">
+          <LanguageSwitcher current={locale} />
+          <a className="tool" href={`${prefix}/#results`} aria-label={t.nav.favourites}>
             <Icon name="heart" />
           </a>
-          <a className="btn btn-gold" href="/#talk">
-            Let’s talk <Icon name="arrow" />
+          <a className="btn btn-gold" href={`${prefix}/#talk`}>
+            {t.nav.letsTalk} <Icon name="arrow" />
           </a>
           <button
             className="tool menu-btn"
             type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((o) => !o)}
@@ -232,7 +195,7 @@ export function SiteHeader() {
           </button>
         </div>
       </div>
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} lang={lang} onLang={setLang} />
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
     </header>
   );
 }

@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
-import { contact, countryName, listings, type Listing } from "@/data/gold-estates";
-import { filterChips, formatPrice, matches, whyItFits, type Filters } from "@/lib/property-search";
+import { contact, listings, type Listing } from "@/data/gold-estates";
+import { useI18n } from "@/i18n";
+import { filterChips, matches, whyItFits, type Filters } from "@/lib/property-search";
 import { searchActions, useSearch } from "@/lib/search-store";
 
 type Sort = "match" | "asc" | "desc";
@@ -15,28 +16,30 @@ function PropertyCard({
   filters: Filters | null;
   index: number;
 }) {
+  const { t, formatPrice } = useI18n();
   const [saved, setSaved] = useState(false);
   return (
     <article className="card" style={{ animationDelay: `${70 * index + 40}ms` }}>
       <div className="card-media">
         <img src={l.img} alt={`${l.title}, ${l.town}`} loading="lazy" />
-        <span className="card-country">{countryName[l.c]}</span>
+        <span className="card-country">{t.countries[l.c]}</span>
         <button
           className="fav"
           type="button"
           aria-pressed={saved}
-          aria-label={`Save ${l.title}`}
+          aria-label={t.results.save(l.title)}
           onClick={() => setSaved((s) => !s)}
         >
           <Icon name="heart" />
         </button>
-        {l.sample && <span className="card-sample">Sample listing</span>}
+        {l.sample && <span className="card-sample">{t.results.sample}</span>}
       </div>
       <div className="card-body">
         <div className="card-ref">
           <span>{l.town}</span>
           <span>{l.region}</span>
         </div>
+        {/* Listing titles will come from the CMS in each language. */}
         <h3 className="card-title">{l.title}</h3>
         <div className="card-specs num">
           <span>
@@ -55,7 +58,7 @@ function PropertyCard({
         {filters ? (
           <p className="card-why">
             <Icon name="spark" className="spark" />
-            <span>{whyItFits(l, filters)}</span>
+            <span>{whyItFits(l, filters, t, formatPrice)}</span>
           </p>
         ) : (
           <span />
@@ -65,13 +68,9 @@ function PropertyCard({
           <a
             className="btn btn-gold"
             href="#talk"
-            onClick={() =>
-              searchActions.setMessage(
-                `I’d like to book a viewing for “${l.title}” (ref. ${l.id}).`,
-              )
-            }
+            onClick={() => searchActions.setMessage(t.results.bookMessage(l.title, l.id))}
           >
-            Book a viewing <Icon name="arrow" />
+            {t.results.book} <Icon name="arrow" />
           </a>
         </div>
       </div>
@@ -80,29 +79,23 @@ function PropertyCard({
 }
 
 function AdvisorBlock({ hasResults, query }: { hasResults: boolean; query: string }) {
+  const { t } = useI18n();
   return (
     <aside className="advisor">
       <div>
-        <h3>
-          {hasResults
-            ? "Not quite it? We search off-market too."
-            : "Nothing online yet. That’s where we come in."}
-        </h3>
-        <p>
-          Not every property we sell is on the website. Leave your wish list and an advisor comes
-          back with a shortlist within two working days.
-        </p>
+        <h3>{hasResults ? t.results.advisorSome : t.results.advisorNone}</h3>
+        <p>{t.results.advisorText}</p>
       </div>
       <div className="advisor-actions">
         <a
           className="btn btn-ink"
           href="#talk"
-          onClick={() => query && searchActions.setMessage(`I’m looking for: ${query}`)}
+          onClick={() => query && searchActions.setMessage(t.results.lookingFor(query))}
         >
-          Let an advisor search <Icon name="arrow" />
+          {t.results.advisorCta} <Icon name="arrow" />
         </a>
         <a className="btn btn-line" href={contact.vipPhoneHref}>
-          <Icon name="phone" /> VIP line
+          <Icon name="phone" /> {t.contact.vipLine}
         </a>
       </div>
     </aside>
@@ -110,6 +103,7 @@ function AdvisorBlock({ hasResults, query }: { hasResults: boolean; query: strin
 }
 
 export function Results() {
+  const { t, formatPrice } = useI18n();
   const scope = useSearch((s) => s.scope);
   const filters = useSearch((s) => s.filters);
   const query = useSearch((s) => s.query);
@@ -127,11 +121,11 @@ export function Results() {
 
   const title = filters
     ? list.length
-      ? "Here’s what fits"
-      : "Let’s widen the search"
+      ? t.results.fits
+      : t.results.widen
     : scope === "both"
-      ? "This week’s selection"
-      : "Selected in " + countryName[scope];
+      ? t.results.selection
+      : t.results.selectedIn(t.countries[scope]);
 
   const items: ReactNode[] = list.map((l, i) => (
     <PropertyCard key={`${searchId}-${l.id}`} l={l} filters={filters} index={i} />
@@ -139,8 +133,8 @@ export function Results() {
   if (!list.length) {
     items.push(
       <div className="empty" key="empty">
-        <h3>No exact match online.</h3>
-        <p>Remove a filter above, or let us look for you.</p>
+        <h3>{t.results.emptyTitle}</h3>
+        <p>{t.results.emptyText}</p>
       </div>,
       <AdvisorBlock key="advisor" hasResults={false} query={query} />,
     );
@@ -156,15 +150,13 @@ export function Results() {
     <section className={`results wrap${filters ? " is-ai" : ""}`} id="results" aria-live="polite">
       {filters && (
         <div className="understood">
-          <q>
-            {query || "Everything in " + (scope === "both" ? "Spain & Dubai" : countryName[scope])}
-          </q>
+          <q>{query || t.search.everythingIn(t.countries[scope])}</q>
           <div className="understood-row">
             <span className="understood-label">
               <Icon name="spark" className="spark" />
-              Understood
+              {t.search.understood}
             </span>
-            {filterChips(filters).map(([key, label], i) => (
+            {filterChips(filters, t, formatPrice).map(([key, label], i) => (
               <span
                 className="fchip"
                 key={`${searchId}-${key}`}
@@ -174,7 +166,7 @@ export function Results() {
                 {key !== "scope" && (
                   <button
                     type="button"
-                    aria-label={`Remove ${label}`}
+                    aria-label={t.search.remove(label)}
                     onClick={() => searchActions.removeFilter(key)}
                   >
                     <Icon name="x" />
@@ -188,16 +180,13 @@ export function Results() {
       <div className="results-bar">
         <h2>{title}</h2>
         <div>
-          <span className="count num">
-            {list.length} {list.length === 1 ? "property" : "properties"}
-          </span>{" "}
-          ·{" "}
+          <span className="count num">{t.results.count(list.length)}</span> ·{" "}
           <label>
-            <span className="visually-hidden">Sort</span>
+            <span className="visually-hidden">{t.results.sort}</span>
             <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-              <option value="match">Best match</option>
-              <option value="asc">Price, low to high</option>
-              <option value="desc">Price, high to low</option>
+              <option value="match">{t.results.sortMatch}</option>
+              <option value="asc">{t.results.sortAsc}</option>
+              <option value="desc">{t.results.sortDesc}</option>
             </select>
           </label>
         </div>
@@ -205,7 +194,7 @@ export function Results() {
       <div className="listing-grid">{items}</div>
       <div className="results-more">
         <a className="btn btn-line" href="#results">
-          View all properties <Icon name="arrow" />
+          {t.results.viewAll} <Icon name="arrow" />
         </a>
       </div>
     </section>

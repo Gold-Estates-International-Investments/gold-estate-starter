@@ -1,10 +1,12 @@
 import { Icon } from "@/components/icons";
-import { board, countryName } from "@/data/gold-estates";
+import { board } from "@/data/gold-estates";
 import { scrollToId, timeIn, useNow, useReducedMotion, useReveal } from "@/hooks/use-departures";
+import { useI18n } from "@/i18n";
 import { searchActions } from "@/lib/search-store";
 
 /** "Departures from Brussels": the region navigation, styled as a departure board. */
 export function DepartureBoard() {
+  const { t } = useI18n();
   const now = useNow(30000);
   const reduce = useReducedMotion();
   const headRef = useReveal<HTMLDivElement>();
@@ -22,21 +24,19 @@ export function DepartureBoard() {
     <section className="board" id="board">
       <div className="wrap">
         <div className="board-head reveal" ref={headRef}>
-          <h2>Departures from Brussels</h2>
-          <p>
-            Every region we work in, at a glance. Choose a line to see the homes we offer there.
-          </p>
+          <h2>{t.board.title}</h2>
+          <p>{t.board.intro}</p>
         </div>
         <table className="departures reveal" ref={tableRef}>
           <thead>
             <tr>
-              <th>Destination</th>
-              <th>Region</th>
-              <th className="hide-md">Known for</th>
-              <th className="hide-sm">Flight</th>
-              <th className="hide-sm">Local time</th>
+              <th>{t.board.destination}</th>
+              <th>{t.board.region}</th>
+              <th className="hide-md">{t.board.knownFor}</th>
+              <th className="hide-sm">{t.board.flight}</th>
+              <th className="hide-sm">{t.board.localTime}</th>
               <th>
-                <span className="visually-hidden">Open</span>
+                <span className="visually-hidden">{t.board.open}</span>
               </th>
             </tr>
           </thead>
@@ -46,7 +46,7 @@ export function DepartureBoard() {
                 <td className="dest-cell">
                   <span className="dest">
                     <i />
-                    {countryName[r.c]}
+                    {t.countries[r.c]}
                   </span>
                 </td>
                 <td>
@@ -63,7 +63,7 @@ export function DepartureBoard() {
                   </a>
                 </td>
                 <td className="hide-md">
-                  <span className="muted">{r.known}</span>
+                  <span className="muted">{t.board.known[r.region] ?? r.known}</span>
                 </td>
                 <td className="hide-sm">
                   <span className="muted num">≈ {r.flight}</span>
@@ -80,10 +80,7 @@ export function DepartureBoard() {
             ))}
           </tbody>
         </table>
-        <p className="board-note">
-          Flight times are approximate direct flights. Dubai regions are placeholders until Gold
-          Estates confirms its selection.
-        </p>
+        <p className="board-note">{t.board.note}</p>
       </div>
     </section>
   );

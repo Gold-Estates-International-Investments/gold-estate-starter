@@ -1,57 +1,65 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
-import { searchExamples, type Country, type Scope } from "@/data/gold-estates";
+import type { Country, Scope } from "@/data/gold-estates";
 import { scrollToId, timeIn, useNow, useReducedMotion } from "@/hooks/use-departures";
+import { useI18n } from "@/i18n";
 import { searchActions, useSearch } from "@/lib/search-store";
 
-const WORDS: Record<Country, string> = { es: "SPAIN", ae: "DUBAI" };
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-const META: Record<Country, { city: string; tz: string }> = {
-  es: { city: "Spain · Mediterranean", tz: "Europe/Madrid" },
-  ae: { city: "Dubai · Arabian Gulf", tz: "Asia/Dubai" },
-};
-const HERO_IMAGES: Array<{ dest: Country; src: string; alt: string }> = [
-  {
-    dest: "es",
-    src: "/assets/spain-cove.jpg",
-    alt: "Villas with pools around a turquoise cove in Spain",
-  },
+const TZ: Record<Country, string> = { es: "Europe/Madrid", ae: "Asia/Dubai" };
+const HERO_IMAGES: Array<{ dest: Country; src: string }> = [
+  { dest: "es", src: "/assets/spain-cove.jpg" },
   {
     dest: "ae",
     src: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=2000&q=80&auto=format&fit=crop",
-    alt: "Dubai skyline at dusk",
   },
 ];
 
-/** Split-flap board: five tiles that flip between SPAIN and DUBAI. */
-function SplitFlap({ dest, reduce }: { dest: Country; reduce: boolean }) {
-  const [letters, setLetters] = useState<string[]>([...WORDS.es]);
-  const [flipping, setFlipping] = useState<number[]>([0, 0, 0, 0, 0]);
+/**
+ * Split-flap board: one tile per letter. Both words are padded to the same length, so
+ * languages with longer country names (ESPAGNE, HISZPANIA) simply get more tiles.
+ */
+function SplitFlap({
+  words,
+  dest,
+  label,
+  reduce,
+}: {
+  words: Record<Country, string>;
+  dest: Country;
+  label: string;
+  reduce: boolean;
+}) {
+  const size = Math.max(words.es.length, words.ae.length);
+  const pad = (w: string) => [...w.padEnd(size, " ")];
+  const [letters, setLetters] = useState<string[]>(() => pad(words[dest]));
+  const [flipping, setFlipping] = useState<number[]>(() => Array(size).fill(0));
   const first = useRef(true);
 
   useEffect(() => {
-    const word = WORDS[dest];
+    const word = pad(words[dest]);
     if (first.current || reduce) {
       first.current = false;
-      setLetters([...word]);
+      setLetters(word);
       return;
     }
     const timers: ReturnType<typeof setTimeout>[] = [];
-    [...word].forEach((target, i) => {
+    word.forEach((target, i) => {
       let n = 6 + i * 3;
       const step = () => {
-        const ch = n > 0 ? LETTERS[(Math.random() * 26) | 0] : target;
-        setLetters((prev) => prev.map((c, j) => (j === i ? (ch ?? c) : c)));
+        const ch = n > 0 ? (LETTERS[(Math.random() * 26) | 0] ?? target) : target;
+        setLetters((prev) => prev.map((c, j) => (j === i ? ch : c)));
         setFlipping((prev) => prev.map((c, j) => (j === i ? c + 1 : c)));
         if (n-- > 0) timers.push(setTimeout(step, 70));
       };
       timers.push(setTimeout(step, i * 60));
     });
     return () => timers.forEach(clearTimeout);
-  }, [dest, reduce]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dest, reduce, words.es, words.ae]);
 
   return (
-    <div className="flap" role="img" aria-label={dest === "es" ? "Spain" : "Dubai"}>
+    <div className="flap" role="img" aria-label={label} style={{ "--n": size } as CSSProperties}>
       {letters.map((ch, i) => (
         <span className="flap-cell" key={i}>
           {/* key change restarts the flip animation on every new letter */}
@@ -64,18 +72,14 @@ function SplitFlap({ dest, reduce }: { dest: Country; reduce: boolean }) {
   );
 }
 
-const scopeButtons: Array<{ value: Scope; label: string }> = [
-  { value: "es", label: "Spain" },
-  { value: "both", label: "Both" },
-  { value: "ae", label: "Dubai" },
-];
-
 function AskBar({ reduce }: { reduce: boolean }) {
+  const { t } = useI18n();
   const scope = useSearch((s) => s.scope);
   const [value, setValue] = useState("");
   const [example, setExample] = useState(0);
   const [phOut, setPhOut] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const examples = t.search.examples;
 
   // Rotate example placeholders while the field is idle.
   useEffect(() => {
@@ -84,12 +88,12 @@ function AskBar({ reduce }: { reduce: boolean }) {
       if (document.activeElement === input.current || input.current?.value) return;
       setPhOut(true);
       setTimeout(() => {
-        setExample((e) => (e + 1) % searchExamples.length);
+        setExample((e) => (e + 1) % examples.length);
         setPhOut(false);
       }, 380);
     }, 4200);
     return () => clearInterval(id);
-  }, [reduce]);
+  }, [reduce, examples.length]);
 
   const submit = (text: string) => {
     searchActions.run(text);
@@ -98,7 +102,7 @@ function AskBar({ reduce }: { reduce: boolean }) {
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    submit(value.trim() || searchExamples[example] || "");
+    submit(value.trim() || examples[example] || "");
   };
 
   const suggest = (text: string) => {
@@ -106,10 +110,16 @@ function AskBar({ reduce }: { reduce: boolean }) {
     submit(text);
   };
 
+  const scopeButtons: Array<{ value: Scope; label: string }> = [
+    { value: "es", label: t.countries.es },
+    { value: "both", label: t.hero.both },
+    { value: "ae", label: t.countries.ae },
+  ];
+
   return (
     <div className="hero-bottom">
       <form className="ask" role="search" autoComplete="off" onSubmit={onSubmit}>
-        <div className="ask-scope" role="group" aria-label="Search in">
+        <div className="ask-scope" role="group" aria-label={t.search.searchIn}>
           {scopeButtons.map((b) => (
             <button
               key={b.value}
@@ -123,38 +133,32 @@ function AskBar({ reduce }: { reduce: boolean }) {
         </div>
         <label className="ask-field">
           <Icon name="spark" className="spark" />
-          <span className="visually-hidden">Describe the property you are looking for</span>
+          <span className="visually-hidden">{t.search.fieldLabel}</span>
           <input
             ref={input}
             type="text"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder={searchExamples[example]}
+            placeholder={examples[example]}
             className={phOut ? "ph-out" : undefined}
           />
         </label>
         <button className="btn btn-ink" type="submit">
-          Find it <Icon name="arrow" />
+          {t.search.find} <Icon name="arrow" />
         </button>
       </form>
       <div className="ask-hint">
+        <span>{t.search.hint}</span>
         <span>
-          Describe it in your own words, in English, Dutch or French. We turn it into filters you
-          can adjust.
-        </span>
-        <span>
-          Try:{" "}
-          <button
-            type="button"
-            className="sug"
-            onClick={() => suggest("Penthouse in Dubai for rental income")}
-          >
-            Penthouse in Dubai for rental income
-          </button>{" "}
-          ·{" "}
-          <button type="button" className="sug" onClick={() => suggest("Villa with golf nearby")}>
-            Villa with golf nearby
-          </button>
+          {t.search.tryLabel}{" "}
+          {t.search.suggestions.map((s, i) => (
+            <span key={s}>
+              {i > 0 && " · "}
+              <button type="button" className="sug" onClick={() => suggest(s)}>
+                {s}
+              </button>
+            </span>
+          ))}
         </span>
       </div>
     </div>
@@ -162,6 +166,7 @@ function AskBar({ reduce }: { reduce: boolean }) {
 }
 
 export function Hero() {
+  const { t } = useI18n();
   const reduce = useReducedMotion();
   const scope = useSearch((s) => s.scope);
   const now = useNow(30000);
@@ -179,37 +184,37 @@ export function Hero() {
   }, [scope, reduce]);
 
   const destButtons: Array<{ value: Scope; label: string }> = [
-    { value: "es", label: "Spain" },
-    { value: "ae", label: "Dubai" },
-    { value: "both", label: "Both" },
+    { value: "es", label: t.countries.es },
+    { value: "ae", label: t.countries.ae },
+    { value: "both", label: t.hero.both },
   ];
+  const alt: Record<Country, string> = { es: t.hero.altEs, ae: t.hero.altAe };
 
   return (
-    <section className="hero" aria-label="Spain and Dubai">
+    <section className="hero" aria-label={t.hero.aria}>
       <div className="hero-media">
         {HERO_IMAGES.map((img) => (
           <img
             key={img.dest}
             src={img.src}
-            alt={img.alt}
+            alt={alt[img.dest]}
             className={shown === img.dest ? "on" : undefined}
             fetchPriority={img.dest === "es" ? "high" : undefined}
           />
         ))}
       </div>
       <div className="hero-meta" aria-live="off">
-        <strong>{META[shown].city}</strong>
-        <span className="num">Local time {timeIn(now, META[shown].tz)}</span>
+        <strong>{shown === "es" ? t.hero.metaEs : t.hero.metaAe}</strong>
+        <span className="num">
+          {t.hero.localTime} {timeIn(now, TZ[shown])}
+        </span>
       </div>
       <div className="wrap hero-inner">
         <div className="hero-copy">
-          <h1>Your next address is in</h1>
-          <SplitFlap dest={shown} reduce={reduce} />
-          <p className="hero-lead">
-            Gold Estates sells, develops and builds homes on the Spanish coasts and guides your
-            investment in Dubai. One team, two destinations.
-          </p>
-          <div className="dest-switch" role="group" aria-label="Choose destination">
+          <h1>{t.hero.title}</h1>
+          <SplitFlap words={t.hero.flap} dest={shown} label={t.countries[shown]} reduce={reduce} />
+          <p className="hero-lead">{t.hero.lead}</p>
+          <div className="dest-switch" role="group" aria-label={t.hero.chooseDestination}>
             {destButtons.map((b) => (
               <button
                 key={b.value}

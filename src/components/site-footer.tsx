@@ -1,4 +1,7 @@
+import { useI18n } from "@/i18n";
+
 export function SiteFooter() {
+  const { t } = useI18n();
   return (
     <footer className="site-footer">
       <div className="wrap">
@@ -11,12 +14,10 @@ export function SiteFooter() {
               width={482}
               height={89}
             />
-            <p style={{ maxWidth: "34ch" }}>
-              Property in Spain and Dubai, from first question to keys.
-            </p>
+            <p style={{ maxWidth: "34ch" }}>{t.footer.tagline}</p>
           </div>
           <div>
-            <h4 className="label">Spain office</h4>
+            <h4 className="label">{t.footer.spainOffice}</h4>
             <ul>
               <li>Calle Valentia 7</li>
               <li>03570 La Vila Joiosa</li>
@@ -24,36 +25,29 @@ export function SiteFooter() {
             </ul>
           </div>
           <div>
-            <h4 className="label">Dubai</h4>
+            <h4 className="label">{t.footer.dubai}</h4>
             <ul>
-              <li>Office address</li>
-              <li>to be confirmed</li>
+              {t.footer.dubaiTbc.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
             </ul>
           </div>
           <div>
-            <h4 className="label">Guides</h4>
+            <h4 className="label">{t.footer.guides}</h4>
             <ul>
-              <li>
-                <a href="#">International investments</a>
-              </li>
-              <li>
-                <a href="#">Investment guide</a>
-              </li>
-              <li>
-                <a href="#">Real estate pathfinder</a>
-              </li>
-              <li>
-                <a href="#">Newsletter</a>
-              </li>
+              {t.footer.guideLinks.map((label) => (
+                <li key={label}>
+                  <a href="#">{label}</a>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
         <div className="foot-base">
           <span>
-            © {new Date().getFullYear()} Gold Estates · Legal · Privacy · Cookies · BIV legal
-            information
+            © {new Date().getFullYear()} Gold Estates · {t.footer.legal}
           </span>
-          <span>Design: Brandnow</span>
+          <span>{t.footer.design}</span>
         </div>
       </div>
     </footer>

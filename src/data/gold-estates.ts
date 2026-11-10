@@ -261,26 +261,10 @@ export const board: BoardRow[] = [
   },
 ];
 
+/** Reviewers (the quotes themselves are translated in src/i18n). */
 export const testimonials = [
-  {
-    quote:
-      "“The story was top notch, but what we got to see exceeded our expectations. We were immediately sold.”",
-    name: "Dave & Dorothy",
-    place: "Wortegem-Petegem, Belgium",
-  },
-  {
-    quote:
-      "“Utterly professional. Nothing is too much to ask. They say what they are going to do, and do what they say.”",
-    name: "Bart",
-    place: "Erpe-Mere, Belgium",
-  },
-];
-
-export const searchExamples = [
-  "Three bedrooms with sea views, under €1M",
-  "A villa on the Costa del Sol with golf nearby",
-  "Something in Dubai that rents out well, around €600k",
-  "Penthouse with a big terrace, new build",
+  { name: "Dave & Dorothy", town: "Wortegem-Petegem", quote: "" },
+  { name: "Bart", town: "Erpe-Mere", quote: "" },
 ];
 
 export const contact = {

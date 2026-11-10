@@ -322,19 +322,25 @@
     font-weight: 700;
     color: var(--gold-hi);
   }
+  /* --n = number of tiles (set per language); tiles shrink to fit longer words. */
   .flap {
+    --n: 5;
+    --gap: 6px;
     display: flex;
-    gap: 6px;
+    gap: var(--gap);
+    container-type: inline-size;
   }
   .flap-cell {
+    --cell: min(clamp(64px, 9vw, 128px), calc((100cqi - (var(--n) - 1) * var(--gap)) / var(--n)));
     position: relative;
-    width: clamp(64px, 9vw, 128px);
+    flex: none;
+    width: var(--cell);
     aspect-ratio: 4 / 5;
     background: var(--tile);
     color: var(--white);
     display: grid;
     place-items: center;
-    font-size: clamp(48px, 7vw, 100px);
+    font-size: calc(var(--cell) * 0.78);
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1;
@@ -1378,7 +1384,9 @@
     box-shadow: 0 18px 40px -24px rgba(17, 18, 20, 0.35);
     animation: chipIn 0.25s var(--ease) both;
   }
-  .lang-menu button {
+  .lang-menu a {
+    color: inherit;
+    text-decoration: none;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -1389,23 +1397,14 @@
     background: none;
     cursor: pointer;
   }
-  .lang-menu button:hover:not(:disabled) {
+  .lang-menu a:hover {
     background: var(--paper);
   }
-  .lang-menu button[aria-current="true"] {
+  .lang-menu a[aria-current="true"] {
     box-shadow: inset 2px 0 0 var(--gold);
   }
-  .lang-menu button[aria-current="true"] .lang-code {
+  .lang-menu a[aria-current="true"] .lang-code {
     color: var(--gold-ink);
-  }
-  .lang-menu button:disabled,
-  .mobile-menu-lang button:disabled {
-    cursor: default;
-    color: var(--ink-3);
-  }
-  .lang-menu button:disabled .flag,
-  .mobile-menu-lang button:disabled .flag {
-    opacity: 0.45;
   }
   .lang-code {
     font-size: 13px;
@@ -1500,7 +1499,9 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
   }
-  .mobile-menu-lang button {
+  .mobile-menu-lang a {
+    color: inherit;
+    text-decoration: none;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1514,13 +1515,10 @@
     letter-spacing: 0.08em;
     cursor: pointer;
   }
-  .mobile-menu-lang button[aria-pressed="true"] {
+  .mobile-menu-lang a[aria-current="true"] {
     background: var(--ink);
     border-color: var(--ink);
     color: var(--white);
-  }
-  .mobile-menu-lang button:disabled {
-    background: transparent;
   }
   html.menu-open,
   html.menu-open body {
@@ -1608,11 +1606,7 @@
       gap: 20px;
     }
     .flap {
-      gap: 4px;
-    }
-    .flap-cell {
-      width: calc((100vw - 2 * var(--pad) - 16px) / 5);
-      font-size: 46px;
+      --gap: 4px;
     }
     .hero-meta {
       display: none;

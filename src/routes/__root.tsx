@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportVibeError } from "../lib/vibe-error-reporting";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
+import { useLocale } from "../i18n";
 
 function NotFoundComponent() {
   return (
@@ -25,7 +26,8 @@ function NotFoundComponent() {
         </p>
         <div className="mt-6">
           <Link
-            to="/"
+            to="/{-$lang}"
+            params={{ lang: undefined }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Go home
@@ -95,6 +97,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    // Lets CSS hide scroll-reveal content only when JavaScript runs.
+    scripts: [{ children: "document.documentElement.classList.add('js')" }],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {
@@ -119,13 +123,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const locale = useLocale();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale.htmlLang} suppressHydrationWarning>
       <head>
-        {/* Lets CSS hide scroll-reveal content only when JavaScript runs. */}
-        <script
-          dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}
-        />
         <HeadContent />
       </head>
       <body>
