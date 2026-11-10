@@ -15,6 +15,8 @@ export const pl: Dict = {
     properties: "Nieruchomości",
     about: "O nas",
     clients: "Klienci",
+    contact: "Kontakt",
+    menu: "Menu",
     favourites: "Ulubione",
     letsTalk: "Porozmawiajmy",
     openMenu: "Otwórz menu",
@@ -189,6 +191,7 @@ export const pl: Dict = {
     thanks: "Dziękujemy. Doradca skontaktuje się z Tobą w ciągu jednego dnia roboczego.",
     errSend: "Coś poszło nie tak przy wysyłaniu zapytania. Spróbuj ponownie lub zadzwoń do nas.",
   },
+  announcement: null,
   footer: {
     tagline: "Nieruchomości w Hiszpanii i Dubaju, od pierwszego pytania do kluczy.",
     spainOffice: "Biuro w Hiszpanii",

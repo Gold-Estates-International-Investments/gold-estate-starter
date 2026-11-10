@@ -15,6 +15,8 @@ export const nl: Dict = {
     properties: "Woningen",
     about: "Over ons",
     clients: "Klanten",
+    contact: "Contact",
+    menu: "Menu",
     favourites: "Favorieten",
     letsTalk: "Laten we praten",
     openMenu: "Menu openen",
@@ -190,6 +192,7 @@ export const nl: Dict = {
     thanks: "Bedankt. Een adviseur neemt binnen één werkdag contact met je op.",
     errSend: "Er ging iets mis bij het versturen. Probeer het opnieuw of bel ons.",
   },
+  announcement: null,
   footer: {
     tagline: "Vastgoed in Spanje en Dubai, van eerste vraag tot sleuteloverdracht.",
     spainOffice: "Kantoor Spanje",

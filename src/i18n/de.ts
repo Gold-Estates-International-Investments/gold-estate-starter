@@ -15,6 +15,8 @@ export const de: Dict = {
     properties: "Immobilien",
     about: "Über uns",
     clients: "Kunden",
+    contact: "Kontakt",
+    menu: "Menü",
     favourites: "Favoriten",
     letsTalk: "Sprechen wir",
     openMenu: "Menü öffnen",
@@ -191,6 +193,7 @@ export const de: Dict = {
     errSend:
       "Beim Senden Ihrer Anfrage ist etwas schiefgegangen. Bitte versuchen Sie es erneut oder rufen Sie uns an.",
   },
+  announcement: null,
   footer: {
     tagline: "Immobilien in Spanien und Dubai, von der ersten Frage bis zur Schlüsselübergabe.",
     spainOffice: "Büro Spanien",

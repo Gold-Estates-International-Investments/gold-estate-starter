@@ -15,6 +15,8 @@ export const es: Dict = {
     properties: "Inmuebles",
     about: "Nosotros",
     clients: "Clientes",
+    contact: "Contacto",
+    menu: "Menú",
     favourites: "Favoritos",
     letsTalk: "Hablemos",
     openMenu: "Abrir menú",
@@ -189,6 +191,7 @@ export const es: Dict = {
     thanks: "Gracias. Un asesor se pondrá en contacto con usted en un día laborable.",
     errSend: "Algo salió mal al enviar su solicitud. Inténtelo de nuevo o llámenos.",
   },
+  announcement: null,
   footer: {
     tagline: "Inmuebles en España y Dubái, de la primera pregunta a la entrega de llaves.",
     spainOffice: "Oficina en España",

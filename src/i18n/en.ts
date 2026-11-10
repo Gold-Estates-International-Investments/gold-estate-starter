@@ -17,6 +17,8 @@ export const en = {
     properties: "Properties",
     about: "About",
     clients: "Clients",
+    contact: "Contact",
+    menu: "Menu",
     favourites: "Favourites",
     letsTalk: "Let’s talk",
     openMenu: "Open menu",
@@ -192,6 +194,11 @@ export const en = {
     thanks: "Thank you. An advisor will contact you within one working day.",
     errSend: "Something went wrong sending your request. Please try again or call us.",
   },
+  /**
+   * Header slot for temporary actions (open days, events, offers). Leave null to show the
+   * VIP line instead. Example: { label: "Event", text: "Dubai evening in Brussels", href: "#talk" }
+   */
+  announcement: null as null | { label: string; text: string; href: string },
   footer: {
     tagline: "Property in Spain and Dubai, from first question to keys.",
     spainOffice: "Spain office",

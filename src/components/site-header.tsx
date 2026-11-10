@@ -1,19 +1,26 @@
 import { useEffect, useRef, useState } from "react";
 import { Flag } from "@/components/flags";
 import { Icon } from "@/components/icons";
-import { contact } from "@/data/gold-estates";
+import { board, contact, type Country } from "@/data/gold-estates";
 import { locales, localeHome, useI18n, type LocaleInfo } from "@/i18n";
 import { searchActions } from "@/lib/search-store";
 
-function useNavItems() {
-  const { t, prefix } = useI18n();
-  const home = `${prefix}/`;
+/**
+ * Header with a hamburger menu on every screen size (client request): the top bar stays
+ * calm and keeps a free slot in the middle for temporary actions (see `announcement` in
+ * src/i18n). The "Menu" label next to the three lines tells visitors where the menu is.
+ */
+
+function useMenuLinks() {
+  const { t, locale } = useI18n();
+  const home = localeHome(locale.code);
   return [
     { label: t.countries.es, href: `${home}#board`, onClick: () => searchActions.browse("es") },
     { label: t.countries.ae, href: `${home}#board`, onClick: () => searchActions.browse("ae") },
     { label: t.nav.properties, href: `${home}#results` },
     { label: t.nav.about, href: `${home}#builder` },
     { label: t.nav.clients, href: `${home}#voices` },
+    { label: t.nav.contact, href: `${home}#talk` },
   ];
 }
 
@@ -74,57 +81,129 @@ function LanguageSwitcher({ current }: { current: LocaleInfo }) {
   );
 }
 
-function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { t, locale, prefix } = useI18n();
-  const navItems = useNavItems();
+/** Middle of the header: a temporary action when set, otherwise the VIP line. */
+function HeaderNote() {
+  const { t } = useI18n();
+  const a = t.announcement;
   return (
-    <div
-      id="mobile-menu"
-      className={`mobile-menu${open ? " open" : ""}`}
-      aria-hidden={!open}
-      inert={!open}
-    >
-      <nav className="mobile-menu-nav" aria-label={t.nav.mobile}>
-        {navItems.map((item, i) => (
-          <a
-            key={item.href + item.label}
-            href={item.href}
-            style={{ transitionDelay: open ? `${80 + i * 40}ms` : "0ms" }}
-            onClick={() => {
-              item.onClick?.();
-              onClose();
-            }}
-          >
-            <span>{item.label}</span>
-            <Icon name="arrow" />
+    <div className="header-note">
+      {a ? (
+        <>
+          <span className="label">{a.label}</span>
+          <a href={a.href}>
+            {a.text} <Icon name="arrow" />
           </a>
-        ))}
-      </nav>
-      <div className="mobile-menu-foot">
-        <a className="btn btn-gold" href={`${prefix}/#talk`} onClick={onClose}>
-          {t.nav.letsTalk} <Icon name="arrow" />
-        </a>
-        <div className="mobile-menu-vip">
+        </>
+      ) : (
+        <>
           <span className="label">{t.contact.vipLabel}</span>
           <a className="num" href={contact.vipPhoneHref}>
             {contact.vipPhone}
           </a>
-        </div>
-        <div className="mobile-menu-lang" role="group" aria-label={t.nav.language}>
-          {locales.map((l) => (
+        </>
+      )}
+    </div>
+  );
+}
+
+function RegionList({ country, onPick }: { country: Country; onPick: () => void }) {
+  const { t, locale } = useI18n();
+  const home = localeHome(locale.code);
+  return (
+    <div className="site-menu-col">
+      <h3 className="label">{t.countries[country]}</h3>
+      <ul>
+        {board
+          .filter((r) => r.c === country)
+          .map((r) => (
+            <li key={r.region}>
+              <a
+                href={`${home}#results`}
+                onClick={() => {
+                  searchActions.browse(r.c);
+                  searchActions.run(r.region);
+                  onPick();
+                }}
+              >
+                {r.region}
+              </a>
+            </li>
+          ))}
+      </ul>
+    </div>
+  );
+}
+
+function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t, locale } = useI18n();
+  const home = localeHome(locale.code);
+  const links = useMenuLinks();
+  return (
+    <div
+      id="site-menu"
+      className={`site-menu${open ? " open" : ""}`}
+      aria-hidden={!open}
+      inert={!open}
+    >
+      <div className="site-menu-body">
+        <nav className="site-menu-nav" aria-label={t.nav.main}>
+          {links.map((item, i) => (
             <a
-              key={l.code}
-              href={localeHome(l.code)}
-              hrefLang={l.htmlLang}
-              lang={l.htmlLang}
-              aria-current={l.code === locale.code ? "true" : undefined}
-              aria-label={l.label}
-              title={l.label}
+              key={item.label}
+              href={item.href}
+              style={{ transitionDelay: open ? `${80 + i * 40}ms` : "0ms" }}
+              onClick={() => {
+                item.onClick?.();
+                onClose();
+              }}
             >
-              <Flag code={l.flag} />
-              <span>{l.short}</span>
+              <span>{item.label}</span>
+              <Icon name="arrow" />
             </a>
           ))}
+        </nav>
+        <RegionList country="es" onPick={onClose} />
+        <RegionList country="ae" onPick={onClose} />
+        <div className="site-menu-col">
+          <h3 className="label">{t.footer.guides}</h3>
+          <ul>
+            {t.footer.guideLinks.map((label) => (
+              <li key={label}>
+                <a href="#" onClick={onClose}>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="site-menu-foot">
+        <div className="site-menu-foot-inner">
+          <a className="btn btn-gold" href={`${home}#talk`} onClick={onClose}>
+            {t.nav.letsTalk} <Icon name="arrow" />
+          </a>
+          <div className="site-menu-vip">
+            <span className="label">{t.contact.vipLabel}</span>
+            <a className="num" href={contact.vipPhoneHref}>
+              {contact.vipPhone}
+            </a>
+          </div>
+          <div className="site-menu-lang" role="group" aria-label={t.nav.language}>
+            {locales.map((l) => (
+              <a
+                key={l.code}
+                href={localeHome(l.code)}
+                hrefLang={l.htmlLang}
+                lang={l.htmlLang}
+                aria-current={l.code === locale.code ? "true" : undefined}
+                aria-label={l.label}
+                title={l.label}
+              >
+                <Flag code={l.flag} />
+                <span>{l.short}</span>
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -132,32 +211,49 @@ function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
 }
 
 export function SiteHeader() {
-  const { t, locale, prefix } = useI18n();
-  const navItems = useNavItems();
+  const { t, locale } = useI18n();
+  const home = localeHome(locale.code);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [nudge, setNudge] = useState(false);
 
-  // Lock page scroll while the menu is open; close with Escape or when the screen gets wide.
+  // Lock page scroll while the menu is open; close with Escape.
   useEffect(() => {
     if (!menuOpen) return;
     document.documentElement.classList.add("menu-open");
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
-    const mq = window.matchMedia("(min-width: 1081px)");
-    const onWide = () => mq.matches && setMenuOpen(false);
     document.addEventListener("keydown", onKey);
-    mq.addEventListener("change", onWide);
     return () => {
       document.documentElement.classList.remove("menu-open");
       document.removeEventListener("keydown", onKey);
-      mq.removeEventListener("change", onWide);
     };
   }, [menuOpen]);
+
+  // Subtle hint: once per visit, the menu lines move briefly so visitors notice the menu.
+  useEffect(() => {
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem("ge-menu-hint") === "1";
+    } catch {
+      // Storage unavailable: just show the hint.
+    }
+    if (seen) return;
+    const id = setTimeout(() => {
+      setNudge(true);
+      try {
+        sessionStorage.setItem("ge-menu-hint", "1");
+      } catch {
+        // Ignore: the hint may show again next time.
+      }
+    }, 1800);
+    return () => clearTimeout(id);
+  }, []);
 
   return (
     <header className={`site-header${menuOpen ? " is-menu-open" : ""}`}>
       <div className="wrap header-row">
         <a
           className="logo"
-          href={`${prefix}/#top`}
+          href={`${home}#top`}
           aria-label={t.nav.home}
           onClick={() => setMenuOpen(false)}
         >
@@ -168,34 +264,34 @@ export function SiteHeader() {
             height={89}
           />
         </a>
-        <nav className="main-nav" aria-label={t.nav.main}>
-          {navItems.map((item) => (
-            <a key={item.href + item.label} href={item.href} onClick={item.onClick}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
+        <HeaderNote />
         <div className="header-tools">
           <LanguageSwitcher current={locale} />
-          <a className="tool" href={`${prefix}/#results`} aria-label={t.nav.favourites}>
+          <a className="tool" href={`${home}#results`} aria-label={t.nav.favourites}>
             <Icon name="heart" />
           </a>
-          <a className="btn btn-gold" href={`${prefix}/#talk`}>
+          <a className="btn btn-gold" href={`${home}#talk`}>
             {t.nav.letsTalk} <Icon name="arrow" />
           </a>
           <button
-            className="tool menu-btn"
+            className={`tool menu-btn${nudge && !menuOpen ? " nudge" : ""}`}
             type="button"
             aria-label={menuOpen ? t.nav.closeMenu : t.nav.openMenu}
             aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            onClick={() => setMenuOpen((o) => !o)}
+            aria-controls="site-menu"
+            onClick={() => {
+              setNudge(false);
+              setMenuOpen((o) => !o);
+            }}
           >
+            <span className="menu-btn-label" aria-hidden="true">
+              {t.nav.menu}
+            </span>
             <Icon name={menuOpen ? "x" : "menu"} />
           </button>
         </div>
       </div>
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <SiteMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
     </header>
   );
 }
