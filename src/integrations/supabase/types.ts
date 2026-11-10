@@ -10,20 +10,785 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
-      [_ in never]: never
+      features: {
+        Row: {
+          category: string
+          code: string
+          id: number
+          name_i18n: Json
+          sort_order: number
+        }
+        Insert: {
+          category?: string
+          code: string
+          id?: number
+          name_i18n?: Json
+          sort_order?: number
+        }
+        Update: {
+          category?: string
+          code?: string
+          id?: number
+          name_i18n?: Json
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      feeds: {
+        Row: {
+          active: boolean
+          auto_publish: boolean
+          created_at: string
+          format: Database["public"]["Enums"]["feed_format"]
+          id: number
+          last_count: number | null
+          last_run_at: string | null
+          last_status: Database["public"]["Enums"]["import_status"] | null
+          name: string
+          prefix: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          active?: boolean
+          auto_publish?: boolean
+          created_at?: string
+          format: Database["public"]["Enums"]["feed_format"]
+          id?: number
+          last_count?: number | null
+          last_run_at?: string | null
+          last_status?: Database["public"]["Enums"]["import_status"] | null
+          name: string
+          prefix: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          active?: boolean
+          auto_publish?: boolean
+          created_at?: string
+          format?: Database["public"]["Enums"]["feed_format"]
+          id?: number
+          last_count?: number | null
+          last_run_at?: string | null
+          last_status?: Database["public"]["Enums"]["import_status"] | null
+          name?: string
+          prefix?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      import_runs: {
+        Row: {
+          created_count: number
+          error_count: number
+          feed_id: number | null
+          finished_at: string | null
+          id: number
+          log: Json
+          removed_count: number
+          started_at: string
+          started_by: string | null
+          status: Database["public"]["Enums"]["import_status"]
+          updated_count: number
+        }
+        Insert: {
+          created_count?: number
+          error_count?: number
+          feed_id?: number | null
+          finished_at?: string | null
+          id?: number
+          log?: Json
+          removed_count?: number
+          started_at?: string
+          started_by?: string | null
+          status?: Database["public"]["Enums"]["import_status"]
+          updated_count?: number
+        }
+        Update: {
+          created_count?: number
+          error_count?: number
+          feed_id?: number | null
+          finished_at?: string | null
+          id?: number
+          log?: Json
+          removed_count?: number
+          started_at?: string
+          started_by?: string | null
+          status?: Database["public"]["Enums"]["import_status"]
+          updated_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "import_runs_feed_id_fkey"
+            columns: ["feed_id"]
+            isOneToOne: false
+            referencedRelation: "feeds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      locations: {
+        Row: {
+          country_code: string
+          created_at: string
+          id: number
+          lat: number | null
+          level: Database["public"]["Enums"]["location_level"]
+          lng: number | null
+          name: string
+          name_i18n: Json
+          parent_id: number | null
+          slug: string
+        }
+        Insert: {
+          country_code: string
+          created_at?: string
+          id?: number
+          lat?: number | null
+          level: Database["public"]["Enums"]["location_level"]
+          lng?: number | null
+          name: string
+          name_i18n?: Json
+          parent_id?: number | null
+          slug: string
+        }
+        Update: {
+          country_code?: string
+          created_at?: string
+          id?: number
+          lat?: number | null
+          level?: Database["public"]["Enums"]["location_level"]
+          lng?: number | null
+          name?: string
+          name_i18n?: Json
+          parent_id?: number | null
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "locations_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pms_bootstrap_admins: {
+        Row: {
+          email: string
+        }
+        Insert: {
+          email: string
+        }
+        Update: {
+          email?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          active: boolean
+          created_at: string
+          email: string
+          full_name: string | null
+          id: string
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          email: string
+          full_name?: string | null
+          id: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          email?: string
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      projects: {
+        Row: {
+          created_at: string
+          description_i18n: Json
+          id: number
+          location_id: number | null
+          name: string
+          published: boolean
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description_i18n?: Json
+          id?: number
+          location_id?: number | null
+          name: string
+          published?: boolean
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description_i18n?: Json
+          id?: number
+          location_id?: number | null
+          name?: string
+          published?: boolean
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      properties: {
+        Row: {
+          agent_id: string | null
+          archived_at: string | null
+          area: string | null
+          bathrooms: number | null
+          bedrooms: number | null
+          built_m2: number | null
+          condition: Database["public"]["Enums"]["property_condition"] | null
+          country_code: string
+          created_at: string
+          created_by: string | null
+          currency: string
+          delivery_date: string | null
+          distance_airport_m: number | null
+          distance_amenities_m: number | null
+          distance_beach_m: number | null
+          distance_golf_m: number | null
+          energy_consumption: string | null
+          energy_emissions: string | null
+          external_ref: string | null
+          featured: boolean
+          feed_id: number | null
+          feed_updated_at: string | null
+          floor: string | null
+          garden_m2: number | null
+          id: number
+          lat: number | null
+          lng: number | null
+          location_id: number | null
+          new_until: string | null
+          operation: Database["public"]["Enums"]["property_operation"]
+          parking: string | null
+          plot_m2: number | null
+          pool: string | null
+          price: number | null
+          price_freq: string | null
+          price_from: boolean
+          price_previous: number | null
+          project_id: number | null
+          province: string | null
+          published: boolean
+          reference: string
+          rented: boolean
+          reserved: boolean
+          solarium_m2: number | null
+          sold: boolean
+          source: Database["public"]["Enums"]["property_source"]
+          terrace_m2: number | null
+          toilets: number | null
+          tour_url: string | null
+          town: string | null
+          type_id: number | null
+          updated_at: string
+          updated_by: string | null
+          useful_m2: number | null
+          video_url: string | null
+          year_built: number | null
+        }
+        Insert: {
+          agent_id?: string | null
+          archived_at?: string | null
+          area?: string | null
+          bathrooms?: number | null
+          bedrooms?: number | null
+          built_m2?: number | null
+          condition?: Database["public"]["Enums"]["property_condition"] | null
+          country_code?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          delivery_date?: string | null
+          distance_airport_m?: number | null
+          distance_amenities_m?: number | null
+          distance_beach_m?: number | null
+          distance_golf_m?: number | null
+          energy_consumption?: string | null
+          energy_emissions?: string | null
+          external_ref?: string | null
+          featured?: boolean
+          feed_id?: number | null
+          feed_updated_at?: string | null
+          floor?: string | null
+          garden_m2?: number | null
+          id?: number
+          lat?: number | null
+          lng?: number | null
+          location_id?: number | null
+          new_until?: string | null
+          operation?: Database["public"]["Enums"]["property_operation"]
+          parking?: string | null
+          plot_m2?: number | null
+          pool?: string | null
+          price?: number | null
+          price_freq?: string | null
+          price_from?: boolean
+          price_previous?: number | null
+          project_id?: number | null
+          province?: string | null
+          published?: boolean
+          reference: string
+          rented?: boolean
+          reserved?: boolean
+          solarium_m2?: number | null
+          sold?: boolean
+          source?: Database["public"]["Enums"]["property_source"]
+          terrace_m2?: number | null
+          toilets?: number | null
+          tour_url?: string | null
+          town?: string | null
+          type_id?: number | null
+          updated_at?: string
+          updated_by?: string | null
+          useful_m2?: number | null
+          video_url?: string | null
+          year_built?: number | null
+        }
+        Update: {
+          agent_id?: string | null
+          archived_at?: string | null
+          area?: string | null
+          bathrooms?: number | null
+          bedrooms?: number | null
+          built_m2?: number | null
+          condition?: Database["public"]["Enums"]["property_condition"] | null
+          country_code?: string
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          delivery_date?: string | null
+          distance_airport_m?: number | null
+          distance_amenities_m?: number | null
+          distance_beach_m?: number | null
+          distance_golf_m?: number | null
+          energy_consumption?: string | null
+          energy_emissions?: string | null
+          external_ref?: string | null
+          featured?: boolean
+          feed_id?: number | null
+          feed_updated_at?: string | null
+          floor?: string | null
+          garden_m2?: number | null
+          id?: number
+          lat?: number | null
+          lng?: number | null
+          location_id?: number | null
+          new_until?: string | null
+          operation?: Database["public"]["Enums"]["property_operation"]
+          parking?: string | null
+          plot_m2?: number | null
+          pool?: string | null
+          price?: number | null
+          price_freq?: string | null
+          price_from?: boolean
+          price_previous?: number | null
+          project_id?: number | null
+          province?: string | null
+          published?: boolean
+          reference?: string
+          rented?: boolean
+          reserved?: boolean
+          solarium_m2?: number | null
+          sold?: boolean
+          source?: Database["public"]["Enums"]["property_source"]
+          terrace_m2?: number | null
+          toilets?: number | null
+          tour_url?: string | null
+          town?: string | null
+          type_id?: number | null
+          updated_at?: string
+          updated_by?: string | null
+          useful_m2?: number | null
+          video_url?: string | null
+          year_built?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "properties_feed_id_fkey"
+            columns: ["feed_id"]
+            isOneToOne: false
+            referencedRelation: "feeds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "properties_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "properties_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "properties_type_id_fkey"
+            columns: ["type_id"]
+            isOneToOne: false
+            referencedRelation: "property_types"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_changes: {
+        Row: {
+          action: string
+          changes: Json
+          created_at: string
+          id: number
+          property_id: number
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          changes?: Json
+          created_at?: string
+          id?: number
+          property_id: number
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          changes?: Json
+          created_at?: string
+          id?: number
+          property_id?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_changes_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_features: {
+        Row: {
+          feature_id: number
+          property_id: number
+        }
+        Insert: {
+          feature_id: number
+          property_id: number
+        }
+        Update: {
+          feature_id?: number
+          property_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_features_feature_id_fkey"
+            columns: ["feature_id"]
+            isOneToOne: false
+            referencedRelation: "features"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "property_features_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_images: {
+        Row: {
+          alt_i18n: Json
+          created_at: string
+          height: number | null
+          id: number
+          position: number
+          property_id: number
+          source_url: string | null
+          storage_path: string | null
+          width: number | null
+        }
+        Insert: {
+          alt_i18n?: Json
+          created_at?: string
+          height?: number | null
+          id?: number
+          position?: number
+          property_id: number
+          source_url?: string | null
+          storage_path?: string | null
+          width?: number | null
+        }
+        Update: {
+          alt_i18n?: Json
+          created_at?: string
+          height?: number | null
+          id?: number
+          position?: number
+          property_id?: number
+          source_url?: string | null
+          storage_path?: string | null
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_images_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_private: {
+        Row: {
+          address: string | null
+          cadastral_ref: string | null
+          commission_amount: number | null
+          commission_pct: number | null
+          community_fees: number | null
+          extra: Json
+          ibi_tax: number | null
+          keys_info: string | null
+          notes: string | null
+          owner_email: string | null
+          owner_name: string | null
+          owner_phone: string | null
+          owner_price: number | null
+          property_id: number
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          cadastral_ref?: string | null
+          commission_amount?: number | null
+          commission_pct?: number | null
+          community_fees?: number | null
+          extra?: Json
+          ibi_tax?: number | null
+          keys_info?: string | null
+          notes?: string | null
+          owner_email?: string | null
+          owner_name?: string | null
+          owner_phone?: string | null
+          owner_price?: number | null
+          property_id: number
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          cadastral_ref?: string | null
+          commission_amount?: number | null
+          commission_pct?: number | null
+          community_fees?: number | null
+          extra?: Json
+          ibi_tax?: number | null
+          keys_info?: string | null
+          notes?: string | null
+          owner_email?: string | null
+          owner_name?: string | null
+          owner_phone?: string | null
+          owner_price?: number | null
+          property_id?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_private_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: true
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_slug_history: {
+        Row: {
+          created_at: string
+          id: number
+          locale: string
+          property_id: number
+          slug: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          locale: string
+          property_id: number
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          locale?: string
+          property_id?: number
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_slug_history_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_translations: {
+        Row: {
+          description: string | null
+          locale: string
+          locked: boolean
+          property_id: number
+          seo_description: string | null
+          seo_title: string | null
+          slug: string | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          description?: string | null
+          locale: string
+          locked?: boolean
+          property_id: number
+          seo_description?: string | null
+          seo_title?: string | null
+          slug?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          description?: string | null
+          locale?: string
+          locked?: boolean
+          property_id?: number
+          seo_description?: string | null
+          seo_title?: string | null
+          slug?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_translations_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_types: {
+        Row: {
+          code: string
+          id: number
+          name_i18n: Json
+          sort_order: number
+        }
+        Insert: {
+          code: string
+          id?: number
+          name_i18n?: Json
+          sort_order?: number
+        }
+        Update: {
+          code?: string
+          id?: number
+          name_i18n?: Json
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_edit_property: { Args: { _property_id: number }; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_editor: { Args: { _user_id: string }; Returns: boolean }
+      is_property_public: { Args: { _property_id: number }; Returns: boolean }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
+      is_valid_locale: { Args: { _locale: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "employee" | "agent"
+      feed_format:
+        | "kyero"
+        | "redsp"
+        | "inmovilla"
+        | "resales_online"
+        | "mediaelx"
+      import_status: "running" | "success" | "failed"
+      location_level: "country" | "province" | "town" | "area"
+      property_condition: "new_build" | "resale"
+      property_operation: "sale" | "rent_long" | "rent_short"
+      property_source: "manual" | "mediaelx" | "feed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +915,20 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "employee", "agent"],
+      feed_format: [
+        "kyero",
+        "redsp",
+        "inmovilla",
+        "resales_online",
+        "mediaelx",
+      ],
+      import_status: ["running", "success", "failed"],
+      location_level: ["country", "province", "town", "area"],
+      property_condition: ["new_build", "resale"],
+      property_operation: ["sale", "rent_long", "rent_short"],
+      property_source: ["manual", "mediaelx", "feed"],
+    },
   },
 } as const
