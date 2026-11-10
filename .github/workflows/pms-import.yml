@@ -32,9 +32,9 @@ on:
         required: false
         default: ""
       rewrite_wait:
-        description: "Rewrite: minutes to wait for the batch to finish (0 = collect it on the next run)"
+        description: "Rewrite: minutes to wait for the batch (progress shows in the PMS; 0 = collect next run)"
         required: false
-        default: "0"
+        default: "60"
       feed_ids:
         description: "Optional: only these feed IDs, comma-separated (empty = all feeds)"
         required: false
@@ -99,4 +99,5 @@ jobs:
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           REWRITE_LIMIT: ${{ inputs.rewrite_limit }}
-        run: node rewrite.mjs --wait "${{ inputs.rewrite_wait || '0' }}" ${{ inputs.mode == 'rewrite' && inputs.rewrite_limit != '' && '--force' || '' }}
+        # Nightly runs wait up to 90 minutes so progress shows in the PMS and results land the same night.
+        run: node rewrite.mjs --wait "${{ inputs.rewrite_wait || '90' }}" ${{ inputs.mode == 'rewrite' && inputs.rewrite_limit != '' && '--force' || '' }}

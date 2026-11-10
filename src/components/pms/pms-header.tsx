@@ -5,6 +5,7 @@ import { usePmsAuth } from "@/lib/pms/auth";
 import { ROLE_LABELS } from "@/lib/pms/db";
 import { PmsAvatar } from "./avatar";
 import { PMS_NAV, matchNav, pushRecent, readRecent, type PmsNavItem } from "./nav";
+import { RewriteIndicator } from "./rewrite-progress";
 
 /**
  * PMS header: the site's white bar with the logo, a tool bar with the pinned
@@ -62,6 +63,9 @@ export function PmsHeader() {
           </nav>
 
           <div className="header-tools">
+            <div className="hidden items-center px-3 sm:flex">
+              <RewriteIndicator />
+            </div>
             <Link
               to="/pms-admin/account"
               className="tool pms-avatar-tool"

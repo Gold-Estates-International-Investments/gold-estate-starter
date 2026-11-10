@@ -69,6 +69,13 @@ async function api(body, attempt = 1) {
   throw new Error(`${body.action} failed (${res.status}): ${text.slice(0, 300)}`);
 }
 
+/** Progress shown in the PMS (Teksten page and the header indicator). Never fatal. */
+async function progress(p) {
+  await api({ action: "rewrite_progress", progress: { message: null, ...p } }).catch((e) =>
+    console.warn("Progress not saved:", e.message),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Prompt building
 // ---------------------------------------------------------------------------
@@ -272,7 +279,17 @@ async function submit() {
   for (let i = 0; i < marks.length; i += 1000) {
     await api({ action: "rewrite_mark", batchId: batch.id, items: marks.slice(i, i + 1000) });
   }
-  return batch.id;
+  await progress({
+    batch_id: batch.id,
+    phase: "submitted",
+    homes: marks.length,
+    requests: requests.length,
+    succeeded: 0,
+    errored: 0,
+    saved: 0,
+    started_at: new Date().toISOString(),
+  });
+  return { id: batch.id, homes: marks.length, requests: requests.length };
 }
 
 // ---------------------------------------------------------------------------
@@ -298,12 +315,27 @@ function forbiddenIn(obj) {
   return FORBIDDEN.test(JSON.stringify(obj));
 }
 
-async function collectBatch(batchId) {
+async function collectBatch(batchId, meta = {}) {
   const batch = await anthropic.messages.batches.retrieve(batchId);
+  const c = batch.request_counts;
+  const requests = c.processing + c.succeeded + c.errored + c.canceled + c.expired;
+  const base = {
+    batch_id: batchId,
+    homes: meta.homes ?? 0,
+    requests,
+    succeeded: c.succeeded,
+    errored: c.errored + c.expired + c.canceled,
+    saved: 0,
+    started_at: meta.started_at ?? batch.created_at,
+  };
   if (batch.processing_status !== "ended") {
-    console.log(`Collect: batch ${batchId} still ${batch.processing_status}.`);
+    console.log(
+      `Collect: batch ${batchId} still ${batch.processing_status} (${c.succeeded}/${requests} done).`,
+    );
+    await progress({ ...base, phase: "processing" });
     return false;
   }
+  await progress({ ...base, phase: "saving" });
   const results = new Map();
   for await (const r of await anthropic.messages.batches.results(batchId))
     results.set(r.custom_id, parseResult(r));
@@ -361,6 +393,13 @@ async function collectBatch(batchId) {
     for (let i = 0; i < ids.length; i += 1000)
       await api({ action: "rewrite_fail", ids: ids.slice(i, i + 1000), error: why });
   }
+  await progress({
+    ...base,
+    homes: members.length,
+    phase: "done",
+    saved,
+    message: `${saved} panden opgeslagen, ${[...failed.values()].flat().length} mislukt.`,
+  });
   const u = batch.request_counts;
   console.log(
     `Collect: batch ${batchId}: ${saved} homes saved, ${stale} stale, ${[...failed.values()].flat().length} failed (requests: ${u.succeeded} ok, ${u.errored} errored, ${u.expired} expired).`,
@@ -390,13 +429,15 @@ async function main() {
       console.log("Submit: automatic rewriting is off in the PMS (Teksten). Nothing sent.");
       return;
     }
-    const id = await submit();
+    const sent = await submit();
     if (request?.limit) await api({ action: "rewrite_request_done" });
-    if (id && WAIT_MIN > 0) {
+    if (sent && WAIT_MIN > 0) {
+      // Poll every minute: the PMS shows the progress; results are saved as soon as the batch ends.
+      const meta = { homes: sent.homes, started_at: new Date().toISOString() };
       const until = Date.now() + WAIT_MIN * 60_000;
       while (Date.now() < until) {
         await new Promise((r) => setTimeout(r, 60_000));
-        if (await collectBatch(id)) break;
+        if (await collectBatch(sent.id, meta)) break;
       }
     }
   }

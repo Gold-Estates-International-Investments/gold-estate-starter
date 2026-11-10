@@ -8,6 +8,7 @@ import { usePmsAuth } from "@/lib/pms/auth";
 import { db, formatDate } from "@/lib/pms/db";
 import { startRewriteNow } from "@/lib/pms/rewrite.functions";
 import { SchemaHint } from "@/lib/pms/schema-hint";
+import { RewriteProgressCard } from "@/components/pms/rewrite-progress";
 
 export const Route = createFileRoute("/pms-admin/panden/teksten")({
   component: TextsPage,
@@ -116,7 +117,7 @@ function TextsPage() {
   async function startNow(): Promise<string> {
     const r = await startRewriteNow();
     if (!r.started)
-      return "Gepland: de herschrijving start vannacht automatisch. (Voor direct starten is de GitHub-sleutel nodig.)";
+      return 'Gepland: start vannacht automatisch. Direct starten kan in GitHub (Actions → PMS import → mode "rewrite"), of hier zodra de sleutel GITHUB_DISPATCH_TOKEN in AI Studio staat.';
     return `Gestart in GitHub (${r.target}). Resultaten verschijnen hier binnen ongeveer een uur.`;
   }
 
@@ -176,6 +177,8 @@ function TextsPage() {
 
       {err && <SchemaHint error={err} />}
       {message && <p className="mt-4 bg-white p-4 text-sm">{message}</p>}
+
+      <RewriteProgressCard />
 
       <div className="mt-8 grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-4">
         {STATUSES.map((s) => (
