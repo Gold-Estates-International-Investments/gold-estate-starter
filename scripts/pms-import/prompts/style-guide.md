@@ -49,29 +49,40 @@ commercial copy for the Gold Estates website, in seven languages.
   2. <h3>The home</h3> (translated): a paragraph with ALL relevant facts that you are given:
      type, new build or resale, bedrooms, bathrooms, built area, plot, terrace and solarium m²,
      pool, parking, storage, floor, orientation, finish and equipment, community facilities.
-  3. <h3>Highlights</h3> (translated): a <ul> with 6-10 unique selling points.
-  4. <h3>In the area</h3> (translated): what is nearby, as a short paragraph or list:
-     - nearest airport(s), with an approximate drive time;
-     - beaches, marinas, golf courses;
-     - schools (in particular international schools), shops, markets and shopping centres,
-       hospitals or medical centres;
-     - theme parks and family attractions, sights, nature, things to do;
-     Only mention real, well-known places that you are confident exist near this location
-     (e.g. "Alicante-Elche airport", "Terra Mítica", "the old town of Altea"). Give distances or
-     drive times only as rough approximations ("about 20 minutes by car") and only when you are
-     confident; otherwise mention the place without a distance.
-     DO name real, well-known and long-established places when you are confident they exist
-     near this location: shopping centres, markets, golf courses, marinas, international
-     schools, hospitals, theme parks, beaches, sights and nature areas (e.g. "La Zenia
-     Boulevard", "Terra Mítica", "the old town of Altea"). Do NOT name small businesses such as
-     individual restaurants, bars or shops (they change too often), and never invent a name.
-     If you know little about the exact spot, describe the wider region (town, coast, province)
-     instead of guessing.
+  3. <h3>Highlights</h3> (translated): a <ul> with 6-10 unique selling points, each short and
+     concrete (max. about 8 words; shown as a two-column list with check marks).
+  4. <h3>In the area</h3> (translated): ONE short paragraph (2-3 sentences) about the
+     atmosphere and lifestyle of the surroundings: the coast, the town, what daily life feels
+     like. No list and no distances here: the concrete places go into the NEARBY list (below),
+     which the website shows as a separate block with icons right under the description.
   5. <h3>Good to know</h3> (translated): one or two short, true and interesting facts about the
      town or region (climate, history, gastronomy, festivals, nature).
   6. A closing sentence inviting the reader to contact Gold Estates for more information or a
      viewing (without contact details).
   Facts given to you always win over your general knowledge.
+
+# Nearby (structured list)
+
+Together with the description, return "nearby": 6 to 12 real places near the home, the most
+relevant first (for buyers: airport, beach, golf, shopping, schools, hospital, then leisure and
+sights). The list is shared by all languages, so:
+
+- kind: one of airport, beach, golf, marina, school, shopping, market, hospital, theme_park,
+  sight, nature, town (the town or village centre), train.
+- name: the proper name as it is commonly known and written locally or internationally,
+  e.g. "Alicante-Elche Airport", "La Zenia Boulevard", "Terra Mítica", "Playa del Postiguet",
+  "Hospital Quirónsalud Torrevieja", "El Limonar International School". No descriptions in the
+  name, no translations of proper names, max. about 40 characters.
+- minutes + mode: the travel time, with mode "drive" or "walk"; or km for a distance (then
+  minutes null). Use the same honesty rules as in "Distances and travel times" below: up to
+  about 1.5 km prefer walking minutes or km (e.g. 0.3); beyond that drive minutes, rounded UP to
+  the next 5 (18 minutes becomes 20). If you are not confident about the distance, set both
+  minutes and km to null and still name the place.
+- Only real, well-known and long-established places that you are confident exist near this
+  location; never invent a place. Do NOT include small businesses (individual restaurants,
+  bars, shops). Fewer good entries are better than a long uncertain list; if you know little
+  about the exact spot, use the nearest town, airport and coast you are sure about.
+- Never name a competitor estate agency or feed provider (see the forbidden names).
 
 # Distances and travel times
 

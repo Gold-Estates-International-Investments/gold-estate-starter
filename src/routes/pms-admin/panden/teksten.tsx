@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PandenTabs } from "@/components/pms/panden-tabs";
 import { createFileRoute } from "@tanstack/react-router";
-import { Play, RotateCcw, Sparkles, X } from "lucide-react";
+import { ListChecks, Play, RotateCcw, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { usePmsAuth } from "@/lib/pms/auth";
@@ -9,6 +9,8 @@ import { db, formatDate } from "@/lib/pms/db";
 import { startRewriteNow } from "@/lib/pms/rewrite.functions";
 import { SchemaHint } from "@/lib/pms/schema-hint";
 import { RewriteProgressCard } from "@/components/pms/rewrite-progress";
+import { DescriptionWithNearby, readNearby, type NearbyLocale } from "@/components/pms/nearby";
+import { MAX_PICK, requestRewrite, resolveProperties } from "@/lib/pms/rewrite-request";
 
 export const Route = createFileRoute("/pms-admin/panden/teksten")({
   component: TextsPage,
@@ -47,6 +49,8 @@ function TextsPage() {
   const [pilot, setPilot] = useState(20);
   const [message, setMessage] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
+  const [pick, setPick] = useState("");
+  const [missing, setMissing] = useState<string[]>([]);
   const refresh = () => qc.invalidateQueries({ queryKey: ["pms", "texts"] });
 
   const counts = useQuery({
@@ -69,7 +73,8 @@ function TextsPage() {
       return {
         counts: out,
         enabled: map["rewrite_enabled"] === true,
-        request: map["rewrite_request"] as { limit: number; requested_at: string } | undefined,
+        request: map["rewrite_request"] as
+          { limit: number; ids?: number[]; requested_at: string } | undefined,
       };
     },
     refetchInterval: 30_000,
@@ -146,15 +151,34 @@ function TextsPage() {
   });
 
   const redo = useMutation({
-    mutationFn: async (id: number) => {
-      const res = await db
-        .from("properties")
-        .update({ text_status: "pending", text_batch_id: null })
-        .eq("id", id);
-      if (res.error) throw res.error;
-    },
-    onSuccess: () => {
+    mutationFn: (id: number) => requestRewrite([id], auth.session?.user.id),
+    onSuccess: (m) => {
       setOpen(null);
+      setMessage(m);
+      void refresh();
+    },
+  });
+
+  const runPick = useMutation({
+    mutationFn: async () => {
+      const { found, missing } = await resolveProperties(pick);
+      setMissing(missing);
+      if (!found.length) return "Geen panden gevonden voor wat je invulde.";
+      if (
+        !window.confirm(
+          `${found.length} ${found.length === 1 ? "pand" : "panden"} (opnieuw) laten herschrijven? Kost ongeveer € ${(found.length * COST_PER_HOME_EUR).toFixed(2).replace(".", ",")}. Teksten die je zelf hebt opgeslagen (vergrendeld) blijven staan.`,
+        )
+      )
+        return null;
+      return requestRewrite(
+        found.map((f) => f.id),
+        auth.session?.user.id,
+      );
+    },
+    onSuccess: (m) => {
+      if (!m) return;
+      setMessage(m);
+      setPick("");
       void refresh();
     },
   });
@@ -162,7 +186,13 @@ function TextsPage() {
   const c = counts.data?.counts;
   const pending = (c?.["pending"] ?? 0) + (c?.["failed"] ?? 0);
   const err =
-    counts.error ?? recent.error ?? runPilot.error ?? toggle.error ?? runAll.error ?? redo.error;
+    counts.error ??
+    recent.error ??
+    runPilot.error ??
+    toggle.error ??
+    runAll.error ??
+    redo.error ??
+    runPick.error;
 
   return (
     <div className="wrap py-8 md:py-12">
@@ -196,7 +226,8 @@ function TextsPage() {
           <section className="bg-white p-5">
             <h2 className="label text-gold-ink">1. Proef</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Laat een klein aantal panden herschrijven en lees ze hieronder na. Kost ongeveer €{" "}
+              Laat een aantal panden herschrijven die nog geen nieuwe tekst hebben (reeds
+              herschreven panden worden overgeslagen) en lees ze hieronder na. Kost ongeveer €{" "}
               {(pilot * COST_PER_HOME_EUR).toFixed(2).replace(".", ",")}.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -218,8 +249,8 @@ function TextsPage() {
             </div>
             {counts.data?.request && (
               <p className="mt-3 text-xs text-muted-foreground">
-                Aangevraagd: {counts.data.request.limit} panden (
-                {formatDate(counts.data.request.requested_at)}).
+                Aangevraagd: {counts.data.request.limit} {counts.data.request.ids ? "gekozen " : ""}
+                panden ({formatDate(counts.data.request.requested_at)}).
               </p>
             )}
           </section>
@@ -260,6 +291,37 @@ function TextsPage() {
                 {runAll.isPending ? "Bezig…" : "Nu starten in plaats van vannacht"}
               </Button>
             )}
+          </section>
+
+          <section className="bg-white p-5 lg:col-span-2">
+            <h2 className="label flex items-center gap-2 text-gold-ink">
+              <ListChecks className="size-4" /> 3. Zelf kiezen
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Plak referenties (nieuw of oud) of ID's, gescheiden door spaties, komma's of nieuwe
+              regels. Deze panden worden meteen (opnieuw) herschreven, ook als ze al een AI-tekst
+              hebben. Zelf opgeslagen teksten blijven staan. Max. {MAX_PICK} per keer; ook mogelijk
+              via de knop op de pagina van een pand.
+            </p>
+            <textarea
+              value={pick}
+              onChange={(e) => setPick(e.target.value)}
+              rows={3}
+              placeholder="Bv. GE_PEN_TENER_I7274, GE_VIL_ALICA_I7301 of 100012"
+              className="mt-3 w-full border border-input bg-white p-3 text-sm"
+              aria-label="Referenties of ID's"
+            />
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <Button onClick={() => runPick.mutate()} disabled={runPick.isPending || !pick.trim()}>
+                <Sparkles className="size-4" /> {runPick.isPending ? "Bezig…" : "Herschrijven"}
+              </Button>
+              {missing.length > 0 && (
+                <span className="text-xs text-destructive">
+                  Niet gevonden: {missing.slice(0, 10).join(", ")}
+                  {missing.length > 10 ? ` en ${missing.length - 10} meer` : ""}
+                </span>
+              )}
+            </div>
           </section>
         </div>
       )}
@@ -316,7 +378,7 @@ function TextsPage() {
           id={open}
           onClose={() => setOpen(null)}
           onRedo={() => redo.mutate(open)}
-          canEdit={auth.isEditor}
+          canEdit={auth.isAdmin}
         />
       )}
     </div>
@@ -344,11 +406,7 @@ function TextsDialog({
           .select("locale, title, description, seo_title, seo_description, origin")
           .eq("property_id", id),
         db.from("property_source_texts").select("locale, title, description").eq("property_id", id),
-        db
-          .from("properties")
-          .select("reference, town, province, bedrooms, built_m2, price")
-          .eq("id", id)
-          .single(),
+        db.from("properties").select("*").eq("id", id).single(),
       ]);
       if (t.error) throw t.error;
       return { t: t.data ?? [], s: s.data ?? [], p: p.data };
@@ -396,10 +454,13 @@ function TextsDialog({
               <div className="text-[#1a0dab]">{tr?.seo_title}</div>
               <div className="text-muted-foreground">{tr?.seo_description}</div>
             </div>
-            <div
-              className="mt-4 text-sm leading-relaxed [&_li]:ml-5 [&_li]:list-disc [&_p]:my-2"
-              dangerouslySetInnerHTML={{ __html: tr?.description ?? "" }}
-            />
+            <div className="mt-4">
+              <DescriptionWithNearby
+                html={tr?.description ?? ""}
+                places={readNearby((data.data?.p as { nearby?: unknown } | null)?.nearby)}
+                locale={lang as NearbyLocale}
+              />
+            </div>
           </div>
           <aside className="bg-paper p-4 text-xs">
             <p className="label text-muted-foreground">
@@ -414,7 +475,7 @@ function TextsDialog({
         {canEdit && (
           <div className="mt-6 flex gap-2">
             <Button variant="outline" onClick={onRedo}>
-              <RotateCcw className="size-4" /> Opnieuw laten herschrijven
+              <RotateCcw className="size-4" /> Nu opnieuw laten herschrijven
             </Button>
           </div>
         )}

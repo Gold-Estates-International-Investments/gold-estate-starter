@@ -149,9 +149,34 @@ const rewriteTextSchema = z.object({
   seo_description: z.string().min(1).max(400),
 });
 
+const nearbySchema = z.object({
+  kind: z.enum([
+    "airport",
+    "beach",
+    "golf",
+    "marina",
+    "school",
+    "shopping",
+    "market",
+    "hospital",
+    "theme_park",
+    "sight",
+    "nature",
+    "town",
+    "train",
+  ]),
+  name: z.string().min(1).max(120),
+  minutes: z.number().int().min(1).max(600).nullable(),
+  km: z.number().min(0).max(1000).nullable(),
+  mode: z.enum(["drive", "walk"]),
+});
+
 export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
-  z.object({ action: z.literal("rewrite_request_done") }),
+  z.object({
+    action: z.literal("rewrite_request_done"),
+    requestedAt: z.string().max(40).optional(),
+  }),
   z.object({
     action: z.literal("rewrite_progress"),
     progress: z.object({
@@ -170,6 +195,8 @@ export const importRequestSchema = z.discriminatedUnion("action", [
     action: z.literal("rewrite_queue"),
     limit: z.number().int().min(1).max(500),
     afterId: z.number().int().min(0),
+    // Hand-picked homes (PMS): rewritten whatever their text status.
+    ids: z.array(z.number().int()).max(500).optional(),
   }),
   z.object({
     action: z.literal("rewrite_mark"),
@@ -190,6 +217,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
           id: z.number().int(),
           text_hash: z.string().min(8).max(80),
           translations: z.array(rewriteTextSchema).length(LOCALES.length),
+          nearby: z.array(nearbySchema).max(20).optional(),
         }),
       )
       .min(1)
@@ -319,13 +347,16 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     }
 
     case "rewrite_request_done": {
-      const res = await db.from("pms_settings").delete().eq("key", "rewrite_request");
+      // Only clear the request that was handled, not one added in the meantime.
+      let q = db.from("pms_settings").delete().eq("key", "rewrite_request");
+      if (req.requestedAt) q = q.eq("value->>requested_at", req.requestedAt);
+      const res = await q;
       if (res.error) fail(res.error.message);
       return { ok: true };
     }
 
     case "rewrite_queue":
-      return rewriteQueue(db, req.limit, req.afterId);
+      return rewriteQueue(db, req.limit, req.afterId, req.ids);
 
     case "rewrite_mark": {
       // One update per group keeps this to a handful of database calls.
@@ -622,15 +653,61 @@ async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportI
     if (res.error) fail(res.error.message);
   }
 
-  // Images and features follow the feed exactly.
-  const delImg = await db.from("property_images").delete().in("property_id", ids);
-  if (delImg.error) fail(delImg.error.message);
+  // Images follow the feed, except for homes whose photos were arranged by hand in the PMS
+  // (db/pms/011_nearby.sql): there the order and hidden photos are kept, new feed photos are
+  // added at the end and photos that left the feed are dropped.
+  const custom = new Set<number>();
+  const flags = await db.from("properties").select("id").in("id", ids).eq("images_custom", true);
+  if (flags.error && !/images_custom/i.test(flags.error.message)) fail(flags.error.message);
+  for (const r of (flags.data ?? []) as Array<{ id: number }>) custom.add(r.id);
+
+  const plain = ids.filter((id) => !custom.has(id));
+  if (plain.length) {
+    const delImg = await db.from("property_images").delete().in("property_id", plain);
+    if (delImg.error) fail(delImg.error.message);
+  }
   const images = items.flatMap((i) => {
     const pid = idByRef.get(i.external_ref);
-    return pid
+    return pid && !custom.has(pid)
       ? i.images.map((url, position) => ({ property_id: pid, position, source_url: url }))
       : [];
   });
+  if (custom.size) {
+    const existing = await db
+      .from("property_images")
+      .select("id, property_id, position, source_url, storage_path")
+      .in("property_id", [...custom]);
+    if (existing.error) fail(existing.error.message);
+    const rows = (existing.data ?? []) as Array<{
+      id: number;
+      property_id: number;
+      position: number;
+      source_url: string | null;
+      storage_path: string | null;
+    }>;
+    const drop: number[] = [];
+    for (const i of items) {
+      const pid = idByRef.get(i.external_ref);
+      if (!pid || !custom.has(pid)) continue;
+      const feed = new Set(i.images);
+      const mine = rows.filter((r) => r.property_id === pid);
+      for (const r of mine)
+        if (!r.storage_path && r.source_url && !feed.has(r.source_url)) drop.push(r.id);
+      const known = new Set(mine.map((r) => r.source_url));
+      let pos = mine
+        .filter((r) => r.position < 10000)
+        .reduce((m, r) => Math.max(m, r.position), -1);
+      for (const url of i.images)
+        if (!known.has(url)) images.push({ property_id: pid, position: ++pos, source_url: url });
+    }
+    for (let k = 0; k < drop.length; k += 500) {
+      const res = await db
+        .from("property_images")
+        .delete()
+        .in("id", drop.slice(k, k + 500));
+      if (res.error) fail(res.error.message);
+    }
+  }
   if (images.length) {
     const res = await db.from("property_images").insert(images);
     if (res.error) fail(res.error.message);
@@ -885,18 +962,20 @@ async function upsertOwn(db: Db, items: OwnItem[]) {
 }
 
 /** Properties waiting for unique texts, with their facts and source texts. */
-async function rewriteQueue(db: Db, limit: number, afterId: number) {
-  const res = await db
+async function rewriteQueue(db: Db, limit: number, afterId: number, ids?: number[]) {
+  let q = db
     .from("properties")
     .select(
       "id, reference, source, operation, condition, country_code, province, town, area, costa, bedrooms, bathrooms, toilets, built_m2, useful_m2, plot_m2, terrace_m2, garden_m2, solarium_m2, pool, parking, floor, year_built, delivery_date, energy_consumption, distance_beach_m, distance_golf_m, distance_airport_m, text_source_hash, property_types(code, name_i18n), projects(name), property_features(features(name_i18n)), property_source_texts(locale, title, description)",
     )
-    .in("text_status", ["pending", "failed"])
     .in("source", ["feed", "mediaelx"])
-    .is("archived_at", null)
     .gt("id", afterId)
     .order("id")
     .limit(limit);
+  q = ids?.length
+    ? q.in("id", ids)
+    : q.in("text_status", ["pending", "failed"]).is("archived_at", null);
+  const res = await q;
   if (res.error) fail(res.error.message);
   return { items: res.data ?? [] };
 }
@@ -906,7 +985,12 @@ type RewriteText = z.infer<typeof rewriteTextSchema>;
 async function rewriteSave(
   db: Db,
   batchId: string,
-  items: Array<{ id: number; text_hash: string; translations: RewriteText[] }>,
+  items: Array<{
+    id: number;
+    text_hash: string;
+    translations: RewriteText[];
+    nearby?: z.infer<typeof nearbySchema>[] | undefined;
+  }>,
 ) {
   // Only save when the source text did not change since the batch was sent.
   const current = await db
@@ -955,6 +1039,15 @@ async function rewriteSave(
       .from("property_translations")
       .upsert(rows, { onConflict: "property_id,locale" });
     if (up.error) fail(up.error.message);
+  }
+  // "In de buurt" (db/pms/011_nearby.sql). Skipped quietly while that column does not exist.
+  for (const i of fresh) {
+    if (!i.nearby) continue;
+    const nb = await db.from("properties").update({ nearby: i.nearby }).eq("id", i.id);
+    if (nb.error) {
+      if (/nearby/i.test(nb.error.message)) break;
+      fail(nb.error.message);
+    }
   }
   const done = await db
     .from("properties")

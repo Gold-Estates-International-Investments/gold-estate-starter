@@ -5,6 +5,8 @@ export interface PropertyImage {
   position: number;
   source_url: string | null;
   storage_path: string | null;
+  /** Feed photo removed in the PMS (db/pms/011_nearby.sql). */
+  hidden?: boolean;
 }
 
 /** Public URL of a property photo: the copy in Cloud Storage if there is one, else the source. */
