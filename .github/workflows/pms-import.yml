@@ -1,0 +1,45 @@
+# Nightly property import for the Gold Estates PMS.
+# Downloads the partner feeds configured in the PMS and sends changed properties
+# to the site's protected import URL. See scripts/pms-import/import.mjs.
+#
+# Repository settings needed (GitHub → Settings → Secrets and variables → Actions):
+#   Variable  SITE_URL      https://gold-estate-starter.vibepreview.app (later https://gold-estates.com)
+#   Secret    IMPORT_TOKEN  same value as the IMPORT_TOKEN Cloud secret in AI Studio
+name: PMS import
+
+on:
+  schedule:
+    # 02:17 UTC = 03:17 Brussels (winter), 04:17 (summer).
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+    inputs:
+      feed_ids:
+        description: "Optional: only these feed IDs, comma-separated (empty = all feeds)"
+        required: false
+        default: ""
+
+concurrency:
+  group: pms-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/pms-import/package-lock.json
+      - name: Install
+        working-directory: scripts/pms-import
+        run: npm ci
+      - name: Import feeds
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          FEED_IDS: ${{ inputs.feed_ids }}
+        run: node --max-old-space-size=4096 import.mjs

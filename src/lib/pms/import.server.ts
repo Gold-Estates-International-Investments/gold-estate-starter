@@ -1,0 +1,436 @@
+/**
+ * Server side of the property import. The heavy work (downloading and parsing
+ * XML feeds) happens in scripts/pms-import (GitHub Action); this module only
+ * receives small JSON batches and writes them with the service-role client.
+ *
+ * Every action stays well within the Cloudflare Workers limits: a handful of
+ * database calls per request and no large payloads.
+ */
+import { z } from "zod";
+
+const LOCALES = ["en", "nl", "nl-be", "fr", "es", "pl", "de"] as const;
+
+const itemSchema = z.object({
+  external_ref: z.string().min(1).max(200),
+  /** Original Mediaelx ID when known, so old URLs keep working. */
+  id: z.number().int().positive().optional(),
+  reference: z.string().min(1).max(120),
+  hash: z.string().min(8).max(80),
+  operation: z.enum(["sale", "rent_long", "rent_short"]),
+  condition: z.enum(["new_build", "resale"]).nullable(),
+  type_code: z.string().max(80).nullable(),
+  type_name: z.string().max(120).nullable(),
+  country_code: z.string().min(2).max(2),
+  province: z.string().max(120).nullable(),
+  town: z.string().max(160).nullable(),
+  area: z.string().max(200).nullable(),
+  costa: z.string().max(120).nullable(),
+  postal_code: z.string().max(20).nullable(),
+  lat: z.number().nullable(),
+  lng: z.number().nullable(),
+  price: z.number().nullable(),
+  currency: z.string().max(3),
+  price_freq: z.string().max(20).nullable(),
+  bedrooms: z.number().int().nullable(),
+  bathrooms: z.number().int().nullable(),
+  built_m2: z.number().nullable(),
+  useful_m2: z.number().nullable(),
+  plot_m2: z.number().nullable(),
+  terrace_m2: z.number().nullable(),
+  solarium_m2: z.number().nullable(),
+  pool: z.string().max(80).nullable(),
+  energy_consumption: z.string().max(20).nullable(),
+  energy_emissions: z.string().max(20).nullable(),
+  distance_beach_m: z.number().int().nullable(),
+  video_url: z.string().max(500).nullable(),
+  tour_url: z.string().max(500).nullable(),
+  translations: z
+    .array(
+      z.object({
+        locale: z.enum(LOCALES),
+        title: z.string().max(300).nullable(),
+        description: z.string().max(30000).nullable(),
+      }),
+    )
+    .max(LOCALES.length),
+  images: z.array(z.string().url().max(1000)).max(80),
+  features: z.array(z.object({ code: z.string().max(80), name: z.string().max(160) })).max(120),
+});
+export type ImportItem = z.infer<typeof itemSchema>;
+
+export const importRequestSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("feeds") }),
+  z.object({ action: z.literal("start"), feedId: z.number().int() }),
+  z.object({
+    action: z.literal("upsert"),
+    feedId: z.number().int(),
+    runId: z.number().int(),
+    items: z.array(itemSchema).min(1).max(40),
+  }),
+  z.object({
+    action: z.literal("touch"),
+    feedId: z.number().int(),
+    refs: z.array(z.string().max(200)).min(1).max(400),
+  }),
+  z.object({
+    action: z.literal("finish"),
+    feedId: z.number().int(),
+    runId: z.number().int(),
+    sourceCount: z.number().int().min(0),
+    latestDate: z.string().max(10).nullable(),
+    errors: z.array(z.string().max(500)).max(50),
+  }),
+  z.object({
+    action: z.literal("stats"),
+    feedId: z.number().int(),
+    sourceCount: z.number().int().min(0).nullable(),
+    latestDate: z.string().max(10).nullable(),
+    error: z.string().max(500).nullable(),
+  }),
+]);
+export type ImportRequest = z.infer<typeof importRequestSchema>;
+
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  // The generated types lag behind db/pms; keep this module schema-agnostic.
+  return supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient;
+}
+
+/** Constant-time comparison of the bearer token with IMPORT_TOKEN. */
+export function isAuthorized(header: string | null): boolean {
+  const expected = process.env["IMPORT_TOKEN"];
+  if (!expected || expected.length < 24 || !header?.startsWith("Bearer ")) return false;
+  const given = header.slice(7);
+  if (given.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < given.length; i++) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i);
+  return diff === 0;
+}
+
+function fail(message: string): never {
+  throw new Error(message);
+}
+
+export async function handleImport(req: ImportRequest): Promise<unknown> {
+  const db = await admin();
+
+  switch (req.action) {
+    case "feeds": {
+      const { data, error } = await db
+        .from("feeds")
+        .select("id, name, prefix, format, url, active, auto_publish, mediaelx_partner")
+        .order("id");
+      if (error) fail(error.message);
+      return { feeds: data };
+    }
+
+    case "start": {
+      const run = await db
+        .from("import_runs")
+        .insert({ feed_id: req.feedId, status: "running" })
+        .select("id, started_at")
+        .single();
+      if (run.error) fail(run.error.message);
+      // Fingerprints of what we already have, so the importer only sends changes.
+      const hashes: Record<string, string> = {};
+      for (let from = 0; ; from += 1000) {
+        const page = await db
+          .from("properties")
+          .select("external_ref, feed_hash")
+          .eq("feed_id", req.feedId)
+          .is("archived_at", null)
+          .range(from, from + 999);
+        if (page.error) fail(page.error.message);
+        for (const r of page.data ?? []) {
+          if (r.external_ref && r.feed_hash) hashes[r.external_ref] = r.feed_hash;
+        }
+        if (!page.data || page.data.length < 1000) break;
+      }
+      return { runId: run.data.id, startedAt: run.data.started_at, hashes };
+    }
+
+    case "upsert":
+      return upsertBatch(db, req.feedId, req.runId, req.items);
+
+    case "touch": {
+      const res = await db
+        .from("properties")
+        .update({ feed_seen_at: new Date().toISOString(), archived_at: null })
+        .eq("feed_id", req.feedId)
+        .in("external_ref", req.refs);
+      if (res.error) fail(res.error.message);
+      return { ok: true };
+    }
+
+    case "finish": {
+      const run = await db
+        .from("import_runs")
+        .select("started_at, created_count, updated_count")
+        .eq("id", req.runId)
+        .single();
+      if (run.error) fail(run.error.message);
+      // Everything of this feed that was not seen in this run has left the feed.
+      const removed = await db
+        .from("properties")
+        .update({ archived_at: new Date().toISOString() })
+        .eq("feed_id", req.feedId)
+        .is("archived_at", null)
+        .or(`feed_seen_at.is.null,feed_seen_at.lt.${run.data.started_at}`)
+        .select("id");
+      if (removed.error) fail(removed.error.message);
+      const live = await db
+        .from("properties")
+        .select("id", { count: "exact", head: true })
+        .eq("feed_id", req.feedId)
+        .is("archived_at", null);
+      const status = req.errors.length ? "failed" : "success";
+      const now = new Date().toISOString();
+      await db
+        .from("import_runs")
+        .update({
+          status,
+          finished_at: now,
+          removed_count: removed.data?.length ?? 0,
+          error_count: req.errors.length,
+          log: req.errors,
+        })
+        .eq("id", req.runId);
+      await db
+        .from("feeds")
+        .update({
+          last_run_at: now,
+          last_status: status,
+          last_count: live.count ?? 0,
+          source_count: req.sourceCount,
+          source_latest_date: req.latestDate,
+          source_checked_at: now,
+          last_error: req.errors[0] ?? null,
+        })
+        .eq("id", req.feedId);
+      return { removed: removed.data?.length ?? 0, live: live.count ?? 0 };
+    }
+
+    case "stats": {
+      const res = await db
+        .from("feeds")
+        .update({
+          source_count: req.sourceCount,
+          source_latest_date: req.latestDate,
+          source_checked_at: new Date().toISOString(),
+          last_error: req.error,
+        })
+        .eq("id", req.feedId);
+      if (res.error) fail(res.error.message);
+      return { ok: true };
+    }
+  }
+}
+
+type Db = Awaited<ReturnType<typeof admin>>;
+
+async function idsByCode(
+  db: Db,
+  table: "property_types" | "features",
+  rows: Array<{ code: string; name: string }>,
+) {
+  const unique = [...new Map(rows.map((r) => [r.code, r])).values()];
+  if (!unique.length) return new Map<string, number>();
+  const up = await db.from(table).upsert(
+    unique.map((r) => ({ code: r.code, name_i18n: { en: r.name } })),
+    { onConflict: "code", ignoreDuplicates: true },
+  );
+  if (up.error) fail(up.error.message);
+  const sel = await db
+    .from(table)
+    .select("id, code")
+    .in(
+      "code",
+      unique.map((r) => r.code),
+    );
+  if (sel.error) fail(sel.error.message);
+  return new Map((sel.data ?? []).map((r: { id: number; code: string }) => [r.code, r.id]));
+}
+
+async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportItem[]) {
+  const feed = await db.from("feeds").select("auto_publish").eq("id", feedId).single();
+  if (feed.error) fail(feed.error.message);
+
+  const typeIds = await idsByCode(
+    db,
+    "property_types",
+    items
+      .filter((i) => i.type_code)
+      .map((i) => ({ code: i.type_code!, name: i.type_name ?? i.type_code! })),
+  );
+  const featureIds = await idsByCode(
+    db,
+    "features",
+    items.flatMap((i) => i.features),
+  );
+
+  const refs = items.map((i) => i.external_ref);
+  const existing = await db
+    .from("properties")
+    .select("id, external_ref")
+    .eq("feed_id", feedId)
+    .in("external_ref", refs);
+  if (existing.error) fail(existing.error.message);
+  const known = new Map(
+    (existing.data ?? []).map((r: { id: number; external_ref: string }) => [r.external_ref, r.id]),
+  );
+
+  const now = new Date().toISOString();
+  const base = (i: ImportItem) => ({
+    feed_id: feedId,
+    external_ref: i.external_ref,
+    source: "feed",
+    operation: i.operation,
+    condition: i.condition,
+    type_id: i.type_code ? (typeIds.get(i.type_code) ?? null) : null,
+    country_code: i.country_code,
+    province: i.province,
+    town: i.town,
+    area: i.area,
+    costa: i.costa,
+    postal_code: i.postal_code,
+    lat: i.lat,
+    lng: i.lng,
+    price: i.price,
+    currency: i.currency,
+    price_freq: i.price_freq,
+    bedrooms: i.bedrooms,
+    bathrooms: i.bathrooms,
+    built_m2: i.built_m2,
+    useful_m2: i.useful_m2,
+    plot_m2: i.plot_m2,
+    terrace_m2: i.terrace_m2,
+    solarium_m2: i.solarium_m2,
+    pool: i.pool,
+    energy_consumption: i.energy_consumption,
+    energy_emissions: i.energy_emissions,
+    distance_beach_m: i.distance_beach_m,
+    video_url: i.video_url,
+    tour_url: i.tour_url,
+    feed_hash: i.hash,
+    feed_seen_at: now,
+    feed_updated_at: now,
+    archived_at: null,
+  });
+
+  // Existing properties: update data, but leave publish/featured choices made in the PMS alone.
+  const updates = items
+    .filter((i) => known.has(i.external_ref))
+    .map((i) => ({ id: known.get(i.external_ref)!, reference: i.reference, ...base(i) }));
+  // New properties: keep the Mediaelx ID when known; otherwise the database assigns one.
+  const inserts = items.filter((i) => !known.has(i.external_ref));
+  const withId = inserts
+    .filter((i) => i.id)
+    .map((i) => ({
+      id: i.id,
+      reference: i.reference,
+      published: feed.data.auto_publish,
+      ...base(i),
+    }));
+  const withoutId = inserts
+    .filter((i) => !i.id)
+    .map((i) => ({ reference: i.reference, published: feed.data.auto_publish, ...base(i) }));
+
+  const idByRef = new Map(known);
+  const batches: Array<Array<Record<string, unknown>>> = [updates, withId, withoutId];
+  for (const rows of batches) {
+    if (!rows.length) continue;
+    const res = await db
+      .from("properties")
+      .upsert(rows, {
+        onConflict: rows === withoutId ? "feed_id,external_ref" : "id",
+        defaultToNull: false,
+      })
+      .select("id, external_ref");
+    if (res.error) fail(res.error.message);
+    for (const r of res.data ?? []) idByRef.set(r.external_ref, r.id);
+  }
+  const ids = [
+    ...new Set(
+      items.map((i) => idByRef.get(i.external_ref)).filter((v): v is number => Boolean(v)),
+    ),
+  ];
+
+  // Translations: never overwrite texts that were edited (locked) in the PMS.
+  const locked = await db
+    .from("property_translations")
+    .select("property_id, locale")
+    .in("property_id", ids)
+    .eq("locked", true);
+  if (locked.error) fail(locked.error.message);
+  const lockedKeys = new Set(
+    (locked.data ?? []).map(
+      (r: { property_id: number; locale: string }) => `${r.property_id}:${r.locale}`,
+    ),
+  );
+  const translations = items.flatMap((i) => {
+    const pid = idByRef.get(i.external_ref);
+    if (!pid) return [];
+    return i.translations
+      .filter((t) => !lockedKeys.has(`${pid}:${t.locale}`))
+      .map((t) => ({
+        property_id: pid,
+        locale: t.locale,
+        title: t.title,
+        description: t.description,
+      }));
+  });
+  if (translations.length) {
+    const res = await db
+      .from("property_translations")
+      .upsert(translations, { onConflict: "property_id,locale" });
+    if (res.error) fail(res.error.message);
+  }
+
+  // Images and features follow the feed exactly.
+  const delImg = await db.from("property_images").delete().in("property_id", ids);
+  if (delImg.error) fail(delImg.error.message);
+  const images = items.flatMap((i) => {
+    const pid = idByRef.get(i.external_ref);
+    return pid
+      ? i.images.map((url, position) => ({ property_id: pid, position, source_url: url }))
+      : [];
+  });
+  if (images.length) {
+    const res = await db.from("property_images").insert(images);
+    if (res.error) fail(res.error.message);
+  }
+
+  const delFeat = await db.from("property_features").delete().in("property_id", ids);
+  if (delFeat.error) fail(delFeat.error.message);
+  const features = items.flatMap((i) => {
+    const pid = idByRef.get(i.external_ref);
+    return pid
+      ? [
+          ...new Set(
+            i.features.map((f) => featureIds.get(f.code)).filter((v): v is number => Boolean(v)),
+          ),
+        ].map((feature_id) => ({ property_id: pid, feature_id }))
+      : [];
+  });
+  if (features.length) {
+    const res = await db.from("property_features").insert(features);
+    if (res.error) fail(res.error.message);
+  }
+
+  // Keep run counters up to date (read-modify-write is fine: one importer per feed).
+  const run = await db
+    .from("import_runs")
+    .select("created_count, updated_count")
+    .eq("id", runId)
+    .single();
+  if (!run.error) {
+    await db
+      .from("import_runs")
+      .update({
+        created_count: run.data.created_count + inserts.length,
+        updated_count: run.data.updated_count + updates.length,
+      })
+      .eq("id", runId);
+  }
+  return { created: inserts.length, updated: updates.length };
+}

@@ -35,7 +35,14 @@ export const PMS_NAV: PmsNavItem[] = [
     motion: "bounce",
     pinned: true,
   },
-  { key: "feeds", to: "/pms-admin/feeds", label: "Feeds", icon: Rss, motion: "pulse", soon: true },
+  {
+    key: "feeds",
+    to: "/pms-admin/feeds",
+    label: "Feeds",
+    icon: Rss,
+    motion: "pulse",
+    pinned: true,
+  },
   {
     key: "users",
     to: "/pms-admin/gebruikers",

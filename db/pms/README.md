@@ -13,7 +13,8 @@ records it under `supabase/migrations/` and regenerates
 | `001_pms_core.sql` | Users and roles, properties, translations, images, features, locations, projects, feeds, import runs, audit log, RLS, `property-images` bucket | yes (2026-11-10) |
 | `002_backfill_and_hardening.sql` | Profiles/admin role for users that existed before 001; first round of Cloud linter fixes (search_path, function privileges) | yes (2026-11-10) |
 | `003_private_helpers.sql` | Moves the SECURITY DEFINER role helpers to the non-exposed `private` schema; clears the remaining 7 linter warnings | yes (2026-11-10) |
-| `004_avatars.sql` | `profiles.avatar_url` and the public `avatars` bucket (users write only in their own folder) | no |
+| `004_avatars.sql` | `profiles.avatar_url` and the public `avatars` bucket (users write only in their own folder) | yes (2026-11-10) |
+| `005_feeds_import.sql` | Feed counts/status columns, property fingerprint for the import, all partner feeds from Mediaelx (inactive ones keep their URL) | no |
 
 ## Notes
 
