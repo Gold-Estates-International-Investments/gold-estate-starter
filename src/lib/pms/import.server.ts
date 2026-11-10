@@ -12,8 +12,8 @@ const LOCALES = ["en", "nl", "nl-be", "fr", "es", "pl", "de"] as const;
 
 const itemSchema = z.object({
   external_ref: z.string().min(1).max(200),
-  /** Original Mediaelx ID when known, so old URLs keep working. */
-  id: z.number().int().positive().optional(),
+  /** Original Mediaelx ID when known; only used to redirect old URLs. */
+  mediaelx_id: z.number().int().positive().nullable(),
   reference: z.string().min(1).max(120),
   hash: z.string().min(8).max(80),
   operation: z.enum(["sale", "rent_long", "rent_short"]),
@@ -311,6 +311,7 @@ async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportI
     distance_beach_m: i.distance_beach_m,
     video_url: i.video_url,
     tour_url: i.tour_url,
+    mediaelx_id: i.mediaelx_id,
     feed_hash: i.hash,
     feed_seen_at: now,
     feed_updated_at: now,
@@ -321,28 +322,22 @@ async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportI
   const updates = items
     .filter((i) => known.has(i.external_ref))
     .map((i) => ({ id: known.get(i.external_ref)!, reference: i.reference, ...base(i) }));
-  // New properties: keep the Mediaelx ID when known; otherwise the database assigns one.
+  // New properties: the database assigns our own ID.
   const inserts = items.filter((i) => !known.has(i.external_ref));
-  const withId = inserts
-    .filter((i) => i.id)
-    .map((i) => ({
-      id: i.id,
-      reference: i.reference,
-      published: feed.data.auto_publish,
-      ...base(i),
-    }));
-  const withoutId = inserts
-    .filter((i) => !i.id)
-    .map((i) => ({ reference: i.reference, published: feed.data.auto_publish, ...base(i) }));
+  const insertRows = inserts.map((i) => ({
+    reference: i.reference,
+    published: feed.data.auto_publish,
+    ...base(i),
+  }));
 
   const idByRef = new Map(known);
-  const batches: Array<Array<Record<string, unknown>>> = [updates, withId, withoutId];
+  const batches: Array<Array<Record<string, unknown>>> = [updates, insertRows];
   for (const rows of batches) {
     if (!rows.length) continue;
     const res = await db
       .from("properties")
       .upsert(rows, {
-        onConflict: rows === withoutId ? "feed_id,external_ref" : "id",
+        onConflict: rows === insertRows ? "feed_id,external_ref" : "id",
         defaultToNull: false,
       })
       .select("id, external_ref");
