@@ -57,7 +57,14 @@ function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-ink px-4 py-12">
       <div className="w-full max-w-sm bg-white p-8">
-        <div className="text-xs font-semibold tracking-[0.2em] text-gold-ink">GOLD ESTATES PMS</div>
+        <img
+          src="/assets/logo-positive.svg"
+          alt="Gold Estates International Investments"
+          width={482}
+          height={89}
+          className="h-auto w-56"
+        />
+        <div className="mt-4 text-xs font-semibold tracking-[0.2em] text-gold-ink">PMS</div>
         <h1 className="mt-2 text-2xl font-light">{titles[mode]}</h1>
 
         <form onSubmit={onSubmit} className="mt-6 space-y-4">

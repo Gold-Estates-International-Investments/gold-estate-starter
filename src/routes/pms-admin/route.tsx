@@ -86,10 +86,14 @@ function Sidebar() {
   return (
     <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col bg-ink text-white md:w-60">
       <div className="px-4 py-5">
-        <div className="hidden text-sm font-semibold tracking-[0.2em] text-gold md:block">
-          GOLD ESTATES
-        </div>
-        <div className="hidden text-xs text-white/60 md:block">Property management</div>
+        <img
+          src="/assets/logo-negative.svg"
+          alt="Gold Estates International Investments"
+          width={482}
+          height={89}
+          className="hidden h-auto w-full md:block"
+        />
+        <div className="mt-2 hidden text-xs tracking-[0.15em] text-white/60 md:block">PMS</div>
         <div className="text-center text-sm font-semibold text-gold md:hidden">GE</div>
       </div>
       <nav className="flex-1 space-y-1 px-2">
