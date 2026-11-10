@@ -1,0 +1,175 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import { ExternalLink, LogOut, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { usePmsAuth } from "@/lib/pms/auth";
+import { ROLE_LABELS } from "@/lib/pms/db";
+import { PMS_NAV, matchNav, pushRecent, readRecent, type PmsNavItem } from "./nav";
+
+/**
+ * PMS header: the site's white bar with the logo, a tool bar with the pinned
+ * and recently used sections, and a compact side panel behind "Menu".
+ */
+export function PmsHeader() {
+  const auth = usePmsAuth();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [open, setOpen] = useState(false);
+  const [recent, setRecent] = useState<string[]>([]);
+  const current = matchNav(pathname);
+
+  const allowed = PMS_NAV.filter((n) => !n.adminOnly || auth.isAdmin);
+
+  // Remember the section that was opened; close the panel on navigation.
+  useEffect(() => {
+    setOpen(false);
+    setRecent(current && !current.soon ? pushRecent(current.key) : readRecent());
+  }, [current]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  // Bar: pinned sections first, then recently used ones that are not pinned.
+  const pinned = allowed.filter((n) => n.pinned);
+  const recentItems = recent
+    .map((k) => allowed.find((n) => n.key === k && !n.pinned && !n.soon))
+    .filter((n): n is PmsNavItem => Boolean(n));
+  const initials = (auth.profile?.full_name || auth.session?.user.email || "?")
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("");
+
+  return (
+    <>
+      <header className="site-header">
+        <div className="wrap header-row !grid-cols-[auto_1fr_auto]">
+          <Link to="/pms-admin" className="logo" aria-label="PMS overzicht">
+            <img
+              src="/assets/logo-positive.svg"
+              alt="Gold Estates International Investments"
+              width={482}
+              height={89}
+            />
+          </Link>
+
+          <nav className="pms-bar" aria-label="Snelmenu">
+            {pinned.map((item) => (
+              <BarLink key={item.key} item={item} />
+            ))}
+            {recentItems.length > 0 && <span className="pms-bar-sep" aria-hidden="true" />}
+            {recentItems.map((item) => (
+              <BarLink key={item.key} item={item} recent />
+            ))}
+          </nav>
+
+          <div className="header-tools">
+            <Link
+              to="/pms-admin/account"
+              className="tool pms-avatar-tool"
+              aria-label="Mijn account"
+              title={auth.session?.user.email}
+            >
+              <span className="pms-avatar">{initials}</span>
+            </Link>
+            <button
+              className="tool menu-btn pms-menu-btn"
+              type="button"
+              aria-label={open ? "Menu sluiten" : "Menu openen"}
+              aria-expanded={open}
+              aria-controls="pms-panel"
+              onClick={() => setOpen((o) => !o)}
+            >
+              <span className="menu-btn-label hidden sm:inline" aria-hidden="true">
+                Menu
+              </span>
+              {open ? <X className="size-6" /> : <Menu className="size-6" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div
+        className={`pms-panel-backdrop${open ? " open" : ""}`}
+        onClick={() => setOpen(false)}
+        aria-hidden="true"
+      />
+      <aside
+        id="pms-panel"
+        className={`pms-panel${open ? " open" : ""}`}
+        aria-label="Menu"
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div className="pms-panel-user">
+          <span className="pms-avatar pms-avatar-lg">{initials}</span>
+          <div className="min-w-0">
+            <div className="truncate font-semibold">{auth.profile?.full_name || "—"}</div>
+            <div className="truncate text-xs text-muted-foreground">{auth.session?.user.email}</div>
+            <div className="label mt-1 !text-[10px] text-gold-ink">
+              {auth.roles.map((r) => ROLE_LABELS[r]).join(", ")}
+            </div>
+          </div>
+        </div>
+
+        <nav className="pms-panel-nav" aria-label="Alle onderdelen">
+          <div className="label px-5 pb-2 pt-5 text-muted-foreground">Onderdelen</div>
+          {allowed.map((item) =>
+            item.soon ? (
+              <span key={item.key} className="pms-panel-link is-soon">
+                <item.icon className="pms-ico" aria-hidden="true" />
+                <span className="flex-1">{item.label}</span>
+                <span className="pms-soon">Binnenkort</span>
+              </span>
+            ) : (
+              <Link
+                key={item.key}
+                to={item.to}
+                activeOptions={{ exact: Boolean(item.exact) }}
+                activeProps={{ className: "is-active" }}
+                className={`pms-panel-link motion-${item.motion}`}
+              >
+                <item.icon className="pms-ico" aria-hidden="true" />
+                <span className="flex-1">{item.label}</span>
+              </Link>
+            ),
+          )}
+        </nav>
+
+        <div className="pms-panel-foot">
+          <a href="/" target="_blank" rel="noreferrer" className="pms-panel-link motion-nudge">
+            <ExternalLink className="pms-ico" aria-hidden="true" />
+            <span className="flex-1">Website bekijken</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => void auth.signOut()}
+            className="pms-panel-link motion-nudge w-full text-left"
+          >
+            <LogOut className="pms-ico" aria-hidden="true" />
+            <span className="flex-1">Uitloggen</span>
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+}
+
+function BarLink({ item, recent = false }: { item: PmsNavItem; recent?: boolean }) {
+  if (item.soon) return null;
+  return (
+    <Link
+      to={item.to}
+      activeOptions={{ exact: Boolean(item.exact) }}
+      activeProps={{ className: "is-active" }}
+      className={`pms-bar-link motion-${item.motion}${recent ? " is-recent" : ""}`}
+      title={recent ? `${item.label} (recent)` : item.label}
+    >
+      <item.icon className="pms-ico" aria-hidden="true" />
+      <span className="pms-bar-label">{item.label}</span>
+    </Link>
+  );
+}
