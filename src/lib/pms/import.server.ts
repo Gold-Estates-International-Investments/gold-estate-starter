@@ -16,6 +16,8 @@ const itemSchema = z.object({
   mediaelx_id: z.number().int().positive().nullable(),
   reference: z.string().min(1).max(120),
   hash: z.string().min(8).max(80),
+  /** Fingerprint of the source title + description; a change triggers a rewrite. */
+  text_hash: z.string().min(8).max(80),
   operation: z.enum(["sale", "rent_long", "rent_short"]),
   condition: z.enum(["new_build", "resale"]).nullable(),
   type_code: z.string().max(80).nullable(),
@@ -137,7 +139,49 @@ const ownItemSchema = z.object({
 });
 export type OwnItem = z.infer<typeof ownItemSchema>;
 
+const rewriteTextSchema = z.object({
+  locale: z.enum(LOCALES),
+  title: z.string().min(1).max(160),
+  description: z.string().min(1).max(30000),
+  seo_title: z.string().min(1).max(160),
+  seo_description: z.string().min(1).max(400),
+});
+
 export const importRequestSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("rewrite_queue"),
+    limit: z.number().int().min(1).max(500),
+    afterId: z.number().int().min(0),
+  }),
+  z.object({
+    action: z.literal("rewrite_mark"),
+    batchId: z.string().min(1).max(100),
+    items: z
+      .array(z.object({ id: z.number().int(), group: z.number().int() }))
+      .min(1)
+      .max(1000),
+  }),
+  z.object({ action: z.literal("rewrite_batches") }),
+  z.object({ action: z.literal("rewrite_members"), batchId: z.string().min(1).max(100) }),
+  z.object({
+    action: z.literal("rewrite_save"),
+    batchId: z.string().min(1).max(100),
+    items: z
+      .array(
+        z.object({
+          id: z.number().int(),
+          text_hash: z.string().min(8).max(80),
+          translations: z.array(rewriteTextSchema).length(LOCALES.length),
+        }),
+      )
+      .min(1)
+      .max(25),
+  }),
+  z.object({
+    action: z.literal("rewrite_fail"),
+    ids: z.array(z.number().int()).min(1).max(1000),
+    error: z.string().max(500),
+  }),
   z.object({ action: z.literal("projects"), projects: z.array(projectSchema).min(1).max(50) }),
   z.object({ action: z.literal("own"), items: z.array(ownItemSchema).min(1).max(25) }),
   z.object({ action: z.literal("feeds") }),
@@ -235,6 +279,72 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
 
     case "projects":
       return upsertProjects(db, req.projects);
+
+    case "rewrite_queue":
+      return rewriteQueue(db, req.limit, req.afterId);
+
+    case "rewrite_mark": {
+      // One update per group keeps this to a handful of database calls.
+      const byGroup = new Map<number, number[]>();
+      for (const it of req.items) byGroup.set(it.group, [...(byGroup.get(it.group) ?? []), it.id]);
+      for (const [group, ids] of byGroup) {
+        const res = await db
+          .from("properties")
+          .update({
+            text_status: "queued",
+            text_batch_id: req.batchId,
+            text_group: group,
+            text_error: null,
+          })
+          .in("id", ids);
+        if (res.error) fail(res.error.message);
+      }
+      return { marked: req.items.length };
+    }
+
+    case "rewrite_batches": {
+      const res = await db
+        .from("properties")
+        .select("text_batch_id")
+        .eq("text_status", "queued")
+        .not("text_batch_id", "is", null)
+        .limit(5000);
+      if (res.error) fail(res.error.message);
+      return {
+        batches: [
+          ...new Set((res.data ?? []).map((r: { text_batch_id: string }) => r.text_batch_id)),
+        ],
+      };
+    }
+
+    case "rewrite_members": {
+      const members: unknown[] = [];
+      for (let from = 0; ; from += 1000) {
+        const res = await db
+          .from("properties")
+          .select("id, text_group, text_source_hash")
+          .eq("text_status", "queued")
+          .eq("text_batch_id", req.batchId)
+          .order("id")
+          .range(from, from + 999);
+        if (res.error) fail(res.error.message);
+        members.push(...(res.data ?? []));
+        if (!res.data || res.data.length < 1000) break;
+      }
+      return { members };
+    }
+
+    case "rewrite_save":
+      return rewriteSave(db, req.batchId, req.items);
+
+    case "rewrite_fail": {
+      const res = await db
+        .from("properties")
+        .update({ text_status: "failed", text_error: req.error, text_batch_id: null })
+        .in("id", req.ids);
+      if (res.error) fail(res.error.message);
+      return { failed: req.ids.length };
+    }
 
     case "own":
       return upsertOwn(db, req.items);
@@ -358,13 +468,17 @@ async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportI
   const refs = items.map((i) => i.external_ref);
   const existing = await db
     .from("properties")
-    .select("id, external_ref")
+    .select("id, external_ref, text_source_hash")
     .eq("feed_id", feedId)
     .in("external_ref", refs);
   if (existing.error) fail(existing.error.message);
-  const known = new Map(
-    (existing.data ?? []).map((r: { id: number; external_ref: string }) => [r.external_ref, r.id]),
-  );
+  const rows0 = (existing.data ?? []) as Array<{
+    id: number;
+    external_ref: string;
+    text_source_hash: string | null;
+  }>;
+  const known = new Map(rows0.map((r) => [r.external_ref, r.id]));
+  const knownTextHash = new Map(rows0.map((r) => [r.external_ref, r.text_source_hash]));
 
   const now = new Date().toISOString();
   const base = (i: ImportItem) => ({
@@ -400,6 +514,11 @@ async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportI
     tour_url: i.tour_url,
     mediaelx_id: i.mediaelx_id,
     feed_hash: i.hash,
+    text_source_hash: i.text_hash,
+    // New or changed source text: the rewrite pipeline writes fresh unique texts.
+    ...(knownTextHash.get(i.external_ref) === i.text_hash
+      ? {}
+      : { text_status: "pending", text_batch_id: null }),
     feed_seen_at: now,
     feed_updated_at: now,
     archived_at: null,
@@ -438,34 +557,24 @@ async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportI
     ),
   ];
 
-  // Translations: never overwrite texts that were edited (locked) in the PMS.
-  const locked = await db
-    .from("property_translations")
-    .select("property_id, locale")
-    .in("property_id", ids)
-    .eq("locked", true);
-  if (locked.error) fail(locked.error.message);
-  const lockedKeys = new Set(
-    (locked.data ?? []).map(
-      (r: { property_id: number; locale: string }) => `${r.property_id}:${r.locale}`,
-    ),
-  );
-  const translations = items.flatMap((i) => {
+  // Feed texts are source material only (the same text is on every agency's site).
+  // The website texts are written by the rewrite pipeline; see db/pms/008_text_pipeline.sql.
+  const sourceTexts = items.flatMap((i) => {
     const pid = idByRef.get(i.external_ref);
-    if (!pid) return [];
-    return i.translations
-      .filter((t) => !lockedKeys.has(`${pid}:${t.locale}`))
-      .map((t) => ({
-        property_id: pid,
-        locale: t.locale,
-        title: t.title,
-        description: t.description,
-      }));
+    return pid
+      ? i.translations.map((t) => ({
+          property_id: pid,
+          locale: t.locale,
+          title: t.title,
+          description: t.description,
+          updated_at: now,
+        }))
+      : [];
   });
-  if (translations.length) {
+  if (sourceTexts.length) {
     const res = await db
-      .from("property_translations")
-      .upsert(translations, { onConflict: "property_id,locale" });
+      .from("property_source_texts")
+      .upsert(sourceTexts, { onConflict: "property_id,locale" });
     if (res.error) fail(res.error.message);
   }
 
@@ -610,6 +719,8 @@ async function upsertOwn(db: Db, items: OwnItem[]) {
       type_id: type_code ? (typeIds.get(type_code) ?? null) : null,
       currency: "EUR",
       archived_at: null,
+      // Gold Estates' own texts: shown as they are (no AI rewrite needed).
+      text_status: "done",
     };
   };
   const updates = items
@@ -648,7 +759,7 @@ async function upsertOwn(db: Db, items: OwnItem[]) {
     return pid
       ? i.translations
           .filter((t) => !lockedKeys.has(`${pid}:${t.locale}`))
-          .map((t) => ({ property_id: pid, ...t }))
+          .map((t) => ({ property_id: pid, ...t, origin: "mediaelx" }))
       : [];
   });
   if (translations.length) {
@@ -692,4 +803,100 @@ async function upsertOwn(db: Db, items: OwnItem[]) {
     if (res.error) fail(res.error.message);
   }
   return { created: inserts.length, updated: updates.length };
+}
+
+/** Properties waiting for unique texts, with their facts and source texts. */
+async function rewriteQueue(db: Db, limit: number, afterId: number) {
+  const res = await db
+    .from("properties")
+    .select(
+      "id, reference, operation, condition, country_code, province, town, area, costa, bedrooms, bathrooms, built_m2, plot_m2, terrace_m2, solarium_m2, pool, distance_beach_m, text_source_hash, property_types(code, name_i18n), property_features(features(name_i18n)), property_source_texts(locale, title, description)",
+    )
+    .in("text_status", ["pending", "failed"])
+    .eq("source", "feed")
+    .is("archived_at", null)
+    .gt("id", afterId)
+    .order("id")
+    .limit(limit);
+  if (res.error) fail(res.error.message);
+  return { items: res.data ?? [] };
+}
+
+type RewriteText = z.infer<typeof rewriteTextSchema>;
+
+async function rewriteSave(
+  db: Db,
+  batchId: string,
+  items: Array<{ id: number; text_hash: string; translations: RewriteText[] }>,
+) {
+  // Only save when the source text did not change since the batch was sent.
+  const current = await db
+    .from("properties")
+    .select("id, text_source_hash, text_batch_id")
+    .in(
+      "id",
+      items.map((i) => i.id),
+    );
+  if (current.error) fail(current.error.message);
+  const ok = new Set(
+    (current.data ?? [])
+      .filter(
+        (r: { text_source_hash: string; text_batch_id: string }) => r.text_batch_id === batchId,
+      )
+      .filter((r: { id: number; text_source_hash: string }) =>
+        items.some((i) => i.id === r.id && i.text_hash === r.text_source_hash),
+      )
+      .map((r: { id: number }) => r.id),
+  );
+  const fresh = items.filter((i) => ok.has(i.id));
+  if (!fresh.length) return { saved: 0, stale: items.length };
+
+  // Never overwrite texts that were edited by hand in the PMS.
+  const locked = await db
+    .from("property_translations")
+    .select("property_id, locale")
+    .in(
+      "property_id",
+      fresh.map((i) => i.id),
+    )
+    .eq("locked", true);
+  if (locked.error) fail(locked.error.message);
+  const lockedKeys = new Set(
+    (locked.data ?? []).map(
+      (r: { property_id: number; locale: string }) => `${r.property_id}:${r.locale}`,
+    ),
+  );
+  const rows = fresh.flatMap((i) =>
+    i.translations
+      .filter((t) => !lockedKeys.has(`${i.id}:${t.locale}`))
+      .map((t) => ({ property_id: i.id, ...t, origin: "ai" })),
+  );
+  if (rows.length) {
+    const up = await db
+      .from("property_translations")
+      .upsert(rows, { onConflict: "property_id,locale" });
+    if (up.error) fail(up.error.message);
+  }
+  const done = await db
+    .from("properties")
+    .update({
+      text_status: "done",
+      text_generated_at: new Date().toISOString(),
+      text_error: null,
+      text_batch_id: null,
+    })
+    .in(
+      "id",
+      fresh.map((i) => i.id),
+    );
+  if (done.error) fail(done.error.message);
+  // Stale ones (source changed meanwhile) go back to the queue.
+  const stale = items.filter((i) => !ok.has(i.id)).map((i) => i.id);
+  if (stale.length) {
+    await db
+      .from("properties")
+      .update({ text_status: "pending", text_batch_id: null })
+      .in("id", stale);
+  }
+  return { saved: fresh.length, stale: stale.length };
 }

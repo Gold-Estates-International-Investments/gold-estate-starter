@@ -1,0 +1,336 @@
+#!/usr/bin/env node
+/**
+ * Gold Estates PMS — unique texts for feed properties (Claude Opus 5.5, Message Batches API).
+ *
+ * Feed texts are on every agency's website. For each property that is new or whose source
+ * text changed (text_status = pending/failed), this script asks Claude to write new commercial
+ * copy in en, nl, nl-BE (Flemish), fr, es, pl and de, following prompts/style-guide.md.
+ *
+ * Properties that share the same source description get ONE rewritten description (one request
+ * per group) plus their own title and SEO texts (one small request per property).
+ *
+ * Runs in two steps so the GitHub Action never waits for the batch:
+ *   --collect   save the results of batches that have finished
+ *   --submit    send pending properties as a new batch (--limit N to cap, e.g. for a pilot)
+ *   --wait M    after submitting, wait up to M minutes for the batch and collect it
+ * Default (no flags): --collect then --submit.
+ *
+ * Environment: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY.
+ */
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import Anthropic from "@anthropic-ai/sdk";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2);
+const flag = (name) => args.includes(name);
+const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
+
+const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
+const TOKEN = process.env.IMPORT_TOKEN ?? "";
+const MODEL = "claude-opus-5-5";
+const LIMIT = Number(value("--limit", process.env.REWRITE_LIMIT || "100000"));
+const WAIT_MIN = Number(value("--wait", "0"));
+const DO_COLLECT = flag("--collect") || (!flag("--submit") && !flag("--collect"));
+const DO_SUBMIT = flag("--submit") || (!flag("--submit") && !flag("--collect"));
+
+const STYLE_GUIDE = readFileSync(join(here, "prompts/style-guide.md"), "utf8");
+const OUT_LANGS = ["en", "nl", "nl_be", "fr", "es", "pl", "de"];
+const LOCALE = { en: "en", nl: "nl", nl_be: "nl-be", fr: "fr", es: "es", pl: "pl", de: "de" };
+const SOURCE_ORDER = ["en", "es", "nl", "nl-be", "fr", "de", "pl"];
+/** Must never appear in published copy (competitors, feed providers). */
+const FORBIDDEN = /\b(hip\s*estates?|hipestates|hip\b|redsp|metainmo|habihub|mediaelx|kyero|idealista|fotocasa|rightmove)/i;
+
+const anthropic = new Anthropic();
+
+// ---------------------------------------------------------------------------
+// Site API
+// ---------------------------------------------------------------------------
+async function api(body, attempt = 1) {
+  const res = await fetch(`${SITE_URL}/api/pms/import`, {
+    method: "POST",
+    headers: { "content-type": "application/json", authorization: `Bearer ${TOKEN}` },
+    body: JSON.stringify(body),
+  }).catch((err) => ({ ok: false, status: 0, text: async () => String(err) }));
+  if (res.ok) return res.json();
+  const text = await res.text();
+  if (attempt < 4 && (res.status === 0 || res.status >= 500 || res.status === 429)) {
+    await new Promise((r) => setTimeout(r, 2000 * 2 ** attempt));
+    return api(body, attempt + 1);
+  }
+  throw new Error(`${body.action} failed (${res.status}): ${text.slice(0, 300)}`);
+}
+
+// ---------------------------------------------------------------------------
+// Prompt building
+// ---------------------------------------------------------------------------
+const strip = (html) =>
+  (html ?? "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+function pickSource(p) {
+  const texts = p.property_source_texts ?? [];
+  for (const l of SOURCE_ORDER) {
+    const t = texts.find((x) => x.locale === l && strip(x.description).length > 40);
+    if (t) return { locale: t.locale, title: t.title, description: strip(t.description) };
+  }
+  const any = texts.find((x) => x.title || x.description);
+  return any ? { locale: any.locale, title: any.title, description: strip(any.description) } : null;
+}
+
+function facts(p) {
+  const name = (o) => o?.name_i18n?.en ?? null;
+  return {
+    type: name(p.property_types) ?? p.property_types?.code ?? null,
+    listing: p.operation === "sale" ? "for sale" : "for rent",
+    condition: p.condition === "new_build" ? "new build" : p.condition === "resale" ? "resale" : null,
+    town: p.town,
+    area: p.area,
+    province: p.province,
+    coast: p.costa,
+    bedrooms: p.bedrooms,
+    bathrooms: p.bathrooms,
+    built_m2: p.built_m2,
+    plot_m2: p.plot_m2,
+    terrace_m2: p.terrace_m2,
+    solarium_m2: p.solarium_m2,
+    pool: p.pool,
+    distance_to_beach_m: p.distance_beach_m,
+    features: (p.property_features ?? []).map((f) => name(f.features)).filter(Boolean),
+  };
+}
+
+const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== "" && !(Array.isArray(v) && !v.length)));
+
+const stringsSchema = {
+  type: "object",
+  properties: Object.fromEntries(OUT_LANGS.map((l) => [l, { type: "string" }])),
+  required: OUT_LANGS,
+  additionalProperties: false,
+};
+const titlesSchema = {
+  type: "object",
+  properties: Object.fromEntries(
+    OUT_LANGS.map((l) => [
+      l,
+      {
+        type: "object",
+        properties: { title: { type: "string" }, seo_title: { type: "string" }, seo_description: { type: "string" } },
+        required: ["title", "seo_title", "seo_description"],
+        additionalProperties: false,
+      },
+    ]),
+  ),
+  required: OUT_LANGS,
+  additionalProperties: false,
+};
+
+const system = [{ type: "text", text: STYLE_GUIDE, cache_control: { type: "ephemeral" } }];
+
+function descriptionRequest(groupId, rep, size, source) {
+  const f = clean(facts(rep));
+  if (size > 1) for (const k of ["bedrooms", "bathrooms", "built_m2", "plot_m2", "terrace_m2", "solarium_m2"]) delete f[k];
+  return {
+    custom_id: `d_${groupId}`,
+    params: {
+      model: MODEL,
+      max_tokens: 24000,
+      output_config: { effort: "medium", format: { type: "json_schema", schema: stringsSchema } },
+      system,
+      messages: [
+        {
+          role: "user",
+          content:
+            `Write the website DESCRIPTION (HTML) in all seven languages.\n` +
+            (size > 1
+              ? `This description is shared by ${size} homes in the same development: describe the development and the type of home, without unit-specific numbers.\n`
+              : "") +
+            `\nFACTS (JSON):\n${JSON.stringify(f, null, 1)}\n\nSOURCE TEXT (${source.locale}, for facts only — do not copy):\n${source.description.slice(0, 12000)}`,
+        },
+      ],
+    },
+  };
+}
+
+function titlesRequest(p, source) {
+  return {
+    custom_id: `t_${p.id}`,
+    params: {
+      model: MODEL,
+      max_tokens: 8000,
+      output_config: { effort: "low", format: { type: "json_schema", schema: titlesSchema } },
+      system,
+      messages: [
+        {
+          role: "user",
+          content:
+            `Write the TITLE, SEO_TITLE and SEO_DESCRIPTION for this home in all seven languages.\n` +
+            `\nFACTS (JSON):\n${JSON.stringify(clean(facts(p)), null, 1)}\n\nSOURCE (${source.locale}, for facts only — do not copy):\n` +
+            `Title: ${source.title ?? "-"}\n${source.description.slice(0, 1500)}`,
+        },
+      ],
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Submit
+// ---------------------------------------------------------------------------
+async function submit() {
+  const queue = [];
+  for (let afterId = 0; queue.length < LIMIT; ) {
+    const { items } = await api({ action: "rewrite_queue", limit: Math.min(500, LIMIT - queue.length), afterId });
+    if (!items.length) break;
+    queue.push(...items);
+    afterId = items[items.length - 1].id;
+    if (items.length < 500) break;
+  }
+  if (!queue.length) {
+    console.log("Submit: nothing to rewrite.");
+    return null;
+  }
+
+  const groups = new Map();
+  const skipped = [];
+  for (const p of queue) {
+    const source = pickSource(p);
+    if (!source) {
+      skipped.push(p.id);
+      continue;
+    }
+    const key = createHash("sha1").update(source.description.toLowerCase()).digest("hex");
+    if (!groups.has(key)) groups.set(key, { rep: p, source, members: [] });
+    groups.get(key).members.push({ p, source });
+  }
+  if (skipped.length) await api({ action: "rewrite_fail", ids: skipped, error: "No source text in the feed." });
+
+  const requests = [];
+  const marks = [];
+  for (const g of groups.values()) {
+    requests.push(descriptionRequest(g.rep.id, g.rep, g.members.length, g.source));
+    for (const m of g.members) {
+      requests.push(titlesRequest(m.p, m.source));
+      marks.push({ id: m.p.id, group: g.rep.id });
+    }
+  }
+
+  const batch = await anthropic.messages.batches.create({ requests });
+  console.log(`Submit: batch ${batch.id} with ${requests.length} requests (${groups.size} descriptions, ${marks.length} homes).`);
+  for (let i = 0; i < marks.length; i += 1000) {
+    await api({ action: "rewrite_mark", batchId: batch.id, items: marks.slice(i, i + 1000) });
+  }
+  return batch.id;
+}
+
+// ---------------------------------------------------------------------------
+// Collect
+// ---------------------------------------------------------------------------
+function parseResult(result) {
+  if (result.result.type !== "succeeded") return { error: `${result.result.type}` };
+  const msg = result.result.message;
+  if (msg.stop_reason === "refusal") return { error: "refusal" };
+  if (msg.stop_reason === "max_tokens") return { error: "max_tokens" };
+  const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+  try {
+    return { data: JSON.parse(text) };
+  } catch {
+    return { error: "invalid JSON" };
+  }
+}
+
+function forbiddenIn(obj) {
+  return FORBIDDEN.test(JSON.stringify(obj));
+}
+
+async function collectBatch(batchId) {
+  const batch = await anthropic.messages.batches.retrieve(batchId);
+  if (batch.processing_status !== "ended") {
+    console.log(`Collect: batch ${batchId} still ${batch.processing_status}.`);
+    return false;
+  }
+  const results = new Map();
+  for await (const r of await anthropic.messages.batches.results(batchId)) results.set(r.custom_id, parseResult(r));
+
+  const { members } = await api({ action: "rewrite_members", batchId });
+  const ready = [];
+  const failed = new Map();
+  const fail = (id, why) => failed.set(why, [...(failed.get(why) ?? []), id]);
+
+  for (const m of members) {
+    const d = results.get(`d_${m.text_group}`);
+    const t = results.get(`t_${m.id}`);
+    if (!d || !t) {
+      fail(m.id, "No result in batch.");
+      continue;
+    }
+    if (d.error || t.error) {
+      fail(m.id, `Rewrite failed: ${d.error ?? t.error}.`);
+      continue;
+    }
+    if (forbiddenIn(d.data) || forbiddenIn(t.data)) {
+      fail(m.id, "Output named a competitor or feed provider.");
+      continue;
+    }
+    const translations = OUT_LANGS.map((l) => ({
+      locale: LOCALE[l],
+      title: String(t.data[l]?.title ?? "").trim().slice(0, 160),
+      description: String(d.data[l] ?? "").trim(),
+      seo_title: String(t.data[l]?.seo_title ?? "").trim().slice(0, 160),
+      seo_description: String(t.data[l]?.seo_description ?? "").trim().slice(0, 400),
+    }));
+    if (translations.some((x) => !x.title || !x.description || !x.seo_title || !x.seo_description)) {
+      fail(m.id, "Incomplete output.");
+      continue;
+    }
+    ready.push({ id: m.id, text_hash: m.text_source_hash, translations });
+  }
+
+  let saved = 0;
+  let stale = 0;
+  for (let i = 0; i < ready.length; i += 25) {
+    const r = await api({ action: "rewrite_save", batchId, items: ready.slice(i, i + 25) });
+    saved += r.saved;
+    stale += r.stale;
+  }
+  for (const [why, ids] of failed) {
+    for (let i = 0; i < ids.length; i += 1000) await api({ action: "rewrite_fail", ids: ids.slice(i, i + 1000), error: why });
+  }
+  const u = batch.request_counts;
+  console.log(
+    `Collect: batch ${batchId}: ${saved} homes saved, ${stale} stale, ${[...failed.values()].flat().length} failed (requests: ${u.succeeded} ok, ${u.errored} errored, ${u.expired} expired).`,
+  );
+  return true;
+}
+
+async function collect() {
+  const { batches } = await api({ action: "rewrite_batches" });
+  if (!batches.length) console.log("Collect: no open batches.");
+  for (const id of batches) await collectBatch(id);
+}
+
+// ---------------------------------------------------------------------------
+async function main() {
+  if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
+  if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is required.");
+  if (DO_COLLECT) await collect();
+  if (DO_SUBMIT) {
+    const id = await submit();
+    if (id && WAIT_MIN > 0) {
+      const until = Date.now() + WAIT_MIN * 60_000;
+      while (Date.now() < until) {
+        await new Promise((r) => setTimeout(r, 60_000));
+        if (await collectBatch(id)) break;
+      }
+    }
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

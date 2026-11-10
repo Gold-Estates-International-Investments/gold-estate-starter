@@ -8,6 +8,7 @@
     "dry-run": "node import.mjs --dry-run"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0",
     "fast-xml-parser": "4.5.3"
   },
   "engines": {

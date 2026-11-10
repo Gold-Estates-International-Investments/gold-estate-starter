@@ -226,6 +226,10 @@ function normalise(p, feed) {
     images,
     features,
   };
+  // Source-text fingerprint: only a change in title/description triggers a new AI rewrite.
+  item.text_hash = createHash("sha1")
+    .update(JSON.stringify(translations.map((t) => [t.locale, t.title, t.description])))
+    .digest("hex");
   item.hash = createHash("sha1").update(JSON.stringify(item)).digest("hex");
   return { item, date: (text(p.date) ?? "").slice(0, 10) || null };
 }

@@ -60,3 +60,18 @@ Settings: Cloud secret `IMPORT_TOKEN`; GitHub secret `IMPORT_TOKEN` (same value)
 GitHub variables `SITE_URL_DEV` (vibepreview) and `SITE_URL_PROD` (gold-estates.com).
 The nightly run feeds DEV until the GitHub variable `IMPORT_TARGET` is set to `prod`
 (do that only after the domain has moved to AI Studio).
+
+## Unique texts (AI rewrite)
+
+Feed texts are on every agency's site, so the website never shows them. They are stored in
+`property_source_texts` as source material. `scripts/pms-import/rewrite.mjs` asks Claude Opus 5.5
+(Message Batches API, 50% cheaper) for new commercial copy in en, nl, nl-BE (Flemish), fr, es, pl
+and de, following `scripts/pms-import/prompts/style-guide.md` (editable). Rules include: never
+name competitors (e.g. HIP / Hip Estates) or feed providers, no prices or contact details, short
+commercial titles. Homes sharing a source description share one rewritten description and get
+their own titles/SEO. Only new homes or changed source texts are rewritten; texts edited in the
+PMS (locked) are never overwritten. Gold Estates' own project texts are kept as they are.
+
+The nightly run only rewrites when the GitHub variable `REWRITE_ENABLED` is `true`. Start with a
+manual run: mode `rewrite`, `rewrite_limit` 20, `rewrite_wait` 60, review the texts in the PMS,
+then set `REWRITE_ENABLED=true` for the full run and the nightly updates.
