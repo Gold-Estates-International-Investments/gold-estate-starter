@@ -46,10 +46,16 @@ export type Database = {
           format: Database["public"]["Enums"]["feed_format"]
           id: number
           last_count: number | null
+          last_error: string | null
           last_run_at: string | null
           last_status: Database["public"]["Enums"]["import_status"] | null
+          mediaelx_partner: string | null
           name: string
+          notes: string | null
           prefix: string
+          source_checked_at: string | null
+          source_count: number | null
+          source_latest_date: string | null
           updated_at: string
           url: string
         }
@@ -60,10 +66,16 @@ export type Database = {
           format: Database["public"]["Enums"]["feed_format"]
           id?: number
           last_count?: number | null
+          last_error?: string | null
           last_run_at?: string | null
           last_status?: Database["public"]["Enums"]["import_status"] | null
+          mediaelx_partner?: string | null
           name: string
+          notes?: string | null
           prefix: string
+          source_checked_at?: string | null
+          source_count?: number | null
+          source_latest_date?: string | null
           updated_at?: string
           url: string
         }
@@ -74,10 +86,16 @@ export type Database = {
           format?: Database["public"]["Enums"]["feed_format"]
           id?: number
           last_count?: number | null
+          last_error?: string | null
           last_run_at?: string | null
           last_status?: Database["public"]["Enums"]["import_status"] | null
+          mediaelx_partner?: string | null
           name?: string
+          notes?: string | null
           prefix?: string
+          source_checked_at?: string | null
+          source_count?: number | null
+          source_latest_date?: string | null
           updated_at?: string
           url?: string
         }
@@ -275,6 +293,7 @@ export type Database = {
           bedrooms: number | null
           built_m2: number | null
           condition: Database["public"]["Enums"]["property_condition"] | null
+          costa: string | null
           country_code: string
           created_at: string
           created_by: string | null
@@ -288,7 +307,9 @@ export type Database = {
           energy_emissions: string | null
           external_ref: string | null
           featured: boolean
+          feed_hash: string | null
           feed_id: number | null
+          feed_seen_at: string | null
           feed_updated_at: string | null
           floor: string | null
           garden_m2: number | null
@@ -301,6 +322,7 @@ export type Database = {
           parking: string | null
           plot_m2: number | null
           pool: string | null
+          postal_code: string | null
           price: number | null
           price_freq: string | null
           price_from: boolean
@@ -333,6 +355,7 @@ export type Database = {
           bedrooms?: number | null
           built_m2?: number | null
           condition?: Database["public"]["Enums"]["property_condition"] | null
+          costa?: string | null
           country_code?: string
           created_at?: string
           created_by?: string | null
@@ -346,7 +369,9 @@ export type Database = {
           energy_emissions?: string | null
           external_ref?: string | null
           featured?: boolean
+          feed_hash?: string | null
           feed_id?: number | null
+          feed_seen_at?: string | null
           feed_updated_at?: string | null
           floor?: string | null
           garden_m2?: number | null
@@ -359,6 +384,7 @@ export type Database = {
           parking?: string | null
           plot_m2?: number | null
           pool?: string | null
+          postal_code?: string | null
           price?: number | null
           price_freq?: string | null
           price_from?: boolean
@@ -391,6 +417,7 @@ export type Database = {
           bedrooms?: number | null
           built_m2?: number | null
           condition?: Database["public"]["Enums"]["property_condition"] | null
+          costa?: string | null
           country_code?: string
           created_at?: string
           created_by?: string | null
@@ -404,7 +431,9 @@ export type Database = {
           energy_emissions?: string | null
           external_ref?: string | null
           featured?: boolean
+          feed_hash?: string | null
           feed_id?: number | null
+          feed_seen_at?: string | null
           feed_updated_at?: string | null
           floor?: string | null
           garden_m2?: number | null
@@ -417,6 +446,7 @@ export type Database = {
           parking?: string | null
           plot_m2?: number | null
           pool?: string | null
+          postal_code?: string | null
           price?: number | null
           price_freq?: string | null
           price_from?: boolean
