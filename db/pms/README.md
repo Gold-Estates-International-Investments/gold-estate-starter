@@ -21,6 +21,7 @@ records it under `supabase/migrations/` and regenerates
 | `009_settings.sql` | PMS settings (e.g. automatic rewriting on/off, one-off pilot request) | yes (2026-11-10) |
 | `010_rewrite_own_projects.sql` | Own project texts kept as source; own project properties queued for the AI rewrite | yes (2026-11-10) |
 | `011_nearby.sql` | `properties.nearby` (places near the home, block with icons); photo order and hidden photos kept by hand (`images_custom`, `property_images.hidden`); `sold_at` | yes (2026-11-10) |
+| `012_rls_performance.sql` | Faster row level security (same rules): role checks once per query instead of per row; edit rules no longer run on reads | no |
 
 ## Notes
 
