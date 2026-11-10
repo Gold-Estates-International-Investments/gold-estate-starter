@@ -763,17 +763,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      can_edit_property: { Args: { _property_id: number }; Returns: boolean }
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
-      is_editor: { Args: { _user_id: string }; Returns: boolean }
-      is_property_public: { Args: { _property_id: number }; Returns: boolean }
-      is_staff: { Args: { _user_id: string }; Returns: boolean }
       is_valid_locale: { Args: { _locale: string }; Returns: boolean }
     }
     Enums: {
