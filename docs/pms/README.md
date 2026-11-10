@@ -56,5 +56,7 @@ All feeds use the Kyero XML format (REDSP adds extra fields such as titles per l
    is imported once, by the feed where Mediaelx knew it, otherwise by the smallest feed.
 5. Inactive feeds are only counted (shown in the PMS), never imported.
 
-Settings: Cloud secret `IMPORT_TOKEN`; GitHub secret `IMPORT_TOKEN` (same value) and
-GitHub variable `SITE_URL`.
+Settings: Cloud secret `IMPORT_TOKEN`; GitHub secret `IMPORT_TOKEN` (same value);
+GitHub variables `SITE_URL_DEV` (vibepreview) and `SITE_URL_PROD` (gold-estates.com).
+The nightly run feeds DEV until the GitHub variable `IMPORT_TARGET` is set to `prod`
+(do that only after the domain has moved to AI Studio).
