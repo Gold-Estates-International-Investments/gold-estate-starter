@@ -245,33 +245,78 @@ export type Database = {
       }
       projects: {
         Row: {
+          content_i18n: Json
+          country_code: string
+          cover_image_url: string | null
           created_at: string
           description_i18n: Json
+          featured: boolean
           id: number
+          keywords_i18n: Json
           location_id: number | null
+          mediaelx_id: number | null
           name: string
+          price_from: number | null
+          province: string | null
           published: boolean
+          seo_description_i18n: Json
+          seo_title_i18n: Json
           slug: string
+          slug_i18n: Json
+          sort_order: number
+          status: Database["public"]["Enums"]["project_status"]
+          title_i18n: Json
+          town: string | null
           updated_at: string
         }
         Insert: {
+          content_i18n?: Json
+          country_code?: string
+          cover_image_url?: string | null
           created_at?: string
           description_i18n?: Json
+          featured?: boolean
           id?: number
+          keywords_i18n?: Json
           location_id?: number | null
+          mediaelx_id?: number | null
           name: string
+          price_from?: number | null
+          province?: string | null
           published?: boolean
+          seo_description_i18n?: Json
+          seo_title_i18n?: Json
           slug: string
+          slug_i18n?: Json
+          sort_order?: number
+          status?: Database["public"]["Enums"]["project_status"]
+          title_i18n?: Json
+          town?: string | null
           updated_at?: string
         }
         Update: {
+          content_i18n?: Json
+          country_code?: string
+          cover_image_url?: string | null
           created_at?: string
           description_i18n?: Json
+          featured?: boolean
           id?: number
+          keywords_i18n?: Json
           location_id?: number | null
+          mediaelx_id?: number | null
           name?: string
+          price_from?: number | null
+          province?: string | null
           published?: boolean
+          seo_description_i18n?: Json
+          seo_title_i18n?: Json
           slug?: string
+          slug_i18n?: Json
+          sort_order?: number
+          status?: Database["public"]["Enums"]["project_status"]
+          title_i18n?: Json
+          town?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -317,6 +362,7 @@ export type Database = {
           lat: number | null
           lng: number | null
           location_id: number | null
+          mediaelx_id: number | null
           new_until: string | null
           operation: Database["public"]["Enums"]["property_operation"]
           parking: string | null
@@ -333,6 +379,7 @@ export type Database = {
           reference: string
           rented: boolean
           reserved: boolean
+          show_in_listing: boolean
           solarium_m2: number | null
           sold: boolean
           source: Database["public"]["Enums"]["property_source"]
@@ -379,6 +426,7 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           location_id?: number | null
+          mediaelx_id?: number | null
           new_until?: string | null
           operation?: Database["public"]["Enums"]["property_operation"]
           parking?: string | null
@@ -395,6 +443,7 @@ export type Database = {
           reference: string
           rented?: boolean
           reserved?: boolean
+          show_in_listing?: boolean
           solarium_m2?: number | null
           sold?: boolean
           source?: Database["public"]["Enums"]["property_source"]
@@ -441,6 +490,7 @@ export type Database = {
           lat?: number | null
           lng?: number | null
           location_id?: number | null
+          mediaelx_id?: number | null
           new_until?: string | null
           operation?: Database["public"]["Enums"]["property_operation"]
           parking?: string | null
@@ -457,6 +507,7 @@ export type Database = {
           reference?: string
           rented?: boolean
           reserved?: boolean
+          show_in_listing?: boolean
           solarium_m2?: number | null
           sold?: boolean
           source?: Database["public"]["Enums"]["property_source"]
@@ -808,6 +859,7 @@ export type Database = {
         | "mediaelx"
       import_status: "running" | "success" | "failed"
       location_level: "country" | "province" | "town" | "area"
+      project_status: "coming_soon" | "selling" | "sold_out"
       property_condition: "new_build" | "resale"
       property_operation: "sale" | "rent_long" | "rent_short"
       property_source: "manual" | "mediaelx" | "feed"
@@ -948,6 +1000,7 @@ export const Constants = {
       ],
       import_status: ["running", "success", "failed"],
       location_level: ["country", "province", "town", "area"],
+      project_status: ["coming_soon", "selling", "sold_out"],
       property_condition: ["new_build", "resale"],
       property_operation: ["sale", "rent_long", "rent_short"],
       property_source: ["manual", "mediaelx", "feed"],
