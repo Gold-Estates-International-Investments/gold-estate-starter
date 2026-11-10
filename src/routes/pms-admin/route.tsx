@@ -1,9 +1,8 @@
 import { Link, Outlet, createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Building2, LayoutDashboard, LogOut, UserCog, Users } from "lucide-react";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { Icon } from "@/components/icons";
 import { PmsAuthProvider, usePmsAuth } from "@/lib/pms/auth";
 import { ROLE_LABELS } from "@/lib/pms/db";
-import { cn } from "@/lib/utils";
 
 /**
  * Gold Estates PMS — everything under /pms-admin.
@@ -65,68 +64,152 @@ function PmsGate() {
   }
 
   return (
-    <div className="flex min-h-screen bg-paper text-ink">
-      <Sidebar />
-      <main className="min-w-0 flex-1 px-4 py-6 md:px-8">
+    <div className="min-h-screen bg-paper text-ink">
+      <PmsHeader />
+      <main className="pt-[72px]">
         <Outlet />
       </main>
     </div>
   );
 }
 
-const NAV = [
-  { to: "/pms-admin", label: "Overzicht", icon: LayoutDashboard, exact: true },
-  { to: "/pms-admin/panden", label: "Panden", icon: Building2, exact: false },
-  { to: "/pms-admin/gebruikers", label: "Gebruikers", icon: Users, exact: false },
-  { to: "/pms-admin/account", label: "Mijn account", icon: UserCog, exact: false },
-] as const;
+/** Menu items. "soon" items are planned and shown greyed out. */
+const NAV: Array<{ to: string; label: string; exact: boolean; soon?: boolean }> = [
+  { to: "/pms-admin", label: "Overzicht", exact: true },
+  { to: "/pms-admin/panden", label: "Panden", exact: false },
+  { to: "/pms-admin/feeds", label: "Feeds", exact: false, soon: true },
+  { to: "/pms-admin/gebruikers", label: "Gebruikers", exact: false },
+  { to: "/pms-admin/account", label: "Mijn account", exact: false },
+];
 
-function Sidebar() {
+/**
+ * Same header as the public site: logo left, a hamburger "Menu" right that opens a
+ * full-width menu. Reuses the site's header and menu styles (src/departures.css).
+ */
+function PmsHeader() {
   const auth = usePmsAuth();
+  const [open, setOpen] = useState(false);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const current = [...NAV]
+    .reverse()
+    .find((n) => (n.exact ? pathname.replace(/\/$/, "") === n.to : pathname.startsWith(n.to)));
+
+  // Close on navigation and on Escape; lock page scroll while open (site behaviour).
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    document.documentElement.classList.toggle("menu-open", open);
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.documentElement.classList.remove("menu-open");
+    };
+  }, [open]);
+
   return (
-    <aside className="sticky top-0 flex h-screen w-16 shrink-0 flex-col bg-ink text-white md:w-60">
-      <div className="px-4 py-5">
-        <img
-          src="/assets/logo-negative.svg"
-          alt="Gold Estates International Investments"
-          width={482}
-          height={89}
-          className="hidden h-auto w-full md:block"
-        />
-        <div className="mt-2 hidden text-xs tracking-[0.15em] text-white/60 md:block">PMS</div>
-        <div className="text-center text-sm font-semibold text-gold md:hidden">GE</div>
-      </div>
-      <nav className="flex-1 space-y-1 px-2">
-        {NAV.map((item) => (
+    <header className={`site-header${open ? " is-menu-open" : ""}`}>
+      <div className="wrap header-row">
+        <Link to="/pms-admin" className="logo" aria-label="PMS overzicht">
+          <img
+            src="/assets/logo-positive.svg"
+            alt="Gold Estates International Investments"
+            width={482}
+            height={89}
+          />
+        </Link>
+        <div className="header-note">
+          <span className="label">PMS</span>
+          <span className="hidden truncate sm:inline">{current?.label}</span>
+        </div>
+        <div className="header-tools">
           <Link
-            key={item.to}
-            to={item.to}
-            activeOptions={{ exact: item.exact }}
-            className="flex items-center gap-3 px-3 py-2 text-sm text-white/75 hover:bg-white/10 hover:text-white"
-            activeProps={{ className: "bg-white/10 !text-white" }}
+            to="/pms-admin/account"
+            className="tool hidden !w-auto px-5 md:!flex md:items-center"
           >
-            <item.icon className="size-4 shrink-0" />
-            <span className="hidden md:inline">{item.label}</span>
+            <span className="max-w-[220px] truncate text-[13px] font-semibold tracking-normal">
+              {auth.profile?.full_name || auth.session?.user.email}
+            </span>
           </Link>
-        ))}
-      </nav>
-      <div className="border-t border-white/10 px-4 py-4 text-xs">
-        <div className="hidden truncate md:block">
-          {auth.profile?.full_name || auth.profile?.email}
+          <button
+            className="tool menu-btn"
+            type="button"
+            aria-label={open ? "Menu sluiten" : "Menu openen"}
+            aria-expanded={open}
+            aria-controls="pms-menu"
+            onClick={() => setOpen((o) => !o)}
+          >
+            <span className="menu-btn-label" aria-hidden="true">
+              Menu
+            </span>
+            <Icon name={open ? "x" : "menu"} />
+          </button>
         </div>
-        <div className="hidden text-white/50 md:block">
-          {auth.roles.map((r) => ROLE_LABELS[r]).join(", ")}
-        </div>
-        <button
-          type="button"
-          onClick={() => void auth.signOut()}
-          className={cn("mt-2 flex items-center gap-2 text-white/70 hover:text-white")}
-        >
-          <LogOut className="size-4" />
-          <span className="hidden md:inline">Uitloggen</span>
-        </button>
       </div>
-    </aside>
+
+      <div
+        id="pms-menu"
+        className={`site-menu${open ? " open" : ""}`}
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div className="site-menu-body">
+          <nav className="site-menu-nav" aria-label="PMS">
+            {NAV.map((item, i) =>
+              item.soon ? (
+                <span
+                  key={item.to}
+                  style={{ transitionDelay: open ? `${80 + i * 40}ms` : "0ms" }}
+                  className="flex min-h-[72px] items-center justify-between border-b border-line text-[40px] font-light tracking-[-0.03em] text-ink/30"
+                >
+                  <span>{item.label}</span>
+                  <span className="label !text-ink/40">Binnenkort</span>
+                </span>
+              ) : (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  activeOptions={{ exact: item.exact }}
+                  activeProps={{ className: "text-gold-ink" }}
+                  style={{ transitionDelay: open ? `${80 + i * 40}ms` : "0ms" }}
+                  onClick={() => setOpen(false)}
+                >
+                  <span>{item.label}</span>
+                  <Icon name="arrow" />
+                </Link>
+              ),
+            )}
+          </nav>
+          <div className="site-menu-col">
+            <h3 className="label">Ingelogd als</h3>
+            <ul>
+              <li className="py-2 text-[17px]">{auth.profile?.full_name || "—"}</li>
+              <li className="py-2 text-[15px] text-muted-foreground">{auth.session?.user.email}</li>
+              <li className="py-2 text-[15px] text-muted-foreground">
+                {auth.roles.map((r) => ROLE_LABELS[r]).join(", ")}
+              </li>
+            </ul>
+          </div>
+          <div className="site-menu-col">
+            <h3 className="label">Website</h3>
+            <ul>
+              <li>
+                <a href="/" target="_blank" rel="noreferrer">
+                  Website bekijken
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div className="site-menu-foot">
+          <div className="site-menu-foot-inner">
+            <button type="button" className="btn btn-ink" onClick={() => void auth.signOut()}>
+              Uitloggen <Icon name="arrow" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
   );
 }
 

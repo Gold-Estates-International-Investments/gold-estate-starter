@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { Icon } from "@/components/icons";
+import { usePmsAuth } from "@/lib/pms/auth";
 import { db, formatDate } from "@/lib/pms/db";
 import { SchemaHint } from "@/lib/pms/schema-hint";
 
@@ -7,16 +9,27 @@ export const Route = createFileRoute("/pms-admin/")({
   component: Dashboard,
 });
 
+function base() {
+  return db.from("properties").select("id", { count: "exact", head: true });
+}
 async function count(build: (q: ReturnType<typeof base>) => ReturnType<typeof base>) {
   const { count, error } = await build(base());
   if (error) throw error;
   return count ?? 0;
 }
-function base() {
-  return db.from("properties").select("id", { count: "exact", head: true });
+
+function greeting(): string {
+  const h = new Date().getHours();
+  if (h < 6) return "Goedenacht";
+  if (h < 12) return "Goedemorgen";
+  if (h < 18) return "Goedemiddag";
+  return "Goedenavond";
 }
 
 function Dashboard() {
+  const auth = usePmsAuth();
+  const firstName = (auth.profile?.full_name ?? "").split(" ")[0];
+
   const stats = useQuery({
     queryKey: ["pms", "dashboard"],
     queryFn: async () => {
@@ -35,42 +48,72 @@ function Dashboard() {
     },
   });
 
+  const tiles = [
+    { label: "Panden", value: stats.data?.total },
+    { label: "Online", value: stats.data?.published },
+    { label: "Uitgelicht", value: stats.data?.featured },
+    { label: "Gearchiveerd", value: stats.data?.archived },
+  ];
+
   return (
-    <div className="max-w-5xl">
-      <h1 className="text-2xl font-light">Overzicht</h1>
+    <>
+      {/* Hero band in the style of the website's home hero. */}
+      <section className="relative overflow-hidden bg-board text-white">
+        <img
+          src="/assets/spain-cove.jpg"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover opacity-60"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-board/90 via-board/60 to-board/10" />
+        <div className="wrap relative py-14 md:py-20">
+          <p className="label text-gold">Property management</p>
+          <h1 className="mt-3 text-4xl font-light tracking-[-0.03em] md:text-6xl">
+            {greeting()}
+            {firstName ? `, ${firstName}` : ""}
+          </h1>
+          <div className="mt-10 grid grid-cols-2 gap-px bg-white/15 md:max-w-4xl md:grid-cols-4">
+            {tiles.map((t) => (
+              <div key={t.label} className="bg-board/70 px-5 py-4 backdrop-blur-sm">
+                <div className="label text-white/60">{t.label}</div>
+                <div className="num mt-2 text-4xl font-light">
+                  {t.value === undefined ? "…" : t.value.toLocaleString("nl-BE")}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link to="/pms-admin/panden" className="btn btn-gold">
+              Naar alle panden <Icon name="arrow" />
+            </Link>
+          </div>
+        </div>
+      </section>
 
-      {stats.error && <SchemaHint error={stats.error} />}
+      <div className="wrap py-10 md:py-14">
+        {stats.error && <SchemaHint error={stats.error} />}
 
-      <div className="mt-6 grid grid-cols-2 gap-px bg-line md:grid-cols-4">
-        <Stat label="Panden" value={stats.data?.total} />
-        <Stat label="Online" value={stats.data?.published} />
-        <Stat label="Uitgelicht" value={stats.data?.featured} />
-        <Stat label="Gearchiveerd" value={stats.data?.archived} />
-      </div>
-
-      <section className="mt-10">
-        <h2 className="text-sm font-semibold tracking-[0.15em] text-gold-ink">FEEDS</h2>
-        <div className="mt-3 overflow-x-auto bg-white">
-          <table className="w-full text-sm">
+        <h2 className="label border-b-2 border-ink pb-3 text-gold-ink">Feeds</h2>
+        <div className="overflow-x-auto bg-white">
+          <table className="w-full min-w-[640px] text-sm">
             <thead className="text-left text-xs text-muted-foreground">
               <tr className="border-b border-line">
-                <th className="px-4 py-2 font-medium">Naam</th>
-                <th className="px-4 py-2 font-medium">Prefix</th>
-                <th className="px-4 py-2 font-medium">Actief</th>
-                <th className="px-4 py-2 font-medium">Laatste import</th>
-                <th className="px-4 py-2 font-medium">Panden</th>
+                <th className="px-4 py-3 font-medium">Naam</th>
+                <th className="px-4 py-3 font-medium">Prefix</th>
+                <th className="px-4 py-3 font-medium">Actief</th>
+                <th className="px-4 py-3 font-medium">Laatste import</th>
+                <th className="px-4 py-3 font-medium">Panden</th>
               </tr>
             </thead>
             <tbody>
               {(stats.data?.feeds ?? []).map((f) => (
                 <tr key={f.id} className="border-b border-line last:border-0">
-                  <td className="px-4 py-2">{f.name}</td>
-                  <td className="px-4 py-2">{f.prefix}</td>
-                  <td className="px-4 py-2">{f.active ? "Ja" : "Nee"}</td>
-                  <td className="px-4 py-2">
+                  <td className="px-4 py-3">{f.name}</td>
+                  <td className="px-4 py-3">{f.prefix}</td>
+                  <td className="px-4 py-3">{f.active ? "Ja" : "Nee"}</td>
+                  <td className="px-4 py-3">
                     {formatDate(f.last_run_at)} {f.last_status ? `(${f.last_status})` : ""}
                   </td>
-                  <td className="px-4 py-2">{f.last_count ?? "—"}</td>
+                  <td className="px-4 py-3">{f.last_count ?? "—"}</td>
                 </tr>
               ))}
               {stats.data && stats.data.feeds.length === 0 && (
@@ -83,24 +126,7 @@ function Dashboard() {
             </tbody>
           </table>
         </div>
-      </section>
-
-      <p className="mt-8 text-sm">
-        <Link to="/pms-admin/panden" className="underline underline-offset-4">
-          Naar alle panden →
-        </Link>
-      </p>
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: number | undefined }) {
-  return (
-    <div className="bg-white px-5 py-4">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="mt-1 text-2xl font-light">
-        {value === undefined ? "…" : value.toLocaleString("nl-BE")}
       </div>
-    </div>
+    </>
   );
 }
