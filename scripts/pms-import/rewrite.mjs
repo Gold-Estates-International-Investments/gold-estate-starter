@@ -46,8 +46,11 @@ const OUT_LANGS = ["en", "nl", "nl_be", "fr", "es", "pl", "de"];
 const LOCALE = { en: "en", nl: "nl", nl_be: "nl-be", fr: "fr", es: "es", pl: "pl", de: "de" };
 const SOURCE_ORDER = ["en", "es", "nl", "nl-be", "fr", "de", "pl"];
 /** Must never appear in published copy (competitors, feed providers). */
+// Competitor and feed names. "hip" as an ordinary word ("a hip restaurant") is fine; the
+// competitor is blocked as "Hip Estates", "hipestates" or the brand written in capitals (HIP).
 const FORBIDDEN =
-  /\b(hip\s*estates?|hipestates|hip\b|redsp|metainmo|habihub|mediaelx|kyero|idealista|fotocasa|rightmove)/i;
+  /\b(hip[\s-]*estates?|hipestates|redsp|metainmo|habihub|mediaelx|kyero|idealista|fotocasa|rightmove)/i;
+const FORBIDDEN_CASED = /\bHIP\b/;
 
 // A key made outside a workspace needs the workspace id (GitHub variable/secret ANTHROPIC_WORKSPACE_ID).
 const anthropic = new Anthropic(
@@ -376,7 +379,8 @@ function parseResult(result) {
 }
 
 function forbiddenIn(obj) {
-  return FORBIDDEN.test(JSON.stringify(obj));
+  const text = JSON.stringify(obj);
+  return FORBIDDEN.test(text) || FORBIDDEN_CASED.test(text);
 }
 
 async function collectBatch(batchId, meta = {}) {
