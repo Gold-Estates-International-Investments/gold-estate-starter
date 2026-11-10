@@ -49,7 +49,7 @@ function AccountPage() {
 
   return (
     <div className="wrap py-8 md:py-12">
-      <h1 className="text-4xl font-light tracking-[-0.03em] md:text-5xl">Mijn account</h1>
+      <h1 className="text-4xl font-light tracking-[-0.03em] md:text-5xl">Mijn profiel</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {auth.session?.user.email} · {auth.roles.map((r) => ROLE_LABELS[r]).join(", ")}
       </p>

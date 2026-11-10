@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { db } from "@/lib/pms/db";
 
@@ -178,21 +178,61 @@ export function RewriteProgressCard() {
   );
 }
 
-/** Small pill in the header bar while a rewrite runs; links to the Teksten page. */
+/**
+ * Round indicator in the header while a rewrite runs (like a phone's battery ring): a gold
+ * arc fills up with the progress, the number sits in the middle and a faint sweep turns
+ * around it so you always see it working. Hover or focus shows a short summary; a click
+ * opens the Teksten page.
+ */
 export function RewriteIndicator() {
   const { data: p } = useRewriteProgress();
-  const now = useNow(2000);
+  const now = useNow(1000);
   const pct = useMonotonic(p ? livePercent(p, now) : 0, p ? (p.batch_id ?? p.started_at) : null);
-  if (!isRunning(p)) return null;
+  if (!p || !isRunning(p)) return null;
+  const done = p.succeeded + p.errored;
+  const elapsed = now - new Date(p.started_at).getTime();
+  const eta = done > 0 && p.requests > done ? (elapsed / done) * (p.requests - done) : null;
+  const R = 15;
+  const C = 2 * Math.PI * R;
+  const summary = [
+    `Teksten herschrijven: ${Math.floor(pct)}%`,
+    PHASE[p.phase],
+    `${p.homes.toLocaleString("nl-BE")} panden · ${done} / ${p.requests} klaar`,
+    eta != null ? `Nog ongeveer ${duration(eta)}` : `Bezig sinds ${duration(elapsed)}`,
+  ];
   return (
     <Link
       to="/pms-admin/panden/teksten"
-      className="pms-indicator"
-      title="Teksten worden herschreven. Klik voor de voortgang."
+      className="tool pms-ring-tool"
+      aria-label={summary.join(". ")}
     >
-      <Sparkles className="size-3.5 animate-pulse" aria-hidden="true" />
-      <span className="hidden 2xl:inline">Teksten</span>
-      <span className="num">{Math.floor(pct)}%</span>
+      <span className="pms-ring" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="40" height="40">
+          <circle className="pms-ring-track" cx="20" cy="20" r={R} />
+          <circle
+            className="pms-ring-sweep"
+            cx="20"
+            cy="20"
+            r={R}
+            strokeDasharray={`${C * 0.18} ${C}`}
+          />
+          <circle
+            className="pms-ring-fill"
+            cx="20"
+            cy="20"
+            r={R}
+            strokeDasharray={`${(C * pct) / 100} ${C}`}
+          />
+        </svg>
+        <span className="pms-ring-num num">{Math.floor(pct)}</span>
+      </span>
+      <span className="pms-ring-tip" role="tooltip">
+        <strong>{summary[0]}</strong>
+        {summary.slice(1).map((l) => (
+          <span key={l}>{l}</span>
+        ))}
+        <em>Klik voor details</em>
+      </span>
     </Link>
   );
 }

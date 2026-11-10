@@ -63,13 +63,11 @@ export function PmsHeader() {
           </nav>
 
           <div className="header-tools">
-            <div className="hidden items-center px-3 sm:flex">
-              <RewriteIndicator />
-            </div>
+            <RewriteIndicator />
             <Link
               to="/pms-admin/account"
               className="tool pms-avatar-tool"
-              aria-label="Mijn account"
+              aria-label="Mijn profiel"
               title={auth.session?.user.email}
             >
               <PmsAvatar

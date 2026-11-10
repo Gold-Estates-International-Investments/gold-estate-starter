@@ -78,7 +78,7 @@ export const PMS_NAV: PmsNavItem[] = [
   {
     key: "account",
     to: "/pms-admin/account",
-    label: "Mijn account",
+    label: "Mijn profiel",
     icon: UserCog,
     motion: "spin",
   },
