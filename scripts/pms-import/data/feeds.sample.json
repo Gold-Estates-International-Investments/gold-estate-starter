@@ -1,0 +1,11 @@
+[
+  { "id": 2, "name": "RedSP Costa del Sol", "prefix": "CL", "format": "redsp", "url": "https://xml.redsp.net/file/315/23b970z0551/general-zone-2.xml", "active": true, "mediaelx_partner": "RedSP Costa del Sol" },
+  { "id": 3, "name": "MetaInmo Murcia", "prefix": "MI", "format": "kyero", "url": "https://spain.metainmo.com/storage/feeds/kyero/588a62ce-97dc-4c55-bf3e-2f8a7d94beb4.xml", "active": true, "mediaelx_partner": "MetaInmo Murcia" },
+  { "id": 4, "name": "MetaInmo Málaga", "prefix": "MI", "format": "kyero", "url": "https://spain.metainmo.com/storage/feeds/kyero/476329ca-da88-492f-a4fa-48d39bf0713a.xml", "active": true, "mediaelx_partner": "MetaInmo Malaga" },
+  { "id": 5, "name": "REDSP Costa Blanca", "prefix": "GE", "format": "redsp", "url": "https://xml.redsp.net/file/315/23b970z0551/general-zone-1.xml", "active": true, "mediaelx_partner": "REDSP Costa Blanca" },
+  { "id": 6, "name": "REDSP+", "prefix": "GE2", "format": "kyero", "url": "https://www.redsp.net/220/47618pmh27r/export.xml", "active": false, "mediaelx_partner": "REDSP+" },
+  { "id": 7, "name": "Habihub Costa Blanca", "prefix": "GEH1", "format": "kyero", "url": "https://medianewbuild.com/file/hh-media-bucket/agencies/feed.xml", "active": false, "mediaelx_partner": "Habihub Costa Blanca" },
+  { "id": 8, "name": "RedSP Costa del Sol Especial", "prefix": "CLE", "format": "redsp", "url": "https://xml.redsp.net/file/315/23b970z0551/special-zone-2.xml", "active": false, "mediaelx_partner": "RedSP Costa del Sol Especial" },
+  { "id": 9, "name": "REDSP Costa Blanca Especial", "prefix": "GEE", "format": "redsp", "url": "https://xml.redsp.net/file/315/23b970z0551/special-zone-1.xml", "active": false, "mediaelx_partner": "REDSP Costa Blanca Especial" },
+  { "id": 10, "name": "MetaInmo Alicante", "prefix": "MI", "format": "kyero", "url": "https://spain.metainmo.com/storage/feeds/kyero/d1b73d57-5fcb-4c31-8296-737a37490e0c.xml", "active": true, "mediaelx_partner": "MetaInmo Alicante" }
+]

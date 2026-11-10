@@ -43,3 +43,18 @@ All feeds use the Kyero XML format (REDSP adds extra fields such as titles per l
 | MetaInmo Málaga | MI | https://spain.metainmo.com/storage/feeds/kyero/476329ca-da88-492f-a4fa-48d39bf0713a.xml | active | 4,147 |
 | MetaInmo Murcia | MI | https://spain.metainmo.com/storage/feeds/kyero/588a62ce-97dc-4c55-bf3e-2f8a7d94beb4.xml | active | 349 |
 | Habihub Costa Blanca | GEH1 | https://medianewbuild.com/file/hh-media-bucket/agencies/feed.xml | inactive | 968 |
+
+### How the import runs
+
+1. `.github/workflows/pms-import.yml` runs every night at 02:17 UTC (and on demand:
+   GitHub → Actions → "PMS import" → "Run workflow").
+2. `scripts/pms-import/import.mjs` downloads every feed configured in the PMS, parses it
+   and compares a fingerprint per property with the database.
+3. Only new/changed properties go to `POST /api/pms/import` in batches of 25; unchanged
+   ones are only marked as seen; properties that left their feed are archived.
+4. Overlapping feeds (MetaInmo Málaga also carries Alicante/Murcia stock): each property
+   is imported once, by the feed where Mediaelx knew it, otherwise by the smallest feed.
+5. Inactive feeds are only counted (shown in the PMS), never imported.
+
+Settings: Cloud secret `IMPORT_TOKEN`; GitHub secret `IMPORT_TOKEN` (same value) and
+GitHub variable `SITE_URL`.
