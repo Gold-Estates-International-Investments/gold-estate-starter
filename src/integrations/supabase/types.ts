@@ -401,6 +401,7 @@ export type Database = {
           province: string | null
           published: boolean
           reference: string
+          region: string | null
           rented: boolean
           reserved: boolean
           show_in_listing: boolean
@@ -475,6 +476,7 @@ export type Database = {
           province?: string | null
           published?: boolean
           reference: string
+          region?: string | null
           rented?: boolean
           reserved?: boolean
           show_in_listing?: boolean
@@ -549,6 +551,7 @@ export type Database = {
           province?: string | null
           published?: boolean
           reference?: string
+          region?: string | null
           rented?: boolean
           reserved?: boolean
           show_in_listing?: boolean
@@ -937,6 +940,56 @@ export type Database = {
     }
     Functions: {
       is_valid_locale: { Args: { _locale: string }; Returns: boolean }
+      region_counts: {
+        Args: never
+        Returns: {
+          homes: number
+          region: string
+        }[]
+      }
+      search_properties: {
+        Args: {
+          _condition?: string
+          _featured_only?: boolean
+          _golf?: boolean
+          _include_sold?: boolean
+          _limit?: number
+          _locale?: string
+          _max_price?: number
+          _min_beds?: number
+          _min_price?: number
+          _offset?: number
+          _pool?: boolean
+          _region?: string
+          _sea?: boolean
+          _sort?: string
+          _town?: string
+          _types?: string[]
+        }
+        Returns: {
+          area: string
+          bathrooms: number
+          bedrooms: number
+          built_m2: number
+          condition: string
+          featured: boolean
+          golf: boolean
+          id: number
+          image_path: string
+          image_url: string
+          pool: boolean
+          price: number
+          reference: string
+          region: string
+          reserved: boolean
+          sea: boolean
+          sold: boolean
+          title: string
+          total: number
+          town: string
+          type_code: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "employee" | "agent"
