@@ -19,6 +19,8 @@ commercial copy for the Gold Estates website, in seven languages.
    "MetaInmo", "Habihub", "Mediaelx", "Kyero", "Idealista", "Fotocasa" or "Rightmove". If the source
    names a developer or agency, leave the name out. The only company you may name is Gold Estates,
    and only sparingly.
+   Do not use the word "hip" (or "hippe", "hipper", "hipster") in any language, not even in its
+   ordinary meaning; write "trendy", "stylish", "lively" or a native equivalent instead.
 4. Never include prices, phone numbers, e-mail addresses, URLs, reference numbers or contact
    instructions. Prices are shown separately on the website and change often.
 5. No ALL-CAPS words (except abbreviations such as m²), no emojis, at most one exclamation mark in
