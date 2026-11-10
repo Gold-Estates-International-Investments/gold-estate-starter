@@ -129,7 +129,7 @@ export function PmsHeader() {
                 <span className="pms-soon">Binnenkort</span>
               </span>
             ) : (
-              <PanelGroup key={item.key} item={item} pathname={pathname} />
+              <PanelGroup key={item.key} item={item} />
             ),
           )}
         </nav>
@@ -191,13 +191,9 @@ function BarLink({ item, recent = false }: { item: PmsNavItem; recent?: boolean 
   );
 }
 
-/** Side-panel entry; items with sub-pages fold open (open by default when you are in that section). */
-function PanelGroup({ item, pathname }: { item: PmsNavItem; pathname: string }) {
-  const inSection = pathname === item.to || pathname.startsWith(`${item.to}/`);
-  const [open, setOpen] = useState(inSection);
-  useEffect(() => {
-    if (inSection) setOpen(true);
-  }, [inSection]);
+/** Side-panel entry; items with sub-pages are folded by default and open with the arrow. */
+function PanelGroup({ item }: { item: PmsNavItem }) {
+  const [open, setOpen] = useState(false);
 
   const link = (
     <Link
