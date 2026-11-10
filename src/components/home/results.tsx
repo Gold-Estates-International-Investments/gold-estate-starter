@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
 import { contact, type Listing } from "@/data/gold-estates";
-import { listingsPath, useI18n } from "@/i18n";
+import { listingsPath, propertyPath, useI18n } from "@/i18n";
 import { filterChips, whyItFits, type FilterKey, type Filters } from "@/lib/property-search";
 import { searchActions, useSearch } from "@/lib/search-store";
 import { useListings, type ListingResult, type Sort } from "@/lib/use-listings";
@@ -15,13 +15,21 @@ export function PropertyCard({
   filters: Filters | null;
   index: number;
 }) {
-  const { t, formatPrice } = useI18n();
+  const { t, formatPrice, locale } = useI18n();
   const [saved, setSaved] = useState(false);
+  // Homes from the PMS have a detail page; the Dubai samples do not (yet).
+  const href = l.pid ? propertyPath(locale.code, l.id, l.title) : undefined;
   return (
     <article className="card" style={{ animationDelay: `${70 * index + 40}ms` }}>
       <div className="card-media">
         {l.img ? (
-          <img src={l.img} alt={`${l.title}, ${l.town}`} loading="lazy" decoding="async" />
+          href ? (
+            <a href={href} tabIndex={-1} aria-hidden="true">
+              <img src={l.img} alt="" loading="lazy" decoding="async" />
+            </a>
+          ) : (
+            <img src={l.img} alt={`${l.title}, ${l.town}`} loading="lazy" decoding="async" />
+          )
         ) : null}
         <span className="card-country">{t.countries[l.c]}</span>
         <button
@@ -41,7 +49,15 @@ export function PropertyCard({
           <span>{l.region}</span>
         </div>
         {/* Listing titles will come from the CMS in each language. */}
-        <h3 className="card-title">{l.title}</h3>
+        <h3 className="card-title">
+          {href ? (
+            <a href={href} className="card-link">
+              {l.title}
+            </a>
+          ) : (
+            l.title
+          )}
+        </h3>
         <div className="card-specs num">
           <span>
             <Icon name="area" />

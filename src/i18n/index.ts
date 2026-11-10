@@ -56,3 +56,27 @@ export const localeForListings = (lang: string | undefined, slug: string): Local
   const code = localeFromSegment(lang);
   return code && dictionaries[code].listings.slug === slug ? code : undefined;
 };
+
+/** "Zonnig appartement in Altea" → "zonnig-appartement-in-altea". */
+export const slugify = (text: string) =>
+  text
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 70)
+    .replace(/-+[^-]*$/, (m) => (m.length < 4 ? "" : m));
+
+/** Detail page URL: /nl/aanbod/ge-app-alica-i13755-zonnig-appartement-in-altea */
+export const propertyPath = (code: Locale, reference: string, title?: string | null) => {
+  const ref = reference.toLowerCase().replace(/_/g, "-");
+  const words = title ? slugify(title) : "";
+  return `${listingsPath(code)}/${words ? `${ref}-${words}` : ref}`;
+};
+
+/** Reference from a detail URL slug ("ge-app-alica-i13755-…" → "GE_APP_ALICA_I13755"). */
+export const referenceFromSlug = (slug: string) => {
+  const m = slug.toLowerCase().match(/^([a-z0-9]+-[a-z0-9]+-[a-z0-9]+-i\d+)(?:-|$)/);
+  return m ? m[1]!.toUpperCase().replace(/-/g, "_") : undefined;
+};

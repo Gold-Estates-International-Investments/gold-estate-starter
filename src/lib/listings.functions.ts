@@ -5,7 +5,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { regionCounts, searchListings } from "./listings.server";
+import { propertyDetail, regionCounts, searchListings } from "./listings.server";
 
 const querySchema = z.object({
   locale: z.enum(["nl", "nl-be", "en", "fr", "es", "pl", "de"]),
@@ -39,3 +39,18 @@ export const getRegionCounts = createServerFn({ method: "GET" }).handler(async (
   setResponseHeaders(new Headers({ "cache-control": CACHE }));
   return counts;
 });
+
+export const getProperty = createServerFn({ method: "GET" })
+  .validator((data: { reference: string; locale: string }) =>
+    z
+      .object({
+        reference: z.string().regex(/^[A-Za-z0-9_-]{3,40}$/),
+        locale: z.enum(["nl", "nl-be", "en", "fr", "es", "pl", "de"]),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    const detail = await propertyDetail(data.reference, data.locale);
+    if (detail) setResponseHeaders(new Headers({ "cache-control": CACHE }));
+    return detail;
+  });
