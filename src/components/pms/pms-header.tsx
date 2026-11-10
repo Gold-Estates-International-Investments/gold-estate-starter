@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ExternalLink, LogOut, Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { ROLE_LABELS } from "@/lib/pms/db";
 import { PmsAvatar } from "./avatar";
@@ -129,16 +129,29 @@ export function PmsHeader() {
                 <span className="pms-soon">Binnenkort</span>
               </span>
             ) : (
-              <Link
-                key={item.key}
-                to={item.to}
-                activeOptions={{ exact: Boolean(item.exact) }}
-                activeProps={{ className: "is-active" }}
-                className={`pms-panel-link motion-${item.motion}`}
-              >
-                <item.icon className="pms-ico" aria-hidden="true" />
-                <span className="flex-1">{item.label}</span>
-              </Link>
+              <Fragment key={item.key}>
+                <Link
+                  to={item.to}
+                  activeOptions={{ exact: Boolean(item.exact) }}
+                  activeProps={{ className: "is-active" }}
+                  className={`pms-panel-link motion-${item.motion}`}
+                >
+                  <item.icon className="pms-ico" aria-hidden="true" />
+                  <span className="flex-1">{item.label}</span>
+                </Link>
+                {item.children?.map((c) => (
+                  <Link
+                    key={c.to}
+                    to={c.to}
+                    activeOptions={{ exact: Boolean(c.exact) }}
+                    activeProps={{ className: "is-active" }}
+                    className="pms-panel-link pms-panel-sublink motion-pop"
+                  >
+                    <c.icon className="pms-ico" aria-hidden="true" />
+                    <span className="flex-1">{c.label}</span>
+                  </Link>
+                ))}
+              </Fragment>
             ),
           )}
         </nav>
@@ -164,7 +177,7 @@ export function PmsHeader() {
 
 function BarLink({ item, recent = false }: { item: PmsNavItem; recent?: boolean }) {
   if (item.soon) return null;
-  return (
+  const link = (
     <Link
       to={item.to}
       activeOptions={{ exact: Boolean(item.exact) }}
@@ -175,5 +188,27 @@ function BarLink({ item, recent = false }: { item: PmsNavItem; recent?: boolean 
       <item.icon className="pms-ico" aria-hidden="true" />
       <span className="pms-bar-label">{item.label}</span>
     </Link>
+  );
+  if (!item.children?.length) return link;
+  return (
+    <div className="pms-bar-item">
+      {link}
+      <ul className="pms-bar-menu" role="menu" aria-label={item.label}>
+        {item.children.map((c) => (
+          <li key={c.to} role="none">
+            <Link
+              to={c.to}
+              role="menuitem"
+              activeOptions={{ exact: Boolean(c.exact) }}
+              activeProps={{ className: "is-active" }}
+              className="pms-bar-menu-link"
+            >
+              <c.icon className="pms-ico" aria-hidden="true" />
+              {c.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

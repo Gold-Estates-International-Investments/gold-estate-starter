@@ -24,6 +24,8 @@ export interface PmsNavItem {
   pinned?: boolean;
   soon?: boolean;
   adminOnly?: boolean;
+  /** Sub-pages, shown in a small drop-down in the bar and indented in the side panel. */
+  children?: Array<{ to: string; label: string; icon: LucideIcon; exact?: boolean }>;
 }
 
 export const PMS_NAV: PmsNavItem[] = [
@@ -43,6 +45,10 @@ export const PMS_NAV: PmsNavItem[] = [
     icon: Building2,
     motion: "bounce",
     pinned: true,
+    children: [
+      { to: "/pms-admin/panden", label: "Alle panden", icon: Building2, exact: true },
+      { to: "/pms-admin/panden/teksten", label: "Teksten", icon: Sparkles },
+    ],
   },
   {
     key: "projects",
@@ -59,13 +65,6 @@ export const PMS_NAV: PmsNavItem[] = [
     icon: Rss,
     motion: "pulse",
     pinned: true,
-  },
-  {
-    key: "texts",
-    to: "/pms-admin/teksten",
-    label: "Teksten",
-    icon: Sparkles,
-    motion: "spin",
   },
   {
     key: "users",

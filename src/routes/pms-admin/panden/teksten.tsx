@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { PandenTabs } from "@/components/pms/panden-tabs";
 import { createFileRoute } from "@tanstack/react-router";
 import { Play, RotateCcw, Sparkles, X } from "lucide-react";
 import { useState } from "react";
@@ -8,7 +9,7 @@ import { db, formatDate } from "@/lib/pms/db";
 import { startRewriteNow } from "@/lib/pms/rewrite.functions";
 import { SchemaHint } from "@/lib/pms/schema-hint";
 
-export const Route = createFileRoute("/pms-admin/teksten")({
+export const Route = createFileRoute("/pms-admin/panden/teksten")({
   component: TextsPage,
 });
 
@@ -164,6 +165,7 @@ function TextsPage() {
 
   return (
     <div className="wrap py-8 md:py-12">
+      <PandenTabs />
       <p className="label text-gold-ink">Unieke content</p>
       <h1 className="mt-2 text-4xl font-light tracking-[-0.03em] md:text-5xl">Teksten</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
