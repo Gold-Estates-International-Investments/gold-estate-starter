@@ -1,6 +1,17 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Bath, BedDouble, ImageOff, LayoutGrid, List, Plus, Rows3, Ruler } from "lucide-react";
+import {
+  Bath,
+  BedDouble,
+  ImageOff,
+  LayoutGrid,
+  List,
+  Plus,
+  Rows3,
+  Ruler,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { PandenTabs } from "@/components/pms/panden-tabs";
@@ -17,6 +28,7 @@ import {
 } from "@/lib/pms/db";
 import { imageUrl, typeLabel, type PropertyImage } from "@/lib/pms/property-media";
 import { SchemaHint } from "@/lib/pms/schema-hint";
+import { MAX_PICK, requestRewrite } from "@/lib/pms/rewrite-request";
 
 const PAGE_SIZE = 48;
 
@@ -24,8 +36,41 @@ const searchSchema = z.object({
   q: z.string().optional().catch(undefined),
   status: z.enum(["all", "online", "offline", "archived"]).optional().catch(undefined),
   source: z.enum(["all", "feed", "mediaelx", "manual"]).optional().catch(undefined),
+  text: z.enum(["all", "pending", "queued", "done", "failed"]).optional().catch(undefined),
   page: z.number().int().min(1).optional().catch(undefined),
 });
+
+type Search = z.infer<typeof searchSchema>;
+
+/** Rough cost per home with Claude Opus 5.5 on the Batch API (see docs/pms/README.md). */
+const COST_PER_HOME_EUR = 0.055;
+
+/** Applies the search and filters of the list to a properties query (list and "select all"). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function applyFilters<Q extends { or: any; eq: any; is: any; not: any; in: any }>(
+  query: Q,
+  search: Search,
+): Q {
+  let q = query;
+  const term = (search.q ?? "").trim();
+  if (term) {
+    if (/^\d+$/.test(term)) {
+      q = q.or(`id.eq.${term},reference.ilike.%${term}%,legacy_reference.ilike.%${term}%`);
+    } else {
+      const safe = term.replace(/[%,()]/g, " ");
+      q = q.or(
+        `reference.ilike.%${safe}%,legacy_reference.ilike.%${safe}%,town.ilike.%${safe}%,area.ilike.%${safe}%,province.ilike.%${safe}%`,
+      );
+    }
+  }
+  const status = search.status ?? "all";
+  if (status === "online") q = q.eq("published", true).is("archived_at", null);
+  if (status === "offline") q = q.eq("published", false).is("archived_at", null);
+  if (status === "archived") q = q.not("archived_at", "is", null);
+  if (search.source && search.source !== "all") q = q.eq("source", search.source);
+  if (search.text && search.text !== "all") q = q.eq("text_status", search.text);
+  return q;
+}
 
 export const Route = createFileRoute("/pms-admin/panden/")({
   validateSearch: searchSchema,
@@ -59,6 +104,16 @@ function PropertiesPage() {
   const source = search.source ?? "all";
   const [q, setQ] = useState(search.q ?? "");
   const [view, setView] = useState<View>("small");
+  const [selected, setSelected] = useState<Set<number>>(() => new Set());
+  const [notice, setNotice] = useState<string | null>(null);
+  const canPick = auth.isAdmin;
+  const toggle = (id: number) =>
+    setSelected((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else if (n.size < MAX_PICK) n.add(id);
+      return n;
+    });
 
   useEffect(() => setView(readView()), []);
   function chooseView(v: View) {
@@ -81,7 +136,7 @@ function PropertiesPage() {
   }, [q, search.q, navigate]);
 
   const list = useQuery({
-    queryKey: ["pms", "properties", search.q ?? "", status, source, page],
+    queryKey: ["pms", "properties", search.q ?? "", status, source, search.text ?? "all", page],
     placeholderData: keepPreviousData,
     queryFn: async () => {
       let query = db
@@ -96,23 +151,7 @@ function PropertiesPage() {
         .in("property_translations.locale", ["nl-be", "en"])
         .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
-      const term = (search.q ?? "").trim();
-      if (term) {
-        if (/^\d+$/.test(term)) {
-          query = query.or(
-            `id.eq.${term},reference.ilike.%${term}%,legacy_reference.ilike.%${term}%`,
-          );
-        } else {
-          const safe = term.replace(/[%,()]/g, " ");
-          query = query.or(
-            `reference.ilike.%${safe}%,legacy_reference.ilike.%${safe}%,town.ilike.%${safe}%,area.ilike.%${safe}%,province.ilike.%${safe}%`,
-          );
-        }
-      }
-      if (status === "online") query = query.eq("published", true).is("archived_at", null);
-      if (status === "offline") query = query.eq("published", false).is("archived_at", null);
-      if (status === "archived") query = query.not("archived_at", "is", null);
-      if (source !== "all") query = query.eq("source", source);
+      query = applyFilters(query, search);
 
       const { data, count, error } = await query;
       if (error) throw error;
@@ -126,6 +165,45 @@ function PropertiesPage() {
 
   const setFilter = (patch: Record<string, string | undefined>) =>
     void navigate({ search: (s) => ({ ...s, ...patch, page: undefined }) });
+
+  const pageAll = rows.length > 0 && rows.every((r) => selected.has(r.id));
+  const togglePage = () =>
+    setSelected((s) => {
+      const n = new Set(s);
+      if (pageAll) for (const r of rows) n.delete(r.id);
+      else for (const r of rows) if (n.size < MAX_PICK) n.add(r.id);
+      return n;
+    });
+
+  const selectAll = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await applyFilters(
+        db.from("properties").select("id").order("updated_at", { ascending: false }),
+        search,
+      ).limit(MAX_PICK);
+      if (error) throw error;
+      return (data ?? []).map((r: { id: number }) => r.id);
+    },
+    onSuccess: (ids) => setSelected(new Set(ids)),
+  });
+
+  const rewrite = useMutation({
+    mutationFn: async () => {
+      const ids = [...selected];
+      if (
+        !window.confirm(
+          `${ids.length} ${ids.length === 1 ? "pand" : "panden"} (opnieuw) laten herschrijven door Claude, in alle talen? Kost ongeveer € ${(ids.length * COST_PER_HOME_EUR).toFixed(2).replace(".", ",")}.\n\nTeksten die je zelf opsloeg (vergrendeld) blijven staan. Zelf ingevoerde panden zonder feed- of projecttekst worden overgeslagen.`,
+        )
+      )
+        return null;
+      return requestRewrite(ids, auth.session?.user.id);
+    },
+    onSuccess: (m) => {
+      if (!m) return;
+      setNotice(m);
+      setSelected(new Set());
+    },
+  });
 
   return (
     <div className="wrap py-8 md:py-12">
@@ -179,6 +257,20 @@ function PropertiesPage() {
           <option value="mediaelx">Eigen projecten</option>
           <option value="manual">Zelf ingevoerd</option>
         </select>
+        <select
+          value={search.text ?? "all"}
+          onChange={(e) =>
+            setFilter({ text: e.target.value === "all" ? undefined : e.target.value })
+          }
+          className="h-9 border border-input bg-white px-3 text-sm"
+          aria-label="Tekst"
+        >
+          <option value="all">Alle teksten</option>
+          <option value="done">Tekst klaar (AI)</option>
+          <option value="pending">Wacht op tekst</option>
+          <option value="queued">Tekst bezig</option>
+          <option value="failed">Tekst mislukt</option>
+        </select>
         <div
           className="ml-auto flex border border-input bg-white"
           role="group"
@@ -207,6 +299,34 @@ function PropertiesPage() {
       </div>
 
       {list.error && <SchemaHint error={list.error} />}
+      {notice && (
+        <p className="mt-4 flex items-start justify-between gap-3 bg-white p-4 text-sm">
+          {notice}
+          <button type="button" onClick={() => setNotice(null)} aria-label="Sluiten">
+            <X className="size-4" />
+          </button>
+        </p>
+      )}
+      {canPick && rows.length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          <label className="flex cursor-pointer items-center gap-2">
+            <input type="checkbox" checked={pageAll} onChange={togglePage} className="pms-check" />
+            Alles op deze pagina
+          </label>
+          {total > rows.length && (
+            <button
+              type="button"
+              onClick={() => selectAll.mutate()}
+              disabled={selectAll.isPending}
+              className="text-gold-ink underline underline-offset-4"
+            >
+              {selectAll.isPending
+                ? "Selecteren…"
+                : `Alle ${Math.min(total, MAX_PICK).toLocaleString("nl-BE")} resultaten selecteren${total > MAX_PICK ? ` (max. ${MAX_PICK} per keer)` : ""}`}
+            </button>
+          )}
+        </div>
+      )}
 
       {view === "cards" ? (
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -215,7 +335,7 @@ function PropertiesPage() {
               key={p.id}
               to="/pms-admin/panden/$propertyId"
               params={{ propertyId: String(p.id) }}
-              className="group bg-white transition-shadow hover:shadow-lg"
+              className={`group bg-white transition-shadow hover:shadow-lg ${selected.has(p.id) ? "ring-2 ring-gold" : ""}`}
             >
               <div className="relative aspect-[4/3] overflow-hidden bg-paper">
                 <Thumb
@@ -225,6 +345,21 @@ function PropertiesPage() {
                 <span className="absolute left-2 top-2">
                   <StatusBadge p={p} />
                 </span>
+                {canPick && (
+                  <label
+                    className="absolute right-2 top-2 grid size-8 cursor-pointer place-items-center bg-white/90"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selected.has(p.id)}
+                      onChange={() => toggle(p.id)}
+                      onClick={(e) => e.stopPropagation()}
+                      className="pms-check"
+                      aria-label={`${p.reference} selecteren`}
+                    />
+                  </label>
+                )}
               </div>
               <div className="p-4">
                 <div className="text-xs font-semibold text-gold-ink">{p.reference}</div>
@@ -245,6 +380,17 @@ function PropertiesPage() {
           <table className="w-full min-w-[900px] text-sm">
             <thead className="text-left text-xs text-muted-foreground">
               <tr className="border-b border-line">
+                {canPick && (
+                  <th className="w-10 px-3 py-2">
+                    <input
+                      type="checkbox"
+                      checked={pageAll}
+                      onChange={togglePage}
+                      className="pms-check"
+                      aria-label="Alles op deze pagina selecteren"
+                    />
+                  </th>
+                )}
                 <th className="px-3 py-2 font-medium">Foto</th>
                 <th className="px-3 py-2 font-medium">Referentie / titel</th>
                 <th className="px-3 py-2 font-medium">Type</th>
@@ -260,7 +406,7 @@ function PropertiesPage() {
               {rows.map((p) => (
                 <tr
                   key={p.id}
-                  className="cursor-pointer border-b border-line last:border-0 hover:bg-paper"
+                  className={`cursor-pointer border-b border-line last:border-0 hover:bg-paper ${selected.has(p.id) ? "bg-gold/10" : ""}`}
                   onClick={() =>
                     void navigate({
                       to: "/pms-admin/panden/$propertyId",
@@ -268,6 +414,17 @@ function PropertiesPage() {
                     })
                   }
                 >
+                  {canPick && (
+                    <td className="px-3 py-2" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        checked={selected.has(p.id)}
+                        onChange={() => toggle(p.id)}
+                        className="pms-check"
+                        aria-label={`${p.reference} selecteren`}
+                      />
+                    </td>
+                  )}
                   <td className="px-3 py-2">
                     <div
                       className={`overflow-hidden bg-paper ${view === "large" ? "h-28 w-40" : "h-12 w-16"}`}
@@ -345,6 +502,43 @@ function PropertiesPage() {
             Volgende
           </button>
         </div>
+      )}
+      {selected.size > 0 && (
+        <>
+          <div className="h-20" aria-hidden="true" />
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink text-white shadow-2xl">
+            <div className="wrap flex flex-wrap items-center gap-3 py-3">
+              <span className="text-sm">
+                <strong className="num">{selected.size.toLocaleString("nl-BE")}</strong>{" "}
+                {selected.size === 1 ? "pand" : "panden"} geselecteerd
+                {selected.size >= MAX_PICK ? ` (max. ${MAX_PICK})` : ""}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelected(new Set())}
+                className="inline-flex items-center gap-1 text-xs text-white/70 underline underline-offset-4 hover:text-white"
+              >
+                <X className="size-3.5" /> Selectie wissen
+              </button>
+              <div className="ml-auto flex items-center gap-3">
+                {rewrite.error && (
+                  <span className="text-xs text-red-300">Niet gelukt, probeer opnieuw.</span>
+                )}
+                <span className="hidden text-xs text-white/60 sm:inline">
+                  ± € {(selected.size * COST_PER_HOME_EUR).toFixed(2).replace(".", ",")}
+                </span>
+                <Button
+                  onClick={() => rewrite.mutate()}
+                  disabled={rewrite.isPending}
+                  className="bg-gold text-ink hover:bg-gold-hi"
+                >
+                  <Sparkles className="size-4" />
+                  {rewrite.isPending ? "Aanvragen…" : "Herschrijven met Claude"}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

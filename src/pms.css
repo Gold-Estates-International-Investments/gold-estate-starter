@@ -652,3 +652,11 @@
   outline: none;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent);
 }
+
+/* Selection check boxes in lists. */
+.pms-root .pms-check {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--gold-ink);
+  cursor: pointer;
+}
