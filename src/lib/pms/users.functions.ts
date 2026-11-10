@@ -1,0 +1,34 @@
+/**
+ * Server functions for PMS user management. Runtime helpers live in
+ * ./users.server.ts; this file only declares the RPCs.
+ */
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertAdmin, createUser, deleteUser } from "./users.server";
+
+const createSchema = z.object({
+  email: z.string().email(),
+  fullName: z.string().min(1).max(200),
+  role: z.enum(["admin", "employee", "agent"]),
+  password: z.string().min(10).max(200).optional().or(z.literal("")),
+  redirectTo: z.string().url(),
+});
+
+export const createPmsUser = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data) => createSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.userId);
+    return createUser({ ...data, password: data.password || undefined });
+  });
+
+export const deletePmsUser = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data) => z.object({ userId: z.string().uuid() }).parse(data))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.userId);
+    if (data.userId === context.userId) throw new Error("Je kunt jezelf niet verwijderen.");
+    await deleteUser(data.userId);
+    return { ok: true };
+  });
