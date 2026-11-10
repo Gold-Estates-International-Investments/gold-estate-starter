@@ -179,24 +179,96 @@
   }
 
   /* ---- Background job indicator and progress bar ------------------------ */
-  .pms-indicator {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 30px;
-    padding: 0 10px;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--gold-hi);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-decoration: none;
-    white-space: nowrap;
+  /* Round progress indicator in the header (rewrite running). */
+  .tool.pms-ring-tool {
+    position: relative;
+    width: 64px;
   }
-  .pms-indicator:hover {
-    background: var(--gold-ink);
+  .pms-ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+  }
+  .pms-ring svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+  }
+  .pms-ring circle {
+    fill: none;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+  .pms-ring-track {
+    stroke: var(--line);
+  }
+  .pms-ring-fill {
+    stroke: var(--gold);
+    transition: stroke-dasharray 1s linear;
+  }
+  .pms-ring-sweep {
+    stroke: var(--gold-hi);
+    opacity: 0.55;
+    transform-origin: 20px 20px;
+    animation: pms-ring-spin 1.6s linear infinite;
+  }
+  @keyframes pms-ring-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .pms-ring-num {
+    position: relative;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+  .pms-ring-tool:hover .pms-ring-num {
+    color: var(--gold-ink);
+  }
+  .pms-ring-tip {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 60;
+    display: grid;
+    gap: 2px;
+    width: max-content;
+    max-width: 260px;
+    padding: 10px 12px;
+    background: var(--ink);
     color: var(--white);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.4;
+    text-align: left;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition:
+      opacity 0.15s,
+      transform 0.15s,
+      visibility 0.15s;
+    pointer-events: none;
+  }
+  .pms-ring-tip strong {
+    color: var(--gold-hi);
+    font-weight: 700;
+  }
+  .pms-ring-tip em {
+    margin-top: 4px;
+    color: rgba(255, 255, 255, 0.6);
+    font-style: normal;
+  }
+  .pms-ring-tool:hover .pms-ring-tip,
+  .pms-ring-tool:focus-visible .pms-ring-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
   }
   .pms-progress-live {
     background-image: linear-gradient(
@@ -263,7 +335,7 @@
     transform: rotate(90deg);
   }
 
-  /* ---- Buttons and avatar choices in "Mijn account" -------------------- */
+  /* ---- Buttons and avatar choices in "Mijn profiel" -------------------- */
   .pms-chip {
     display: inline-flex;
     align-items: center;
@@ -481,6 +553,15 @@
     }
   }
 
+  /* Medium screens: only the active section keeps its label, so nothing runs into the tools. */
+  @media (max-width: 1280px) {
+    .pms-bar-link {
+      padding: 0 12px;
+    }
+    .pms-bar-link:not(.is-active) .pms-bar-label {
+      display: none;
+    }
+  }
   /* Small screens: icons only in the bar. */
   @media (max-width: 900px) {
     .pms-bar {
@@ -511,7 +592,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pms-progress-live {
+    .pms-progress-live,
+    .pms-ring-sweep {
       animation: none;
     }
     .pms-panel,
@@ -533,6 +615,14 @@
     .pms-avatar-tool:hover .pms-avatar {
       animation: none;
       transform: none;
+    }
+  }
+}
+
+@layer components {
+  @media (max-width: 600px) {
+    .tool.pms-ring-tool {
+      width: 52px;
     }
   }
 }
