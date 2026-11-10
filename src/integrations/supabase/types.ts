@@ -360,6 +360,7 @@ export type Database = {
           garden_m2: number | null
           id: number
           lat: number | null
+          legacy_reference: string | null
           lng: number | null
           location_id: number | null
           mediaelx_id: number | null
@@ -424,6 +425,7 @@ export type Database = {
           garden_m2?: number | null
           id?: number
           lat?: number | null
+          legacy_reference?: string | null
           lng?: number | null
           location_id?: number | null
           mediaelx_id?: number | null
@@ -488,6 +490,7 @@ export type Database = {
           garden_m2?: number | null
           id?: number
           lat?: number | null
+          legacy_reference?: string | null
           lng?: number | null
           location_id?: number | null
           mediaelx_id?: number | null
