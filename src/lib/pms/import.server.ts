@@ -84,6 +84,8 @@ const projectSchema = z.object({
 /** Gold Estates' own (project) properties, exported once from Mediaelx. */
 const ownItemSchema = z.object({
   mediaelx_id: z.number().int().positive(),
+  /** Fingerprint of the own texts; a change queues a new AI rewrite. */
+  text_hash: z.string().min(8).max(80).optional(),
   reference: z.string().min(1).max(120),
   project_mediaelx_id: z.number().int().positive().nullable(),
   operation: z.enum(["sale", "rent_long", "rent_short"]),
@@ -706,15 +708,20 @@ async function upsertOwn(db: Db, items: OwnItem[]) {
 
   const existing = await db
     .from("properties")
-    .select("id, mediaelx_id")
+    .select("id, mediaelx_id, text_source_hash")
     .in(
       "mediaelx_id",
       items.map((i) => i.mediaelx_id),
     );
   if (existing.error) fail(existing.error.message);
-  const known = new Map(
-    (existing.data ?? []).map((r: { id: number; mediaelx_id: number }) => [r.mediaelx_id, r.id]),
-  );
+  const existingRows = (existing.data ?? []) as Array<{
+    id: number;
+    mediaelx_id: number;
+    text_source_hash: string | null;
+  }>;
+  const known = new Map(existingRows.map((r) => [r.mediaelx_id, r.id]));
+  const knownHash = new Map(existingRows.map((r) => [r.mediaelx_id, r.text_source_hash]));
+  const textHash = (i: OwnItem) => i.text_hash ?? `own:${i.mediaelx_id}`;
 
   const row = (i: OwnItem) => {
     const {
@@ -725,6 +732,7 @@ async function upsertOwn(db: Db, items: OwnItem[]) {
       type_code,
       type_name: _n,
       reference,
+      text_hash: _h,
       ...rest
     } = i;
     return {
@@ -737,8 +745,12 @@ async function upsertOwn(db: Db, items: OwnItem[]) {
       type_id: type_code ? (typeIds.get(type_code) ?? null) : null,
       currency: "EUR",
       archived_at: null,
-      // Gold Estates' own texts: shown as they are (no AI rewrite needed).
-      text_status: "done",
+      // Own texts are the source for a richer AI rewrite (see rewrite.mjs);
+      // new or changed texts are queued.
+      text_source_hash: textHash(i),
+      ...(knownHash.get(i.mediaelx_id) === textHash(i)
+        ? {}
+        : { text_status: "pending", text_batch_id: null }),
     };
   };
   const updates = items
@@ -772,9 +784,34 @@ async function upsertOwn(db: Db, items: OwnItem[]) {
       (r: { property_id: number; locale: string }) => `${r.property_id}:${r.locale}`,
     ),
   );
-  const translations = items.flatMap((i) => {
+  // Own texts are always kept as source material for the rewrite.
+  const sourceTexts = items.flatMap((i) => {
     const pid = idByMx.get(i.mediaelx_id);
     return pid
+      ? i.translations.map((t) => ({
+          property_id: pid,
+          locale: t.locale,
+          title: t.title,
+          description: t.description,
+          updated_at: new Date().toISOString(),
+        }))
+      : [];
+  });
+  if (sourceTexts.length) {
+    const res = await db
+      .from("property_source_texts")
+      .upsert(sourceTexts, { onConflict: "property_id,locale" });
+    if (res.error) fail(res.error.message);
+  }
+  // Website texts: only filled for new properties, until the AI rewrite replaces them.
+  const newIds = new Set(
+    inserts.length
+      ? [...idByMx.entries()].filter(([mx]) => !known.has(mx)).map(([, id]) => id)
+      : [],
+  );
+  const translations = items.flatMap((i) => {
+    const pid = idByMx.get(i.mediaelx_id);
+    return pid && newIds.has(pid)
       ? i.translations
           .filter((t) => !lockedKeys.has(`${pid}:${t.locale}`))
           .map((t) => ({ property_id: pid, ...t, origin: "mediaelx" }))
@@ -828,10 +865,10 @@ async function rewriteQueue(db: Db, limit: number, afterId: number) {
   const res = await db
     .from("properties")
     .select(
-      "id, reference, operation, condition, country_code, province, town, area, costa, bedrooms, bathrooms, built_m2, plot_m2, terrace_m2, solarium_m2, pool, distance_beach_m, text_source_hash, property_types(code, name_i18n), property_features(features(name_i18n)), property_source_texts(locale, title, description)",
+      "id, reference, source, operation, condition, country_code, province, town, area, costa, bedrooms, bathrooms, toilets, built_m2, useful_m2, plot_m2, terrace_m2, garden_m2, solarium_m2, pool, parking, floor, year_built, delivery_date, energy_consumption, distance_beach_m, distance_golf_m, distance_airport_m, text_source_hash, property_types(code, name_i18n), projects(name), property_features(features(name_i18n)), property_source_texts(locale, title, description)",
     )
     .in("text_status", ["pending", "failed"])
-    .eq("source", "feed")
+    .in("source", ["feed", "mediaelx"])
     .is("archived_at", null)
     .gt("id", afterId)
     .order("id")
