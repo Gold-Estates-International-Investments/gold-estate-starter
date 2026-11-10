@@ -19,7 +19,7 @@
  * Without --force, submitting only happens when the PMS allows it (Teksten page): either
  * "automatic rewriting" is on, or someone requested a one-off run (e.g. a pilot of 20 homes).
  *
- * Environment: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY.
+ * Environment: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY, optional ANTHROPIC_WORKSPACE_ID.
  */
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -49,7 +49,12 @@ const SOURCE_ORDER = ["en", "es", "nl", "nl-be", "fr", "de", "pl"];
 const FORBIDDEN =
   /\b(hip\s*estates?|hipestates|hip\b|redsp|metainmo|habihub|mediaelx|kyero|idealista|fotocasa|rightmove)/i;
 
-const anthropic = new Anthropic();
+// A key made outside a workspace needs the workspace id (GitHub variable/secret ANTHROPIC_WORKSPACE_ID).
+const anthropic = new Anthropic(
+  process.env.ANTHROPIC_WORKSPACE_ID
+    ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
+    : {},
+);
 
 // ---------------------------------------------------------------------------
 // Site API
@@ -444,7 +449,22 @@ async function main() {
   }
 }
 
-main().catch((err) => {
+main().catch(async (err) => {
   console.error(err);
+  // Show the failure in the PMS instead of leaving the progress bar silent.
+  const reason = err?.error?.error?.message ?? err?.message ?? String(err);
+  const now = new Date().toISOString();
+  await progress({
+    batch_id: null,
+    phase: "failed",
+    homes: 0,
+    requests: 0,
+    succeeded: 0,
+    errored: 0,
+    saved: 0,
+    started_at: now,
+    updated_at: now,
+    message: `Mislukt: ${String(reason).slice(0, 300)}`,
+  });
   process.exit(1);
 });
