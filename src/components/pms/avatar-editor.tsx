@@ -1,9 +1,17 @@
-import { Camera, Search, Shuffle, Sparkles, Trash2 } from "lucide-react";
+import { Camera, Palette, Search, Shuffle, Sparkles, Trash2 } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { searchPexels, type PexelsPhoto } from "@/lib/pms/pexels.functions";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { db } from "@/lib/pms/db";
 import { PmsAvatar } from "./avatar";
+import {
+  CARTOON_STYLES,
+  cartoonize,
+  loadSquare,
+  toDataUrl,
+  toWebp,
+  type CartoonStyle,
+} from "./cartoonize";
 
 /** Illustrated avatar styles from DiceBear (open source, free to use). */
 const STYLES = ["notionists", "lorelei", "adventurer", "avataaars", "personas", "micah"] as const;
@@ -64,6 +72,13 @@ export function AvatarEditor() {
   const auth = usePmsAuth();
   const userId = auth.session?.user.id;
   const fileInput = useRef<HTMLInputElement>(null);
+  const drawInput = useRef<HTMLInputElement>(null);
+  const [drawings, setDrawings] = useState<Array<{
+    style: CartoonStyle;
+    label: string;
+    preview: string;
+    data: ImageData;
+  }> | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [options, setOptions] = useState<string[] | null>(null);
@@ -102,16 +117,40 @@ export function AvatarEditor() {
       if (!file.type.startsWith("image/"))
         throw new Error("Kies een afbeelding (JPG, PNG, WebP…).");
       if (file.size > 15 * 1024 * 1024) throw new Error("De afbeelding is groter dan 15 MB.");
-      const blob = await squareWebp(file);
-      const path = `${userId}/avatar-${Date.now()}.webp`;
-      const up = await db.storage
-        .from("avatars")
-        .upload(path, blob, { contentType: "image/webp", upsert: true });
-      if (up.error) throw up.error;
-      const { data } = db.storage.from("avatars").getPublicUrl(path);
-      await save(data.publicUrl);
-      await cleanUploads(path);
+      await uploadBlob(await squareWebp(file));
+    });
+  }
+
+  async function uploadBlob(blob: Blob) {
+    if (!userId) return;
+    const path = `${userId}/avatar-${Date.now()}.webp`;
+    const up = await db.storage
+      .from("avatars")
+      .upload(path, blob, { contentType: "image/webp", upsert: true });
+    if (up.error) throw up.error;
+    const { data } = db.storage.from("avatars").getPublicUrl(path);
+    await save(data.publicUrl);
+    await cleanUploads(path);
+    setOptions(null);
+    setDrawings(null);
+  }
+
+  function onDrawFile(file: File | undefined) {
+    if (!file) return;
+    void run(async () => {
+      if (!file.type.startsWith("image/"))
+        throw new Error("Kies een afbeelding (JPG, PNG, WebP…).");
       setOptions(null);
+      setSearching(false);
+      const square = await loadSquare(file);
+      // Let the "Bezig…" message paint before the heavy pixel work.
+      await new Promise((r) => setTimeout(r, 30));
+      setDrawings(
+        CARTOON_STYLES.map((s) => {
+          const data = cartoonize(square, s.id);
+          return { style: s.id, label: s.label, preview: toDataUrl(data), data };
+        }),
+      );
     });
   }
 
@@ -139,6 +178,7 @@ export function AvatarEditor() {
             disabled={busy}
             onClick={() => {
               setSearching(false);
+              setDrawings(null);
               setOptions(proposals());
             }}
           >
@@ -146,10 +186,19 @@ export function AvatarEditor() {
           </button>
           <button
             type="button"
+            className="pms-chip motion-spin"
+            disabled={busy}
+            onClick={() => drawInput.current?.click()}
+          >
+            <Palette className="pms-ico" aria-hidden="true" /> Tekening van foto
+          </button>
+          <button
+            type="button"
             className="pms-chip motion-bounce"
             disabled={busy}
             onClick={() => {
               setOptions(null);
+              setDrawings(null);
               setSearching(true);
             }}
           >
@@ -172,6 +221,16 @@ export function AvatarEditor() {
           )}
         </div>
         <input
+          ref={drawInput}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            onDrawFile(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+        <input
           ref={fileInput}
           type="file"
           accept="image/*"
@@ -185,6 +244,30 @@ export function AvatarEditor() {
 
       {busy && <p className="mt-3 text-sm text-muted-foreground">Bezig…</p>}
       {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
+
+      {drawings && (
+        <div className="mt-5 border-t border-line pt-5">
+          <p className="text-sm text-muted-foreground">
+            Kies een stijl. Je foto is in je browser omgezet en is nergens naartoe gestuurd.
+          </p>
+          <div className="mt-4 grid grid-cols-3 gap-4 sm:max-w-md">
+            {drawings.map((d) => (
+              <button
+                key={d.style}
+                type="button"
+                disabled={busy}
+                className="group grid gap-2 text-center text-sm"
+                onClick={() => void run(async () => uploadBlob(await toWebp(d.data)))}
+              >
+                <span className="pms-avatar-option block">
+                  <img src={d.preview} alt={`Tekening, stijl ${d.label}`} />
+                </span>
+                <span className="group-hover:text-gold-ink">{d.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {searching && (
         <PexelsSearch
