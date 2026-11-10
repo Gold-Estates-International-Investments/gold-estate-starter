@@ -1,0 +1,45 @@
+# Gold Estates PMS — project notes
+
+Decisions and facts to keep across sessions. Keep this file short and current.
+
+## Domains
+
+| What | Address |
+| --- | --- |
+| Current public site (Mediaelx, until the migration) | https://gold-estates.com |
+| New site on AI Studio (now) | https://gold-estate-starter.vibepreview.app |
+| New site on AI Studio (after the migration) | **https://gold-estates.com** — the domain moves from Mediaelx to AI Studio |
+
+Never hard-code the site address. Scripts and the import read it from configuration
+(`SITE_URL`), so switching to gold-estates.com after the migration is one setting.
+
+## Platform
+
+- Site and PMS run on AI Studio (TanStack Start on Cloudflare Workers: 128 MB memory,
+  short CPU time per request, no built-in scheduler).
+- Database, auth and storage: AI Studio Cloud (Supabase). SQL lives in `db/pms/` and is
+  applied through the AI Studio migration tool; see `db/pms/README.md`.
+- PMS: `/pms-admin`. Users are Cloud auth users; roles are admin, employee, agent.
+
+## Property import (step 2)
+
+- Heavy work (download and parse XML feeds) runs in a scheduled GitHub Action; the site
+  only receives small batches on a protected import URL.
+- Properties keep their original Mediaelx ID, so old URLs (`/woning/{id}/…`) can be
+  redirected. The Mediaelx ID ↔ partner reference map was exported on 2026-11-10.
+
+### Partner feeds (from Mediaelx, 2026-11-10)
+
+All feeds use the Kyero XML format (REDSP adds extra fields such as titles per language).
+
+| Feed | Prefix | URL | Status in Mediaelx | Properties in feed (2026-11-10) |
+| --- | --- | --- | --- | --- |
+| REDSP Costa Blanca | GE | https://xml.redsp.net/file/315/23b970z0551/general-zone-1.xml | active | 1,061 |
+| REDSP Costa Blanca Especial | GEE | https://xml.redsp.net/file/315/23b970z0551/special-zone-1.xml | active | 0 (empty) |
+| RedSP Costa del Sol | CL | https://xml.redsp.net/file/315/23b970z0551/general-zone-2.xml | active | 223 |
+| RedSP Costa del Sol Especial | CLE | https://xml.redsp.net/file/315/23b970z0551/special-zone-2.xml | active | 0 (empty) |
+| REDSP+ | GE2 | https://www.redsp.net/220/47618pmh27r/export.xml | active | 0 (empty) |
+| MetaInmo Alicante | MI | https://spain.metainmo.com/storage/feeds/kyero/d1b73d57-5fcb-4c31-8296-737a37490e0c.xml | active | 1,546 |
+| MetaInmo Málaga | MI | https://spain.metainmo.com/storage/feeds/kyero/476329ca-da88-492f-a4fa-48d39bf0713a.xml | active | 4,147 |
+| MetaInmo Murcia | MI | https://spain.metainmo.com/storage/feeds/kyero/588a62ce-97dc-4c55-bf3e-2f8a7d94beb4.xml | active | 349 |
+| Habihub Costa Blanca | GEH1 | https://medianewbuild.com/file/hh-media-bucket/agencies/feed.xml | inactive | 968 |
