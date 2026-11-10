@@ -15,10 +15,10 @@ import { Route as PmsAdminAccountRouteImport } from './routes/pms-admin/account'
 import { Route as PmsAdminFeedsRouteImport } from './routes/pms-admin/feeds'
 import { Route as PmsAdminGebruikersRouteImport } from './routes/pms-admin/gebruikers'
 import { Route as PmsAdminLoginRouteImport } from './routes/pms-admin/login'
-import { Route as PmsAdminTekstenRouteImport } from './routes/pms-admin/teksten'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/index'
 import { Route as ApiPmsImportRouteImport } from './routes/api/pms/import'
 import { Route as PmsAdminPandenIndexRouteImport } from './routes/pms-admin/panden/index'
+import { Route as PmsAdminPandenTekstenRouteImport } from './routes/pms-admin/panden/teksten'
 import { Route as PmsAdminProjectenIndexRouteImport } from './routes/pms-admin/projecten/index'
 import { Route as PmsAdminProjectenProjectIdRouteImport } from './routes/pms-admin/projecten/$projectId'
 
@@ -52,11 +52,6 @@ const PmsAdminLoginRoute = PmsAdminLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => PmsAdminRouteRoute,
 } as any)
-const PmsAdminTekstenRoute = PmsAdminTekstenRouteImport.update({
-  id: '/teksten',
-  path: '/teksten',
-  getParentRoute: () => PmsAdminRouteRoute,
-} as any)
 const Char123LangChar125IndexRoute = Char123LangChar125IndexRouteImport.update({
   id: '/{-$lang}/',
   path: '/{-$lang}/',
@@ -70,6 +65,11 @@ const ApiPmsImportRoute = ApiPmsImportRouteImport.update({
 const PmsAdminPandenIndexRoute = PmsAdminPandenIndexRouteImport.update({
   id: '/panden/',
   path: '/panden/',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
+const PmsAdminPandenTekstenRoute = PmsAdminPandenTekstenRouteImport.update({
+  id: '/panden/teksten',
+  path: '/panden/teksten',
   getParentRoute: () => PmsAdminRouteRoute,
 } as any)
 const PmsAdminProjectenIndexRoute = PmsAdminProjectenIndexRouteImport.update({
@@ -90,10 +90,10 @@ export interface FileRoutesByFullPath {
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
-  '/pms-admin/teksten': typeof PmsAdminTekstenRoute
   '/pms-admin/': typeof PmsAdminIndexRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/api/pms/import': typeof ApiPmsImportRoute
+  '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
   '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
   '/pms-admin/panden/': typeof PmsAdminPandenIndexRoute
   '/pms-admin/projecten/': typeof PmsAdminProjectenIndexRoute
@@ -103,10 +103,10 @@ export interface FileRoutesByTo {
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
-  '/pms-admin/teksten': typeof PmsAdminTekstenRoute
   '/pms-admin': typeof PmsAdminIndexRoute
   '/{-$lang}': typeof Char123LangChar125IndexRoute
   '/api/pms/import': typeof ApiPmsImportRoute
+  '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
   '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
   '/pms-admin/panden': typeof PmsAdminPandenIndexRoute
   '/pms-admin/projecten': typeof PmsAdminProjectenIndexRoute
@@ -118,10 +118,10 @@ export interface FileRoutesById {
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
-  '/pms-admin/teksten': typeof PmsAdminTekstenRoute
   '/pms-admin/': typeof PmsAdminIndexRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/api/pms/import': typeof ApiPmsImportRoute
+  '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
   '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
   '/pms-admin/panden/': typeof PmsAdminPandenIndexRoute
   '/pms-admin/projecten/': typeof PmsAdminProjectenIndexRoute
@@ -134,10 +134,10 @@ export interface FileRouteTypes {
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
-    | '/pms-admin/teksten'
     | '/pms-admin/'
     | '/{-$lang}/'
     | '/api/pms/import'
+    | '/pms-admin/panden/teksten'
     | '/pms-admin/projecten/$projectId'
     | '/pms-admin/panden/'
     | '/pms-admin/projecten/'
@@ -147,10 +147,10 @@ export interface FileRouteTypes {
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
-    | '/pms-admin/teksten'
     | '/pms-admin'
     | '/{-$lang}'
     | '/api/pms/import'
+    | '/pms-admin/panden/teksten'
     | '/pms-admin/projecten/$projectId'
     | '/pms-admin/panden'
     | '/pms-admin/projecten'
@@ -161,10 +161,10 @@ export interface FileRouteTypes {
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
-    | '/pms-admin/teksten'
     | '/pms-admin/'
     | '/{-$lang}/'
     | '/api/pms/import'
+    | '/pms-admin/panden/teksten'
     | '/pms-admin/projecten/$projectId'
     | '/pms-admin/panden/'
     | '/pms-admin/projecten/'
@@ -220,13 +220,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PmsAdminLoginRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
-    '/pms-admin/teksten': {
-      id: '/pms-admin/teksten'
-      path: '/teksten'
-      fullPath: '/pms-admin/teksten'
-      preLoaderRoute: typeof PmsAdminTekstenRouteImport
-      parentRoute: typeof PmsAdminRouteRoute
-    }
     '/{-$lang}/': {
       id: '/{-$lang}/'
       path: '/{-$lang}'
@@ -246,6 +239,13 @@ declare module '@tanstack/react-router' {
       path: '/panden'
       fullPath: '/pms-admin/panden/'
       preLoaderRoute: typeof PmsAdminPandenIndexRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
+    '/pms-admin/panden/teksten': {
+      id: '/pms-admin/panden/teksten'
+      path: '/panden/teksten'
+      fullPath: '/pms-admin/panden/teksten'
+      preLoaderRoute: typeof PmsAdminPandenTekstenRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
     '/pms-admin/projecten/': {
@@ -270,8 +270,8 @@ interface PmsAdminRouteRouteChildren {
   PmsAdminFeedsRoute: typeof PmsAdminFeedsRoute
   PmsAdminGebruikersRoute: typeof PmsAdminGebruikersRoute
   PmsAdminLoginRoute: typeof PmsAdminLoginRoute
-  PmsAdminTekstenRoute: typeof PmsAdminTekstenRoute
   PmsAdminIndexRoute: typeof PmsAdminIndexRoute
+  PmsAdminPandenTekstenRoute: typeof PmsAdminPandenTekstenRoute
   PmsAdminProjectenProjectIdRoute: typeof PmsAdminProjectenProjectIdRoute
   PmsAdminPandenIndexRoute: typeof PmsAdminPandenIndexRoute
   PmsAdminProjectenIndexRoute: typeof PmsAdminProjectenIndexRoute
@@ -282,8 +282,8 @@ const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
   PmsAdminFeedsRoute: PmsAdminFeedsRoute,
   PmsAdminGebruikersRoute: PmsAdminGebruikersRoute,
   PmsAdminLoginRoute: PmsAdminLoginRoute,
-  PmsAdminTekstenRoute: PmsAdminTekstenRoute,
   PmsAdminIndexRoute: PmsAdminIndexRoute,
+  PmsAdminPandenTekstenRoute: PmsAdminPandenTekstenRoute,
   PmsAdminProjectenProjectIdRoute: PmsAdminProjectenProjectIdRoute,
   PmsAdminPandenIndexRoute: PmsAdminPandenIndexRoute,
   PmsAdminProjectenIndexRoute: PmsAdminProjectenIndexRoute,
