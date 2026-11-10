@@ -98,6 +98,7 @@ jobs:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
           REWRITE_LIMIT: ${{ inputs.rewrite_limit }}
         # Nightly runs wait up to 90 minutes so progress shows in the PMS and results land the same night.
         run: node rewrite.mjs --wait "${{ inputs.rewrite_wait || '90' }}" ${{ inputs.mode == 'rewrite' && inputs.rewrite_limit != '' && '--force' || '' }}
