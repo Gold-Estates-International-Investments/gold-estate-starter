@@ -1342,18 +1342,33 @@
     transform: none;
   }
 
-  /* Language switcher (dropdown) */
+  /* Language switcher: flag + code, compact dropdown */
   .lang-wrap {
     position: relative;
     display: flex;
     border-left: 0 !important;
+  }
+  .tool.lang {
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px;
+  }
+  .flag {
+    flex: none;
+    display: block;
+    width: 21px;
+    height: 14px;
+    box-shadow: 0 0 0 1px rgba(17, 18, 20, 0.12);
   }
   .lang-menu {
     position: absolute;
     top: calc(100% + 1px);
     right: 0;
     z-index: 60;
-    min-width: 220px;
+    display: grid;
+    min-width: 100%;
     margin: 0;
     padding: 6px 0;
     list-style: none;
@@ -1364,42 +1379,38 @@
     animation: chipIn 0.25s var(--ease) both;
   }
   .lang-menu button {
-    display: grid;
-    grid-template-columns: 34px 1fr auto;
+    display: flex;
     align-items: center;
+    gap: 10px;
     width: 100%;
-    height: 44px;
-    padding: 0 16px;
+    height: 40px;
+    padding: 0 18px;
     border: 0;
     background: none;
-    text-align: left;
-    font-size: 14px;
     cursor: pointer;
   }
   .lang-menu button:hover:not(:disabled) {
     background: var(--paper);
   }
   .lang-menu button[aria-current="true"] {
-    font-weight: 700;
+    box-shadow: inset 2px 0 0 var(--gold);
   }
   .lang-menu button[aria-current="true"] .lang-code {
     color: var(--gold-ink);
   }
-  .lang-menu button:disabled {
+  .lang-menu button:disabled,
+  .mobile-menu-lang button:disabled {
     cursor: default;
     color: var(--ink-3);
   }
-  .lang-code {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
+  .lang-menu button:disabled .flag,
+  .mobile-menu-lang button:disabled .flag {
+    opacity: 0.45;
   }
-  .lang-soon {
-    font-size: 11px;
+  .lang-code {
+    font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--gold-ink);
+    letter-spacing: 0.08em;
   }
 
   /* Mobile menu: full-height panel under the header */
@@ -1485,18 +1496,22 @@
     text-decoration: none;
   }
   .mobile-menu-lang {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
   }
   .mobile-menu-lang button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     height: 40px;
-    min-width: 52px;
-    padding: 0 14px;
+    padding: 0 8px;
     border: 1px solid var(--line);
     background: var(--white);
     font-size: 13px;
     font-weight: 700;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
     cursor: pointer;
   }
   .mobile-menu-lang button[aria-pressed="true"] {
@@ -1505,8 +1520,6 @@
     color: var(--white);
   }
   .mobile-menu-lang button:disabled {
-    cursor: default;
-    color: var(--ink-3);
     background: transparent;
   }
   html.menu-open,

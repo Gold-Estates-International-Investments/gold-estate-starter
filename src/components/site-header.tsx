@@ -1,19 +1,31 @@
 import { useEffect, useRef, useState } from "react";
+import { Flag, type FlagCode } from "@/components/flags";
 import { Icon } from "@/components/icons";
 import { contact } from "@/data/gold-estates";
 import { searchActions } from "@/lib/search-store";
 
 /**
- * Languages offered in the switcher. Only English has content so far; set `ready: true`
- * (and add the translated routes, e.g. /nl and /fr) once a translation is available.
+ * Languages offered in the switcher (same set as gold-estates.com). Only English has content
+ * so far; set `ready: true` (and add the translated routes, e.g. /nl, /fr) once a translation
+ * is available. `code` is the HTML lang code, `flag` the flag shown next to the short code.
  */
-const languages = [
-  { code: "en", short: "EN", label: "English", ready: true },
-  { code: "nl", short: "NL", label: "Nederlands", ready: false },
-  { code: "fr", short: "FR", label: "Français", ready: false },
-] as const;
+const languages: ReadonlyArray<{
+  code: string;
+  short: string;
+  label: string;
+  flag: FlagCode;
+  ready: boolean;
+}> = [
+  { code: "nl", short: "NL", label: "Nederlands", flag: "nl", ready: false },
+  { code: "nl-BE", short: "BE", label: "Belgisch", flag: "be", ready: false },
+  { code: "en", short: "EN", label: "English", flag: "gb", ready: true },
+  { code: "fr", short: "FR", label: "Français", flag: "fr", ready: false },
+  { code: "es", short: "ES", label: "Español", flag: "es", ready: false },
+  { code: "pl", short: "PL", label: "Polski", flag: "pl", ready: false },
+  { code: "de", short: "DE", label: "Deutsch", flag: "de", ready: false },
+];
 
-type LangCode = (typeof languages)[number]["code"];
+type LangCode = string;
 
 const navItems = [
   { label: "Spain", href: "/#board", onClick: () => searchActions.browse("es") },
@@ -32,7 +44,7 @@ function LanguageSwitcher({
 }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
-  const current = languages.find((l) => l.code === lang) ?? languages[0];
+  const current = languages.find((l) => l.code === lang) ?? languages[2]!;
 
   useEffect(() => {
     if (!open) return;
@@ -58,7 +70,8 @@ function LanguageSwitcher({
         aria-label={`Language: ${current.label}`}
         onClick={() => setOpen((o) => !o)}
       >
-        {current.short}
+        <Flag code={current.flag} />
+        <span>{current.short}</span>
       </button>
       {open && (
         <ul className="lang-menu" aria-label="Choose language">
@@ -67,6 +80,7 @@ function LanguageSwitcher({
               <button
                 type="button"
                 lang={l.code}
+                title={l.ready ? l.label : `${l.label} — coming soon`}
                 aria-current={l.code === lang ? "true" : undefined}
                 disabled={!l.ready}
                 onClick={() => {
@@ -74,9 +88,12 @@ function LanguageSwitcher({
                   setOpen(false);
                 }}
               >
+                <Flag code={l.flag} />
                 <span className="lang-code">{l.short}</span>
-                <span>{l.label}</span>
-                {!l.ready && <span className="lang-soon">Soon</span>}
+                <span className="visually-hidden">
+                  {l.label}
+                  {!l.ready && " (coming soon)"}
+                </span>
               </button>
             </li>
           ))}
@@ -138,10 +155,12 @@ function MobileMenu({
               lang={l.code}
               aria-pressed={l.code === lang}
               disabled={!l.ready}
+              aria-label={l.ready ? l.label : `${l.label} (coming soon)`}
               title={l.ready ? l.label : `${l.label} — coming soon`}
               onClick={() => onLang(l.code)}
             >
-              {l.short}
+              <Flag code={l.flag} />
+              <span>{l.short}</span>
             </button>
           ))}
         </div>
