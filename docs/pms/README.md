@@ -76,3 +76,21 @@ Rewriting is controlled in the PMS (`/pms-admin/teksten`): start a pilot (e.g. 2
 the results, then switch on "automatic rewriting". The nightly run asks the PMS first. "Start now"
 needs the Cloud secret `GITHUB_DISPATCH_TOKEN` (fine-grained token for this repository with
 "Actions: read and write"); without it, requested runs start at night.
+
+## Sold and withdrawn properties on the website (agreed 2026-11-10)
+
+- Never shown in the regular listings ("aanbod"); only through a filter
+  ("Toon ook verkochte panden", off by default) and as their own indexable pages
+  (search engines and AI search keep finding them).
+- Property page of a sold home: clear "Verkocht" notice, 3 similar available homes
+  (same town/region, type, price ±20%, bedrooms), and a lead form
+  ("Zoek je iets gelijkaardigs? We sturen je nieuwe panden").
+- Subtle urgency copy, always based on real data only, e.g. "Verkocht binnen 6 weken"
+  (from listing and sale dates) or "Al 59 van de 61 woningen in Blue Line verkocht".
+  Never invented numbers or time pressure that is not true.
+- Structured data: `availability: SoldOut`.
+- Own projects: sold homes stay permanently. Feed homes that leave their feed:
+  "niet meer beschikbaar" page with similar homes for 6 months, then a redirect to a
+  matching search page.
+- To support "sold within X weeks", the PMS should record the sale date (`sold_at`)
+  when a property is marked sold.
