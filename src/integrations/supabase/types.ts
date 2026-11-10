@@ -380,11 +380,13 @@ export type Database = {
           floor: string | null
           garden_m2: number | null
           id: number
+          images_custom: boolean
           lat: number | null
           legacy_reference: string | null
           lng: number | null
           location_id: number | null
           mediaelx_id: number | null
+          nearby: Json
           new_until: string | null
           operation: Database["public"]["Enums"]["property_operation"]
           parking: string | null
@@ -404,6 +406,7 @@ export type Database = {
           show_in_listing: boolean
           solarium_m2: number | null
           sold: boolean
+          sold_at: string | null
           source: Database["public"]["Enums"]["property_source"]
           terrace_m2: number | null
           text_batch_id: string | null
@@ -451,11 +454,13 @@ export type Database = {
           floor?: string | null
           garden_m2?: number | null
           id?: number
+          images_custom?: boolean
           lat?: number | null
           legacy_reference?: string | null
           lng?: number | null
           location_id?: number | null
           mediaelx_id?: number | null
+          nearby?: Json
           new_until?: string | null
           operation?: Database["public"]["Enums"]["property_operation"]
           parking?: string | null
@@ -475,6 +480,7 @@ export type Database = {
           show_in_listing?: boolean
           solarium_m2?: number | null
           sold?: boolean
+          sold_at?: string | null
           source?: Database["public"]["Enums"]["property_source"]
           terrace_m2?: number | null
           text_batch_id?: string | null
@@ -522,11 +528,13 @@ export type Database = {
           floor?: string | null
           garden_m2?: number | null
           id?: number
+          images_custom?: boolean
           lat?: number | null
           legacy_reference?: string | null
           lng?: number | null
           location_id?: number | null
           mediaelx_id?: number | null
+          nearby?: Json
           new_until?: string | null
           operation?: Database["public"]["Enums"]["property_operation"]
           parking?: string | null
@@ -546,6 +554,7 @@ export type Database = {
           show_in_listing?: boolean
           solarium_m2?: number | null
           sold?: boolean
+          sold_at?: string | null
           source?: Database["public"]["Enums"]["property_source"]
           terrace_m2?: number | null
           text_batch_id?: string | null
@@ -665,6 +674,7 @@ export type Database = {
           alt_i18n: Json
           created_at: string
           height: number | null
+          hidden: boolean
           id: number
           position: number
           property_id: number
@@ -676,6 +686,7 @@ export type Database = {
           alt_i18n?: Json
           created_at?: string
           height?: number | null
+          hidden?: boolean
           id?: number
           position?: number
           property_id: number
@@ -687,6 +698,7 @@ export type Database = {
           alt_i18n?: Json
           created_at?: string
           height?: number | null
+          hidden?: boolean
           id?: number
           position?: number
           property_id?: number
