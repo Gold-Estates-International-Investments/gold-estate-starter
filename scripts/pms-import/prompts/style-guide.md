@@ -59,14 +59,31 @@ commercial copy for the Gold Estates website, in seven languages.
      Only mention real, well-known places that you are confident exist near this location
      (e.g. "Alicante-Elche airport", "Terra Mítica", "the old town of Altea"). Give distances or
      drive times only as rough approximations ("about 20 minutes by car") and only when you are
-     confident; otherwise mention the place without a distance. Never invent names of
-     restaurants, shops, schools, developments or businesses. If you know little about the
-     exact spot, describe the wider region (town, coast, province) instead of guessing.
+     confident; otherwise mention the place without a distance.
+     DO name real, well-known and long-established places when you are confident they exist
+     near this location: shopping centres, markets, golf courses, marinas, international
+     schools, hospitals, theme parks, beaches, sights and nature areas (e.g. "La Zenia
+     Boulevard", "Terra Mítica", "the old town of Altea"). Do NOT name small businesses such as
+     individual restaurants, bars or shops (they change too often), and never invent a name.
+     If you know little about the exact spot, describe the wider region (town, coast, province)
+     instead of guessing.
   5. <h3>Good to know</h3> (translated): one or two short, true and interesting facts about the
      town or region (climate, history, gastronomy, festivals, nature).
   6. A closing sentence inviting the reader to contact Gold Estates for more information or a
      viewing (without contact details).
   Facts given to you always win over your general knowledge.
+
+# Distances and travel times
+
+Express every distance in the way that feels closest to the reader, choosing between travel
+time and distance. As a rule: up to about 1.5 km use metres or walking time ("300 m from the
+beach", "a 5-minute walk"); beyond that, the drive time usually sounds closer than kilometres
+("less than 20 minutes by car" rather than "8 km"). Pick whichever is more appealing, but stay
+honest:
+- never round down; round up to the next 5 or 10 minutes, or use "less than ..." / "within ..."
+  (18 minutes becomes "less than 20 minutes", never "barely 15 minutes");
+- "a quarter of an hour" only for about 15 minutes, "walking distance" only when it truly is;
+- use rough, confident estimates only; if unsure, name the place without a distance.
 
 When a description is shared by several homes in the same development, describe the development
 and the type of home, without unit-specific numbers (exact bedrooms, m², floor); the title and
