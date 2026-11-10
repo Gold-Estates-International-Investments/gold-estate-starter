@@ -47,12 +47,12 @@ function AccountPage() {
   }
 
   return (
-    <div className="max-w-md">
-      <h1 className="text-2xl font-light">Mijn account</h1>
+    <div className="wrap py-8 md:py-12">
+      <h1 className="text-4xl font-light tracking-[-0.03em] md:text-5xl">Mijn account</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {auth.session?.user.email} · {auth.roles.map((r) => ROLE_LABELS[r]).join(", ")}
       </p>
-      <form onSubmit={onSubmit} className="mt-6 space-y-4 bg-white p-5">
+      <form onSubmit={onSubmit} className="mt-6 max-w-md space-y-4 bg-white p-5">
         <div className="space-y-1.5">
           <Label htmlFor="acc-name">Naam</Label>
           <Input id="acc-name" value={fullName} onChange={(e) => setFullName(e.target.value)} />

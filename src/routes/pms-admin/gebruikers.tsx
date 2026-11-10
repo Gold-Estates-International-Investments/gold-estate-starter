@@ -77,10 +77,10 @@ function UsersPage() {
   const mutationError = setRole.error ?? setActive.error ?? remove.error;
 
   return (
-    <div className="max-w-5xl">
+    <div className="wrap py-8 md:py-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-light">Gebruikers</h1>
+          <h1 className="text-4xl font-light tracking-[-0.03em] md:text-5xl">Gebruikers</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             Dit zijn dezelfde gebruikers als onder Cloud → Users. Een gebruiker zonder rol heeft
             geen toegang tot het PMS.

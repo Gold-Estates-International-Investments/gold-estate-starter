@@ -81,10 +81,10 @@ function PropertiesPage() {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
-    <div>
+    <div className="wrap py-8 md:py-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-light">Panden</h1>
+          <h1 className="text-4xl font-light tracking-[-0.03em] md:text-5xl">Panden</h1>
           <p className="text-sm text-muted-foreground">
             {list.data ? `${total.toLocaleString("nl-BE")} resultaten` : "Laden…"}
           </p>
