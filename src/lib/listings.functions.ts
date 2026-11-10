@@ -1,0 +1,41 @@
+/**
+ * Server functions for the website listings (homepage selection, AI search results and the
+ * listings page). Results are the same for every visitor, so they may be cached briefly.
+ */
+import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeaders } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { regionCounts, searchListings } from "./listings.server";
+
+const querySchema = z.object({
+  locale: z.enum(["nl", "nl-be", "en", "fr", "es", "pl", "de"]),
+  region: z.string().max(80).optional(),
+  type: z.enum(["apartment", "penthouse", "villa"]).optional(),
+  beds: z.number().int().min(1).max(20).optional(),
+  max: z.number().min(0).max(1e9).optional(),
+  sea: z.boolean().optional(),
+  golf: z.boolean().optional(),
+  pool: z.boolean().optional(),
+  status: z.enum(["new", "resale"]).optional(),
+  featuredOnly: z.boolean().optional(),
+  sort: z.enum(["match", "asc", "desc"]).default("match"),
+  page: z.number().int().min(1).max(1000).default(1),
+  pageSize: z.number().int().min(1).max(48).default(24),
+});
+export type ListingQueryInput = z.input<typeof querySchema>;
+
+const CACHE = "public, max-age=60, s-maxage=300, stale-while-revalidate=600";
+
+export const getListings = createServerFn({ method: "GET" })
+  .validator((data: ListingQueryInput) => querySchema.parse(data))
+  .handler(async ({ data }) => {
+    const page = await searchListings(data);
+    if (page.ok) setResponseHeaders(new Headers({ "cache-control": CACHE }));
+    return page;
+  });
+
+export const getRegionCounts = createServerFn({ method: "GET" }).handler(async () => {
+  const counts = await regionCounts();
+  setResponseHeaders(new Headers({ "cache-control": CACHE }));
+  return counts;
+});

@@ -106,6 +106,19 @@ export const en = {
       "Dubai Hills Estate": "Villas, golf and parks",
     } as Record<string, string>,
   },
+  listings: {
+    slug: "properties",
+    title: "All properties",
+    intro:
+      "Every home we offer in Spain, updated every night. Describe what you are looking for in your own words, or browse by price.",
+    prev: "Previous",
+    next: "Next",
+    page: (p: number, n: number) => `Page ${p} of ${n}`,
+    metaTitle: "Properties for sale in Spain and Dubai | Gold Estates",
+    metaDescription:
+      "New-build and resale homes on the Costa Blanca, Costa Calida, Costa del Sol and in Tenerife, plus a selection in Dubai. Search in your own words.",
+    loading: "Loading…",
+  },
   results: {
     selection: "This week’s selection",
     selectedIn: (country: string) => `Selected in ${country}`,

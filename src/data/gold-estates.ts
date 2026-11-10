@@ -28,6 +28,11 @@ export interface Listing {
   img: string;
   /** Placeholder listing until real Dubai stock is available. */
   sample?: boolean;
+  /** Database id (homes from the PMS). */
+  pid?: number;
+  featured?: boolean;
+  /** In option (reserved) in the PMS. */
+  reserved?: boolean;
 }
 
 export interface BoardRow {

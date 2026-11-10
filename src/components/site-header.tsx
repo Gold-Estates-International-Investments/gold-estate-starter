@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Flag } from "@/components/flags";
 import { Icon } from "@/components/icons";
 import { board, contact, type Country } from "@/data/gold-estates";
-import { locales, localeHome, useI18n, type LocaleInfo } from "@/i18n";
+import { listingsPath, locales, localeHome, useI18n, type LocaleInfo } from "@/i18n";
 import { searchActions } from "@/lib/search-store";
 
 /**
@@ -17,7 +17,7 @@ function useMenuLinks() {
   return [
     { label: t.countries.es, href: `${home}#board`, onClick: () => searchActions.browse("es") },
     { label: t.countries.ae, href: `${home}#board`, onClick: () => searchActions.browse("ae") },
-    { label: t.nav.properties, href: `${home}#results` },
+    { label: t.nav.properties, href: listingsPath(locale.code) },
     { label: t.nav.about, href: `${home}#builder` },
     { label: t.nav.clients, href: `${home}#voices` },
     { label: t.nav.contact, href: `${home}#talk` },
@@ -118,7 +118,11 @@ function RegionList({ country, onPick }: { country: Country; onPick: () => void 
           .map((r) => (
             <li key={r.region}>
               <a
-                href={`${home}#results`}
+                href={
+                  r.c === "es"
+                    ? `${listingsPath(locale.code)}?q=${encodeURIComponent(r.region)}`
+                    : `${home}#results`
+                }
                 onClick={() => {
                   searchActions.browse(r.c);
                   searchActions.run(r.region);

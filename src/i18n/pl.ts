@@ -104,6 +104,19 @@ export const pl: Dict = {
       "Dubai Hills Estate": "Wille, golf i parki",
     },
   },
+  listings: {
+    slug: "nieruchomosci",
+    title: "Wszystkie nieruchomości",
+    intro:
+      "Wszystkie domy, które oferujemy w Hiszpanii, aktualizowane każdej nocy. Opisz własnymi słowami, czego szukasz, lub przeglądaj według ceny.",
+    prev: "Poprzednia",
+    next: "Następna",
+    page: (p: number, n: number) => `Strona ${p} z ${n}`,
+    metaTitle: "Nieruchomości na sprzedaż w Hiszpanii i Dubaju | Gold Estates",
+    metaDescription:
+      "Nowe i używane domy na Costa Blanca, Costa Calida, Costa del Sol i Teneryfie oraz wybór w Dubaju. Szukaj własnymi słowami.",
+    loading: "Ładowanie…",
+  },
   results: {
     selection: "Wybór tygodnia",
     selectedIn: (country) => `Wybrane: ${country}`,

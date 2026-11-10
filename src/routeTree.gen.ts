@@ -10,6 +10,8 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PmsAdminRouteRouteImport } from './routes/pms-admin/route'
+import { Route as PropertiesRouteImport } from './routes/properties'
+import { Route as LangListingsRouteImport } from './routes/$lang/$listings'
 import { Route as PmsAdminIndexRouteImport } from './routes/pms-admin/index'
 import { Route as PmsAdminAccountRouteImport } from './routes/pms-admin/account'
 import { Route as PmsAdminFeedsRouteImport } from './routes/pms-admin/feeds'
@@ -27,6 +29,16 @@ import { Route as PmsAdminProjectenProjectIdRouteImport } from './routes/pms-adm
 const PmsAdminRouteRoute = PmsAdminRouteRouteImport.update({
   id: '/pms-admin',
   path: '/pms-admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PropertiesRoute = PropertiesRouteImport.update({
+  id: '/properties',
+  path: '/properties',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LangListingsRoute = LangListingsRouteImport.update({
+  id: '/$lang/$listings',
+  path: '/$lang/$listings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PmsAdminIndexRoute = PmsAdminIndexRouteImport.update({
@@ -99,6 +111,8 @@ const PmsAdminProjectenProjectIdRoute =
 
 export interface FileRoutesByFullPath {
   '/pms-admin': typeof PmsAdminRouteRouteWithChildren
+  '/properties': typeof PropertiesRoute
+  '/$lang/$listings': typeof LangListingsRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
@@ -114,6 +128,8 @@ export interface FileRoutesByFullPath {
   '/pms-admin/projecten/': typeof PmsAdminProjectenIndexRoute
 }
 export interface FileRoutesByTo {
+  '/properties': typeof PropertiesRoute
+  '/$lang/$listings': typeof LangListingsRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
@@ -131,6 +147,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/pms-admin': typeof PmsAdminRouteRouteWithChildren
+  '/properties': typeof PropertiesRoute
+  '/$lang/$listings': typeof LangListingsRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
@@ -149,6 +167,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/pms-admin'
+    | '/properties'
+    | '/$lang/$listings'
     | '/pms-admin/account'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
@@ -164,6 +184,8 @@ export interface FileRouteTypes {
     | '/pms-admin/projecten/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/properties'
+    | '/$lang/$listings'
     | '/pms-admin/account'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
@@ -180,6 +202,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/pms-admin'
+    | '/properties'
+    | '/$lang/$listings'
     | '/pms-admin/account'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
@@ -197,6 +221,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   PmsAdminRouteRoute: typeof PmsAdminRouteRouteWithChildren
+  PropertiesRoute: typeof PropertiesRoute
+  LangListingsRoute: typeof LangListingsRoute
   Char123LangChar125IndexRoute: typeof Char123LangChar125IndexRoute
   ApiPmsImportRoute: typeof ApiPmsImportRoute
 }
@@ -208,6 +234,20 @@ declare module '@tanstack/react-router' {
       path: '/pms-admin'
       fullPath: '/pms-admin'
       preLoaderRoute: typeof PmsAdminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/properties': {
+      id: '/properties'
+      path: '/properties'
+      fullPath: '/properties'
+      preLoaderRoute: typeof PropertiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$lang/$listings': {
+      id: '/$lang/$listings'
+      path: '/$lang/$listings'
+      fullPath: '/$lang/$listings'
+      preLoaderRoute: typeof LangListingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pms-admin/': {
@@ -338,6 +378,8 @@ const PmsAdminRouteRouteWithChildren = PmsAdminRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   PmsAdminRouteRoute: PmsAdminRouteRouteWithChildren,
+  PropertiesRoute: PropertiesRoute,
+  LangListingsRoute: LangListingsRoute,
   Char123LangChar125IndexRoute: Char123LangChar125IndexRoute,
   ApiPmsImportRoute: ApiPmsImportRoute,
 }
