@@ -18,6 +18,8 @@ import { Route as PmsAdminLoginRouteImport } from './routes/pms-admin/login'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/index'
 import { Route as ApiPmsImportRouteImport } from './routes/api/pms/import'
 import { Route as PmsAdminPandenIndexRouteImport } from './routes/pms-admin/panden/index'
+import { Route as PmsAdminProjectenIndexRouteImport } from './routes/pms-admin/projecten/index'
+import { Route as PmsAdminProjectenProjectIdRouteImport } from './routes/pms-admin/projecten/$projectId'
 
 const PmsAdminRouteRoute = PmsAdminRouteRouteImport.update({
   id: '/pms-admin',
@@ -64,6 +66,17 @@ const PmsAdminPandenIndexRoute = PmsAdminPandenIndexRouteImport.update({
   path: '/panden/',
   getParentRoute: () => PmsAdminRouteRoute,
 } as any)
+const PmsAdminProjectenIndexRoute = PmsAdminProjectenIndexRouteImport.update({
+  id: '/projecten/',
+  path: '/projecten/',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
+const PmsAdminProjectenProjectIdRoute =
+  PmsAdminProjectenProjectIdRouteImport.update({
+    id: '/projecten/$projectId',
+    path: '/projecten/$projectId',
+    getParentRoute: () => PmsAdminRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/pms-admin': typeof PmsAdminRouteRouteWithChildren
@@ -74,7 +87,9 @@ export interface FileRoutesByFullPath {
   '/pms-admin/': typeof PmsAdminIndexRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/api/pms/import': typeof ApiPmsImportRoute
+  '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
   '/pms-admin/panden/': typeof PmsAdminPandenIndexRoute
+  '/pms-admin/projecten/': typeof PmsAdminProjectenIndexRoute
 }
 export interface FileRoutesByTo {
   '/pms-admin/account': typeof PmsAdminAccountRoute
@@ -84,7 +99,9 @@ export interface FileRoutesByTo {
   '/pms-admin': typeof PmsAdminIndexRoute
   '/{-$lang}': typeof Char123LangChar125IndexRoute
   '/api/pms/import': typeof ApiPmsImportRoute
+  '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
   '/pms-admin/panden': typeof PmsAdminPandenIndexRoute
+  '/pms-admin/projecten': typeof PmsAdminProjectenIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -96,7 +113,9 @@ export interface FileRoutesById {
   '/pms-admin/': typeof PmsAdminIndexRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/api/pms/import': typeof ApiPmsImportRoute
+  '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
   '/pms-admin/panden/': typeof PmsAdminPandenIndexRoute
+  '/pms-admin/projecten/': typeof PmsAdminProjectenIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -109,7 +128,9 @@ export interface FileRouteTypes {
     | '/pms-admin/'
     | '/{-$lang}/'
     | '/api/pms/import'
+    | '/pms-admin/projecten/$projectId'
     | '/pms-admin/panden/'
+    | '/pms-admin/projecten/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/pms-admin/account'
@@ -119,7 +140,9 @@ export interface FileRouteTypes {
     | '/pms-admin'
     | '/{-$lang}'
     | '/api/pms/import'
+    | '/pms-admin/projecten/$projectId'
     | '/pms-admin/panden'
+    | '/pms-admin/projecten'
   id:
     | '__root__'
     | '/pms-admin'
@@ -130,7 +153,9 @@ export interface FileRouteTypes {
     | '/pms-admin/'
     | '/{-$lang}/'
     | '/api/pms/import'
+    | '/pms-admin/projecten/$projectId'
     | '/pms-admin/panden/'
+    | '/pms-admin/projecten/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -204,6 +229,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PmsAdminPandenIndexRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
+    '/pms-admin/projecten/': {
+      id: '/pms-admin/projecten/'
+      path: '/projecten'
+      fullPath: '/pms-admin/projecten/'
+      preLoaderRoute: typeof PmsAdminProjectenIndexRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
+    '/pms-admin/projecten/$projectId': {
+      id: '/pms-admin/projecten/$projectId'
+      path: '/projecten/$projectId'
+      fullPath: '/pms-admin/projecten/$projectId'
+      preLoaderRoute: typeof PmsAdminProjectenProjectIdRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
   }
 }
 
@@ -213,7 +252,9 @@ interface PmsAdminRouteRouteChildren {
   PmsAdminGebruikersRoute: typeof PmsAdminGebruikersRoute
   PmsAdminLoginRoute: typeof PmsAdminLoginRoute
   PmsAdminIndexRoute: typeof PmsAdminIndexRoute
+  PmsAdminProjectenProjectIdRoute: typeof PmsAdminProjectenProjectIdRoute
   PmsAdminPandenIndexRoute: typeof PmsAdminPandenIndexRoute
+  PmsAdminProjectenIndexRoute: typeof PmsAdminProjectenIndexRoute
 }
 
 const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
@@ -222,7 +263,9 @@ const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
   PmsAdminGebruikersRoute: PmsAdminGebruikersRoute,
   PmsAdminLoginRoute: PmsAdminLoginRoute,
   PmsAdminIndexRoute: PmsAdminIndexRoute,
+  PmsAdminProjectenProjectIdRoute: PmsAdminProjectenProjectIdRoute,
   PmsAdminPandenIndexRoute: PmsAdminPandenIndexRoute,
+  PmsAdminProjectenIndexRoute: PmsAdminProjectenIndexRoute,
 }
 
 const PmsAdminRouteRouteWithChildren = PmsAdminRouteRoute._addFileChildren(

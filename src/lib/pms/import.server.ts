@@ -58,7 +58,88 @@ const itemSchema = z.object({
 });
 export type ImportItem = z.infer<typeof itemSchema>;
 
+const i18n = z.record(z.enum(LOCALES), z.string().max(30000));
+
+const projectSchema = z.object({
+  mediaelx_id: z.number().int().positive(),
+  name: z.string().min(1).max(200),
+  slug: z.string().min(1).max(120),
+  title_i18n: i18n,
+  content_i18n: i18n,
+  seo_title_i18n: i18n,
+  seo_description_i18n: i18n,
+  keywords_i18n: i18n,
+  slug_i18n: z.record(z.enum(LOCALES), z.string().max(200).nullable()),
+  cover_image_url: z.string().url().max(1000).nullable(),
+  country_code: z.string().length(2),
+  province: z.string().max(120).nullable(),
+  town: z.string().max(160).nullable(),
+  price_from: z.number().nullable(),
+  featured: z.boolean(),
+  status: z.enum(["coming_soon", "selling", "sold_out"]),
+});
+
+/** Gold Estates' own (project) properties, exported once from Mediaelx. */
+const ownItemSchema = z.object({
+  mediaelx_id: z.number().int().positive(),
+  reference: z.string().min(1).max(120),
+  project_mediaelx_id: z.number().int().positive().nullable(),
+  operation: z.enum(["sale", "rent_long", "rent_short"]),
+  condition: z.enum(["new_build", "resale"]).nullable(),
+  type_code: z.string().max(80).nullable(),
+  type_name: z.string().max(120).nullable(),
+  country_code: z.string().length(2),
+  province: z.string().max(120).nullable(),
+  town: z.string().max(160).nullable(),
+  area: z.string().max(200).nullable(),
+  lat: z.number().nullable(),
+  lng: z.number().nullable(),
+  price: z.number().nullable(),
+  price_previous: z.number().nullable(),
+  bedrooms: z.number().int().nullable(),
+  bathrooms: z.number().int().nullable(),
+  toilets: z.number().int().nullable(),
+  built_m2: z.number().nullable(),
+  useful_m2: z.number().nullable(),
+  terrace_m2: z.number().nullable(),
+  solarium_m2: z.number().nullable(),
+  garden_m2: z.number().nullable(),
+  year_built: z.number().int().nullable(),
+  delivery_date: z.string().max(10).nullable(),
+  floor: z.string().max(80).nullable(),
+  pool: z.string().max(120).nullable(),
+  parking: z.string().max(120).nullable(),
+  energy_consumption: z.string().max(20).nullable(),
+  energy_emissions: z.string().max(20).nullable(),
+  distance_beach_m: z.number().int().nullable(),
+  distance_golf_m: z.number().int().nullable(),
+  distance_airport_m: z.number().int().nullable(),
+  video_url: z.string().max(2000).nullable(),
+  tour_url: z.string().max(1000).nullable(),
+  published: z.boolean(),
+  featured: z.boolean(),
+  sold: z.boolean(),
+  reserved: z.boolean(),
+  show_in_listing: z.boolean(),
+  translations: z
+    .array(
+      z.object({
+        locale: z.enum(LOCALES),
+        title: z.string().max(300).nullable(),
+        description: z.string().max(30000).nullable(),
+        seo_title: z.string().max(300).nullable(),
+        seo_description: z.string().max(1000).nullable(),
+      }),
+    )
+    .max(LOCALES.length),
+  images: z.array(z.string().url().max(1000)).max(80),
+  features: z.array(z.object({ code: z.string().max(80), name: z.string().max(160) })).max(120),
+});
+export type OwnItem = z.infer<typeof ownItemSchema>;
+
 export const importRequestSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("projects"), projects: z.array(projectSchema).min(1).max(50) }),
+  z.object({ action: z.literal("own"), items: z.array(ownItemSchema).min(1).max(25) }),
   z.object({ action: z.literal("feeds") }),
   z.object({ action: z.literal("start"), feedId: z.number().int() }),
   z.object({
@@ -151,6 +232,12 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
 
     case "upsert":
       return upsertBatch(db, req.feedId, req.runId, req.items);
+
+    case "projects":
+      return upsertProjects(db, req.projects);
+
+    case "own":
+      return upsertOwn(db, req.items);
 
     case "touch": {
       const res = await db
@@ -426,6 +513,179 @@ async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportI
         updated_count: run.data.updated_count + updates.length,
       })
       .eq("id", runId);
+  }
+  return { created: inserts.length, updated: updates.length };
+}
+
+async function upsertProjects(db: Db, projects: Array<z.infer<typeof projectSchema>>) {
+  const existing = await db
+    .from("projects")
+    .select("id, mediaelx_id, slug")
+    .or(
+      `mediaelx_id.in.(${projects.map((p) => p.mediaelx_id).join(",")}),slug.in.(${projects.map((p) => `"${p.slug}"`).join(",")})`,
+    );
+  if (existing.error) fail(existing.error.message);
+  const byMx = new Map<number, number>();
+  for (const r of existing.data ?? []) {
+    const match = projects.find((p) => p.mediaelx_id === r.mediaelx_id || p.slug === r.slug);
+    if (match) byMx.set(match.mediaelx_id, r.id);
+  }
+  const rows = projects.map((p) => ({
+    ...(byMx.has(p.mediaelx_id) ? { id: byMx.get(p.mediaelx_id) } : {}),
+    ...p,
+    description_i18n: p.content_i18n,
+    published: true,
+  }));
+  const updates = rows.filter((r) => "id" in r);
+  const inserts = rows.filter((r) => !("id" in r));
+  const ids: Record<number, number> = {};
+  for (const batch of [updates, inserts]) {
+    if (!batch.length) continue;
+    const res = await db
+      .from("projects")
+      .upsert(batch, { onConflict: batch === updates ? "id" : "mediaelx_id", defaultToNull: false })
+      .select("id, mediaelx_id");
+    if (res.error) fail(res.error.message);
+    for (const r of res.data ?? []) ids[r.mediaelx_id] = r.id;
+  }
+  return { projects: ids };
+}
+
+async function upsertOwn(db: Db, items: OwnItem[]) {
+  const typeIds = await idsByCode(
+    db,
+    "property_types",
+    items
+      .filter((i) => i.type_code)
+      .map((i) => ({ code: i.type_code!, name: i.type_name ?? i.type_code! })),
+  );
+  const featureIds = await idsByCode(
+    db,
+    "features",
+    items.flatMap((i) => i.features),
+  );
+
+  const projectMx = [
+    ...new Set(items.map((i) => i.project_mediaelx_id).filter((v): v is number => Boolean(v))),
+  ];
+  const projects = projectMx.length
+    ? await db.from("projects").select("id, mediaelx_id").in("mediaelx_id", projectMx)
+    : { data: [], error: null };
+  if (projects.error) fail(projects.error.message);
+  const projectId = new Map(
+    (projects.data ?? []).map((r: { id: number; mediaelx_id: number }) => [r.mediaelx_id, r.id]),
+  );
+
+  const existing = await db
+    .from("properties")
+    .select("id, mediaelx_id")
+    .in(
+      "mediaelx_id",
+      items.map((i) => i.mediaelx_id),
+    );
+  if (existing.error) fail(existing.error.message);
+  const known = new Map(
+    (existing.data ?? []).map((r: { id: number; mediaelx_id: number }) => [r.mediaelx_id, r.id]),
+  );
+
+  const row = (i: OwnItem) => {
+    const {
+      translations: _t,
+      images: _i,
+      features: _f,
+      project_mediaelx_id,
+      type_code,
+      type_name: _n,
+      ...rest
+    } = i;
+    return {
+      ...rest,
+      source: "mediaelx",
+      feed_id: null,
+      project_id: project_mediaelx_id ? (projectId.get(project_mediaelx_id) ?? null) : null,
+      type_id: type_code ? (typeIds.get(type_code) ?? null) : null,
+      currency: "EUR",
+      archived_at: null,
+    };
+  };
+  const updates = items
+    .filter((i) => known.has(i.mediaelx_id))
+    .map((i) => ({ id: known.get(i.mediaelx_id)!, ...row(i) }));
+  const inserts = items.filter((i) => !known.has(i.mediaelx_id)).map(row);
+
+  const idByMx = new Map(known);
+  if (updates.length) {
+    const res = await db
+      .from("properties")
+      .upsert(updates, { onConflict: "id", defaultToNull: false })
+      .select("id, mediaelx_id");
+    if (res.error) fail(res.error.message);
+  }
+  if (inserts.length) {
+    const res = await db.from("properties").insert(inserts).select("id, mediaelx_id");
+    if (res.error) fail(res.error.message);
+    for (const r of res.data ?? []) idByMx.set(r.mediaelx_id, r.id);
+  }
+  const ids = items.map((i) => idByMx.get(i.mediaelx_id)).filter((v): v is number => Boolean(v));
+
+  const locked = await db
+    .from("property_translations")
+    .select("property_id, locale")
+    .in("property_id", ids)
+    .eq("locked", true);
+  if (locked.error) fail(locked.error.message);
+  const lockedKeys = new Set(
+    (locked.data ?? []).map(
+      (r: { property_id: number; locale: string }) => `${r.property_id}:${r.locale}`,
+    ),
+  );
+  const translations = items.flatMap((i) => {
+    const pid = idByMx.get(i.mediaelx_id);
+    return pid
+      ? i.translations
+          .filter((t) => !lockedKeys.has(`${pid}:${t.locale}`))
+          .map((t) => ({ property_id: pid, ...t }))
+      : [];
+  });
+  if (translations.length) {
+    const res = await db
+      .from("property_translations")
+      .upsert(translations, { onConflict: "property_id,locale" });
+    if (res.error) fail(res.error.message);
+  }
+
+  const delImg = await db
+    .from("property_images")
+    .delete()
+    .in("property_id", ids)
+    .is("storage_path", null);
+  if (delImg.error) fail(delImg.error.message);
+  const images = items.flatMap((i) => {
+    const pid = idByMx.get(i.mediaelx_id);
+    return pid
+      ? i.images.map((url, position) => ({ property_id: pid, position, source_url: url }))
+      : [];
+  });
+  if (images.length) {
+    const res = await db.from("property_images").insert(images);
+    if (res.error) fail(res.error.message);
+  }
+
+  const delFeat = await db.from("property_features").delete().in("property_id", ids);
+  if (delFeat.error) fail(delFeat.error.message);
+  const features = items.flatMap((i) => {
+    const pid = idByMx.get(i.mediaelx_id);
+    return pid
+      ? [
+          ...new Set(
+            i.features.map((f) => featureIds.get(f.code)).filter((v): v is number => Boolean(v)),
+          ),
+        ].map((feature_id) => ({ property_id: pid, feature_id }))
+      : [];
+  });
+  if (features.length) {
+    const res = await db.from("property_features").insert(features);
+    if (res.error) fail(res.error.message);
   }
   return { created: inserts.length, updated: updates.length };
 }

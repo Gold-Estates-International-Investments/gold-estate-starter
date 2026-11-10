@@ -1,4 +1,12 @@
-import { Building2, LayoutDashboard, Rss, UserCog, Users, type LucideIcon } from "lucide-react";
+import {
+  Building2,
+  Landmark,
+  LayoutDashboard,
+  Rss,
+  UserCog,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 
 /**
  * Every PMS section. `motion` picks the hover animation in src/pms.css.
@@ -32,6 +40,14 @@ export const PMS_NAV: PmsNavItem[] = [
     to: "/pms-admin/panden",
     label: "Panden",
     icon: Building2,
+    motion: "bounce",
+    pinned: true,
+  },
+  {
+    key: "projects",
+    to: "/pms-admin/projecten",
+    label: "Projecten",
+    icon: Landmark,
     motion: "bounce",
     pinned: true,
   },
