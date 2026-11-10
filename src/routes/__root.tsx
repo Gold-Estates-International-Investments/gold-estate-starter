@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -139,13 +140,17 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // The PMS (/pms-admin) has its own layout without the public header and footer.
+  const isPms = useRouterState({
+    select: (s) => s.location.pathname.startsWith("/pms-admin"),
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SiteHeader />
+      {!isPms && <SiteHeader />}
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      <SiteFooter />
+      {!isPms && <SiteFooter />}
     </QueryClientProvider>
   );
 }
