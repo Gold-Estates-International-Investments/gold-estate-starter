@@ -1,8 +1,11 @@
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { contact, testimonials, type Country } from "@/data/gold-estates";
 import { useReveal } from "@/hooks/use-departures";
 import { useI18n } from "@/i18n";
+import { sendLead as sendLeadFn } from "@/lib/lead.functions";
+import { trackLeadSubmission } from "@/lib/lead-tracking";
 import { searchActions, useSearch } from "@/lib/search-store";
 
 /* ---------- Spain & Dubai: "To live." / "To invest." ---------- */
@@ -130,11 +133,12 @@ export function Voice() {
 /* ---------- Contact ---------- */
 
 export function Talk() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const message = useSearch((s) => s.message);
   const [status, setStatus] = useState("");
+  const sendLead = useServerFn(sendLeadFn);
 
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const missing = [...form.querySelectorAll<HTMLInputElement>("[required]")].find((el) =>
@@ -151,10 +155,28 @@ export function Talk() {
       missing.focus();
       return;
     }
-    // TODO: send to the CRM (HighLevel contact + opportunity) through a server function.
-    setStatus(t.talk.thanks);
-    form.reset();
-    searchActions.setMessage("");
+    const data = new FormData(form);
+    const lead = {
+      name: String(data.get("name") ?? "").trim(),
+      email: String(data.get("email") ?? "").trim(),
+      phone: String(data.get("phone") ?? "").trim(),
+      interest: String(data.get("interest") ?? "both") as "es" | "ae" | "both",
+      message: String(data.get("msg") ?? "").trim(),
+      language: locale.code,
+    };
+    try {
+      const result = await sendLead({ data: lead });
+      if (!result.ok) {
+        setStatus(t.talk.errSend);
+        return;
+      }
+      trackLeadSubmission(lead);
+      setStatus(t.talk.thanks);
+      form.reset();
+      searchActions.setMessage("");
+    } catch {
+      setStatus(t.talk.errSend);
+    }
   };
 
   return (

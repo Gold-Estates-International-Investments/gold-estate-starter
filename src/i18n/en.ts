@@ -189,6 +189,7 @@ export const en = {
     errEmail: "That email address looks incomplete.",
     errName: "Please fill in your name.",
     thanks: "Thank you. An advisor will contact you within one working day.",
+    errSend: "Something went wrong sending your request. Please try again or call us.",
   },
   footer: {
     tagline: "Property in Spain and Dubai, from first question to keys.",

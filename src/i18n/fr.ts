@@ -186,6 +186,8 @@ export const fr: Dict = {
     errEmail: "Cette adresse e-mail semble incomplète.",
     errName: "Indiquez votre nom.",
     thanks: "Merci. Un conseiller vous contactera sous un jour ouvrable.",
+    errSend:
+      "Une erreur s'est produite lors de l'envoi de votre demande. Veuillez réessayer ou appelez-nous.",
   },
   footer: {
     tagline: "L’immobilier en Espagne et à Dubaï, de la première question à la remise des clés.",
