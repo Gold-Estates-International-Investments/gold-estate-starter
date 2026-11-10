@@ -2,7 +2,7 @@ import { db } from "./db";
 import { startRewriteNow } from "./rewrite.functions";
 
 /** Max. homes per hand-picked request (one batch; keeps the cost visible). */
-export const MAX_PICK = 200;
+export const MAX_PICK = 500;
 
 /**
  * Finds properties by what someone pastes: new references (GE_…), old references, or IDs,
