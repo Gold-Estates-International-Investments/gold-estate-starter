@@ -15,6 +15,11 @@ on:
     - cron: "17 2 * * *"
   workflow_dispatch:
     inputs:
+      mode:
+        description: "What to import"
+        type: choice
+        options: ["feeds", "projects"]
+        default: "feeds"
       target:
         description: "Site to import into (default: the IMPORT_TARGET variable, else dev)"
         type: choice
@@ -58,9 +63,17 @@ jobs:
           echo "Importing into $target: $url"
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Import feeds
+        if: ${{ inputs.mode != 'projects' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           FEED_IDS: ${{ inputs.feed_ids }}
         run: node --max-old-space-size=4096 import.mjs
+      - name: Import own projects (one-off, from the Mediaelx export)
+        if: ${{ inputs.mode == 'projects' }}
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+        run: node import-projects.mjs
