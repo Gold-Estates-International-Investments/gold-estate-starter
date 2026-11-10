@@ -3,6 +3,7 @@ import {
   Landmark,
   LayoutDashboard,
   Rss,
+  Sparkles,
   UserCog,
   Users,
   type LucideIcon,
@@ -58,6 +59,13 @@ export const PMS_NAV: PmsNavItem[] = [
     icon: Rss,
     motion: "pulse",
     pinned: true,
+  },
+  {
+    key: "texts",
+    to: "/pms-admin/teksten",
+    label: "Teksten",
+    icon: Sparkles,
+    motion: "spin",
   },
   {
     key: "users",

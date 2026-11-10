@@ -17,7 +17,8 @@ records it under `supabase/migrations/` and regenerates
 | `005_feeds_import.sql` | Feed counts/status columns, property fingerprint for the import, all partner feeds from Mediaelx (inactive ones keep their URL) | yes (2026-11-10) |
 | `006_own_ids_projects.sql` | Own property IDs (from 100000) with `mediaelx_id` kept only for redirects; `show_in_listing`; project fields (texts/SEO/slugs per language, cover, location, price from, status) | yes (2026-11-10) |
 | `007_reference_codes.sql` | Reference codes `GE_{TYPE}_{REGION}_I{number}` (from 7274), assigned once by the database; old references kept in `legacy_reference` | yes (2026-11-10) |
-| `008_text_pipeline.sql` | Feed texts kept as source only (`property_source_texts`); rewrite status per property; text origin (feed/ai/manual/mediaelx) | no |
+| `008_text_pipeline.sql` | Feed texts kept as source only (`property_source_texts`); rewrite status per property; text origin (feed/ai/manual/mediaelx) | yes (2026-11-10) |
+| `009_settings.sql` | PMS settings (e.g. automatic rewriting on/off, one-off pilot request) | no |
 
 ## Notes
 

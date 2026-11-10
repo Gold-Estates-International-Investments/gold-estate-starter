@@ -13,7 +13,11 @@
  *   --collect   save the results of batches that have finished
  *   --submit    send pending properties as a new batch (--limit N to cap, e.g. for a pilot)
  *   --wait M    after submitting, wait up to M minutes for the batch and collect it
+ *   --force     submit even when automatic rewriting is off in the PMS (manual runs)
  * Default (no flags): --collect then --submit.
+ *
+ * Without --force, submitting only happens when the PMS allows it (Teksten page): either
+ * "automatic rewriting" is on, or someone requested a one-off run (e.g. a pilot of 20 homes).
  *
  * Environment: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY.
  */
@@ -31,7 +35,8 @@ const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name)
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
 const MODEL = "claude-opus-5-5";
-const LIMIT = Number(value("--limit", process.env.REWRITE_LIMIT || "100000"));
+let LIMIT = Number(value("--limit", process.env.REWRITE_LIMIT || "100000"));
+const FORCE = flag("--force");
 const WAIT_MIN = Number(value("--wait", "0"));
 const DO_COLLECT = flag("--collect") || (!flag("--submit") && !flag("--collect"));
 const DO_SUBMIT = flag("--submit") || (!flag("--submit") && !flag("--collect"));
@@ -319,7 +324,18 @@ async function main() {
   if (!process.env.ANTHROPIC_API_KEY) throw new Error("ANTHROPIC_API_KEY is required.");
   if (DO_COLLECT) await collect();
   if (DO_SUBMIT) {
+    // Settings live in the PMS (db/pms/009_settings.sql). If they are not there yet, stay off.
+    const { settings } = await api({ action: "settings" }).catch(() => ({ settings: {} }));
+    const request = settings.rewrite_request;
+    if (!FORCE && request?.limit) {
+      LIMIT = Math.min(LIMIT, Number(request.limit));
+      console.log(`Submit: one-off run requested in the PMS (max. ${LIMIT} homes).`);
+    } else if (!FORCE && settings.rewrite_enabled !== true) {
+      console.log("Submit: automatic rewriting is off in the PMS (Teksten). Nothing sent.");
+      return;
+    }
     const id = await submit();
+    if (request?.limit) await api({ action: "rewrite_request_done" });
     if (id && WAIT_MIN > 0) {
       const until = Date.now() + WAIT_MIN * 60_000;
       while (Date.now() < until) {

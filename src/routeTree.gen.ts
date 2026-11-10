@@ -15,6 +15,7 @@ import { Route as PmsAdminAccountRouteImport } from './routes/pms-admin/account'
 import { Route as PmsAdminFeedsRouteImport } from './routes/pms-admin/feeds'
 import { Route as PmsAdminGebruikersRouteImport } from './routes/pms-admin/gebruikers'
 import { Route as PmsAdminLoginRouteImport } from './routes/pms-admin/login'
+import { Route as PmsAdminTekstenRouteImport } from './routes/pms-admin/teksten'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/index'
 import { Route as ApiPmsImportRouteImport } from './routes/api/pms/import'
 import { Route as PmsAdminPandenIndexRouteImport } from './routes/pms-admin/panden/index'
@@ -51,6 +52,11 @@ const PmsAdminLoginRoute = PmsAdminLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => PmsAdminRouteRoute,
 } as any)
+const PmsAdminTekstenRoute = PmsAdminTekstenRouteImport.update({
+  id: '/teksten',
+  path: '/teksten',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
 const Char123LangChar125IndexRoute = Char123LangChar125IndexRouteImport.update({
   id: '/{-$lang}/',
   path: '/{-$lang}/',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
+  '/pms-admin/teksten': typeof PmsAdminTekstenRoute
   '/pms-admin/': typeof PmsAdminIndexRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/api/pms/import': typeof ApiPmsImportRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
+  '/pms-admin/teksten': typeof PmsAdminTekstenRoute
   '/pms-admin': typeof PmsAdminIndexRoute
   '/{-$lang}': typeof Char123LangChar125IndexRoute
   '/api/pms/import': typeof ApiPmsImportRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
+  '/pms-admin/teksten': typeof PmsAdminTekstenRoute
   '/pms-admin/': typeof PmsAdminIndexRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/api/pms/import': typeof ApiPmsImportRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
+    | '/pms-admin/teksten'
     | '/pms-admin/'
     | '/{-$lang}/'
     | '/api/pms/import'
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
+    | '/pms-admin/teksten'
     | '/pms-admin'
     | '/{-$lang}'
     | '/api/pms/import'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
+    | '/pms-admin/teksten'
     | '/pms-admin/'
     | '/{-$lang}/'
     | '/api/pms/import'
@@ -208,6 +220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PmsAdminLoginRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
+    '/pms-admin/teksten': {
+      id: '/pms-admin/teksten'
+      path: '/teksten'
+      fullPath: '/pms-admin/teksten'
+      preLoaderRoute: typeof PmsAdminTekstenRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
     '/{-$lang}/': {
       id: '/{-$lang}/'
       path: '/{-$lang}'
@@ -251,6 +270,7 @@ interface PmsAdminRouteRouteChildren {
   PmsAdminFeedsRoute: typeof PmsAdminFeedsRoute
   PmsAdminGebruikersRoute: typeof PmsAdminGebruikersRoute
   PmsAdminLoginRoute: typeof PmsAdminLoginRoute
+  PmsAdminTekstenRoute: typeof PmsAdminTekstenRoute
   PmsAdminIndexRoute: typeof PmsAdminIndexRoute
   PmsAdminProjectenProjectIdRoute: typeof PmsAdminProjectenProjectIdRoute
   PmsAdminPandenIndexRoute: typeof PmsAdminPandenIndexRoute
@@ -262,6 +282,7 @@ const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
   PmsAdminFeedsRoute: PmsAdminFeedsRoute,
   PmsAdminGebruikersRoute: PmsAdminGebruikersRoute,
   PmsAdminLoginRoute: PmsAdminLoginRoute,
+  PmsAdminTekstenRoute: PmsAdminTekstenRoute,
   PmsAdminIndexRoute: PmsAdminIndexRoute,
   PmsAdminProjectenProjectIdRoute: PmsAdminProjectenProjectIdRoute,
   PmsAdminPandenIndexRoute: PmsAdminPandenIndexRoute,

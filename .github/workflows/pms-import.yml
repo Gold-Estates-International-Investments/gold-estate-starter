@@ -8,8 +8,7 @@
 #   Variable  IMPORT_TARGET  optional: "dev" (default) or "prod" — which site the nightly run feeds
 #   Secret    IMPORT_TOKEN   same value as the IMPORT_TOKEN Cloud secret in AI Studio
 #   Secret    ANTHROPIC_API_KEY  for the unique-text rewrite (Claude Opus 5.5, Batch API)
-#   Variable  REWRITE_ENABLED    "true" = also rewrite texts in the nightly run / feeds runs.
-#                                Leave unset until the pilot (mode "rewrite", limit 20) is approved.
+#   Automatic rewriting is switched on/off in the PMS (Teksten), not here.
 name: PMS import
 
 on:
@@ -63,14 +62,16 @@ jobs:
         id: site
         env:
           INPUT_TARGET: ${{ inputs.target }}
-          DEFAULT_TARGET: ${{ vars.IMPORT_TARGET }}
-          DEV: ${{ vars.SITE_URL_DEV }}
-          PROD: ${{ vars.SITE_URL_PROD }}
+          DEFAULT_TARGET: ${{ vars.IMPORT_TARGET || secrets.IMPORT_TARGET }}
+          # Accepted as a repository Variable or Secret; DEV falls back to the AI Studio address.
+          DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
         run: |
           target="$INPUT_TARGET"
           if [ -z "$target" ] || [ "$target" = "default" ]; then target="${DEFAULT_TARGET:-dev}"; fi
           if [ "$target" = "prod" ]; then url="$PROD"; else url="$DEV"; fi
           if [ -z "$url" ]; then echo "::error::No URL configured for target '$target'"; exit 1; fi
+          url="${url%/}"
           echo "Importing into $target: $url"
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Import feeds
@@ -88,13 +89,14 @@ jobs:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
         run: node import-projects.mjs
-      # Mode "rewrite" always; nightly/"feeds" only once REWRITE_ENABLED is "true" (costs money).
+      # Collects finished rewrites; sends new ones only if the PMS allows it (Teksten page),
+      # or always in mode "rewrite" started by hand in GitHub.
       - name: Unique texts (collect finished batches, submit new ones)
-        if: ${{ inputs.mode == 'rewrite' || (inputs.mode != 'projects' && vars.REWRITE_ENABLED == 'true') }}
+        if: ${{ inputs.mode != 'projects' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           REWRITE_LIMIT: ${{ inputs.rewrite_limit }}
-        run: node rewrite.mjs --wait "${{ inputs.rewrite_wait || '0' }}"
+        run: node rewrite.mjs --wait "${{ inputs.rewrite_wait || '0' }}" ${{ inputs.mode == 'rewrite' && inputs.rewrite_limit != '' && '--force' || '' }}
