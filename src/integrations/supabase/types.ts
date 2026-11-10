@@ -385,6 +385,12 @@ export type Database = {
           sold: boolean
           source: Database["public"]["Enums"]["property_source"]
           terrace_m2: number | null
+          text_batch_id: string | null
+          text_error: string | null
+          text_generated_at: string | null
+          text_group: number | null
+          text_source_hash: string | null
+          text_status: string
           toilets: number | null
           tour_url: string | null
           town: string | null
@@ -450,6 +456,12 @@ export type Database = {
           sold?: boolean
           source?: Database["public"]["Enums"]["property_source"]
           terrace_m2?: number | null
+          text_batch_id?: string | null
+          text_error?: string | null
+          text_generated_at?: string | null
+          text_group?: number | null
+          text_source_hash?: string | null
+          text_status?: string
           toilets?: number | null
           tour_url?: string | null
           town?: string | null
@@ -515,6 +527,12 @@ export type Database = {
           sold?: boolean
           source?: Database["public"]["Enums"]["property_source"]
           terrace_m2?: number | null
+          text_batch_id?: string | null
+          text_error?: string | null
+          text_generated_at?: string | null
+          text_group?: number | null
+          text_source_hash?: string | null
+          text_status?: string
           toilets?: number | null
           tour_url?: string | null
           town?: string | null
@@ -759,11 +777,44 @@ export type Database = {
           },
         ]
       }
+      property_source_texts: {
+        Row: {
+          description: string | null
+          locale: string
+          property_id: number
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          description?: string | null
+          locale: string
+          property_id: number
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          description?: string | null
+          locale?: string
+          property_id?: number
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_source_texts_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       property_translations: {
         Row: {
           description: string | null
           locale: string
           locked: boolean
+          origin: string
           property_id: number
           seo_description: string | null
           seo_title: string | null
@@ -775,6 +826,7 @@ export type Database = {
           description?: string | null
           locale: string
           locked?: boolean
+          origin?: string
           property_id: number
           seo_description?: string | null
           seo_title?: string | null
@@ -786,6 +838,7 @@ export type Database = {
           description?: string | null
           locale?: string
           locked?: boolean
+          origin?: string
           property_id?: number
           seo_description?: string | null
           seo_title?: string | null
