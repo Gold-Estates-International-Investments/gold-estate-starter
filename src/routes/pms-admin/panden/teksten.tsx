@@ -31,7 +31,7 @@ const LANGS = [
 ] as const;
 
 /** Rough cost per home with Claude Opus 5.5 on the Batch API (see docs/pms/README.md). */
-const COST_PER_HOME_EUR = 0.045;
+const COST_PER_HOME_EUR = 0.055;
 
 interface Rewritten {
   id: number;
@@ -56,7 +56,7 @@ function TextsPage() {
         const { count, error } = await db
           .from("properties")
           .select("id", { count: "exact", head: true })
-          .eq("source", "feed")
+          .in("source", ["feed", "mediaelx"])
           .is("archived_at", null)
           .eq("text_status", s.key);
         if (error) throw error;
@@ -81,7 +81,7 @@ function TextsPage() {
         .from("properties")
         .select("id, reference, town, text_generated_at")
         .eq("text_status", "done")
-        .eq("source", "feed")
+        .in("source", ["feed", "mediaelx"])
         .order("text_generated_at", { ascending: false })
         .limit(30);
       if (error) throw error;
@@ -169,9 +169,9 @@ function TextsPage() {
       <p className="label text-gold-ink">Unieke content</p>
       <h1 className="mt-2 text-4xl font-light tracking-[-0.03em] md:text-5xl">Teksten</h1>
       <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-        Feedteksten staan op honderden andere sites. Claude Opus 5.5 schrijft voor elk feedpand
-        nieuwe, commerciële teksten in 7 talen (met Vlaams apart). Pas hier aan of het automatisch
-        gebeurt, start een proef en lees het resultaat na.
+        Feedteksten staan op honderden andere sites. Claude Opus 5.5 schrijft voor elk pand (feeds
+        én eigen projecten) nieuwe, rijke en commerciële teksten in 7 talen, met Vlaams apart. Pas
+        hier aan of het automatisch gebeurt, start een proef en lees het resultaat na.
       </p>
 
       {err && <SchemaHint error={err} />}

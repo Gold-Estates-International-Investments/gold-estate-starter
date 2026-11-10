@@ -46,7 +46,8 @@ const OUT_LANGS = ["en", "nl", "nl_be", "fr", "es", "pl", "de"];
 const LOCALE = { en: "en", nl: "nl", nl_be: "nl-be", fr: "fr", es: "es", pl: "pl", de: "de" };
 const SOURCE_ORDER = ["en", "es", "nl", "nl-be", "fr", "de", "pl"];
 /** Must never appear in published copy (competitors, feed providers). */
-const FORBIDDEN = /\b(hip\s*estates?|hipestates|hip\b|redsp|metainmo|habihub|mediaelx|kyero|idealista|fotocasa|rightmove)/i;
+const FORBIDDEN =
+  /\b(hip\s*estates?|hipestates|hip\b|redsp|metainmo|habihub|mediaelx|kyero|idealista|fotocasa|rightmove)/i;
 
 const anthropic = new Anthropic();
 
@@ -80,7 +81,10 @@ const strip = (html) =>
 
 function pickSource(p) {
   const texts = p.property_source_texts ?? [];
-  for (const l of SOURCE_ORDER) {
+  // Feeds: English is the most accurate. Own projects: the Dutch Gold Estates text.
+  const order =
+    p.source === "mediaelx" ? ["nl", "nl-be", "en", "fr", "es", "de", "pl"] : SOURCE_ORDER;
+  for (const l of order) {
     const t = texts.find((x) => x.locale === l && strip(x.description).length > 40);
     if (t) return { locale: t.locale, title: t.title, description: strip(t.description) };
   }
@@ -92,25 +96,40 @@ function facts(p) {
   const name = (o) => o?.name_i18n?.en ?? null;
   return {
     type: name(p.property_types) ?? p.property_types?.code ?? null,
+    project: p.projects?.name ?? null,
     listing: p.operation === "sale" ? "for sale" : "for rent",
-    condition: p.condition === "new_build" ? "new build" : p.condition === "resale" ? "resale" : null,
+    condition:
+      p.condition === "new_build" ? "new build" : p.condition === "resale" ? "resale" : null,
     town: p.town,
     area: p.area,
     province: p.province,
     coast: p.costa,
     bedrooms: p.bedrooms,
     bathrooms: p.bathrooms,
+    guest_toilets: p.toilets,
     built_m2: p.built_m2,
+    useful_m2: p.useful_m2,
     plot_m2: p.plot_m2,
     terrace_m2: p.terrace_m2,
+    garden_m2: p.garden_m2,
     solarium_m2: p.solarium_m2,
     pool: p.pool,
+    parking: p.parking,
+    floor: p.floor,
+    year_built: p.year_built,
+    delivery_date: p.delivery_date,
+    energy_rating: p.energy_consumption,
     distance_to_beach_m: p.distance_beach_m,
+    distance_to_golf_m: p.distance_golf_m,
+    distance_to_airport_m: p.distance_airport_m,
     features: (p.property_features ?? []).map((f) => name(f.features)).filter(Boolean),
   };
 }
 
-const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== "" && !(Array.isArray(v) && !v.length)));
+const clean = (o) =>
+  Object.fromEntries(
+    Object.entries(o).filter(([, v]) => v != null && v !== "" && !(Array.isArray(v) && !v.length)),
+  );
 
 const stringsSchema = {
   type: "object",
@@ -125,7 +144,11 @@ const titlesSchema = {
       l,
       {
         type: "object",
-        properties: { title: { type: "string" }, seo_title: { type: "string" }, seo_description: { type: "string" } },
+        properties: {
+          title: { type: "string" },
+          seo_title: { type: "string" },
+          seo_description: { type: "string" },
+        },
         required: ["title", "seo_title", "seo_description"],
         additionalProperties: false,
       },
@@ -139,7 +162,20 @@ const system = [{ type: "text", text: STYLE_GUIDE, cache_control: { type: "ephem
 
 function descriptionRequest(groupId, rep, size, source) {
   const f = clean(facts(rep));
-  if (size > 1) for (const k of ["bedrooms", "bathrooms", "built_m2", "plot_m2", "terrace_m2", "solarium_m2"]) delete f[k];
+  if (size > 1)
+    for (const k of [
+      "bedrooms",
+      "bathrooms",
+      "guest_toilets",
+      "built_m2",
+      "useful_m2",
+      "plot_m2",
+      "terrace_m2",
+      "garden_m2",
+      "solarium_m2",
+      "floor",
+    ])
+      delete f[k];
   return {
     custom_id: `d_${groupId}`,
     params: {
@@ -151,7 +187,7 @@ function descriptionRequest(groupId, rep, size, source) {
         {
           role: "user",
           content:
-            `Write the website DESCRIPTION (HTML) in all seven languages.\n` +
+            `Write the rich website DESCRIPTION (HTML) in all seven languages, following every section of the style guide (the home, highlights, in the area, good to know).\n` +
             (size > 1
               ? `This description is shared by ${size} homes in the same development: describe the development and the type of home, without unit-specific numbers.\n`
               : "") +
@@ -188,8 +224,12 @@ function titlesRequest(p, source) {
 // ---------------------------------------------------------------------------
 async function submit() {
   const queue = [];
-  for (let afterId = 0; queue.length < LIMIT; ) {
-    const { items } = await api({ action: "rewrite_queue", limit: Math.min(500, LIMIT - queue.length), afterId });
+  for (let afterId = 0; queue.length < LIMIT;) {
+    const { items } = await api({
+      action: "rewrite_queue",
+      limit: Math.min(500, LIMIT - queue.length),
+      afterId,
+    });
     if (!items.length) break;
     queue.push(...items);
     afterId = items[items.length - 1].id;
@@ -212,7 +252,8 @@ async function submit() {
     if (!groups.has(key)) groups.set(key, { rep: p, source, members: [] });
     groups.get(key).members.push({ p, source });
   }
-  if (skipped.length) await api({ action: "rewrite_fail", ids: skipped, error: "No source text in the feed." });
+  if (skipped.length)
+    await api({ action: "rewrite_fail", ids: skipped, error: "No source text in the feed." });
 
   const requests = [];
   const marks = [];
@@ -225,7 +266,9 @@ async function submit() {
   }
 
   const batch = await anthropic.messages.batches.create({ requests });
-  console.log(`Submit: batch ${batch.id} with ${requests.length} requests (${groups.size} descriptions, ${marks.length} homes).`);
+  console.log(
+    `Submit: batch ${batch.id} with ${requests.length} requests (${groups.size} descriptions, ${marks.length} homes).`,
+  );
   for (let i = 0; i < marks.length; i += 1000) {
     await api({ action: "rewrite_mark", batchId: batch.id, items: marks.slice(i, i + 1000) });
   }
@@ -240,7 +283,10 @@ function parseResult(result) {
   const msg = result.result.message;
   if (msg.stop_reason === "refusal") return { error: "refusal" };
   if (msg.stop_reason === "max_tokens") return { error: "max_tokens" };
-  const text = msg.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+  const text = msg.content
+    .filter((b) => b.type === "text")
+    .map((b) => b.text)
+    .join("");
   try {
     return { data: JSON.parse(text) };
   } catch {
@@ -259,7 +305,8 @@ async function collectBatch(batchId) {
     return false;
   }
   const results = new Map();
-  for await (const r of await anthropic.messages.batches.results(batchId)) results.set(r.custom_id, parseResult(r));
+  for await (const r of await anthropic.messages.batches.results(batchId))
+    results.set(r.custom_id, parseResult(r));
 
   const { members } = await api({ action: "rewrite_members", batchId });
   const ready = [];
@@ -283,12 +330,20 @@ async function collectBatch(batchId) {
     }
     const translations = OUT_LANGS.map((l) => ({
       locale: LOCALE[l],
-      title: String(t.data[l]?.title ?? "").trim().slice(0, 160),
+      title: String(t.data[l]?.title ?? "")
+        .trim()
+        .slice(0, 160),
       description: String(d.data[l] ?? "").trim(),
-      seo_title: String(t.data[l]?.seo_title ?? "").trim().slice(0, 160),
-      seo_description: String(t.data[l]?.seo_description ?? "").trim().slice(0, 400),
+      seo_title: String(t.data[l]?.seo_title ?? "")
+        .trim()
+        .slice(0, 160),
+      seo_description: String(t.data[l]?.seo_description ?? "")
+        .trim()
+        .slice(0, 400),
     }));
-    if (translations.some((x) => !x.title || !x.description || !x.seo_title || !x.seo_description)) {
+    if (
+      translations.some((x) => !x.title || !x.description || !x.seo_title || !x.seo_description)
+    ) {
       fail(m.id, "Incomplete output.");
       continue;
     }
@@ -303,7 +358,8 @@ async function collectBatch(batchId) {
     stale += r.stale;
   }
   for (const [why, ids] of failed) {
-    for (let i = 0; i < ids.length; i += 1000) await api({ action: "rewrite_fail", ids: ids.slice(i, i + 1000), error: why });
+    for (let i = 0; i < ids.length; i += 1000)
+      await api({ action: "rewrite_fail", ids: ids.slice(i, i + 1000), error: why });
   }
   const u = batch.request_counts;
   console.log(
