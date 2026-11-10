@@ -11,7 +11,7 @@ records it under `supabase/migrations/` and regenerates
 | File | Contents | Applied |
 | --- | --- | --- |
 | `001_pms_core.sql` | Users and roles, properties, translations, images, features, locations, projects, feeds, import runs, audit log, RLS, `property-images` bucket | yes (2026-11-10) |
-| `002_backfill_and_hardening.sql` | Profiles/admin role for users that existed before 001; fixes the Cloud linter warnings (search_path, function privileges) | no |
+| `002_backfill_and_hardening.sql` | Profiles/admin role for users that existed before 001; fixes all 14 Cloud linter warnings (search_path; SECURITY DEFINER helpers moved to the non-exposed `private` schema) | no |
 
 ## Notes
 
@@ -22,3 +22,6 @@ records it under `supabase/migrations/` and regenerates
   `bruno@gold-estates.be` is admin automatically (table `pms_bootstrap_admins`).
 - Public sign-up is not offered in the PMS. Also switch off sign-ups in
   Cloud → Users → Auth settings.
+- Role helpers live in the `private` schema (from 002 on): use
+  `private.has_role`, `private.is_staff`, `private.is_editor`,
+  `private.can_edit_property` and `private.is_property_public` in new policies.
