@@ -19,3 +19,7 @@ npm run dev
 - TypeScript
 - React
 - Tailwind CSS
+
+## Repository
+
+Owned by the GitHub organization Gold-Estates-International-Investments and kept in sync with AI Studio (Git Sync on `main`).
