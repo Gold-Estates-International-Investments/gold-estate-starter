@@ -1,0 +1,69 @@
+/**
+ * Shared page state for the Departures homepage: destination scope, the AI search and the
+ * contact-form message. A tiny external store so header, hero, board, results and the
+ * contact form stay in sync without prop drilling.
+ */
+import { useSyncExternalStore } from "react";
+import type { Scope } from "@/data/gold-estates";
+import { parseQuery, type FilterKey, type Filters } from "./property-search";
+
+export interface SearchState {
+  scope: Scope;
+  /** null = no search yet (show the curated selection). */
+  filters: Filters | null;
+  query: string;
+  /** Prefilled text for the contact form ("Looking for"). */
+  message: string;
+  /** Increments on every search, used to replay entry animations. */
+  searchId: number;
+}
+
+const initial: SearchState = { scope: "both", filters: null, query: "", message: "", searchId: 0 };
+let state = initial;
+const listeners = new Set<() => void>();
+
+const set = (patch: Partial<SearchState>) => {
+  state = { ...state, ...patch };
+  listeners.forEach((l) => l());
+};
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+
+export function useSearch<T>(select: (s: SearchState) => T): T {
+  return useSyncExternalStore(
+    subscribe,
+    () => select(state),
+    () => select(initial),
+  );
+}
+
+export const searchActions = {
+  /** Run (or re-run) the search. Without text it reuses the last query. */
+  run(text?: string) {
+    const query = text ?? state.query;
+    const filters = query ? parseQuery(query, state.scope) : { scope: state.scope };
+    set({ query, filters, scope: filters.scope, searchId: state.searchId + 1 });
+  },
+  /** Change destination; re-runs an active search so results follow. */
+  setScope(scope: Scope) {
+    set({ scope });
+    if (state.filters) searchActions.run();
+  },
+  /** Change destination and drop back to the curated selection. */
+  browse(scope: Scope) {
+    set({ scope, filters: null, query: "", searchId: state.searchId + 1 });
+  },
+  removeFilter(key: FilterKey) {
+    if (!state.filters) return;
+    const filters = { ...state.filters };
+    delete filters[key];
+    if (key === "max") delete filters.around;
+    set({ filters });
+  },
+  setMessage(message: string) {
+    set({ message });
+  },
+};

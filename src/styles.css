@@ -1,6 +1,8 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+/* Design proposal B "Departures" — page styles (square edges, hairlines, one split-flap moment). */
+@import "./departures.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -33,39 +35,49 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
-  --font-body: "Karla", ui-sans-serif, system-ui, sans-serif;
+  /* Brand colours as Tailwind utilities: bg-gold, text-ink, border-line, … */
+  --color-gold: #b6a46e;
+  --color-gold-hi: #cbbb88;
+  --color-gold-ink: #73643a;
+  --color-ink: #111214;
+  --color-board: #0e0f11;
+  --color-paper: #f6f5f2;
+  --color-line: #dcd9d1;
+
+  /* Open Sans only — the client asked for no serif type. */
+  --font-display: "Open Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Open Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Open Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --radius: 0.25rem;
+  /* Departures uses square corners everywhere. */
+  --radius: 0rem;
 
-  /* Gold Estates — warm cream canvas, ink text, brass-gold accent */
-  --background: oklch(0.97 0.012 85);
-  --foreground: oklch(0.22 0.018 60);
-  --card: oklch(0.99 0.006 85);
-  --card-foreground: oklch(0.22 0.018 60);
-  --popover: oklch(0.99 0.006 85);
-  --popover-foreground: oklch(0.22 0.018 60);
+  --background: #ffffff;
+  --foreground: #111214;
+  --card: #ffffff;
+  --card-foreground: #111214;
+  --popover: #ffffff;
+  --popover-foreground: #111214;
 
-  /* Deep espresso ink as the structural primary */
-  --primary: oklch(0.26 0.02 55);
-  --primary-foreground: oklch(0.97 0.012 85);
+  --primary: #111214;
+  --primary-foreground: #ffffff;
 
-  --secondary: oklch(0.93 0.02 75);
-  --secondary-foreground: oklch(0.26 0.02 55);
-  --muted: oklch(0.93 0.012 80);
-  --muted-foreground: oklch(0.5 0.02 65);
+  --secondary: #f6f5f2;
+  --secondary-foreground: #111214;
+  --muted: #f6f5f2;
+  --muted-foreground: #6a6d72;
 
-  /* Brass gold accent */
-  --accent: oklch(0.74 0.12 80);
-  --accent-foreground: oklch(0.22 0.018 60);
+  /* Gold Estates gold */
+  --accent: #b6a46e;
+  --accent-foreground: #111214;
 
   --destructive: oklch(0.58 0.22 27);
-  --destructive-foreground: oklch(0.97 0.012 85);
-  --border: oklch(0.88 0.02 75);
-  --input: oklch(0.88 0.02 75);
-  --ring: oklch(0.74 0.12 80);
+  --destructive-foreground: #ffffff;
+  --border: #dcd9d1;
+  --input: #dcd9d1;
+  --ring: #b6a46e;
 }
 
 @layer base {
@@ -77,12 +89,5 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-body);
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    font-family: var(--font-display);
   }
 }

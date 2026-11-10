@@ -79,18 +79,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Gold Estates Platform — Distinctive Property" },
+      { title: "Gold Estates — Property in Spain & Dubai" },
       {
         name: "description",
         content:
-          "Gold Estates is a new platform for distinguished real estate — curated listings, trusted agents, and a seamless path home.",
+          "Gold Estates sells, develops and builds property on the Spanish coasts and in Dubai.",
       },
       { name: "author", content: "Gold Estates" },
-      { property: "og:title", content: "Gold Estates Platform — Distinctive Property" },
+      { property: "og:title", content: "Gold Estates — Property in Spain & Dubai" },
       {
         property: "og:description",
         content:
-          "A new platform for distinguished real estate — curated listings, trusted agents, and a seamless path home.",
+          "Gold Estates sells, develops and builds property on the Spanish coasts and in Dubai.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -104,7 +104,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Karla:wght@300;400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap",
       },
       {
         rel: "stylesheet",
@@ -120,8 +120,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Lets CSS hide scroll-reveal content only when JavaScript runs. */}
+        <script
+          dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}
+        />
         <HeadContent />
       </head>
       <body>
@@ -137,14 +141,10 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="flex min-h-screen flex-col">
-        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <SiteHeader />
-        <div className="flex flex-1 flex-col">
-          <Outlet />
-        </div>
-        <SiteFooter />
-      </div>
+      <SiteHeader />
+      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <Outlet />
+      <SiteFooter />
     </QueryClientProvider>
   );
 }

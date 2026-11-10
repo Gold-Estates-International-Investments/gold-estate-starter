@@ -1,48 +1,43 @@
-import { Link } from "@tanstack/react-router";
-
-const navItems = [
-  { label: "Listings", to: "/" },
-  { label: "About", to: "/" },
-  { label: "Agents", to: "/" },
-  { label: "Contact", to: "/" },
-];
+import { Icon } from "@/components/icons";
+import { searchActions } from "@/lib/search-store";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
-        <Link to="/" className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-sm bg-primary font-display text-xl font-semibold text-primary-foreground">
-            G
-          </span>
-          <span className="flex flex-col leading-none">
-            <span className="font-display text-xl font-semibold tracking-wide text-foreground">
-              GOLD ESTATES
-            </span>
-            <span className="text-[0.625rem] uppercase tracking-[0.3em] text-muted-foreground">
-              Platform
-            </span>
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-9 md:flex">
-          {navItems.map((item) => (
-            <Link
-              key={item.label}
-              to={item.to}
-              className="text-sm font-medium uppercase tracking-wider text-foreground/80 transition-colors hover:text-accent"
-            >
-              {item.label}
-            </Link>
-          ))}
+    <header className="site-header">
+      <div className="wrap header-row">
+        <a className="logo" href="/#top" aria-label="Gold Estates — home">
+          <img
+            src="/assets/logo-positive.svg"
+            alt="Gold Estates International Investments"
+            width={482}
+            height={89}
+          />
+        </a>
+        <nav className="main-nav" aria-label="Main">
+          <a href="/#board" onClick={() => searchActions.browse("es")}>
+            Spain
+          </a>
+          <a href="/#board" onClick={() => searchActions.browse("ae")}>
+            Dubai
+          </a>
+          <a href="/#results">Properties</a>
+          <a href="/#builder">About</a>
+          <a href="/#voices">Clients</a>
         </nav>
-
-        <Link
-          to="/"
-          className="hidden rounded-sm bg-accent px-5 py-2.5 text-sm font-semibold uppercase tracking-wider text-accent-foreground transition-opacity hover:opacity-90 sm:inline-block"
-        >
-          Book a Viewing
-        </Link>
+        <div className="header-tools">
+          <button className="tool lang" type="button" aria-label="Language: English">
+            EN
+          </button>
+          <a className="tool" href="/#results" aria-label="Favourites">
+            <Icon name="heart" />
+          </a>
+          <a className="btn btn-gold" href="/#talk">
+            Let’s talk <Icon name="arrow" />
+          </a>
+          <button className="tool menu-btn" type="button" aria-label="Open menu">
+            <Icon name="menu" />
+          </button>
+        </div>
       </div>
     </header>
   );
