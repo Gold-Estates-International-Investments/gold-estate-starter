@@ -42,7 +42,7 @@ export function PmsHeader() {
   return (
     <>
       <header className="site-header">
-        <div className="wrap header-row !grid-cols-[auto_1fr_auto]">
+        <div className="wrap header-row !grid-cols-[auto_minmax(0,1fr)_auto]">
           <Link to="/pms-admin" className="logo" aria-label="PMS overzicht">
             <img
               src="/assets/logo-positive.svg"

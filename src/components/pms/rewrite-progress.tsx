@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Loader2, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { db } from "@/lib/pms/db";
 
 export interface RewriteProgress {
@@ -49,19 +49,31 @@ export function percent(p: RewriteProgress) {
 }
 
 /**
- * Smooth progress between two reports: moves on at the pace so far, but never runs more than
- * a small step ahead of the last real count (so it never shows work that is not done).
+ * Progress that keeps moving between two reports. A batch often reports nothing for minutes
+ * and then delivers in big blocks, so until the first texts arrive the bar follows an
+ * estimate over time (slowing down, never past 40%). After that it follows the real count
+ * and moves on at the pace so far, at most a small step ahead of it.
  */
 export function livePercent(p: RewriteProgress, now: number) {
   const real = percent(p);
-  if (!isRunning(p) || p.phase !== "processing" || !p.requests) return real;
+  if (!isRunning(p) || !p.requests) return real;
+  if (p.phase !== "processing" && p.phase !== "submitted") return real;
+  const since = Math.max(0, now - new Date(p.started_at).getTime());
+  const byTime = 2 + 38 * (1 - Math.exp(-since / (6 * 60_000)));
   const done = p.succeeded + p.errored;
+  if (done === 0) return byTime;
   const elapsed = Math.max(1, new Date(p.updated_at).getTime() - new Date(p.started_at).getTime());
-  // Before the first result: creep slowly so the bar is never frozen.
-  const rate = done > 0 ? done / elapsed : 0.5 / 60_000;
-  const extra = rate * Math.max(0, now - new Date(p.updated_at).getTime());
+  const extra = (done / elapsed) * Math.max(0, now - new Date(p.updated_at).getTime());
   const capped = Math.min(extra, Math.max(1, p.requests * 0.04));
   return Math.min(95, Math.max(real, ((done + capped) / p.requests) * 95));
+}
+
+/** The bar never moves backwards while one batch runs (estimate → first real count). */
+function useMonotonic(value: number, key: string | null | undefined) {
+  const ref = useRef<{ key: string | null | undefined; max: number }>({ key, max: value });
+  if (ref.current.key !== key) ref.current = { key, max: value };
+  ref.current.max = Math.max(ref.current.max, value);
+  return ref.current.max;
 }
 
 function useNow(ms = 1000) {
@@ -92,9 +104,12 @@ const PHASE: Record<RewriteProgress["phase"], string> = {
 export function RewriteProgressCard() {
   const { data: p } = useRewriteProgress();
   const now = useNow();
+  const pct = useMonotonic(
+    p ? Math.round(livePercent(p, now) * 10) / 10 : 0,
+    p ? (p.batch_id ?? p.started_at) : null,
+  );
   if (!p) return null;
   const running = isRunning(p);
-  const pct = Math.round(livePercent(p, now) * 10) / 10;
   const elapsed = now - new Date(p.started_at).getTime();
   const done = p.succeeded + p.errored;
   // Rough estimate from the pace so far (batches speed up and slow down; it is a guide).
@@ -153,6 +168,8 @@ export function RewriteProgressCard() {
       </div>
       {running && (
         <p className="mt-3 text-xs text-muted-foreground">
+          {done === 0 &&
+            "Claude levert de teksten in blokken; tot de eerste binnen zijn, is de balk een schatting. "}
           Laatste meting {duration(now - new Date(p.updated_at).getTime())} geleden. Er wordt elke
           15 seconden gemeten; tussendoor schuift de balk mee op het huidige tempo.
         </p>
@@ -165,6 +182,7 @@ export function RewriteProgressCard() {
 export function RewriteIndicator() {
   const { data: p } = useRewriteProgress();
   const now = useNow(2000);
+  const pct = useMonotonic(p ? livePercent(p, now) : 0, p ? (p.batch_id ?? p.started_at) : null);
   if (!isRunning(p)) return null;
   return (
     <Link
@@ -173,8 +191,8 @@ export function RewriteIndicator() {
       title="Teksten worden herschreven. Klik voor de voortgang."
     >
       <Sparkles className="size-3.5 animate-pulse" aria-hidden="true" />
-      <span className="hidden sm:inline">Teksten</span>
-      <span className="num">{Math.floor(livePercent(p!, now))}%</span>
+      <span className="hidden 2xl:inline">Teksten</span>
+      <span className="num">{Math.floor(pct)}%</span>
     </Link>
   );
 }
