@@ -192,7 +192,7 @@ function normalise(p, feed) {
 
   const item = {
     external_ref: externalRef.slice(0, 200),
-    ...(known ? { id: known.id } : {}),
+    mediaelx_id: known?.id ?? null,
     reference: (known?.reference || `${feed.prefix}-${externalRef}`).slice(0, 120),
     operation,
     condition: text(p.new_build) === "1" ? "new_build" : "resale",
@@ -262,7 +262,7 @@ async function loadFeed(feed) {
 /**
  * Some properties appear in more than one feed (MetaInmo Málaga also carries
  * Alicante and Murcia stock). Each property is imported once: by the feed in
- * which Mediaelx knew it (keeps its old ID), otherwise by the smallest feed.
+ * which Mediaelx knew it (so its Mediaelx ID is known), otherwise by the smallest feed.
  */
 function assignOwners(loaded) {
   const owner = new Map();
@@ -302,7 +302,7 @@ async function runFeed(feed, parsed, owner) {
   const skipped = parsed.items.length - items.length;
   if (skipped)
     console.log(`${label}: ${skipped} properties skipped (imported through another feed)`);
-  const matched = items.filter((i) => i.id).length;
+  const matched = items.filter((i) => i.mediaelx_id).length;
   console.log(
     `${label}: ${items.length} properties in feed (${matched} with Mediaelx ID), newest ${latest ?? "—"}${feed.active ? "" : " — inactive, counts only"}`,
   );
