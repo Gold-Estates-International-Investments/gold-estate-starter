@@ -9,38 +9,129 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PmsAdminRouteRouteImport } from './routes/pms-admin/route'
+import { Route as PmsAdminIndexRouteImport } from './routes/pms-admin/index'
+import { Route as PmsAdminGebruikersRouteImport } from './routes/pms-admin/gebruikers'
+import { Route as PmsAdminLoginRouteImport } from './routes/pms-admin/login'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/index'
+import { Route as PmsAdminPandenIndexRouteImport } from './routes/pms-admin/panden/index'
 
+const PmsAdminRouteRoute = PmsAdminRouteRouteImport.update({
+  id: '/pms-admin',
+  path: '/pms-admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PmsAdminIndexRoute = PmsAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
+const PmsAdminGebruikersRoute = PmsAdminGebruikersRouteImport.update({
+  id: '/gebruikers',
+  path: '/gebruikers',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
+const PmsAdminLoginRoute = PmsAdminLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
 const Char123LangChar125IndexRoute = Char123LangChar125IndexRouteImport.update({
   id: '/{-$lang}/',
   path: '/{-$lang}/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PmsAdminPandenIndexRoute = PmsAdminPandenIndexRouteImport.update({
+  id: '/panden/',
+  path: '/panden/',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
+  '/pms-admin': typeof PmsAdminRouteRouteWithChildren
+  '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
+  '/pms-admin/login': typeof PmsAdminLoginRoute
+  '/pms-admin/': typeof PmsAdminIndexRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
+  '/pms-admin/panden/': typeof PmsAdminPandenIndexRoute
 }
 export interface FileRoutesByTo {
+  '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
+  '/pms-admin/login': typeof PmsAdminLoginRoute
+  '/pms-admin': typeof PmsAdminIndexRoute
   '/{-$lang}': typeof Char123LangChar125IndexRoute
+  '/pms-admin/panden': typeof PmsAdminPandenIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/pms-admin': typeof PmsAdminRouteRouteWithChildren
+  '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
+  '/pms-admin/login': typeof PmsAdminLoginRoute
+  '/pms-admin/': typeof PmsAdminIndexRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
+  '/pms-admin/panden/': typeof PmsAdminPandenIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/{-$lang}/'
+  fullPaths:
+    | '/pms-admin'
+    | '/pms-admin/gebruikers'
+    | '/pms-admin/login'
+    | '/pms-admin/'
+    | '/{-$lang}/'
+    | '/pms-admin/panden/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/{-$lang}'
-  id: '__root__' | '/{-$lang}/'
+  to:
+    | '/pms-admin/gebruikers'
+    | '/pms-admin/login'
+    | '/pms-admin'
+    | '/{-$lang}'
+    | '/pms-admin/panden'
+  id:
+    | '__root__'
+    | '/pms-admin'
+    | '/pms-admin/gebruikers'
+    | '/pms-admin/login'
+    | '/pms-admin/'
+    | '/{-$lang}/'
+    | '/pms-admin/panden/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  PmsAdminRouteRoute: typeof PmsAdminRouteRouteWithChildren
   Char123LangChar125IndexRoute: typeof Char123LangChar125IndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/pms-admin': {
+      id: '/pms-admin'
+      path: '/pms-admin'
+      fullPath: '/pms-admin'
+      preLoaderRoute: typeof PmsAdminRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pms-admin/': {
+      id: '/pms-admin/'
+      path: '/'
+      fullPath: '/pms-admin/'
+      preLoaderRoute: typeof PmsAdminIndexRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
+    '/pms-admin/gebruikers': {
+      id: '/pms-admin/gebruikers'
+      path: '/gebruikers'
+      fullPath: '/pms-admin/gebruikers'
+      preLoaderRoute: typeof PmsAdminGebruikersRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
+    '/pms-admin/login': {
+      id: '/pms-admin/login'
+      path: '/login'
+      fullPath: '/pms-admin/login'
+      preLoaderRoute: typeof PmsAdminLoginRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
     '/{-$lang}/': {
       id: '/{-$lang}/'
       path: '/{-$lang}'
@@ -48,10 +139,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LangChar125IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pms-admin/panden/': {
+      id: '/pms-admin/panden/'
+      path: '/panden'
+      fullPath: '/pms-admin/panden/'
+      preLoaderRoute: typeof PmsAdminPandenIndexRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
   }
 }
 
+interface PmsAdminRouteRouteChildren {
+  PmsAdminGebruikersRoute: typeof PmsAdminGebruikersRoute
+  PmsAdminLoginRoute: typeof PmsAdminLoginRoute
+  PmsAdminIndexRoute: typeof PmsAdminIndexRoute
+  PmsAdminPandenIndexRoute: typeof PmsAdminPandenIndexRoute
+}
+
+const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
+  PmsAdminGebruikersRoute: PmsAdminGebruikersRoute,
+  PmsAdminLoginRoute: PmsAdminLoginRoute,
+  PmsAdminIndexRoute: PmsAdminIndexRoute,
+  PmsAdminPandenIndexRoute: PmsAdminPandenIndexRoute,
+}
+
+const PmsAdminRouteRouteWithChildren = PmsAdminRouteRoute._addFileChildren(
+  PmsAdminRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
+  PmsAdminRouteRoute: PmsAdminRouteRouteWithChildren,
   Char123LangChar125IndexRoute: Char123LangChar125IndexRoute,
 }
 export const routeTree = rootRouteImport
