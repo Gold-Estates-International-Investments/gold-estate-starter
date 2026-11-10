@@ -72,6 +72,7 @@ commercial titles. Homes sharing a source description share one rewritten descri
 their own titles/SEO. Only new homes or changed source texts are rewritten; texts edited in the
 PMS (locked) are never overwritten. Gold Estates' own project texts are kept as they are.
 
-The nightly run only rewrites when the GitHub variable `REWRITE_ENABLED` is `true`. Start with a
-manual run: mode `rewrite`, `rewrite_limit` 20, `rewrite_wait` 60, review the texts in the PMS,
-then set `REWRITE_ENABLED=true` for the full run and the nightly updates.
+Rewriting is controlled in the PMS (`/pms-admin/teksten`): start a pilot (e.g. 20 homes), read
+the results, then switch on "automatic rewriting". The nightly run asks the PMS first. "Start now"
+needs the Cloud secret `GITHUB_DISPATCH_TOKEN` (fine-grained token for this repository with
+"Actions: read and write"); without it, requested runs start at night.

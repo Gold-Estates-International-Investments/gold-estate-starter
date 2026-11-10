@@ -148,6 +148,8 @@ const rewriteTextSchema = z.object({
 });
 
 export const importRequestSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("settings") }),
+  z.object({ action: z.literal("rewrite_request_done") }),
   z.object({
     action: z.literal("rewrite_queue"),
     limit: z.number().int().min(1).max(500),
@@ -279,6 +281,22 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
 
     case "projects":
       return upsertProjects(db, req.projects);
+
+    case "settings": {
+      const res = await db.from("pms_settings").select("key, value");
+      if (res.error) fail(res.error.message);
+      return {
+        settings: Object.fromEntries(
+          (res.data ?? []).map((r: { key: string; value: unknown }) => [r.key, r.value]),
+        ),
+      };
+    }
+
+    case "rewrite_request_done": {
+      const res = await db.from("pms_settings").delete().eq("key", "rewrite_request");
+      if (res.error) fail(res.error.message);
+      return { ok: true };
+    }
 
     case "rewrite_queue":
       return rewriteQueue(db, req.limit, req.afterId);
