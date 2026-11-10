@@ -23,3 +23,7 @@ records it under `supabase/migrations/` and regenerates
   `bruno@gold-estates.be` is admin automatically (table `pms_bootstrap_admins`).
 - Public sign-up is not offered in the PMS. Also switch off sign-ups in
   Cloud → Users → Auth settings.
+- From 003 on, role helpers live in the `private` schema: use
+  `private.has_role`, `private.is_staff`, `private.is_editor`,
+  `private.can_edit_property` and `private.is_property_public` in new policies.
+- Never edit a file here after it has been applied; add a new numbered file.
