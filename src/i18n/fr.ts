@@ -104,6 +104,19 @@ export const fr: Dict = {
       "Dubai Hills Estate": "Villas, golf et parcs",
     },
   },
+  listings: {
+    slug: "biens",
+    title: "Tous nos biens",
+    intro:
+      "Toutes les propriétés que nous proposons en Espagne, mises à jour chaque nuit. Décrivez ce que vous cherchez avec vos propres mots, ou parcourez par prix.",
+    prev: "Précédent",
+    next: "Suivant",
+    page: (p: number, n: number) => `Page ${p} sur ${n}`,
+    metaTitle: "Biens à vendre en Espagne et à Dubaï | Gold Estates",
+    metaDescription:
+      "Neuf et revente sur la Costa Blanca, la Costa Calida, la Costa del Sol et à Tenerife, ainsi qu'une sélection à Dubaï. Cherchez avec vos propres mots.",
+    loading: "Chargement…",
+  },
   results: {
     selection: "La sélection de la semaine",
     selectedIn: (country) => `Sélection en ${country}`,

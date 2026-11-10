@@ -6,6 +6,7 @@ import { fr } from "./fr";
 import {
   getLocale,
   localeFromPathname,
+  localeFromSegment,
   localePrefix,
   type Locale,
   type LocaleInfo,
@@ -45,3 +46,13 @@ export function useI18n() {
     }).format(n);
   return { t, locale, prefix: localePrefix(locale.code), formatPrice };
 }
+
+/** URL of the listings page in a language: "/properties", "/nl/aanbod", "/fr/biens", … */
+export const listingsPath = (code: Locale) =>
+  `${localePrefix(code)}/${dictionaries[code].listings.slug}`;
+
+/** Language whose listings slug matches, for a URL like /nl/aanbod. */
+export const localeForListings = (lang: string | undefined, slug: string): Locale | undefined => {
+  const code = localeFromSegment(lang);
+  return code && dictionaries[code].listings.slug === slug ? code : undefined;
+};

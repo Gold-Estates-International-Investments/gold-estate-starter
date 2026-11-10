@@ -4,6 +4,7 @@ import { Hero } from "@/components/home/hero";
 import { Results } from "@/components/home/results";
 import { Builder, Jobs, MobileCta, Talk, Voice } from "@/components/home/sections";
 import { dictionaries, localeFromSegment, localeHome, locales } from "@/i18n";
+import { loadListings } from "@/lib/use-listings";
 
 /**
  * Homepage in every language: "/" (English), "/nl", "/nl-be", "/fr", "/es", "/pl", "/de".
@@ -14,6 +15,16 @@ export const Route = createFileRoute("/{-$lang}/")({
     // "/en" is not a separate URL: English lives at "/". Anything else unknown is a 404.
     if (!localeFromSegment(params.lang)) throw notFound();
   },
+  // The featured selection is rendered on the server (fast first paint, visible to Google).
+  loader: ({ params }) =>
+    loadListings({
+      locale: localeFromSegment(params.lang) ?? "en",
+      scope: "both",
+      filters: null,
+      sort: "match",
+      page: 1,
+      pageSize: 6,
+    }),
   head: ({ params }) => {
     const code = localeFromSegment(params.lang) ?? "en";
     const t = dictionaries[code];
@@ -41,12 +52,13 @@ export const Route = createFileRoute("/{-$lang}/")({
 });
 
 function Home() {
+  const selection = Route.useLoaderData();
   return (
     <>
       <main id="top">
         <Hero />
         <DepartureBoard />
-        <Results />
+        <Results initial={selection} />
         <Jobs />
         <Builder />
         <Voice />

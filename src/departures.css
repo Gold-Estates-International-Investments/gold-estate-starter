@@ -1905,3 +1905,64 @@
     }
   }
 }
+
+/* ---- Listings page (/properties, /nl/aanbod, …) ------------------------- */
+@layer components {
+  .listings-page {
+    padding-top: 72px;
+  }
+  .listings-head {
+    padding-top: clamp(48px, 7vw, 96px);
+  }
+  .listings-head h1 {
+    margin: 0;
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .listings-intro {
+    max-width: 640px;
+    margin: 18px 0 32px;
+    color: var(--ink-3);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .ask.ask-inline {
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--gold);
+  }
+  .listings-page .results {
+    padding-top: clamp(40px, 5vw, 64px);
+  }
+  .results.is-loading .listing-grid {
+    opacity: 0.55;
+    transition: opacity 0.2s;
+  }
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 48px;
+    font-size: 14px;
+  }
+  .pager .btn[disabled] {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  @media (max-width: 760px) {
+    .listings-page {
+      padding-top: 60px;
+    }
+    .ask.ask-inline {
+      grid-template-columns: 1fr auto;
+    }
+    .ask.ask-inline .ask-scope {
+      grid-column: 1 / -1;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      min-height: 44px;
+    }
+  }
+}

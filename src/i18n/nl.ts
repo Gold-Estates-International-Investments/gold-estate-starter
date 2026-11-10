@@ -104,6 +104,19 @@ export const nl: Dict = {
       "Dubai Hills Estate": "Villa’s, golf en parken",
     },
   },
+  listings: {
+    slug: "aanbod",
+    title: "Volledig aanbod",
+    intro:
+      "Alle woningen die we in Spanje aanbieden, elke nacht bijgewerkt. Beschrijf in je eigen woorden wat je zoekt, of blader op prijs.",
+    prev: "Vorige",
+    next: "Volgende",
+    page: (p: number, n: number) => `Pagina ${p} van ${n}`,
+    metaTitle: "Woningen te koop in Spanje en Dubai | Gold Estates",
+    metaDescription:
+      "Nieuwbouw en bestaande woningen aan de Costa Blanca, Costa Calida, Costa del Sol en op Tenerife, plus een selectie in Dubai. Zoek in je eigen woorden.",
+    loading: "Laden…",
+  },
   results: {
     selection: "Selectie van deze week",
     selectedIn: (country) => `Geselecteerd in ${country}`,

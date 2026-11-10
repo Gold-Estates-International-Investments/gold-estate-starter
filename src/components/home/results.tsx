@@ -1,13 +1,12 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Icon } from "@/components/icons";
-import { contact, listings, type Listing } from "@/data/gold-estates";
-import { useI18n } from "@/i18n";
-import { filterChips, matches, whyItFits, type Filters } from "@/lib/property-search";
+import { contact, type Listing } from "@/data/gold-estates";
+import { listingsPath, useI18n } from "@/i18n";
+import { filterChips, whyItFits, type FilterKey, type Filters } from "@/lib/property-search";
 import { searchActions, useSearch } from "@/lib/search-store";
+import { useListings, type ListingResult, type Sort } from "@/lib/use-listings";
 
-type Sort = "match" | "asc" | "desc";
-
-function PropertyCard({
+export function PropertyCard({
   l,
   filters,
   index,
@@ -21,7 +20,9 @@ function PropertyCard({
   return (
     <article className="card" style={{ animationDelay: `${70 * index + 40}ms` }}>
       <div className="card-media">
-        <img src={l.img} alt={`${l.title}, ${l.town}`} loading="lazy" />
+        {l.img ? (
+          <img src={l.img} alt={`${l.title}, ${l.town}`} loading="lazy" decoding="async" />
+        ) : null}
         <span className="card-country">{t.countries[l.c]}</span>
         <button
           className="fav"
@@ -78,7 +79,7 @@ function PropertyCard({
   );
 }
 
-function AdvisorBlock({ hasResults, query }: { hasResults: boolean; query: string }) {
+export function AdvisorBlock({ hasResults, query }: { hasResults: boolean; query: string }) {
   const { t } = useI18n();
   return (
     <aside className="advisor">
@@ -102,31 +103,65 @@ function AdvisorBlock({ hasResults, query }: { hasResults: boolean; query: strin
   );
 }
 
-export function Results() {
+/** "Understood" chips of the AI search, each removable. */
+export function UnderstoodBar({
+  filters,
+  query,
+  scope,
+  searchId,
+  onRemove,
+}: {
+  filters: Filters;
+  query: string;
+  scope: Filters["scope"];
+  searchId: number;
+  onRemove: (key: FilterKey) => void;
+}) {
   const { t, formatPrice } = useI18n();
-  const scope = useSearch((s) => s.scope);
-  const filters = useSearch((s) => s.filters);
-  const query = useSearch((s) => s.query);
-  const searchId = useSearch((s) => s.searchId);
-  const [sort, setSort] = useState<Sort>("match");
+  return (
+    <div className="understood">
+      <q>{query || t.search.everythingIn(t.countries[scope])}</q>
+      <div className="understood-row">
+        <span className="understood-label">
+          <Icon name="spark" className="spark" />
+          {t.search.understood}
+        </span>
+        {filterChips(filters, t, formatPrice).map(([key, label], i) => (
+          <span
+            className="fchip"
+            key={`${searchId}-${key}`}
+            style={{ animationDelay: `${i * 90}ms` }}
+          >
+            {label}
+            {key !== "scope" && (
+              <button
+                type="button"
+                aria-label={t.search.remove(label)}
+                onClick={() => onRemove(key)}
+              >
+                <Icon name="x" />
+              </button>
+            )}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
 
-  const list = useMemo(() => {
-    let out = listings.filter((l) =>
-      filters ? matches(l, filters) : scope === "both" || l.c === scope,
-    );
-    if (sort === "asc") out = [...out].sort((a, b) => a.price - b.price);
-    if (sort === "desc") out = [...out].sort((a, b) => b.price - a.price);
-    return filters ? out : out.slice(0, 6);
-  }, [filters, scope, sort]);
-
-  const title = filters
-    ? list.length
-      ? t.results.fits
-      : t.results.widen
-    : scope === "both"
-      ? t.results.selection
-      : t.results.selectedIn(t.countries[scope]);
-
+/** Cards with the advisor block after the third one (or alone when nothing fits). */
+export function ListingGrid({
+  list,
+  filters,
+  query,
+  searchId,
+}: {
+  list: Listing[];
+  filters: Filters | null;
+  query: string;
+  searchId: number;
+}) {
+  const { t } = useI18n();
   const items: ReactNode[] = list.map((l, i) => (
     <PropertyCard key={`${searchId}-${l.id}`} l={l} filters={filters} index={i} />
   ));
@@ -145,42 +180,62 @@ export function Results() {
       <AdvisorBlock key="advisor" hasResults query={query} />,
     );
   }
+  return <div className="listing-grid">{items}</div>;
+}
+
+/** Homepage results: the featured selection, or the AI search results. */
+export function Results({ initial }: { initial?: ListingResult | undefined }) {
+  const { t, locale } = useI18n();
+  const scope = useSearch((s) => s.scope);
+  const filters = useSearch((s) => s.filters);
+  const query = useSearch((s) => s.query);
+  const searchId = useSearch((s) => s.searchId);
+  const [sort, setSort] = useState<Sort>("match");
+
+  const req = { locale: locale.code, scope, filters, sort, page: 1, pageSize: filters ? 12 : 6 };
+  // The server-rendered selection only fits the first, unfiltered view.
+  const isInitial = !filters && scope === "both" && sort === "match";
+  const data = useListings(req, isInitial ? initial : undefined);
+  const list = data.data?.items ?? [];
+  const total = data.data?.total ?? 0;
+
+  const title = filters
+    ? list.length
+      ? t.results.fits
+      : t.results.widen
+    : scope === "both"
+      ? t.results.selection
+      : t.results.selectedIn(t.countries[scope]);
+
+  const params = new URLSearchParams();
+  if (query) params.set("q", query);
+  if (scope !== "both") params.set("scope", scope);
+  const allHref = `${listingsPath(locale.code)}${params.size ? `?${params}` : ""}`;
 
   return (
-    <section className={`results wrap${filters ? " is-ai" : ""}`} id="results" aria-live="polite">
+    <section
+      className={`results wrap${filters ? " is-ai" : ""}${data.isFetching ? " is-loading" : ""}`}
+      id="results"
+      aria-live="polite"
+      aria-busy={data.isFetching}
+    >
       {filters && (
-        <div className="understood">
-          <q>{query || t.search.everythingIn(t.countries[scope])}</q>
-          <div className="understood-row">
-            <span className="understood-label">
-              <Icon name="spark" className="spark" />
-              {t.search.understood}
-            </span>
-            {filterChips(filters, t, formatPrice).map(([key, label], i) => (
-              <span
-                className="fchip"
-                key={`${searchId}-${key}`}
-                style={{ animationDelay: `${i * 90}ms` }}
-              >
-                {label}
-                {key !== "scope" && (
-                  <button
-                    type="button"
-                    aria-label={t.search.remove(label)}
-                    onClick={() => searchActions.removeFilter(key)}
-                  >
-                    <Icon name="x" />
-                  </button>
-                )}
-              </span>
-            ))}
-          </div>
-        </div>
+        <UnderstoodBar
+          filters={filters}
+          query={query}
+          scope={scope}
+          searchId={searchId}
+          onRemove={(key) => searchActions.removeFilter(key)}
+        />
       )}
       <div className="results-bar">
         <h2>{title}</h2>
         <div>
-          <span className="count num">{t.results.count(list.length)}</span> ·{" "}
+          {filters && (
+            <>
+              <span className="count num">{t.results.count(total)}</span> ·{" "}
+            </>
+          )}
           <label>
             <span className="visually-hidden">{t.results.sort}</span>
             <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
@@ -191,10 +246,13 @@ export function Results() {
           </label>
         </div>
       </div>
-      <div className="listing-grid">{items}</div>
+      <ListingGrid list={list} filters={filters} query={query} searchId={searchId} />
       <div className="results-more">
-        <a className="btn btn-line" href="#results">
-          {t.results.viewAll} <Icon name="arrow" />
+        <a className="btn btn-line" href={allHref}>
+          {filters && total > list.length
+            ? `${t.results.viewAll} (${total.toLocaleString(locale.intl)})`
+            : t.results.viewAll}{" "}
+          <Icon name="arrow" />
         </a>
       </div>
     </section>

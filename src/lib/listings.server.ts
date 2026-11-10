@@ -1,0 +1,157 @@
+/**
+ * Server-only: reads homes for the website from the database (db/pms/013_website_search.sql)
+ * and maps them to the card shape the design uses (src/data/gold-estates.ts → Listing).
+ */
+import type { Listing, PropertyTag, PropertyType } from "@/data/gold-estates";
+
+export interface ListingQuery {
+  locale: string;
+  region?: string | undefined;
+  type?: PropertyType | undefined;
+  beds?: number | undefined;
+  max?: number | undefined;
+  sea?: boolean | undefined;
+  golf?: boolean | undefined;
+  pool?: boolean | undefined;
+  status?: "new" | "resale" | undefined;
+  featuredOnly?: boolean | undefined;
+  sort: "match" | "asc" | "desc";
+  page: number;
+  pageSize: number;
+}
+
+export interface ListingPage {
+  /** false when the database could not be read (the site then shows the sample listings). */
+  ok: boolean;
+  items: Listing[];
+  total: number;
+}
+
+/** Feed type codes per type in the design's search. */
+const TYPE_CODES: Record<PropertyType, string[]> = {
+  apartment: ["apartment", "bungalow"],
+  penthouse: ["penthouse", "atico"],
+  villa: ["villa", "casas", "country-house"],
+};
+
+function typeOf(code: string | null): PropertyType {
+  if (!code) return "apartment";
+  for (const [type, codes] of Object.entries(TYPE_CODES))
+    if (codes.includes(code)) return type as PropertyType;
+  return "villa";
+}
+
+interface Row {
+  id: number;
+  reference: string;
+  region: string | null;
+  town: string | null;
+  area: string | null;
+  type_code: string | null;
+  condition: string | null;
+  title: string | null;
+  built_m2: number | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  price: number | null;
+  featured: boolean;
+  sold: boolean;
+  reserved: boolean;
+  sea: boolean;
+  golf: boolean;
+  pool: boolean;
+  image_url: string | null;
+  image_path: string | null;
+  total: number;
+}
+
+/**
+ * The website reads with the public (publishable) key, so row level security applies:
+ * visitors can only ever get published homes, whatever is asked.
+ */
+function dbConfig() {
+  const url =
+    process.env["SUPABASE_URL"] ??
+    (import.meta.env["VITE_SUPABASE_URL"] as string | undefined) ??
+    "";
+  const key =
+    process.env["SUPABASE_PUBLISHABLE_KEY"] ??
+    (import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string | undefined) ??
+    "";
+  return { url, key };
+}
+
+async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  const { url, key } = dbConfig();
+  if (!url || !key) throw new Error("Database URL or key missing");
+  const res = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify(args),
+  });
+  if (!res.ok) throw new Error(`${fn} failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
+  return (await res.json()) as T;
+}
+
+function toListing(r: Row): Listing {
+  const base = dbConfig().url;
+  const tags: PropertyTag[] = [];
+  if (r.sea) tags.push("sea", "beach");
+  if (r.golf) tags.push("golf");
+  if (r.pool) tags.push("pool");
+  return {
+    id: r.reference,
+    pid: r.id,
+    c: "es",
+    region: r.region ?? "Spain",
+    town: r.town ?? "",
+    type: typeOf(r.type_code),
+    status: r.condition === "new_build" ? "new" : "resale",
+    title: r.title ?? [r.type_code, r.town].filter(Boolean).join(" · "),
+    m2: Math.round(Number(r.built_m2 ?? 0)),
+    beds: r.bedrooms ?? 0,
+    baths: r.bathrooms ?? 0,
+    price: Number(r.price ?? 0),
+    tags,
+    img: r.image_path
+      ? `${base}/storage/v1/object/public/property-images/${r.image_path}`
+      : (r.image_url ?? ""),
+    featured: r.featured,
+    reserved: r.reserved,
+  };
+}
+
+export async function searchListings(q: ListingQuery): Promise<ListingPage> {
+  try {
+    const data = await rpc<Row[]>("search_properties", {
+      _locale: q.locale,
+      _region: q.region ?? null,
+      _types: q.type ? TYPE_CODES[q.type] : null,
+      _min_beds: q.beds ?? null,
+      _max_price: q.max ?? null,
+      _condition: q.status ? (q.status === "new" ? "new_build" : "resale") : null,
+      _sea: q.sea ?? false,
+      _golf: q.golf ?? false,
+      _pool: q.pool ?? false,
+      _featured_only: q.featuredOnly ?? false,
+      _sort: q.sort === "asc" ? "price_asc" : q.sort === "desc" ? "price_desc" : "match",
+      _limit: q.pageSize,
+      _offset: (q.page - 1) * q.pageSize,
+    });
+    const rows = data ?? [];
+    return { ok: true, items: rows.map(toListing), total: Number(rows[0]?.total ?? 0) };
+  } catch (err) {
+    console.error("searchListings failed:", err);
+    return { ok: false, items: [], total: 0 };
+  }
+}
+
+export async function regionCounts(): Promise<Record<string, number>> {
+  try {
+    const data = await rpc<Array<{ region: string; homes: number }>>("region_counts");
+    return Object.fromEntries((data ?? []).map((r) => [r.region, Number(r.homes)]));
+  } catch (err) {
+    console.error("regionCounts failed:", err);
+    return {};
+  }
+}
