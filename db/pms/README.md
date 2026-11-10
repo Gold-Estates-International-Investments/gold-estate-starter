@@ -10,11 +10,15 @@ records it under `supabase/migrations/` and regenerates
 
 | File | Contents | Applied |
 | --- | --- | --- |
-| `001_pms_core.sql` | Users and roles, properties, translations, images, features, locations, projects, feeds, import runs, audit log, RLS, `property-images` bucket | no |
+| `001_pms_core.sql` | Users and roles, properties, translations, images, features, locations, projects, feeds, import runs, audit log, RLS, `property-images` bucket | yes (2026-11-10) |
+| `002_backfill_and_hardening.sql` | Profiles/admin role for users that existed before 001; fixes the Cloud linter warnings (search_path, function privileges) | no |
 
 ## Notes
 
 - `properties.id` keeps the original Mediaelx ID. New properties start at 1,000,000.
-- Everyone who signs up gets a profile but **no role**, so they see nothing in the
-  PMS until an admin gives them one. `bruno@gold-estates.be` becomes admin
-  automatically (table `pms_bootstrap_admins`).
+- Users are Cloud auth users. Admins add them in the PMS (Gebruikers) or in
+  Cloud → Users. Every user gets a profile but **no role** unless one is given,
+  so they see nothing in the PMS until an admin assigns a role.
+  `bruno@gold-estates.be` is admin automatically (table `pms_bootstrap_admins`).
+- Public sign-up is not offered in the PMS. Also switch off sign-ups in
+  Cloud → Users → Auth settings.

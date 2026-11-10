@@ -1,5 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { usePmsAuth } from "@/lib/pms/auth";
 import {
   ROLE_LABELS,
@@ -10,6 +14,7 @@ import {
   type UserRole,
 } from "@/lib/pms/db";
 import { SchemaHint } from "@/lib/pms/schema-hint";
+import { createPmsUser, deletePmsUser } from "@/lib/pms/users.functions";
 
 export const Route = createFileRoute("/pms-admin/gebruikers")({
   component: UsersPage,
@@ -20,6 +25,7 @@ const ROLES: AppRole[] = ["admin", "employee", "agent"];
 function UsersPage() {
   const auth = usePmsAuth();
   const qc = useQueryClient();
+  const [adding, setAdding] = useState(false);
 
   const users = useQuery({
     queryKey: ["pms", "users"],
@@ -41,6 +47,8 @@ function UsersPage() {
     },
   });
 
+  const refresh = () => qc.invalidateQueries({ queryKey: ["pms", "users"] });
+
   const setRole = useMutation({
     mutationFn: async ({ userId, role }: { userId: string; role: AppRole | "" }) => {
       const del = await db.from("user_roles").delete().eq("user_id", userId);
@@ -50,7 +58,7 @@ function UsersPage() {
         if (ins.error) throw ins.error;
       }
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["pms", "users"] }),
+    onSuccess: refresh,
   });
 
   const setActive = useMutation({
@@ -58,24 +66,45 @@ function UsersPage() {
       const res = await db.from("profiles").update({ active }).eq("id", userId);
       if (res.error) throw res.error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["pms", "users"] }),
+    onSuccess: refresh,
   });
+
+  const remove = useMutation({
+    mutationFn: (userId: string) => deletePmsUser({ data: { userId } }),
+    onSuccess: refresh,
+  });
+
+  const mutationError = setRole.error ?? setActive.error ?? remove.error;
 
   return (
     <div className="max-w-5xl">
-      <h1 className="text-2xl font-light">Gebruikers</h1>
-      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-        Nieuwe collega's maken zelf een account aan via de loginpagina. Daarna geef je hier hun rol.
-        Zonder rol hebben ze geen toegang.
-      </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-light">Gebruikers</h1>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+            Dit zijn dezelfde gebruikers als onder Cloud → Users. Een gebruiker zonder rol heeft
+            geen toegang tot het PMS.
+          </p>
+        </div>
+        {auth.isAdmin && !adding && (
+          <Button onClick={() => setAdding(true)}>Gebruiker toevoegen</Button>
+        )}
+      </div>
 
-      {users.error && <SchemaHint error={users.error} />}
-      {(setRole.error || setActive.error) && (
-        <SchemaHint error={setRole.error ?? setActive.error} />
+      {adding && (
+        <AddUserForm
+          onDone={() => {
+            setAdding(false);
+            void refresh();
+          }}
+        />
       )}
 
+      {users.error && <SchemaHint error={users.error} />}
+      {mutationError && <SchemaHint error={mutationError} />}
+
       <div className="mt-6 overflow-x-auto bg-white">
-        <table className="w-full min-w-[720px] text-sm">
+        <table className="w-full min-w-[760px] text-sm">
           <thead className="text-left text-xs text-muted-foreground">
             <tr className="border-b border-line">
               <th className="px-4 py-2 font-medium">Naam</th>
@@ -83,6 +112,7 @@ function UsersPage() {
               <th className="px-4 py-2 font-medium">Rol</th>
               <th className="px-4 py-2 font-medium">Actief</th>
               <th className="px-4 py-2 font-medium">Aangemaakt</th>
+              <th className="px-4 py-2" />
             </tr>
           </thead>
           <tbody>
@@ -131,6 +161,22 @@ function UsersPage() {
                   <td className="px-4 py-2 text-xs text-muted-foreground">
                     {formatDate(u.created_at)}
                   </td>
+                  <td className="px-4 py-2 text-right">
+                    {editable && (
+                      <button
+                        type="button"
+                        className="text-xs text-destructive underline underline-offset-4"
+                        disabled={remove.isPending}
+                        onClick={() => {
+                          if (window.confirm(`${u.email} definitief verwijderen?`)) {
+                            remove.mutate(u.id);
+                          }
+                        }}
+                      >
+                        Verwijderen
+                      </button>
+                    )}
+                  </td>
                 </tr>
               );
             })}
@@ -138,5 +184,113 @@ function UsersPage() {
         </table>
       </div>
     </div>
+  );
+}
+
+function AddUserForm({ onDone }: { onDone: () => void }) {
+  const [email, setEmail] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [role, setRole] = useState<AppRole>("employee");
+  const [password, setPassword] = useState("");
+  const [result, setResult] = useState<string | null>(null);
+
+  const create = useMutation({
+    mutationFn: () =>
+      createPmsUser({
+        data: {
+          email,
+          fullName,
+          role,
+          password,
+          redirectTo: `${window.location.origin}/pms-admin/account`,
+        },
+      }),
+    onSuccess: (res) => {
+      setResult(
+        res.invited
+          ? `Uitnodiging verstuurd naar ${email}. Via de link kiest de gebruiker een wachtwoord.`
+          : `${email} is aangemaakt en kan meteen inloggen.`,
+      );
+    },
+  });
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    create.mutate();
+  }
+
+  if (result) {
+    return (
+      <div className="mt-6 bg-white p-5 text-sm">
+        <p>{result}</p>
+        <Button className="mt-4" variant="outline" onClick={onDone}>
+          Sluiten
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="mt-6 grid gap-4 bg-white p-5 md:grid-cols-2">
+      <div className="space-y-1.5">
+        <Label htmlFor="new-name">Naam</Label>
+        <Input
+          id="new-name"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          required
+        />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="new-email">E-mail</Label>
+        <Input
+          id="new-email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="new-role">Rol</Label>
+        <select
+          id="new-role"
+          value={role}
+          onChange={(e) => setRole(e.target.value as AppRole)}
+          className="h-9 w-full border border-input bg-white px-3 text-sm"
+        >
+          {ROLES.map((r) => (
+            <option key={r} value={r}>
+              {ROLE_LABELS[r]}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="space-y-1.5">
+        <Label htmlFor="new-password">Wachtwoord (optioneel)</Label>
+        <Input
+          id="new-password"
+          type="text"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          minLength={10}
+          placeholder="Leeg laten = uitnodiging per e-mail"
+          autoComplete="off"
+        />
+      </div>
+      {create.error && (
+        <p className="text-sm text-destructive md:col-span-2">
+          {create.error instanceof Error ? create.error.message : String(create.error)}
+        </p>
+      )}
+      <div className="flex gap-2 md:col-span-2">
+        <Button type="submit" disabled={create.isPending}>
+          {create.isPending ? "Bezig…" : "Toevoegen"}
+        </Button>
+        <Button type="button" variant="outline" onClick={onDone}>
+          Annuleren
+        </Button>
+      </div>
+    </form>
   );
 }

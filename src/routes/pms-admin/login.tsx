@@ -10,7 +10,7 @@ export const Route = createFileRoute("/pms-admin/login")({
   component: LoginPage,
 });
 
-type Mode = "login" | "signup" | "reset";
+type Mode = "login" | "reset";
 
 function LoginPage() {
   const auth = usePmsAuth();
@@ -18,7 +18,6 @@ function LoginPage() {
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [fullName, setFullName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -36,22 +35,9 @@ function LoginPage() {
       if (mode === "login") {
         const { error } = await db.auth.signInWithPassword({ email, password });
         if (error) throw error;
-      } else if (mode === "signup") {
-        const { data, error } = await db.auth.signUp({
-          email,
-          password,
-          options: {
-            data: { full_name: fullName },
-            emailRedirectTo: `${window.location.origin}/pms-admin`,
-          },
-        });
-        if (error) throw error;
-        if (!data.session) {
-          setMessage("Account aangemaakt. Bevestig je e-mailadres via de link in je mailbox.");
-        }
       } else {
         const { error } = await db.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/pms-admin`,
+          redirectTo: `${window.location.origin}/pms-admin/account`,
         });
         if (error) throw error;
         setMessage("Als dit adres bestaat, ontvang je een e-mail om je wachtwoord te herstellen.");
@@ -65,7 +51,6 @@ function LoginPage() {
 
   const titles: Record<Mode, string> = {
     login: "Inloggen",
-    signup: "Account aanmaken",
     reset: "Wachtwoord vergeten",
   };
 
@@ -76,18 +61,6 @@ function LoginPage() {
         <h1 className="mt-2 text-2xl font-light">{titles[mode]}</h1>
 
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
-          {mode === "signup" && (
-            <div className="space-y-1.5">
-              <Label htmlFor="name">Naam</Label>
-              <Input
-                id="name"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                autoComplete="name"
-                required
-              />
-            </div>
-          )}
           <div className="space-y-1.5">
             <Label htmlFor="email">E-mail</Label>
             <Input
@@ -107,8 +80,7 @@ function LoginPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                minLength={mode === "signup" ? 10 : undefined}
+                autoComplete="current-password"
                 required
               />
             </div>
@@ -129,22 +101,9 @@ function LoginPage() {
             </button>
           )}
           {mode === "login" && (
-            <>
-              <button
-                type="button"
-                className="text-left underline"
-                onClick={() => setMode("reset")}
-              >
-                Wachtwoord vergeten?
-              </button>
-              <button
-                type="button"
-                className="text-left underline"
-                onClick={() => setMode("signup")}
-              >
-                Nog geen account? Account aanmaken
-              </button>
-            </>
+            <button type="button" className="text-left underline" onClick={() => setMode("reset")}>
+              Wachtwoord vergeten?
+            </button>
           )}
         </div>
       </div>

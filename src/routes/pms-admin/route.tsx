@@ -1,5 +1,5 @@
 import { Link, Outlet, createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Building2, LayoutDashboard, LogOut, Users } from "lucide-react";
+import { Building2, LayoutDashboard, LogOut, UserCog, Users } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 import { PmsAuthProvider, usePmsAuth } from "@/lib/pms/auth";
 import { ROLE_LABELS } from "@/lib/pms/db";
@@ -78,6 +78,7 @@ const NAV = [
   { to: "/pms-admin", label: "Overzicht", icon: LayoutDashboard, exact: true },
   { to: "/pms-admin/panden", label: "Panden", icon: Building2, exact: false },
   { to: "/pms-admin/gebruikers", label: "Gebruikers", icon: Users, exact: false },
+  { to: "/pms-admin/account", label: "Mijn account", icon: UserCog, exact: false },
 ] as const;
 
 function Sidebar() {
