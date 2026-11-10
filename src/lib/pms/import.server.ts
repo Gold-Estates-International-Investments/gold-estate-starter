@@ -408,11 +408,12 @@ async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportI
   // Existing properties: update data, but leave publish/featured choices made in the PMS alone.
   const updates = items
     .filter((i) => known.has(i.external_ref))
-    .map((i) => ({ id: known.get(i.external_ref)!, reference: i.reference, ...base(i) }));
+    .map((i) => ({ id: known.get(i.external_ref)!, ...base(i) }));
   // New properties: the database assigns our own ID.
   const inserts = items.filter((i) => !known.has(i.external_ref));
+  // The database assigns the GE reference code; the feed/Mediaelx reference is kept as legacy.
   const insertRows = inserts.map((i) => ({
-    reference: i.reference,
+    legacy_reference: i.reference,
     published: feed.data.auto_publish,
     ...base(i),
   }));
@@ -596,10 +597,13 @@ async function upsertOwn(db: Db, items: OwnItem[]) {
       project_mediaelx_id,
       type_code,
       type_name: _n,
+      reference,
       ...rest
     } = i;
     return {
       ...rest,
+      // The database assigns the GE reference code; the Mediaelx reference is kept as legacy.
+      legacy_reference: reference,
       source: "mediaelx",
       feed_id: null,
       project_id: project_mediaelx_id ? (projectId.get(project_mediaelx_id) ?? null) : null,

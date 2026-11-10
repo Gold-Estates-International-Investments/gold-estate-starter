@@ -15,7 +15,8 @@ records it under `supabase/migrations/` and regenerates
 | `003_private_helpers.sql` | Moves the SECURITY DEFINER role helpers to the non-exposed `private` schema; clears the remaining 7 linter warnings | yes (2026-11-10) |
 | `004_avatars.sql` | `profiles.avatar_url` and the public `avatars` bucket (users write only in their own folder) | yes (2026-11-10) |
 | `005_feeds_import.sql` | Feed counts/status columns, property fingerprint for the import, all partner feeds from Mediaelx (inactive ones keep their URL) | yes (2026-11-10) |
-| `006_own_ids_projects.sql` | Own property IDs (from 100000) with `mediaelx_id` kept only for redirects; `show_in_listing`; project fields (texts/SEO/slugs per language, cover, location, price from, status) | no |
+| `006_own_ids_projects.sql` | Own property IDs (from 100000) with `mediaelx_id` kept only for redirects; `show_in_listing`; project fields (texts/SEO/slugs per language, cover, location, price from, status) | yes (2026-11-10) |
+| `007_reference_codes.sql` | Reference codes `GE_{TYPE}_{REGION}_I{number}` (from 7274), assigned once by the database; old references kept in `legacy_reference` | no |
 
 ## Notes
 

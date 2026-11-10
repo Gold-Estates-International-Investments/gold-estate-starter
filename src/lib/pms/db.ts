@@ -40,6 +40,7 @@ export interface UserRole {
 export interface PropertyRow {
   id: number;
   reference: string;
+  legacy_reference: string | null;
   source: "manual" | "mediaelx" | "feed";
   operation: "sale" | "rent_long" | "rent_short";
   condition: "new_build" | "resale" | null;

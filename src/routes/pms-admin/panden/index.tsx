@@ -50,7 +50,7 @@ function PropertiesPage() {
       let query = db
         .from("properties")
         .select(
-          "id, reference, source, operation, condition, country_code, province, town, area, price, bedrooms, bathrooms, built_m2, published, featured, sold, reserved, archived_at, updated_at",
+          "id, reference, legacy_reference, source, operation, condition, country_code, province, town, area, price, bedrooms, bathrooms, built_m2, published, featured, sold, reserved, archived_at, updated_at",
           { count: "exact" },
         )
         .order("updated_at", { ascending: false })
@@ -59,11 +59,13 @@ function PropertiesPage() {
       const term = (search.q ?? "").trim();
       if (term) {
         if (/^\d+$/.test(term)) {
-          query = query.or(`id.eq.${term},reference.ilike.%${term}%`);
+          query = query.or(
+            `id.eq.${term},reference.ilike.%${term}%,legacy_reference.ilike.%${term}%`,
+          );
         } else {
           const safe = term.replace(/[%,()]/g, " ");
           query = query.or(
-            `reference.ilike.%${safe}%,town.ilike.%${safe}%,area.ilike.%${safe}%,province.ilike.%${safe}%`,
+            `reference.ilike.%${safe}%,legacy_reference.ilike.%${safe}%,town.ilike.%${safe}%,area.ilike.%${safe}%,province.ilike.%${safe}%`,
           );
         }
       }
@@ -93,7 +95,7 @@ function PropertiesPage() {
           <Input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Zoek op ID, referentie, plaats…"
+            placeholder="Zoek op referentie (nieuw of oud), ID, plaats…"
             className="w-64 bg-white"
           />
           <select
@@ -138,7 +140,14 @@ function PropertiesPage() {
             {(list.data?.rows ?? []).map((p) => (
               <tr key={p.id} className="border-b border-line last:border-0 hover:bg-paper">
                 <td className="px-3 py-2 tabular-nums">{p.id}</td>
-                <td className="px-3 py-2 font-medium">{p.reference}</td>
+                <td className="px-3 py-2 font-medium">
+                  {p.reference}
+                  {p.legacy_reference && (
+                    <div className="text-xs font-normal text-muted-foreground">
+                      {p.legacy_reference}
+                    </div>
+                  )}
+                </td>
                 <td className="px-3 py-2">
                   {OPERATION_LABELS[p.operation]}
                   {p.condition ? ` · ${CONDITION_LABELS[p.condition]}` : ""}
