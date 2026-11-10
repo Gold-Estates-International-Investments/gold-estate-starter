@@ -20,7 +20,7 @@ records it under `supabase/migrations/` and regenerates
 | `008_text_pipeline.sql` | Feed texts kept as source only (`property_source_texts`); rewrite status per property; text origin (feed/ai/manual/mediaelx) | yes (2026-11-10) |
 | `009_settings.sql` | PMS settings (e.g. automatic rewriting on/off, one-off pilot request) | yes (2026-11-10) |
 | `010_rewrite_own_projects.sql` | Own project texts kept as source; own project properties queued for the AI rewrite | yes (2026-11-10) |
-| `011_nearby.sql` | `properties.nearby` (places near the home, block with icons); photo order and hidden photos kept by hand (`images_custom`, `property_images.hidden`) | no |
+| `011_nearby.sql` | `properties.nearby` (places near the home, block with icons); photo order and hidden photos kept by hand (`images_custom`, `property_images.hidden`); `sold_at` | no |
 
 ## Notes
 

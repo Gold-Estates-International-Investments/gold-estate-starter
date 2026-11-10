@@ -24,3 +24,9 @@ alter table public.properties
 
 alter table public.property_images
   add column if not exists hidden boolean not null default false;
+
+-- When a home was marked as sold (set by the PMS), for "recently sold" on the website and for
+-- the rule that sold feed homes stay visible for a while before they redirect.
+alter table public.properties
+  add column if not exists sold_at timestamptz;
+update public.properties set sold_at = coalesce(sold_at, updated_at) where sold and sold_at is null;

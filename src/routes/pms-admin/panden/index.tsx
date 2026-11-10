@@ -410,7 +410,7 @@ function StatusBadge({ p }: { p: PropertyRow }) {
     label = "Verkocht";
     cls = "bg-red-50 text-red-800";
   } else if (p.reserved) {
-    label = "Gereserveerd";
+    label = "In optie";
     cls = "bg-amber-50 text-amber-800";
   }
   return (

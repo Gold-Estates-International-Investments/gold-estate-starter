@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AvailabilitySwitch, availabilityOf } from "@/components/pms/availability";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -59,8 +60,6 @@ const GENERAL: Array<[string, string, "text" | "number" | "date" | "bool" | "sel
   ["published", "Online op de website", "bool"],
   ["featured", "Uitgelicht", "bool"],
   ["show_in_listing", "Tonen in “Alle panden” op de site", "bool"],
-  ["sold", "Verkocht", "bool"],
-  ["reserved", "Gereserveerd", "bool"],
   ["operation", "Aanbod", "select"],
   ["condition", "Staat", "select"],
   ["type_id", "Type", "select"],
@@ -196,6 +195,14 @@ function PropertyPage() {
                 {[p["town"], p["province"]].filter(Boolean).join(", ")} ·{" "}
                 {formatEuro((p["price"] as number) ?? null)} · gewijzigd {formatDate(p.updated_at)}
               </p>
+              <div className="mt-4">
+                <AvailabilitySwitch
+                  id={p.id}
+                  value={availabilityOf(p as { sold?: boolean; reserved?: boolean })}
+                  canEdit={auth.isEditor}
+                  onChanged={() => void refresh()}
+                />
+              </div>
             </div>
             {auth.isEditor && (
               <div className="flex flex-wrap gap-2">
