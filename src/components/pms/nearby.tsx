@@ -287,15 +287,10 @@ export function DescriptionWithNearby({
   className?: string;
 }) {
   const heads = [...html.matchAll(/<h3[^>]*>([\s\S]*?)<\/h3>/gi)];
-  const titles = Object.values(NEARBY_TITLE).map((t) => t.toLowerCase());
-  const area = heads.findIndex((m) =>
-    titles.includes(
-      m[1]!
-        .replace(/<[^>]+>/g, "")
-        .trim()
-        .toLowerCase(),
-    ),
-  );
+  // "In de buurt", "In de omgeving", "In the area", "Les environs", "Umgebung", …
+  const AREA =
+    /buurt|omgeving|area|surround|nearby|neighbou?rhood|environ|alentour|proximit|alrededor|entorno|zona|umgebung|lage|umfeld|okolic|otoczeni|w pobli/i;
+  const area = heads.findIndex((m) => AREA.test(m[1]!.replace(/<[^>]+>/g, "")));
   if (area < 0 || !places.length)
     return (
       <>

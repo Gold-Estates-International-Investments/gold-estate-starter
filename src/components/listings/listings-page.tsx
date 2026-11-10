@@ -175,9 +175,7 @@ export function ListingsView({ initial }: { initial: ListingResult }) {
             />
           )}
           <div className="results-bar">
-            <h2>
-              {search.q ? (list.length ? t.results.fits : t.results.widen) : t.listings.title}
-            </h2>
+            <h2>{search.q ? (list.length ? t.results.fits : t.results.widen) : ""}</h2>
             <div>
               <span className="count num">{t.results.count(total)}</span> ·{" "}
               <label>

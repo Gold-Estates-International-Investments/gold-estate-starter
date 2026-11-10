@@ -1,0 +1,26 @@
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { propertyHead, PropertyView } from "@/components/listings/property-page";
+import { propertyPath, referenceFromSlug } from "@/i18n";
+import { getProperty } from "@/lib/listings.functions";
+
+/** Property detail page in English: /properties/ge-app-alica-i13755-sunny-apartment-in-altea */
+export const Route = createFileRoute("/properties_/$slug")({
+  loader: async ({ params }) => {
+    const reference = referenceFromSlug(params.slug);
+    if (!reference) throw notFound();
+    const p = await getProperty({ data: { reference, locale: "en" } });
+    if (!p) throw notFound();
+    // One address per home: old or shortened links move to the current one.
+    const canonical = propertyPath("en", p.reference, p.titles["en"] ?? p.text?.title);
+    if (`/properties/${params.slug}` !== canonical)
+      throw redirect({ href: canonical, statusCode: 301 });
+    return p;
+  },
+  head: ({ loaderData }) => propertyHead("en", loaderData ?? null),
+  component: Page,
+  notFoundComponent: () => <PropertyView p={null} />,
+});
+
+function Page() {
+  return <PropertyView p={Route.useLoaderData()} />;
+}

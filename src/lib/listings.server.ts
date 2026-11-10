@@ -2,6 +2,7 @@
  * Server-only: reads homes for the website from the database (db/pms/013_website_search.sql)
  * and maps them to the card shape the design uses (src/data/gold-estates.ts → Listing).
  */
+import { readNearby, type NearbyPlace } from "@/components/pms/nearby";
 import type { Listing, PropertyTag, PropertyType } from "@/data/gold-estates";
 
 export interface ListingQuery {
@@ -153,5 +154,70 @@ export async function regionCounts(): Promise<Record<string, number>> {
   } catch (err) {
     console.error("regionCounts failed:", err);
     return {};
+  }
+}
+
+export interface PropertyDetail {
+  id: number;
+  reference: string;
+  region: string | null;
+  province: string | null;
+  town: string | null;
+  area: string | null;
+  lat: number | null;
+  lng: number | null;
+  type_code: string | null;
+  type_name: string | null;
+  condition: string | null;
+  price: number | null;
+  price_previous: number | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  built_m2: number | null;
+  plot_m2: number | null;
+  terrace_m2: number | null;
+  solarium_m2: number | null;
+  floor: string | null;
+  pool: string | null;
+  parking: string | null;
+  energy: string | null;
+  delivery_date: string | null;
+  year_built: number | null;
+  sold: boolean;
+  reserved: boolean;
+  nearby: NearbyPlace[];
+  project: string | null;
+  text: {
+    locale: string;
+    title: string | null;
+    description: string | null;
+    seo_title: string | null;
+    seo_description: string | null;
+  } | null;
+  /** Title per language (for the URL of each language version). */
+  titles: Record<string, string>;
+  images: string[];
+  features: string[];
+}
+
+/** One home for the detail page, or null when it is not (or no longer) published. */
+export async function propertyDetail(reference: string, locale: string) {
+  try {
+    const raw = await rpc<
+      | (Omit<PropertyDetail, "images" | "nearby"> & {
+          images: Array<{ url: string | null; path: string | null }>;
+          nearby: unknown;
+        })
+      | null
+    >("property_detail", { _reference: reference, _locale: locale });
+    if (!raw) return null;
+    const base = dbConfig().url;
+    const images = raw.images
+      .map((i) => (i.path ? `${base}/storage/v1/object/public/property-images/${i.path}` : i.url))
+      .filter((u): u is string => Boolean(u));
+    return { ...raw, images, nearby: readNearby(raw.nearby) } as PropertyDetail;
+  } catch (err) {
+    console.error("propertyDetail failed:", err);
+    return null;
   }
 }
