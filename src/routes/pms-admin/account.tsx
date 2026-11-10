@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePmsAuth } from "@/lib/pms/auth";
+import { AvatarEditor } from "@/components/pms/avatar-editor";
 import { ROLE_LABELS, db } from "@/lib/pms/db";
 
 /** Own account: name and password. Invitation and reset links land here. */
@@ -52,6 +53,7 @@ function AccountPage() {
       <p className="mt-1 text-sm text-muted-foreground">
         {auth.session?.user.email} · {auth.roles.map((r) => ROLE_LABELS[r]).join(", ")}
       </p>
+      <AvatarEditor />
       <form onSubmit={onSubmit} className="mt-6 max-w-md space-y-4 bg-white p-5">
         <div className="space-y-1.5">
           <Label htmlFor="acc-name">Naam</Label>

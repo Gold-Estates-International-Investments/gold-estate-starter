@@ -3,6 +3,7 @@ import { ExternalLink, LogOut, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { ROLE_LABELS } from "@/lib/pms/db";
+import { PmsAvatar } from "./avatar";
 import { PMS_NAV, matchNav, pushRecent, readRecent, type PmsNavItem } from "./nav";
 
 /**
@@ -36,12 +37,6 @@ export function PmsHeader() {
   const recentItems = recent
     .map((k) => allowed.find((n) => n.key === k && !n.pinned && !n.soon))
     .filter((n): n is PmsNavItem => Boolean(n));
-  const initials = (auth.profile?.full_name || auth.session?.user.email || "?")
-    .split(/[\s@.]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase())
-    .join("");
 
   return (
     <>
@@ -73,7 +68,11 @@ export function PmsHeader() {
               aria-label="Mijn account"
               title={auth.session?.user.email}
             >
-              <span className="pms-avatar">{initials}</span>
+              <PmsAvatar
+                url={auth.profile?.avatar_url}
+                name={auth.profile?.full_name}
+                email={auth.session?.user.email}
+              />
             </Link>
             <button
               className="tool menu-btn pms-menu-btn"
@@ -105,7 +104,12 @@ export function PmsHeader() {
         inert={!open}
       >
         <div className="pms-panel-user">
-          <span className="pms-avatar pms-avatar-lg">{initials}</span>
+          <PmsAvatar
+            size="lg"
+            url={auth.profile?.avatar_url}
+            name={auth.profile?.full_name}
+            email={auth.session?.user.email}
+          />
           <div className="min-w-0">
             <div className="truncate font-semibold">{auth.profile?.full_name || "—"}</div>
             <div className="truncate text-xs text-muted-foreground">{auth.session?.user.email}</div>

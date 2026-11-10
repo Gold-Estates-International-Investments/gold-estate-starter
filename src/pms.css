@@ -90,6 +90,15 @@
     font-size: 14px;
     flex: none;
   }
+  .pms-avatar-xl {
+    width: 96px;
+    height: 96px;
+    font-size: 28px;
+    flex: none;
+  }
+  img.pms-avatar {
+    background: var(--paper);
+  }
   .pms-avatar-tool:hover .pms-avatar {
     transform: scale(1.08);
   }
@@ -98,6 +107,49 @@
   }
   .pms-menu-btn:hover svg {
     transform: rotate(90deg);
+  }
+
+  /* ---- Buttons and avatar choices in "Mijn account" -------------------- */
+  .pms-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    background: var(--white);
+    font-size: 14px;
+    cursor: pointer;
+    transition:
+      border-color 0.2s var(--ease),
+      background 0.2s var(--ease);
+  }
+  .pms-chip:hover {
+    border-color: var(--gold);
+    background: var(--paper);
+  }
+  .pms-chip:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .pms-avatar-option {
+    aspect-ratio: 1;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    background: var(--paper);
+    cursor: pointer;
+    transition:
+      transform 0.25s var(--ease),
+      border-color 0.25s var(--ease);
+  }
+  .pms-avatar-option:hover {
+    transform: scale(1.08);
+    border-color: var(--gold);
+  }
+  .pms-avatar-option img {
+    width: 100%;
+    height: 100%;
   }
 
   /* ---- Side panel -------------------------------------------------------- */
@@ -312,6 +364,15 @@
     }
     [class*="motion-"]:hover .pms-ico,
     .pms-menu-btn:hover svg,
+    .pms-avatar-xl {
+      width: 96px;
+      height: 96px;
+      font-size: 28px;
+      flex: none;
+    }
+    img.pms-avatar {
+      background: var(--paper);
+    }
     .pms-avatar-tool:hover .pms-avatar {
       animation: none;
       transform: none;
