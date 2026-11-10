@@ -178,6 +178,49 @@
     color: var(--gold-ink);
   }
 
+  /* ---- Background job indicator and progress bar ------------------------ */
+  .pms-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--gold-hi);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .pms-indicator:hover {
+    background: var(--gold-ink);
+    color: var(--white);
+  }
+  .pms-progress-live {
+    background-image: linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.28) 25%,
+      transparent 25%,
+      transparent 50%,
+      rgba(255, 255, 255, 0.28) 50%,
+      rgba(255, 255, 255, 0.28) 75%,
+      transparent 75%,
+      transparent
+    );
+    background-size: 24px 24px;
+    animation: pms-stripes 1s linear infinite;
+  }
+  @keyframes pms-stripes {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: 24px 0;
+    }
+  }
+
   /* ---- Avatar and menu button ------------------------------------------ */
   .tool.pms-avatar-tool {
     width: 72px;
@@ -468,6 +511,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .pms-progress-live {
+      animation: none;
+    }
     .pms-panel,
     .pms-panel-backdrop,
     .pms-bar-link::after {

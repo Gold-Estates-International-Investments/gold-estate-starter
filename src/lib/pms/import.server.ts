@@ -153,6 +153,20 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
   z.object({ action: z.literal("rewrite_request_done") }),
   z.object({
+    action: z.literal("rewrite_progress"),
+    progress: z.object({
+      batch_id: z.string().max(100).nullable(),
+      phase: z.enum(["submitted", "processing", "saving", "done", "failed"]),
+      homes: z.number().int().min(0),
+      requests: z.number().int().min(0),
+      succeeded: z.number().int().min(0),
+      errored: z.number().int().min(0),
+      saved: z.number().int().min(0),
+      started_at: z.string().max(40),
+      message: z.string().max(300).nullable(),
+    }),
+  }),
+  z.object({
     action: z.literal("rewrite_queue"),
     limit: z.number().int().min(1).max(500),
     afterId: z.number().int().min(0),
@@ -292,6 +306,16 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
           (res.data ?? []).map((r: { key: string; value: unknown }) => [r.key, r.value]),
         ),
       };
+    }
+
+    case "rewrite_progress": {
+      const res = await db.from("pms_settings").upsert({
+        key: "rewrite_progress",
+        value: { ...req.progress, updated_at: new Date().toISOString() },
+        updated_at: new Date().toISOString(),
+      });
+      if (res.error) fail(res.error.message);
+      return { ok: true };
     }
 
     case "rewrite_request_done": {
