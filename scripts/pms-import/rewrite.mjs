@@ -432,11 +432,12 @@ async function main() {
     const sent = await submit();
     if (request?.limit) await api({ action: "rewrite_request_done" });
     if (sent && WAIT_MIN > 0) {
-      // Poll every minute: the PMS shows the progress; results are saved as soon as the batch ends.
+      // Poll every 15 seconds (status checks are free): the PMS shows live progress, and the
+      // results are saved as soon as the batch ends.
       const meta = { homes: sent.homes, started_at: new Date().toISOString() };
       const until = Date.now() + WAIT_MIN * 60_000;
       while (Date.now() < until) {
-        await new Promise((r) => setTimeout(r, 60_000));
+        await new Promise((r) => setTimeout(r, 15_000));
         if (await collectBatch(sent.id, meta)) break;
       }
     }
