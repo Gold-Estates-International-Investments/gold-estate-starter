@@ -36,7 +36,7 @@ export const en = {
     aria: "Spain and Dubai",
     title: "Your next address is in",
     /** Split-flap words; may differ in length (the board adds blank tiles). */
-    flap: { es: "SPAIN", ae: "DUBAI" },
+    flap: { es: "SPAIN", ae: "ITALY" },
     lead: "Gold Estates sells, develops and builds homes on the Spanish coasts and guides your investment in Dubai. One team, two destinations.",
     chooseDestination: "Choose destination",
     both: "Both",

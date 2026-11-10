@@ -33,7 +33,7 @@ export const de: Dict = {
   hero: {
     aria: "Spanien und Dubai",
     title: "Ihre nächste Adresse liegt in",
-    flap: { es: "SPANIEN", ae: "DUBAI" },
+    flap: { es: "SPANIEN", ae: "ITALY" },
     lead: "Gold Estates verkauft, entwickelt und baut Wohnungen und Häuser an den spanischen Küsten und begleitet Ihre Investition in Dubai. Ein Team, zwei Ziele.",
     chooseDestination: "Ziel wählen",
     both: "Beide",
