@@ -185,6 +185,7 @@ export const en = {
     consent:
       "I agree that Gold Estates contacts me about my request and processes my details under the privacy policy.",
     send: "Send my request",
+    sending: "Sending…",
     errConsent: "Please tick the consent box so we may contact you.",
     errEmail: "That email address looks incomplete.",
     errName: "Please fill in your name.",

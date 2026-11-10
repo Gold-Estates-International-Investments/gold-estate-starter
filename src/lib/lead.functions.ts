@@ -16,10 +16,15 @@ const leadSchema = z.object({
   interest: z.enum(["es", "ae", "both"]),
   message: z.string().max(5000).optional().default(""),
   language: z.string().max(20),
+  /** Honeypot field: always empty for real visitors. */
+  website: z.string().max(500).optional().default(""),
 });
 
 export const sendLead = createServerFn({ method: "POST" })
   .validator((data) => leadSchema.parse(data))
   .handler(async ({ data }) => {
-    return submitLead(data);
+    const { website, ...lead } = data;
+    // A filled honeypot means a bot: pretend it worked, but never touch the CRM.
+    if (website) return { ok: true };
+    return submitLead(lead);
   });

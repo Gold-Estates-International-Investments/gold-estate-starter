@@ -182,12 +182,13 @@ export const fr: Dict = {
     consent:
       "J’accepte que Gold Estates me contacte au sujet de ma demande et traite mes données conformément à la politique de confidentialité.",
     send: "Envoyer ma demande",
+    sending: "Envoi en cours…",
     errConsent: "Cochez la case de consentement pour que nous puissions vous contacter.",
     errEmail: "Cette adresse e-mail semble incomplète.",
     errName: "Indiquez votre nom.",
     thanks: "Merci. Un conseiller vous contactera sous un jour ouvrable.",
     errSend:
-      "Une erreur s'est produite lors de l'envoi de votre demande. Veuillez réessayer ou appelez-nous.",
+      "Une erreur s’est produite lors de l’envoi de votre demande. Veuillez réessayer ou nous appeler.",
   },
   footer: {
     tagline: "L’immobilier en Espagne et à Dubaï, de la première question à la remise des clés.",

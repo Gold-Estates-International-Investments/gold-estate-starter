@@ -182,6 +182,7 @@ export const pl: Dict = {
     consent:
       "Wyrażam zgodę na kontakt ze strony Gold Estates w sprawie mojego zapytania i przetwarzanie moich danych zgodnie z polityką prywatności.",
     send: "Wyślij zapytanie",
+    sending: "Wysyłanie…",
     errConsent: "Zaznacz pole zgody, abyśmy mogli się z Tobą skontaktować.",
     errEmail: "Ten adres e-mail wygląda na niepełny.",
     errName: "Podaj swoje imię i nazwisko.",

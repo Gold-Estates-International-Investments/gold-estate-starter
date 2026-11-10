@@ -136,10 +136,12 @@ export function Talk() {
   const { t, locale } = useI18n();
   const message = useSearch((s) => s.message);
   const [status, setStatus] = useState("");
+  const [sending, setSending] = useState(false);
   const sendLead = useServerFn(sendLeadFn);
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (sending) return;
     const form = e.currentTarget;
     const missing = [...form.querySelectorAll<HTMLInputElement>("[required]")].find((el) =>
       el.type === "checkbox" ? !el.checked : !el.value.trim() || !el.checkValidity(),
@@ -163,7 +165,16 @@ export function Talk() {
       interest: String(data.get("interest") ?? "both") as "es" | "ae" | "both",
       message: String(data.get("msg") ?? "").trim(),
       language: locale.code,
+      // Honeypot: hidden from people, often filled in by spam bots. The server ignores such leads.
+      website: String(data.get("website") ?? ""),
     };
+    if (lead.website) {
+      setStatus(t.talk.thanks);
+      form.reset();
+      return;
+    }
+    setSending(true);
+    setStatus(t.talk.sending);
     try {
       const result = await sendLead({ data: lead });
       if (!result.ok) {
@@ -176,6 +187,8 @@ export function Talk() {
       searchActions.setMessage("");
     } catch {
       setStatus(t.talk.errSend);
+    } finally {
+      setSending(false);
     }
   };
 
@@ -198,7 +211,11 @@ export function Talk() {
             </small>
           </div>
         </div>
-        <form className="talk-form" noValidate onSubmit={onSubmit}>
+        <form className="talk-form" noValidate onSubmit={onSubmit} aria-busy={sending}>
+          <label className="hp-field" aria-hidden="true">
+            Website
+            <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+          </label>
           <div className="f">
             <span>{t.talk.interest}</span>
             <div className="f-interest" role="group" aria-label={t.talk.interest}>
@@ -244,8 +261,8 @@ export function Talk() {
             <p className="form-status" role="status">
               {status}
             </p>
-            <button className="btn btn-gold" type="submit">
-              {t.talk.send} <Icon name="arrow" />
+            <button className="btn btn-gold" type="submit" disabled={sending}>
+              {sending ? t.talk.sending : t.talk.send} <Icon name="arrow" />
             </button>
           </div>
         </form>

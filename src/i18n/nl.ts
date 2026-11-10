@@ -183,6 +183,7 @@ export const nl: Dict = {
     consent:
       "Ik ga ermee akkoord dat Gold Estates contact met me opneemt over mijn aanvraag en mijn gegevens verwerkt volgens het privacybeleid.",
     send: "Verstuur mijn aanvraag",
+    sending: "Bezig met versturen…",
     errConsent: "Vink het toestemmingsvakje aan, zodat we contact met je mogen opnemen.",
     errEmail: "Dat e-mailadres lijkt onvolledig.",
     errName: "Vul je naam in.",

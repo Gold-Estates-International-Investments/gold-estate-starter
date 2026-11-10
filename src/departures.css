@@ -1275,6 +1275,18 @@
     gap: 16px;
     flex-wrap: wrap;
   }
+  /* Honeypot field: kept out of sight and out of the tab order. */
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .talk-form .btn:disabled {
+    opacity: 0.7;
+    cursor: progress;
+  }
   .form-status {
     font-size: 14px;
     color: var(--gold-hi);

@@ -177,8 +177,9 @@ export async function submitLead(lead: LeadInput): Promise<LeadResult> {
     let opportunityId: string | undefined;
     try {
       opportunityId = await createOpportunity(contactId, lead, apiKey);
-    } catch {
-      // The contact was created/updated; a failed opportunity is non-fatal.
+    } catch (err) {
+      // The contact was created/updated; a failed opportunity is non-fatal, but log it.
+      console.error("submitLead: opportunity not created:", err);
     }
     const result: LeadResult = { ok: true, contactId };
     if (opportunityId) result.opportunityId = opportunityId;

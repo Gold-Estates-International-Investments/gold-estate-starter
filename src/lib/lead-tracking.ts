@@ -107,7 +107,9 @@ function getTrackingSessionId() {
   try {
     const sid = document.cookie.match(/(?:^|;\s*)__vibe_sid=([0-9a-f-]{36})(?:;|$)/)?.[1];
     if (sid) return sid;
-  } catch {}
+  } catch {
+    // Cookies unavailable (e.g. sandboxed iframe): fall through to a fresh id.
+  }
   return crypto.randomUUID();
 }
 
