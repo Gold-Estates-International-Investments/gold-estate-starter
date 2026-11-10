@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AvailabilitySelect, availabilityOf } from "@/components/pms/availability";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, Eye, EyeOff, ListChecks } from "lucide-react";
 import { useState } from "react";
@@ -155,10 +156,11 @@ function ProjectPage() {
               <h1 className="mt-2 text-4xl font-light tracking-[-0.03em]">{p.name}</h1>
               {p.price_from && <p className="mt-2 text-lg">Vanaf {formatEuro(p.price_from)}</p>}
 
-              <div className="mt-6 grid grid-cols-3 gap-px border border-line bg-line text-center">
+              <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-px border border-line bg-line text-center">
                 {[
                   ["Panden", list.length],
-                  ["Beschikbaar", list.filter((u) => !u.sold).length],
+                  ["Beschikbaar", list.filter((u) => !u.sold && !u.reserved).length],
+                  ["In optie", list.filter((u) => !u.sold && u.reserved).length],
                   ["Verkocht", list.filter((u) => u.sold).length],
                 ].map(([label, value]) => (
                   <div key={label} className="bg-white px-3 py-3">
@@ -312,11 +314,12 @@ function ProjectPage() {
                       <td className="num px-4 py-2 text-right">{u.built_m2 ?? "—"}</td>
                       <td className="num px-4 py-2 text-right">{formatEuro(u.price)}</td>
                       <td className="px-4 py-2">
-                        <span
-                          className={`px-2 py-0.5 text-xs ${u.sold ? "bg-red-50 text-red-800" : u.reserved ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}`}
-                        >
-                          {u.sold ? "Verkocht" : u.reserved ? "Gereserveerd" : "Beschikbaar"}
-                        </span>
+                        <AvailabilitySelect
+                          id={u.id}
+                          value={availabilityOf(u)}
+                          canEdit={canEdit}
+                          onChanged={() => void refresh()}
+                        />
                       </td>
                       <td className="px-4 py-2 text-center">
                         <input
