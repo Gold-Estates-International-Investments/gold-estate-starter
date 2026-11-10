@@ -103,13 +103,53 @@
     width: 16px;
     height: 16px;
   }
+  /* Side panel: folding group with sub-pages. */
+  .pms-panel-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    color: var(--ink-3);
+    cursor: pointer;
+    transition: color 0.2s var(--ease);
+  }
+  .pms-panel-toggle:hover {
+    color: var(--ink);
+  }
+  .pms-panel-toggle svg {
+    transition: transform 0.25s var(--ease);
+  }
+  .pms-panel-group.is-open .pms-panel-toggle svg {
+    transform: rotate(180deg);
+  }
+  .pms-panel-sub {
+    margin: 2px 0 8px 31px;
+    padding-left: 12px;
+    border-left: 1px solid var(--line);
+  }
   .pms-panel-sublink {
-    padding-left: 40px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    color: var(--ink-2);
     font-size: 14px;
+    text-decoration: none;
+    transition:
+      background 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+  .pms-panel-sublink:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .pms-panel-sublink.is-active {
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: inset 2px 0 0 var(--gold);
   }
   .pms-panel-sublink .pms-ico {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
   }
   @media (min-width: 901px) {
     /* The drop-down must not be clipped by the scrolling bar on desktop. */
