@@ -1,4 +1,3 @@
-import { attachSupabaseAuth } from "./integrations/supabase/auth-attacher";
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
@@ -23,6 +22,18 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
 // from cross-site requests.
 const csrfMiddleware = createCsrfMiddleware({
   filter: (ctx) => ctx.handlerType === "serverFn",
+});
+
+// Same as integrations/supabase/auth-attacher (attaches the signed-in user's token to server
+// function calls), but loads the database client only when a server function is called. That
+// keeps the client (~56 KB gzip) out of the public website, which never calls one with a login.
+const attachSupabaseAuth = createMiddleware({ type: "function" }).client(async ({ next }) => {
+  const { supabase } = await import("./integrations/supabase/client");
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  return next({
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
 });
 
 export const startInstance = createStart(() => ({
