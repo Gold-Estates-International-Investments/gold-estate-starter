@@ -1,5 +1,6 @@
-import { Camera, Shuffle, Sparkles, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { Camera, Search, Shuffle, Sparkles, Trash2 } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import { searchPexels, type PexelsPhoto } from "@/lib/pms/pexels.functions";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { db } from "@/lib/pms/db";
 import { PmsAvatar } from "./avatar";
@@ -66,6 +67,7 @@ export function AvatarEditor() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [options, setOptions] = useState<string[] | null>(null);
+  const [searching, setSearching] = useState(false);
 
   async function save(avatarUrl: string | null) {
     if (!userId) return;
@@ -135,9 +137,23 @@ export function AvatarEditor() {
             type="button"
             className="pms-chip motion-wiggle"
             disabled={busy}
-            onClick={() => setOptions(proposals())}
+            onClick={() => {
+              setSearching(false);
+              setOptions(proposals());
+            }}
           >
             <Sparkles className="pms-ico" aria-hidden="true" /> Avatar kiezen
+          </button>
+          <button
+            type="button"
+            className="pms-chip motion-bounce"
+            disabled={busy}
+            onClick={() => {
+              setOptions(null);
+              setSearching(true);
+            }}
+          >
+            <Search className="pms-ico" aria-hidden="true" /> Zoeken op het web
           </button>
           {auth.profile?.avatar_url && (
             <button
@@ -169,6 +185,19 @@ export function AvatarEditor() {
 
       {busy && <p className="mt-3 text-sm text-muted-foreground">Bezig…</p>}
       {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
+
+      {searching && (
+        <PexelsSearch
+          disabled={busy}
+          onPick={(url) =>
+            void run(async () => {
+              await save(url);
+              await cleanUploads();
+              setSearching(false);
+            })
+          }
+        />
+      )}
 
       {options && (
         <div className="mt-5 border-t border-line pt-5">
@@ -207,5 +236,103 @@ export function AvatarEditor() {
         </div>
       )}
     </section>
+  );
+}
+
+/** Search free photos on Pexels and pick one as profile picture. */
+function PexelsSearch({ onPick, disabled }: { onPick: (url: string) => void; disabled: boolean }) {
+  const [query, setQuery] = useState("");
+  const [photos, setPhotos] = useState<PexelsPhoto[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [searched, setSearched] = useState(false);
+
+  async function load(nextPage: number) {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await searchPexels({ data: { query, page: nextPage } });
+      setPhotos((prev) => (nextPage === 1 ? res.photos : [...prev, ...res.photos]));
+      setHasMore(res.hasMore);
+      setPage(nextPage);
+      setSearched(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (query.trim().length >= 2) void load(1);
+  }
+
+  return (
+    <div className="mt-5 border-t border-line pt-5">
+      <form onSubmit={onSubmit} className="flex gap-2">
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Bv. zee, golf, Marbella, hond…"
+          className="h-[38px] min-w-0 flex-1 border border-input bg-white px-3 text-sm"
+          autoFocus
+        />
+        <button type="submit" className="pms-chip motion-bounce" disabled={loading}>
+          <Search className="pms-ico" aria-hidden="true" /> Zoeken
+        </button>
+      </form>
+
+      {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
+      {loading && photos.length === 0 && (
+        <p className="mt-3 text-sm text-muted-foreground">Zoeken…</p>
+      )}
+      {searched && !loading && photos.length === 0 && !error && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          Geen foto's gevonden. Probeer een ander woord.
+        </p>
+      )}
+
+      {photos.length > 0 && (
+        <>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Klik op een foto om hem te gebruiken.
+          </p>
+          <div className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-6">
+            {photos.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                disabled={disabled}
+                className="pms-avatar-option"
+                title={`Foto: ${p.photographer} (Pexels)`}
+                onClick={() => onPick(p.avatar)}
+              >
+                <img src={p.thumb} alt={p.alt} loading="lazy" />
+              </button>
+            ))}
+          </div>
+          {hasMore && (
+            <button
+              type="button"
+              className="pms-chip motion-bounce mt-4"
+              disabled={loading}
+              onClick={() => void load(page + 1)}
+            >
+              {loading ? "Laden…" : "Meer foto's"}
+            </button>
+          )}
+        </>
+      )}
+      <p className="mt-3 text-xs text-muted-foreground">
+        Foto's van{" "}
+        <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="underline">
+          Pexels
+        </a>{" "}
+        (gratis te gebruiken).
+      </p>
+    </div>
   );
 }
