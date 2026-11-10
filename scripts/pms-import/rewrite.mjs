@@ -149,6 +149,61 @@ const stringsSchema = {
   required: OUT_LANGS,
   additionalProperties: false,
 };
+// "In de buurt" as data (db/pms/011_nearby.sql): rendered as a block with icons.
+const NEARBY_KINDS = [
+  "airport",
+  "beach",
+  "golf",
+  "marina",
+  "school",
+  "shopping",
+  "market",
+  "hospital",
+  "theme_park",
+  "sight",
+  "nature",
+  "town",
+  "train",
+];
+const descriptionSchema = {
+  type: "object",
+  properties: {
+    texts: stringsSchema,
+    nearby: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          kind: { type: "string", enum: NEARBY_KINDS },
+          name: { type: "string" },
+          minutes: { anyOf: [{ type: "integer" }, { type: "null" }] },
+          km: { anyOf: [{ type: "number" }, { type: "null" }] },
+          mode: { type: "string", enum: ["drive", "walk"] },
+        },
+        required: ["kind", "name", "minutes", "km", "mode"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["texts", "nearby"],
+  additionalProperties: false,
+};
+
+/** Keeps only sane nearby entries (max. 12). */
+function cleanNearby(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((x) => x && NEARBY_KINDS.includes(x.kind) && String(x.name ?? "").trim())
+    .map((x) => ({
+      kind: x.kind,
+      name: String(x.name).trim().slice(0, 120),
+      minutes: Number.isInteger(x.minutes) && x.minutes >= 1 && x.minutes <= 600 ? x.minutes : null,
+      km: typeof x.km === "number" && x.km >= 0 && x.km <= 1000 ? x.km : null,
+      mode: x.mode === "walk" ? "walk" : "drive",
+    }))
+    .slice(0, 12);
+}
+
 const titlesSchema = {
   type: "object",
   properties: Object.fromEntries(
@@ -193,13 +248,16 @@ function descriptionRequest(groupId, rep, size, source) {
     params: {
       model: MODEL,
       max_tokens: 24000,
-      output_config: { effort: "medium", format: { type: "json_schema", schema: stringsSchema } },
+      output_config: {
+        effort: "medium",
+        format: { type: "json_schema", schema: descriptionSchema },
+      },
       system,
       messages: [
         {
           role: "user",
           content:
-            `Write the rich website DESCRIPTION (HTML) in all seven languages, following every section of the style guide (the home, highlights, in the area, good to know).\n` +
+            `Write the rich website DESCRIPTION (HTML) in all seven languages ("texts"), following every section of the style guide (the home, highlights, in the area, good to know), and the NEARBY list of places ("nearby") as described in the style guide.\n` +
             (size > 1
               ? `This description is shared by ${size} homes in the same development: describe the development and the type of home, without unit-specific numbers.\n`
               : "") +
@@ -234,13 +292,14 @@ function titlesRequest(p, source) {
 // ---------------------------------------------------------------------------
 // Submit
 // ---------------------------------------------------------------------------
-async function submit() {
+async function submit(ids) {
   const queue = [];
   for (let afterId = 0; queue.length < LIMIT;) {
     const { items } = await api({
       action: "rewrite_queue",
       limit: Math.min(500, LIMIT - queue.length),
       afterId,
+      ...(ids?.length ? { ids } : {}),
     });
     if (!items.length) break;
     queue.push(...items);
@@ -370,7 +429,7 @@ async function collectBatch(batchId, meta = {}) {
       title: String(t.data[l]?.title ?? "")
         .trim()
         .slice(0, 160),
-      description: String(d.data[l] ?? "").trim(),
+      description: String(d.data.texts?.[l] ?? "").trim(),
       seo_title: String(t.data[l]?.seo_title ?? "")
         .trim()
         .slice(0, 160),
@@ -384,7 +443,12 @@ async function collectBatch(batchId, meta = {}) {
       fail(m.id, "Incomplete output.");
       continue;
     }
-    ready.push({ id: m.id, text_hash: m.text_source_hash, translations });
+    ready.push({
+      id: m.id,
+      text_hash: m.text_source_hash,
+      translations,
+      nearby: cleanNearby(d.data.nearby),
+    });
   }
 
   let saved = 0;
@@ -429,13 +493,19 @@ async function main() {
     const request = settings.rewrite_request;
     if (!FORCE && request?.limit) {
       LIMIT = Math.min(LIMIT, Number(request.limit));
-      console.log(`Submit: one-off run requested in the PMS (max. ${LIMIT} homes).`);
+      console.log(
+        request.ids?.length
+          ? `Submit: ${request.ids.length} hand-picked homes requested in the PMS.`
+          : `Submit: one-off run requested in the PMS (max. ${LIMIT} homes).`,
+      );
     } else if (!FORCE && settings.rewrite_enabled !== true) {
       console.log("Submit: automatic rewriting is off in the PMS (Teksten). Nothing sent.");
       return;
     }
-    const sent = await submit();
-    if (request?.limit) await api({ action: "rewrite_request_done" });
+    const picked = !FORCE && request?.ids?.length ? request.ids : undefined;
+    const sent = await submit(picked);
+    if (request?.limit)
+      await api({ action: "rewrite_request_done", requestedAt: request.requested_at });
     if (sent && WAIT_MIN > 0) {
       // Poll every 15 seconds (status checks are free): the PMS shows live progress, and the
       // results are saved as soon as the batch ends.

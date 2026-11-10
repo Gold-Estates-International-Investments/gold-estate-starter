@@ -4,6 +4,7 @@
 /* Design proposal B "Departures" — page styles (square edges, hairlines, one split-flap moment). */
 @import "./departures.css";
 @import "./pms.css";
+@import "./property-text.css";
 
 @custom-variant dark (&:is(.dark *));
 

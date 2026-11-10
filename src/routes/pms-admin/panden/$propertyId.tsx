@@ -1,6 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowDown, ArrowLeft, ArrowUp, ExternalLink, ImagePlus, Lock, Trash2 } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ExternalLink,
+  ImagePlus,
+  Lock,
+  Sparkles,
+  Star,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +18,8 @@ import { usePmsAuth } from "@/lib/pms/auth";
 import { db, formatDate, formatEuro } from "@/lib/pms/db";
 import { imageUrl, type PropertyImage } from "@/lib/pms/property-media";
 import { SchemaHint } from "@/lib/pms/schema-hint";
+import { requestRewrite } from "@/lib/pms/rewrite-request";
+import { DescriptionWithNearby, readNearby, type NearbyLocale } from "@/components/pms/nearby";
 
 export const Route = createFileRoute("/pms-admin/panden/$propertyId")({
   component: PropertyPage,
@@ -125,7 +136,7 @@ function PropertyPage() {
     queryFn: async () => {
       const { data, error } = await db
         .from("properties")
-        .select("*, property_images(id, position, source_url, storage_path)")
+        .select("*, property_images(*)")
         .eq("id", id)
         .order("position", { referencedTable: "property_images" })
         .single();
@@ -241,7 +252,15 @@ function PropertyPage() {
 
           <div className="mt-6">
             {tab === "general" && <GeneralTab p={p} canEdit={auth.isEditor} onSaved={refresh} />}
-            {tab === "texts" && <TextsTab id={id} canEdit={auth.isEditor} />}
+            {tab === "texts" && (
+              <TextsTab
+                id={id}
+                canEdit={auth.isEditor}
+                canRewrite={auth.isAdmin && (p.source === "feed" || p.source === "mediaelx")}
+                nearby={(p as { nearby?: unknown }).nearby}
+                userId={auth.session?.user.id}
+              />
+            )}
             {tab === "photos" && <PhotosTab p={p} canEdit={auth.isEditor} onChanged={refresh} />}
             {tab === "private" && <PrivateTab id={id} canEdit={auth.isEditor} />}
           </div>
@@ -417,9 +436,33 @@ interface Tr {
   origin: string;
 }
 
-function TextsTab({ id, canEdit }: { id: number; canEdit: boolean }) {
+function TextsTab({
+  id,
+  canEdit,
+  canRewrite,
+  nearby,
+  userId,
+}: {
+  id: number;
+  canEdit: boolean;
+  canRewrite: boolean;
+  nearby: unknown;
+  userId: string | undefined;
+}) {
   const qc = useQueryClient();
+  const rewrite = useMutation({
+    mutationFn: () => {
+      if (
+        !window.confirm(
+          "Dit pand nu (opnieuw) laten herschrijven door Claude, in alle talen? Kost ongeveer € 0,06. Teksten die je zelf opsloeg (vergrendeld) blijven staan.",
+        )
+      )
+        return Promise.resolve(null);
+      return requestRewrite([id], userId);
+    },
+  });
   const [lang, setLang] = useState<string>("nl-be");
+  const [view, setView] = useState<"preview" | "html">("preview");
   const [draft, setDraft] = useState<Tr | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -524,15 +567,55 @@ function TextsTab({ id, canEdit }: { id: number; canEdit: boolean }) {
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="t-desc">Omschrijving (HTML)</Label>
-            <textarea
-              id="t-desc"
-              rows={14}
-              value={draft.description ?? ""}
-              disabled={!canEdit}
-              onChange={(e) => set("description", e.target.value)}
-              className="w-full border border-input bg-white px-3 py-2 font-mono text-xs"
-            />
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <Label htmlFor={view === "html" ? "t-desc" : undefined}>Omschrijving</Label>
+              <div className="flex border border-line" role="tablist" aria-label="Weergave">
+                {(
+                  [
+                    ["preview", "Zoals op de site"],
+                    ["html", "HTML bewerken"],
+                  ] as const
+                ).map(([k, label]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    role="tab"
+                    aria-selected={view === k}
+                    onClick={() => setView(k)}
+                    className={`h-8 px-3 text-xs font-semibold ${view === k ? "bg-ink text-white" : "bg-white hover:bg-paper"}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {view === "preview" ? (
+              <div className="border border-line bg-white p-5 md:p-8">
+                <h2 className="text-2xl font-light tracking-[-0.02em] md:text-3xl">
+                  {draft.title || "—"}
+                </h2>
+                {draft.description ? (
+                  <div className="mt-4 max-w-3xl">
+                    <DescriptionWithNearby
+                      html={draft.description}
+                      places={readNearby(nearby)}
+                      locale={lang as NearbyLocale}
+                    />
+                  </div>
+                ) : (
+                  <p className="mt-4 text-sm text-muted-foreground">Nog geen omschrijving.</p>
+                )}
+              </div>
+            ) : (
+              <textarea
+                id="t-desc"
+                rows={18}
+                value={draft.description ?? ""}
+                disabled={!canEdit}
+                onChange={(e) => set("description", e.target.value)}
+                className="w-full border border-input bg-white px-3 py-2 font-mono text-xs"
+              />
+            )}
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
@@ -572,6 +655,21 @@ function TextsTab({ id, canEdit }: { id: number; canEdit: boolean }) {
           )}
         </form>
       )}
+      {canRewrite && (
+        <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => rewrite.mutate()}
+            disabled={rewrite.isPending}
+          >
+            <Sparkles className="size-4" />{" "}
+            {rewrite.isPending ? "Aanvragen…" : "Nu laten herschrijven door Claude"}
+          </Button>
+          {rewrite.data && <span className="text-sm text-gold-ink">{rewrite.data}</span>}
+          {rewrite.error && <SchemaHint error={rewrite.error} />}
+        </div>
+      )}
     </div>
   );
 }
@@ -588,7 +686,12 @@ function PhotosTab({
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
-  const images = p.property_images ?? [];
+  const all = p.property_images ?? [];
+  const images = all.filter((i) => !i.hidden);
+  const hidden = all.filter((i) => i.hidden);
+  const [order, setOrder] = useState<PropertyImage[] | null>(null);
+  const [drag, setDrag] = useState<number | null>(null);
+  const shown = order ?? images;
 
   async function run(task: () => Promise<void>) {
     setBusy(true);
@@ -600,24 +703,71 @@ function PhotosTab({
       setError(err);
     } finally {
       setBusy(false);
+      setOrder(null);
     }
   }
 
-  const move = (idx: number, dir: -1 | 1) =>
-    run(async () => {
-      const a = images[idx];
-      const b = images[idx + dir];
-      if (!a || !b) return;
-      const r1 = await db.from("property_images").update({ position: b.position }).eq("id", a.id);
-      const r2 = await db.from("property_images").update({ position: a.position }).eq("id", b.id);
-      if (r1.error) throw r1.error;
-      if (r2.error) throw r2.error;
+  /** Marks the photos as arranged by hand, so the feed import keeps this order. */
+  async function markCustom() {
+    const res = await db.from("properties").update({ images_custom: true }).eq("id", p.id);
+    // Before db/pms/011_nearby.sql the column does not exist; the order is still saved.
+    if (res.error && !/images_custom/i.test(res.error.message)) throw res.error;
+  }
+
+  /** Saves a new order: positions 0..n-1, only for the photos that moved. */
+  const saveOrder = (next: PropertyImage[]) => {
+    setOrder(next);
+    return run(async () => {
+      const changed = next
+        .map((img, position) => ({ img, position }))
+        .filter(({ img, position }) => img.position !== position);
+      const results = await Promise.all(
+        changed.map(({ img, position }) =>
+          db.from("property_images").update({ position }).eq("id", img.id),
+        ),
+      );
+      const failed = results.find((r) => r.error);
+      if (failed?.error) throw failed.error;
+      await markCustom();
     });
+  };
+
+  const moveTo = (from: number, to: number) => {
+    if (from === to || to < 0 || to >= shown.length) return;
+    const next = [...shown];
+    const [img] = next.splice(from, 1);
+    next.splice(to, 0, img!);
+    void saveOrder(next);
+  };
 
   const remove = (img: PropertyImage) =>
     run(async () => {
-      if (img.storage_path) await db.storage.from("property-images").remove([img.storage_path]);
-      const res = await db.from("property_images").delete().eq("id", img.id);
+      if (img.storage_path) {
+        await db.storage.from("property-images").remove([img.storage_path]);
+        const res = await db.from("property_images").delete().eq("id", img.id);
+        if (res.error) throw res.error;
+        return;
+      }
+      // A feed photo is hidden (and moved to the end), so the feed cannot bring it back.
+      const res = await db
+        .from("property_images")
+        .update({ hidden: true, position: 10000 + (img.id % 10000) })
+        .eq("id", img.id);
+      if (res.error) {
+        if (!/hidden/i.test(res.error.message)) throw res.error;
+        const del = await db.from("property_images").delete().eq("id", img.id);
+        if (del.error) throw del.error;
+        return;
+      }
+      await markCustom();
+    });
+
+  const restore = (img: PropertyImage) =>
+    run(async () => {
+      const res = await db
+        .from("property_images")
+        .update({ hidden: false, position: images.length })
+        .eq("id", img.id);
       if (res.error) throw res.error;
     });
 
@@ -646,7 +796,8 @@ function PhotosTab({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           {images.length} foto's. De eerste foto is de hoofdfoto.
-          {p.source === "feed" && " Feedfoto's worden elke nacht opnieuw uit de feed overgenomen."}
+          {p.source === "feed" &&
+            " Je volgorde blijft bewaard; nieuwe foto's uit de feed komen achteraan erbij."}
         </p>
         {canEdit && (
           <>
@@ -669,19 +820,50 @@ function PhotosTab({
       </div>
       {busy && <p className="mt-3 text-sm text-muted-foreground">Bezig…</p>}
       {error != null && <SchemaHint error={error} />}
+      {canEdit && images.length > 1 && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          Sleep een foto naar een andere plaats, of klik op het sterretje om er de hoofdfoto van te
+          maken.
+        </p>
+      )}
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {images.map((img, i) => {
+        {shown.map((img, i) => {
           const url = imageUrl(img);
           return (
-            <figure key={img.id} className="group relative bg-paper">
+            <figure
+              key={img.id}
+              draggable={canEdit && !busy}
+              onDragStart={(e) => {
+                setDrag(i);
+                e.dataTransfer.effectAllowed = "move";
+              }}
+              onDragOver={(e) => {
+                if (drag == null) return;
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+              }}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (drag != null) moveTo(drag, i);
+                setDrag(null);
+              }}
+              onDragEnd={() => setDrag(null)}
+              className={`group relative bg-paper transition ${canEdit ? "cursor-grab active:cursor-grabbing" : ""} ${drag === i ? "opacity-40" : ""} ${drag != null && drag !== i ? "outline-dashed outline-1 outline-gold" : ""}`}
+            >
               <div className="aspect-[4/3] overflow-hidden">
                 {url && (
-                  <img src={url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img
+                    src={url}
+                    alt=""
+                    loading="lazy"
+                    draggable={false}
+                    className="h-full w-full object-cover"
+                  />
                 )}
               </div>
               {i === 0 && (
-                <span className="absolute left-2 top-2 bg-gold px-2 py-0.5 text-[10px] font-bold text-ink">
-                  HOOFDFOTO
+                <span className="absolute left-2 top-2 inline-flex items-center gap-1 bg-gold px-2 py-0.5 text-[10px] font-bold text-ink">
+                  <Star className="size-3 fill-current" /> HOOFDFOTO
                 </span>
               )}
               {canEdit && (
@@ -690,21 +872,35 @@ function PhotosTab({
                     <button
                       type="button"
                       aria-label="Naar voren"
+                      title="Naar voren"
                       disabled={busy || i === 0}
-                      onClick={() => void move(i, -1)}
+                      onClick={() => moveTo(i, i - 1)}
                       className="p-1 disabled:opacity-30"
                     >
-                      <ArrowUp className="size-4" />
+                      <ArrowLeft className="size-4" />
                     </button>
                     <button
                       type="button"
                       aria-label="Naar achteren"
-                      disabled={busy || i === images.length - 1}
-                      onClick={() => void move(i, 1)}
+                      title="Naar achteren"
+                      disabled={busy || i === shown.length - 1}
+                      onClick={() => moveTo(i, i + 1)}
                       className="p-1 disabled:opacity-30"
                     >
-                      <ArrowDown className="size-4" />
+                      <ArrowRight className="size-4" />
                     </button>
+                    {i > 0 && (
+                      <button
+                        type="button"
+                        aria-label="Hoofdfoto maken"
+                        title="Hoofdfoto maken"
+                        disabled={busy}
+                        onClick={() => moveTo(i, 0)}
+                        className="p-1 text-gold-ink"
+                      >
+                        <Star className="size-4" />
+                      </button>
+                    )}
                   </div>
                   <div className="flex gap-1">
                     {url && (
@@ -714,6 +910,7 @@ function PhotosTab({
                         rel="noreferrer"
                         className="p-1"
                         aria-label="Openen"
+                        title="Openen"
                       >
                         <ExternalLink className="size-4" />
                       </a>
@@ -721,6 +918,7 @@ function PhotosTab({
                     <button
                       type="button"
                       aria-label="Verwijderen"
+                      title="Verwijderen"
                       disabled={busy}
                       onClick={() => window.confirm("Deze foto verwijderen?") && void remove(img)}
                       className="p-1 text-destructive"
@@ -734,6 +932,37 @@ function PhotosTab({
           );
         })}
       </div>
+      {canEdit && hidden.length > 0 && (
+        <div className="mt-8 border-t border-line pt-5">
+          <p className="text-sm text-muted-foreground">
+            Verwijderde feedfoto's ({hidden.length}): ze komen niet terug bij de volgende import.
+          </p>
+          <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-8">
+            {hidden.map((img) => (
+              <figure key={img.id} className="bg-paper">
+                <div className="aspect-[4/3] overflow-hidden opacity-50 grayscale">
+                  {imageUrl(img) && (
+                    <img
+                      src={imageUrl(img)!}
+                      alt=""
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  )}
+                </div>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void restore(img)}
+                  className="w-full p-1 text-xs underline underline-offset-4"
+                >
+                  Terugzetten
+                </button>
+              </figure>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

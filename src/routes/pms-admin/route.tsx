@@ -63,7 +63,7 @@ function PmsGate() {
   }
 
   return (
-    <div className="min-h-screen bg-paper text-ink">
+    <div className="pms-root min-h-screen bg-paper text-ink">
       <PmsHeader />
       <main className="pt-[72px]">
         <Outlet />
