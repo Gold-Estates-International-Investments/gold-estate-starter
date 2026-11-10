@@ -7,6 +7,9 @@
 #   Variable  SITE_URL_PROD  https://gold-estates.com (only after the migration!)
 #   Variable  IMPORT_TARGET  optional: "dev" (default) or "prod" — which site the nightly run feeds
 #   Secret    IMPORT_TOKEN   same value as the IMPORT_TOKEN Cloud secret in AI Studio
+#   Secret    ANTHROPIC_API_KEY  for the unique-text rewrite (Claude Opus 5.5, Batch API)
+#   Variable  REWRITE_ENABLED    "true" = also rewrite texts in the nightly run / feeds runs.
+#                                Leave unset until the pilot (mode "rewrite", limit 20) is approved.
 name: PMS import
 
 on:
@@ -18,13 +21,21 @@ on:
       mode:
         description: "What to import"
         type: choice
-        options: ["feeds", "projects"]
+        options: ["feeds", "projects", "rewrite"]
         default: "feeds"
       target:
         description: "Site to import into (default: the IMPORT_TARGET variable, else dev)"
         type: choice
         options: ["default", "dev", "prod"]
         default: "default"
+      rewrite_limit:
+        description: "Rewrite: max. number of homes to send (empty = all pending; e.g. 20 for a pilot)"
+        required: false
+        default: ""
+      rewrite_wait:
+        description: "Rewrite: minutes to wait for the batch to finish (0 = collect it on the next run)"
+        required: false
+        default: "0"
       feed_ids:
         description: "Optional: only these feed IDs, comma-separated (empty = all feeds)"
         required: false
@@ -37,7 +48,7 @@ concurrency:
 jobs:
   import:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -63,7 +74,7 @@ jobs:
           echo "Importing into $target: $url"
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Import feeds
-        if: ${{ inputs.mode != 'projects' }}
+        if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
@@ -77,3 +88,13 @@ jobs:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
         run: node import-projects.mjs
+      # Mode "rewrite" always; nightly/"feeds" only once REWRITE_ENABLED is "true" (costs money).
+      - name: Unique texts (collect finished batches, submit new ones)
+        if: ${{ inputs.mode == 'rewrite' || (inputs.mode != 'projects' && vars.REWRITE_ENABLED == 'true') }}
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          REWRITE_LIMIT: ${{ inputs.rewrite_limit }}
+        run: node rewrite.mjs --wait "${{ inputs.rewrite_wait || '0' }}"
