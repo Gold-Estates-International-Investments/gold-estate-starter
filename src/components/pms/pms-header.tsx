@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ExternalLink, LogOut, Menu, X } from "lucide-react";
-import { Fragment, useEffect, useState } from "react";
+import { ChevronDown, ExternalLink, LogOut, Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { ROLE_LABELS } from "@/lib/pms/db";
 import { PmsAvatar } from "./avatar";
@@ -129,29 +129,7 @@ export function PmsHeader() {
                 <span className="pms-soon">Binnenkort</span>
               </span>
             ) : (
-              <Fragment key={item.key}>
-                <Link
-                  to={item.to}
-                  activeOptions={{ exact: Boolean(item.exact) }}
-                  activeProps={{ className: "is-active" }}
-                  className={`pms-panel-link motion-${item.motion}`}
-                >
-                  <item.icon className="pms-ico" aria-hidden="true" />
-                  <span className="flex-1">{item.label}</span>
-                </Link>
-                {item.children?.map((c) => (
-                  <Link
-                    key={c.to}
-                    to={c.to}
-                    activeOptions={{ exact: Boolean(c.exact) }}
-                    activeProps={{ className: "is-active" }}
-                    className="pms-panel-link pms-panel-sublink motion-pop"
-                  >
-                    <c.icon className="pms-ico" aria-hidden="true" />
-                    <span className="flex-1">{c.label}</span>
-                  </Link>
-                ))}
-              </Fragment>
+              <PanelGroup key={item.key} item={item} pathname={pathname} />
             ),
           )}
         </nav>
@@ -209,6 +187,61 @@ function BarLink({ item, recent = false }: { item: PmsNavItem; recent?: boolean 
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** Side-panel entry; items with sub-pages fold open (open by default when you are in that section). */
+function PanelGroup({ item, pathname }: { item: PmsNavItem; pathname: string }) {
+  const inSection = pathname === item.to || pathname.startsWith(`${item.to}/`);
+  const [open, setOpen] = useState(inSection);
+  useEffect(() => {
+    if (inSection) setOpen(true);
+  }, [inSection]);
+
+  const link = (
+    <Link
+      to={item.to}
+      activeOptions={{ exact: Boolean(item.exact) }}
+      activeProps={{ className: "is-active" }}
+      className={`pms-panel-link motion-${item.motion} flex-1`}
+    >
+      <item.icon className="pms-ico" aria-hidden="true" />
+      <span className="flex-1">{item.label}</span>
+    </Link>
+  );
+  if (!item.children?.length) return link;
+
+  return (
+    <div className={`pms-panel-group${open ? " is-open" : ""}`}>
+      <div className="flex items-stretch">
+        {link}
+        <button
+          type="button"
+          className="pms-panel-toggle"
+          aria-expanded={open}
+          aria-label={open ? `${item.label} dichtklappen` : `${item.label} openklappen`}
+          onClick={() => setOpen((o) => !o)}
+        >
+          <ChevronDown className="size-4" />
+        </button>
+      </div>
+      {open && (
+        <div className="pms-panel-sub">
+          {item.children.map((c) => (
+            <Link
+              key={c.to}
+              to={c.to}
+              activeOptions={{ exact: Boolean(c.exact) }}
+              activeProps={{ className: "is-active" }}
+              className="pms-panel-sublink motion-pop"
+            >
+              <c.icon className="pms-ico" aria-hidden="true" />
+              <span className="flex-1">{c.label}</span>
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
