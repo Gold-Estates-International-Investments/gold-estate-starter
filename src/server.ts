@@ -44,18 +44,54 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
+/**
+ * Security headers on every response:
+ * - HSTS: browsers only use HTTPS for this site for a year (no downgrade to http).
+ * - nosniff: files are only run as the type the server says they are.
+ * - Referrer-Policy: other sites only see our domain, never full PMS URLs.
+ * - Permissions-Policy: no camera, microphone, location or payment APIs.
+ * Frame blocking is left out on purpose: the AI Studio editor shows the site in a frame, and
+ * the PMS login lives in the browser's storage, which browsers do not share with frames on
+ * other sites.
+ */
+const SECURITY_HEADERS: Record<string, string> = {
+  "strict-transport-security": "max-age=31536000; includeSubDomains",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+};
+
+function withSecurityHeaders(request: Request, response: Response): Response {
+  const headers = new Headers(response.headers);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!headers.has(k)) headers.set(k, v);
+  // The PMS and its API are never meant for search engines or shared caches.
+  const path = new URL(request.url).pathname;
+  if (path.startsWith("/pms-admin") || path.startsWith("/api/")) {
+    headers.set("x-robots-tag", "noindex, nofollow");
+    if (!headers.has("cache-control")) headers.set("cache-control", "private, no-store");
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return withSecurityHeaders(request, await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);
-      return new Response(renderErrorPage(), {
-        status: 500,
-        headers: { "content-type": "text/html; charset=utf-8" },
-      });
+      return withSecurityHeaders(
+        request,
+        new Response(renderErrorPage(), {
+          status: 500,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        }),
+      );
     }
   },
 };
