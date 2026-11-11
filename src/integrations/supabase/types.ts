@@ -338,6 +338,60 @@ export type Database = {
           },
         ]
       }
+      leads: {
+        Row: {
+          attempts: number
+          created_at: string
+          crm_contact_id: string | null
+          crm_error: string | null
+          crm_status: string
+          email: string
+          form: string
+          id: number
+          interest: string | null
+          language: string | null
+          message: string | null
+          name: string
+          phone: string | null
+          sent_at: string | null
+          verified: boolean | null
+        }
+        Insert: {
+          attempts?: number
+          created_at?: string
+          crm_contact_id?: string | null
+          crm_error?: string | null
+          crm_status?: string
+          email: string
+          form: string
+          id?: never
+          interest?: string | null
+          language?: string | null
+          message?: string | null
+          name: string
+          phone?: string | null
+          sent_at?: string | null
+          verified?: boolean | null
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          crm_contact_id?: string | null
+          crm_error?: string | null
+          crm_status?: string
+          email?: string
+          form?: string
+          id?: never
+          interest?: string | null
+          language?: string | null
+          message?: string | null
+          name?: string
+          phone?: string | null
+          sent_at?: string | null
+          verified?: boolean | null
+        }
+        Relationships: []
+      }
       locations: {
         Row: {
           country_code: string
