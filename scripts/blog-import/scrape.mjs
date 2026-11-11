@@ -22,7 +22,7 @@ const LIMIT = args.includes("--limit") ? Number(args[args.indexOf("--limit") + 1
 
 /** Old site language prefix → PMS locale. No prefix = Flemish (the old site's main language). */
 const LOCALE = { "": "nl-be", nl: "nl", en: "en", fr: "fr", es: "es", de: "de", pl: "pl" };
-const ARTICLE = /^https:\/\/gold-estates\.com\/(?:(nl|en|fr|es|de|pl)\/)?(?:nieuws|news|nouvelles|noticias|nachrichten|aktualnosci)\/(\d+)\/([^/]+)\/?$/;
+const ARTICLE = /^https:\/\/gold-estates\.com\/(?:(nl|en|fr|es|de|pl)\/)?(?:nieuws|news|nouvelles|noticias|nachrichten|aktualnosci)\/(\d+)\/([^/]*)\/*$/;
 
 const MONTHS = {
   jan: 1, januari: 1, january: 1, janvier: 1, enero: 1, januar: 1, stycznia: 1, sty: 1, ene: 1, janv: 1,
@@ -38,6 +38,17 @@ const MONTHS = {
   nov: 11, november: 11, novembre: 11, noviembre: 11, listopada: 11, lis: 11,
   dec: 12, december: 12, décembre: 12, decembre: 12, diciembre: 12, dezember: 12, grudnia: 12, gru: 12, dic: 12, déc: 12, dez: 12,
 };
+
+/** "Met pensioen in Spanje" → "met-pensioen-in-spanje" (for old URLs without words). */
+function slugify(text) {
+  return text
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
 
 function parseDate(text) {
   const m = String(text ?? "").toLowerCase().replace(/\./g, "").match(/(\d{1,2})\s+([a-zäéû]+)\s+(\d{4})/u);
@@ -215,7 +226,8 @@ for (const u of urls) {
   const locale = LOCALE[m[1] ?? ""];
   const id = Number(m[2]);
   if (!byId.has(id)) byId.set(id, new Map());
-  byId.get(id).set(locale, { url: u, slug: m[3] });
+  const known = byId.get(id).get(locale);
+  if (!known || (!known.slug && m[3])) byId.get(id).set(locale, { url: u, slug: m[3] });
 }
 const ids = [...byId.keys()].sort((a, b) => b - a).slice(0, LIMIT);
 console.log(`Sitemap: ${byId.size} articles; reading ${ids.length}.`);
@@ -242,7 +254,7 @@ const posts = (
       translations.push({
         locale,
         title: a.title,
-        slug: v.slug,
+        slug: v.slug || slugify(a.title),
         excerpt: a.excerpt,
         html: a.html,
         legacy_url: v.url,

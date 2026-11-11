@@ -20,7 +20,7 @@ on:
       mode:
         description: "What to import"
         type: choice
-        options: ["feeds", "projects", "rewrite"]
+        options: ["feeds", "projects", "rewrite", "blog"]
         default: "feeds"
       target:
         description: "Site to import into (default: the IMPORT_TARGET variable, else dev)"
@@ -84,8 +84,18 @@ jobs:
             -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" \
             -d '{"action":"leads_retry"}' || echo "Lead retry skipped"
 
+      - name: Blog (one-off, articles of the old site into the PMS blog)
+        if: ${{ inputs.mode == 'blog' }}
+        working-directory: scripts/blog-import
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+        run: |
+          npm ci --no-audit --no-fund
+          node import.mjs
+
       - name: Import feeds
-        if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' }}
+        if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' && inputs.mode != 'blog' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
@@ -102,7 +112,7 @@ jobs:
       # Collects finished rewrites; sends new ones only if the PMS allows it (Teksten page),
       # or always in mode "rewrite" started by hand in GitHub.
       - name: Unique texts (collect finished batches, submit new ones)
-        if: ${{ inputs.mode != 'projects' }}
+        if: ${{ inputs.mode != 'projects' && inputs.mode != 'blog' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
