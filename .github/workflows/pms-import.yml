@@ -74,6 +74,16 @@ jobs:
           url="${url%/}"
           echo "Importing into $target: $url"
           echo "url=$url" >> "$GITHUB_OUTPUT"
+      - name: Send website leads that did not reach HighLevel yet
+        if: ${{ inputs.mode != 'projects' }}
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+        run: |
+          curl -fsS -X POST "$SITE_URL/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" \
+            -d '{"action":"leads_retry"}' || echo "Lead retry skipped"
+
       - name: Import feeds
         if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' }}
         working-directory: scripts/pms-import

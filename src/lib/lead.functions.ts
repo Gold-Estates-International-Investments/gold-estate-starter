@@ -8,7 +8,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { guardSubmission } from "./bot-guard.server";
-import { submitLead } from "./lead.server";
+import { acceptLead } from "./leads.server";
 
 const leadSchema = z.object({
   name: z.string().min(1).max(200),
@@ -40,5 +40,6 @@ export const sendLead = createServerFn({ method: "POST" })
       text: `${lead.name} ${lead.message}`,
     });
     if (!guard.ok) return guard.silent ? { ok: true } : { ok: false, error: guard.reason };
-    return submitLead(lead);
+    // Stored first, then sent to HighLevel: a CRM hiccup never loses the lead.
+    return acceptLead(lead, form, guard.verified);
   });

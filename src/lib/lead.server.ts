@@ -67,13 +67,17 @@ async function crmFetch(path: string, init: RequestInit, apiKey: string) {
 }
 
 /** Upsert a contact; returns the contact id (creates or updates by email/phone). */
-async function upsertContact(lead: LeadInput, apiKey: string): Promise<string> {
+async function upsertContact(
+  lead: LeadInput,
+  apiKey: string,
+  extraTags: string[] = [],
+): Promise<string> {
   const body = {
     locationId: TRACKING_IDS.locationId,
     name: lead.name,
     email: lead.email,
     phone: lead.phone || undefined,
-    tags: ["website-lead"],
+    tags: ["website-lead", ...extraTags],
     customFields: [
       { id: CUSTOM_FIELD_IDS.interest, field_value: INTEREST_LABEL[lead.interest] },
       { id: CUSTOM_FIELD_IDS.lookingFor, field_value: lead.message || "" },
@@ -166,14 +170,14 @@ async function safeText(res: Response): Promise<string> {
  * Full lead submission: upsert contact, then open an opportunity.
  * Returns a plain DTO for the server function to pass back to the client.
  */
-export async function submitLead(lead: LeadInput): Promise<LeadResult> {
+export async function submitLead(lead: LeadInput, extraTags: string[] = []): Promise<LeadResult> {
   const apiKey = process.env["CRM_API_KEY"];
   if (!apiKey) {
     return { ok: false, error: "server" };
   }
 
   try {
-    const contactId = await upsertContact(lead, apiKey);
+    const contactId = await upsertContact(lead, apiKey, extraTags);
     let opportunityId: string | undefined;
     try {
       opportunityId = await createOpportunity(contactId, lead, apiKey);
