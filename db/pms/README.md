@@ -25,9 +25,9 @@ records it under `supabase/migrations/` and regenerates
 | `013_website_search.sql` | Website search: `properties.region` derived from costa/province/town (trigger), `search_properties()` and `region_counts()` for the website | yes (2026-11-10) |
 | `014_property_detail.sql` | `property_detail()`: one home for the website detail page (published only) | yes (2026-11-11) |
 | `015_form_rate_limit.sql` | Rate limit for website forms (hashed visitor IP, server only) | yes (2026-11-11) |
-| `016_fix_pure_sea_coordinates.sql` | Correct location of GE_APP_ALICA_I7475 and the Pure Sea units without coordinates | no |
-| `017_blog.sql` | Blog module: authors, articles with status (draft → published), texts per language, photo bucket `blog-images`, the four team members as authors | no |
-| `018_leads.sql` | Safety net for website leads: stored before HighLevel, retried nightly | no |
+| `016_fix_pure_sea_coordinates.sql` | Correct location of GE_APP_ALICA_I7475 and the Pure Sea units without coordinates | yes (2026-11-11) |
+| `017_blog.sql` | Blog module: authors, articles with status (draft → published), texts per language, photo bucket `blog-images`, the four team members as authors | yes (2026-11-11) |
+| `018_leads.sql` | Safety net for website leads: stored before HighLevel, retried nightly | yes (2026-11-11) |
 
 ## Notes
 
