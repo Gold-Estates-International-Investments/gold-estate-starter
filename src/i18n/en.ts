@@ -151,6 +151,22 @@ export const en = {
     openMap: "Open in Google Maps",
     similar: "Similar properties",
   },
+  favorites: {
+    saveShort: "Save",
+    title: "My favourites",
+    empty: "No favourites yet",
+    emptyText:
+      "Tap the heart on a home to keep it here. Your favourites stay saved on this device.",
+    remove: (t: string) => `Remove ${t} from favourites`,
+    sendTitle: "Send me my favourites",
+    sendText:
+      "We email you this list and an advisor checks availability and similar homes, without obligation.",
+    send: "Send my list",
+    sent: "Thank you. Your list is on its way and an advisor will be in touch within one working day.",
+    leadIntro: (n: number) => `Favourites list from the website (${n} homes):`,
+    saved: "Saved to favourites",
+    count: (n: number) => `${n} favourites`,
+  },
   listings: {
     slug: "properties",
     title: "All properties",

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { FavoritesPanel } from "@/components/favorites-panel";
+import { favoritesPanel, useFavorites } from "@/lib/favorites";
 import { Flag } from "@/components/flags";
 import { Icon } from "@/components/icons";
 import { board, contact, type Country } from "@/data/gold-estates";
@@ -215,6 +217,23 @@ function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   );
 }
 
+/** Heart in the header: number of saved homes; opens "My favourites". */
+function FavoritesButton() {
+  const { t } = useI18n();
+  const count = useFavorites().length;
+  return (
+    <button
+      type="button"
+      className="tool fav-tool"
+      aria-label={count ? `${t.nav.favourites}: ${t.favorites.count(count)}` : t.nav.favourites}
+      onClick={() => favoritesPanel.open()}
+    >
+      <Icon name="heart" />
+      {count > 0 && <span className="fav-badge num">{count}</span>}
+    </button>
+  );
+}
+
 export function SiteHeader() {
   const { t, locale } = useI18n();
   const home = localeHome(locale.code);
@@ -272,9 +291,7 @@ export function SiteHeader() {
         <HeaderNote />
         <div className="header-tools">
           <LanguageSwitcher current={locale} />
-          <a className="tool" href={`${home}#results`} aria-label={t.nav.favourites}>
-            <Icon name="heart" />
-          </a>
+          <FavoritesButton />
           <a className="btn btn-gold" href={`${home}#talk`}>
             {t.nav.letsTalk} <Icon name="arrow" />
           </a>
@@ -297,6 +314,7 @@ export function SiteHeader() {
         </div>
       </div>
       <SiteMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <FavoritesPanel />
     </header>
   );
 }
