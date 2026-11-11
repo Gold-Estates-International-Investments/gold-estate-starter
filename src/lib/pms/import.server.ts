@@ -173,6 +173,7 @@ const nearbySchema = z.object({
 
 export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
+  z.object({ action: z.literal("leads_retry") }),
   z.object({
     action: z.literal("rewrite_request_done"),
     requestedAt: z.string().max(40).optional(),
@@ -325,6 +326,16 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
 
     case "projects":
       return upsertProjects(db, req.projects);
+
+    case "leads_retry": {
+      // Website leads that did not reach HighLevel yet (db/pms/018_leads.sql).
+      const { retryLeads } = await import("@/lib/leads.server");
+      try {
+        return await retryLeads();
+      } catch (err) {
+        return { checked: 0, sent: 0, failed: 0, error: String(err).slice(0, 200) };
+      }
+    }
 
     case "settings": {
       const res = await db.from("pms_settings").select("key, value");

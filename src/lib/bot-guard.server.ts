@@ -9,7 +9,8 @@
 import { getRequest } from "@tanstack/react-start/server";
 
 export type GuardResult =
-  { ok: true } | { ok: false; reason: "bot" | "rate" | "spam"; silent?: boolean };
+  | { ok: true; verified: boolean | null }
+  | { ok: false; reason: "bot" | "rate" | "spam"; silent?: boolean };
 
 /** Faster than this from opening the form to sending it is not a person. */
 const MIN_FILL_MS = 2500;
@@ -17,6 +18,11 @@ const MIN_FILL_MS = 2500;
 const LIMITS = [
   { minutes: 10, max: 5 },
   { minutes: 24 * 60, max: 20 },
+];
+/** …and stricter when Cloudflare could not confirm a person (still accepted: no friction). */
+const LIMITS_UNVERIFIED = [
+  { minutes: 60, max: 2 },
+  { minutes: 24 * 60, max: 5 },
 ];
 
 function clientIp(): string {
@@ -66,10 +72,10 @@ async function db() {
 }
 
 /** True when this visitor already sent too many forms recently. */
-async function overLimit(ipHash: string): Promise<boolean> {
+async function overLimit(ipHash: string, limits = LIMITS): Promise<boolean> {
   try {
     const client = await db();
-    for (const l of LIMITS) {
+    for (const l of limits) {
       const since = new Date(Date.now() - l.minutes * 60_000).toISOString();
       const { count, error } = await client
         .from("form_submissions")
@@ -112,11 +118,14 @@ export async function guardSubmission(input: {
     return { ok: false, reason: "spam", silent: true };
   }
   const ip = clientIp();
+  // No confirmation (ad blocker, company network, Cloudflare down) is not proof of a bot:
+  // a real person must never be turned away. Accept, but with a stricter limit and a tag.
   const human = await verifyTurnstile(input.token, ip);
-  if (human === false) return { ok: false, reason: "bot" };
 
   const ipHash = await sha256(`${process.env["TURNSTILE_SECRET_KEY"] ?? "ge"}:${ip}`);
-  if (await overLimit(ipHash)) return { ok: false, reason: "rate" };
+  if (await overLimit(ipHash, human === false ? LIMITS_UNVERIFIED : LIMITS)) {
+    return { ok: false, reason: "rate" };
+  }
   await remember(input.form, ipHash);
-  return { ok: true };
+  return { ok: true, verified: human };
 }
