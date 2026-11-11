@@ -96,7 +96,13 @@ export const en = {
     localTime: "Local time",
     open: "Open",
     note: "Flight times are approximate direct flights. Dubai regions are placeholders until Gold Estates confirms its selection.",
+    homes: "Homes",
+    homesCount: (n: string) => `${n} homes`,
     known: {
+      "Costa Calida": "Murcia, Mar Menor · warm water and golf",
+      "Costa de Almeria": "Mojácar, Vera · quiet coves and desert light",
+      "Costa de Valencia": "Valencia, Gandia · city beaches and paella",
+      "Costa Tropical": "Almuñécar, Salobreña · subtropical coast",
       "Costa Blanca North": "Villajoyosa, Altea, Jávea · sea and mountains",
       "Costa Blanca South": "Torrevieja, Orihuela Costa · golf and beaches",
       "Costa del Sol": "Marbella, Estepona, Ojén · luxury villas",
