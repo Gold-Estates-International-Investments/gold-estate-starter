@@ -940,6 +940,10 @@ export type Database = {
     }
     Functions: {
       is_valid_locale: { Args: { _locale: string }; Returns: boolean }
+      property_detail: {
+        Args: { _locale?: string; _reference: string }
+        Returns: Json
+      }
       region_counts: {
         Args: never
         Returns: {
