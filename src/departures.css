@@ -3236,3 +3236,13 @@
   font-family: var(--sans);
   font-size: 15px;
 }
+
+/* Cloudflare Turnstile: takes no room unless it needs to show a check. */
+@layer components {
+  .bot-guard:empty {
+    display: none;
+  }
+  .bot-guard {
+    margin: 4px 0 8px;
+  }
+}

@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { contact } from "@/data/gold-estates";
 import { useI18n } from "@/i18n";
+import { useBotGuard } from "@/lib/bot-guard";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
 import { trackLeadSubmission } from "@/lib/lead-tracking";
 
@@ -13,6 +14,7 @@ import { trackLeadSubmission } from "@/lib/lead-tracking";
 export function ViewingForm({ title, reference }: { title: string; reference: string }) {
   const { t, locale } = useI18n();
   const sendLead = useServerFn(sendLeadFn);
+  const guard = useBotGuard();
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
@@ -53,9 +55,17 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
     setSending(true);
     setStatus(t.talk.sending);
     try {
-      const result = await sendLead({ data: lead });
+      const proof = await guard.proof();
+      const result = await sendLead({ data: { ...lead, ...proof, form: "viewing" } });
+      guard.reset();
       if (!result.ok) {
-        setStatus(t.talk.errSend);
+        setStatus(
+          result.error === "rate"
+            ? t.talk.errRate
+            : result.error === "bot"
+              ? t.talk.errBot
+              : t.talk.errSend,
+        );
         return;
       }
       trackLeadSubmission(lead);
@@ -81,6 +91,7 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
             Website
             <input name="website" type="text" tabIndex={-1} autoComplete="off" />
           </label>
+          {guard.widget}
           <div className="pd-form-row">
             <label>
               <span>{t.detail.firstName}*</span>

@@ -23,7 +23,8 @@ records it under `supabase/migrations/` and regenerates
 | `011_nearby.sql` | `properties.nearby` (places near the home, block with icons); photo order and hidden photos kept by hand (`images_custom`, `property_images.hidden`); `sold_at` | yes (2026-11-10) |
 | `012_rls_performance.sql` | Faster row level security (same rules): role checks once per query instead of per row; edit rules no longer run on reads | yes (2026-11-10) |
 | `013_website_search.sql` | Website search: `properties.region` derived from costa/province/town (trigger), `search_properties()` and `region_counts()` for the website | yes (2026-11-10) |
-| `014_property_detail.sql` | `property_detail()`: one home for the website detail page (published only) | no |
+| `014_property_detail.sql` | `property_detail()`: one home for the website detail page (published only) | yes (2026-11-11) |
+| `015_form_rate_limit.sql` | Rate limit for website forms (hashed visitor IP, server only) | no |
 
 ## Notes
 

@@ -7,6 +7,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { guardSubmission } from "./bot-guard.server";
 import { submitLead } from "./lead.server";
 
 const leadSchema = z.object({
@@ -18,13 +19,26 @@ const leadSchema = z.object({
   language: z.string().max(20),
   /** Honeypot field: always empty for real visitors. */
   website: z.string().max(500).optional().default(""),
+  /** Cloudflare Turnstile token from the form. */
+  token: z.string().max(4096).optional(),
+  /** Milliseconds between opening the form and sending it. */
+  elapsed: z.number().min(0).max(864e5).optional(),
+  /** Which form ("contact", "viewing"), for the rate limit. */
+  form: z.string().max(40).optional().default("contact"),
 });
 
 export const sendLead = createServerFn({ method: "POST" })
   .validator((data) => leadSchema.parse(data))
   .handler(async ({ data }) => {
-    const { website, ...lead } = data;
+    const { website, token, elapsed, form, ...lead } = data;
     // A filled honeypot means a bot: pretend it worked, but never touch the CRM.
     if (website) return { ok: true };
+    const guard = await guardSubmission({
+      form,
+      token,
+      elapsedMs: elapsed,
+      text: `${lead.name} ${lead.message}`,
+    });
+    if (!guard.ok) return guard.silent ? { ok: true } : { ok: false, error: guard.reason };
     return submitLead(lead);
   });

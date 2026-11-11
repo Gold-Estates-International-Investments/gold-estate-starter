@@ -224,6 +224,9 @@ export const pl: Dict = {
     ],
   },
   talk: {
+    errBot: "Nie udało się potwierdzić, że nie jesteś robotem. Spróbuj ponownie za chwilę.",
+    errRate:
+      "Wysłałeś już kilka zapytań. Wkrótce się odezwiemy; w pilnych sprawach zadzwoń do nas.",
     titleA: "",
     titleB: "Porozmawiajmy",
     lead: "Napisz, co masz na myśli. Doradca, który zna oba rynki, skontaktuje się z Tobą w ciągu jednego dnia roboczego, po niderlandzku, francusku lub angielsku.",

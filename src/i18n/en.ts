@@ -227,6 +227,9 @@ export const en = {
     ],
   },
   talk: {
+    errBot: "We could not confirm you are not a robot. Please try again in a moment.",
+    errRate:
+      "You have already sent several requests. We will get back to you soon; for anything urgent, please call us.",
     titleA: "Let’s",
     titleB: "talk",
     lead: "Tell us what you have in mind. An advisor who knows both markets gets back to you within one working day, in Dutch, French or English.",

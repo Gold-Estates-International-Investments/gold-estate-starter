@@ -4,6 +4,7 @@ import { Icon } from "@/components/icons";
 import { contact, testimonials, type Country } from "@/data/gold-estates";
 import { useReveal } from "@/hooks/use-departures";
 import { useI18n } from "@/i18n";
+import { useBotGuard } from "@/lib/bot-guard";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
 import { trackLeadSubmission } from "@/lib/lead-tracking";
 import { searchActions, useSearch } from "@/lib/search-store";
@@ -138,6 +139,7 @@ export function Talk() {
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
   const sendLead = useServerFn(sendLeadFn);
+  const guard = useBotGuard();
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -176,9 +178,17 @@ export function Talk() {
     setSending(true);
     setStatus(t.talk.sending);
     try {
-      const result = await sendLead({ data: lead });
+      const proof = await guard.proof();
+      const result = await sendLead({ data: { ...lead, ...proof, form: "contact" } });
+      guard.reset();
       if (!result.ok) {
-        setStatus(t.talk.errSend);
+        setStatus(
+          result.error === "rate"
+            ? t.talk.errRate
+            : result.error === "bot"
+              ? t.talk.errBot
+              : t.talk.errSend,
+        );
         return;
       }
       trackLeadSubmission(lead);
@@ -216,6 +226,7 @@ export function Talk() {
             Website
             <input name="website" type="text" tabIndex={-1} autoComplete="off" />
           </label>
+          {guard.widget}
           <div className="f">
             <span>{t.talk.interest}</span>
             <div className="f-interest" role="group" aria-label={t.talk.interest}>

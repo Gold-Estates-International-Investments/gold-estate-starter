@@ -227,6 +227,10 @@ export const de: Dict = {
     ],
   },
   talk: {
+    errBot:
+      "Wir konnten nicht bestätigen, dass Sie kein Roboter sind. Bitte versuchen Sie es gleich noch einmal.",
+    errRate:
+      "Sie haben bereits mehrere Anfragen gesendet. Wir melden uns bald; in dringenden Fällen rufen Sie uns bitte an.",
     titleA: "Sprechen",
     titleB: "wir",
     lead: "Erzählen Sie uns, was Sie sich vorstellen. Ein Berater, der beide Märkte kennt, meldet sich innerhalb eines Werktages bei Ihnen, auf Niederländisch, Französisch oder Englisch.",
