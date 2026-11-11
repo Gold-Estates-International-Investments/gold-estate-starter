@@ -94,7 +94,13 @@ export const es: Dict = {
     localTime: "Hora local",
     open: "Abrir",
     note: "Duración aproximada de vuelos directos. Las regiones de Dubái son provisionales hasta que Gold Estates confirme su selección.",
+    homes: "Oferta",
+    homesCount: (n: string) => `${n} viviendas`,
     known: {
+      "Costa Calida": "Murcia, Mar Menor · agua cálida y golf",
+      "Costa de Almeria": "Mojácar, Vera · calas tranquilas y luz del desierto",
+      "Costa de Valencia": "Valencia, Gandia · playas urbanas y paella",
+      "Costa Tropical": "Almuñécar, Salobreña · costa subtropical",
       "Costa Blanca North": "Villajoyosa, Altea, Jávea · mar y montaña",
       "Costa Blanca South": "Torrevieja, Orihuela Costa · golf y playas",
       "Costa del Sol": "Marbella, Estepona, Ojén · villas de lujo",

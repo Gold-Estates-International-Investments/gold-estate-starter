@@ -3246,3 +3246,25 @@
     margin: 4px 0 8px;
   }
 }
+
+/* Departure board: number of homes per region (live from the database). */
+@layer components {
+  .departures .board-homes {
+    white-space: nowrap;
+  }
+  .departures .board-homes .num {
+    color: var(--gold-hi, var(--gold));
+    font-weight: 600;
+  }
+  .board-homes-sm {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .board-homes-sm {
+      display: block;
+      margin-top: 2px;
+      font-size: 12px;
+      opacity: 0.7;
+    }
+  }
+}

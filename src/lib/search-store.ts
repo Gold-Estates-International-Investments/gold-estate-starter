@@ -52,6 +52,15 @@ export const searchActions = {
     set({ scope });
     if (state.filters) searchActions.run();
   },
+  /** Show the homes of one region (departure board), whatever words the search knows. */
+  region(c: Scope, region: string) {
+    set({
+      scope: c,
+      query: region,
+      filters: { scope: c, region },
+      searchId: state.searchId + 1,
+    });
+  },
   /** Change destination and drop back to the curated selection. */
   browse(scope: Scope) {
     set({ scope, filters: null, query: "", searchId: state.searchId + 1 });

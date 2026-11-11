@@ -94,7 +94,13 @@ export const nl: Dict = {
     localTime: "Lokale tijd",
     open: "Openen",
     note: "Vluchttijden zijn bij benadering, voor rechtstreekse vluchten. De regio’s in Dubai zijn voorlopig, tot Gold Estates de selectie bevestigt.",
+    homes: "Aanbod",
+    homesCount: (n: string) => `${n} woningen`,
     known: {
+      "Costa Calida": "Murcia, Mar Menor · warm water en golf",
+      "Costa de Almeria": "Mojácar, Vera · rustige baaien en woestijnlicht",
+      "Costa de Valencia": "Valencia, Gandia · stadsstranden en paella",
+      "Costa Tropical": "Almuñécar, Salobreña · subtropische kust",
       "Costa Blanca North": "Villajoyosa, Altea, Jávea · zee en bergen",
       "Costa Blanca South": "Torrevieja, Orihuela Costa · golf en stranden",
       "Costa del Sol": "Marbella, Estepona, Ojén · luxevilla’s",

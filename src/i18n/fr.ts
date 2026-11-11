@@ -94,7 +94,13 @@ export const fr: Dict = {
     localTime: "Heure locale",
     open: "Ouvrir",
     note: "Durées de vol indicatives, pour des vols directs. Les régions de Dubaï sont provisoires jusqu’à confirmation de Gold Estates.",
+    homes: "Offre",
+    homesCount: (n: string) => `${n} biens`,
     known: {
+      "Costa Calida": "Murcie, Mar Menor · eau chaude et golf",
+      "Costa de Almeria": "Mojácar, Vera · criques calmes et lumière du désert",
+      "Costa de Valencia": "Valence, Gandia · plages urbaines et paella",
+      "Costa Tropical": "Almuñécar, Salobreña · côte subtropicale",
       "Costa Blanca North": "Villajoyosa, Altea, Jávea · mer et montagne",
       "Costa Blanca South": "Torrevieja, Orihuela Costa · golf et plages",
       "Costa del Sol": "Marbella, Estepona, Ojén · villas de luxe",

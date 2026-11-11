@@ -94,7 +94,13 @@ export const de: Dict = {
     localTime: "Ortszeit",
     open: "Öffnen",
     note: "Flugzeiten sind ungefähre Angaben für Direktflüge. Die Regionen in Dubai sind vorläufig, bis Gold Estates die Auswahl bestätigt.",
+    homes: "Angebot",
+    homesCount: (n: string) => `${n} Immobilien`,
     known: {
+      "Costa Calida": "Murcia, Mar Menor · warmes Wasser und Golf",
+      "Costa de Almeria": "Mojácar, Vera · ruhige Buchten und Wüstenlicht",
+      "Costa de Valencia": "Valencia, Gandia · Stadtstrände und Paella",
+      "Costa Tropical": "Almuñécar, Salobreña · subtropische Küste",
       "Costa Blanca North": "Villajoyosa, Altea, Jávea · Meer und Berge",
       "Costa Blanca South": "Torrevieja, Orihuela Costa · Golf und Strände",
       "Costa del Sol": "Marbella, Estepona, Ojén · Luxusvillen",

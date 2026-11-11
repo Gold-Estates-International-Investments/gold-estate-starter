@@ -26,8 +26,15 @@ export type FilterKey = Exclude<keyof Filters, "around">;
 type FormatPrice = (n: number) => string;
 
 const regionWords: Record<string, RegExp> = {
+  "Costa Blanca South":
+    /costa blanca\s*(south|zuid|sud|sur|süd|południe)|torrevieja|orihuela|guardamar|pilar de la horadada|rojales|quesada|algorfa|san miguel de salinas/,
   "Costa Blanca North":
-    /villajoyosa|vila joiosa|altea|j[aá]vea|benidorm|costa blanca( north)?|benissa|alicante/,
+    /villajoyosa|vila joiosa|altea|j[aá]vea|benidorm|costa blanca|benissa|calpe|finestrat|denia|moraira|alicante/,
+  "Costa Calida":
+    /costa c[aá]lida|murcia|mar menor|los alc[aá]zares|san pedro del pinatar|la manga/,
+  "Costa de Almeria": /almer[ií]a|moj[aá]car/,
+  "Costa de Valencia": /valencia|val[eè]ncia|gandia|gand[ií]a/,
+  "Costa Tropical": /costa tropical|almu[ñn][eé]car|salobre[ñn]a|granada/,
   "Costa del Sol": /costa del sol|marbella|estepona|oj[eé]n|m[aá]laga/,
   "Costa de Tenerife": /tenerife|adeje|canar|kanar/,
   "Palm Jumeirah": /palm/,
@@ -39,7 +46,7 @@ const regionWords: Record<string, RegExp> = {
 
 const dubaiWords = /dub[aá][iïíj]|uae|emirat|palm|downtown|marina|business bay/;
 const spainWords =
-  /spain|spanje|espagne|espa[ñn]a|spanien|hiszpan|costa|alicante|villajoyosa|marbella|tenerife|altea/;
+  /spain|spanje|espagne|espa[ñn]a|spanien|hiszpan|costa|alicante|villajoyosa|marbella|tenerife|altea|torrevieja|orihuela|murcia|almer[ií]a|valencia/;
 
 const numberWords: Record<string, number> = {
   one: 1,

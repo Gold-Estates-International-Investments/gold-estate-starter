@@ -94,7 +94,13 @@ export const pl: Dict = {
     localTime: "Czas lokalny",
     open: "Otwórz",
     note: "Czasy lotów są orientacyjne i dotyczą lotów bezpośrednich. Regiony w Dubaju są tymczasowe, dopóki Gold Estates nie potwierdzi wyboru.",
+    homes: "Oferta",
+    homesCount: (n: string) => `${n} domów`,
     known: {
+      "Costa Calida": "Murcja, Mar Menor · ciepła woda i golf",
+      "Costa de Almeria": "Mojácar, Vera · spokojne zatoczki i pustynne światło",
+      "Costa de Valencia": "Walencja, Gandia · miejskie plaże i paella",
+      "Costa Tropical": "Almuñécar, Salobreña · subtropikalne wybrzeże",
       "Costa Blanca North": "Villajoyosa, Altea, Jávea · morze i góry",
       "Costa Blanca South": "Torrevieja, Orihuela Costa · golf i plaże",
       "Costa del Sol": "Marbella, Estepona, Ojén · luksusowe wille",
