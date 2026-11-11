@@ -2315,10 +2315,14 @@
   .pd-text .ge-prose h3 {
     margin-top: 2.2em;
   }
-  /* Highlights: a tidy grid of equal cells with hairlines, like the "nearby" block. */
+  /* Highlights: a soft gold panel with a gold top line, so they stand out (subtly) from the
+     white "nearby" grid; solid gold check marks line up with the first line of text. */
   .pd-text .ge-prose ul {
+    --hl-line: color-mix(in srgb, var(--gold) 26%, var(--white));
     gap: 0;
     padding: 1px 0 0 1px;
+    border-top: 3px solid var(--gold);
+    background: color-mix(in srgb, var(--gold) 9%, var(--white));
   }
   @media (min-width: 1100px) {
     .pd-text .ge-prose ul {
@@ -2329,15 +2333,16 @@
     display: block;
     margin: -1px 0 0 -1px;
     padding: 18px 16px 18px 50px;
-    border: 1px solid var(--line);
-    background: var(--white);
+    border: 1px solid var(--hl-line);
+    border-top-color: transparent;
     color: var(--ink);
     font-size: 15px;
+    font-weight: 500;
     line-height: 1.4;
     transition: background-color 0.2s;
   }
   .pd-text .ge-prose li:hover {
-    background: var(--paper);
+    background: color-mix(in srgb, var(--gold) 16%, var(--white));
   }
   /* Check mark lines up with the first line of text (padding 18px, line height 21px). */
   .pd-text .ge-prose li::before {
@@ -2345,7 +2350,9 @@
     left: 16px;
     width: 22px;
     height: 22px;
-    background-size: 12px;
+    background: var(--gold)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E")
+      center / 12px no-repeat;
   }
   .pd-features,
   .pd-location {
