@@ -1,0 +1,125 @@
+import { useServerFn } from "@tanstack/react-start";
+import { useState, type FormEvent } from "react";
+import { Icon } from "@/components/icons";
+import { contact } from "@/data/gold-estates";
+import { useI18n } from "@/i18n";
+import { sendLead as sendLeadFn } from "@/lib/lead.functions";
+import { trackLeadSubmission } from "@/lib/lead-tracking";
+
+/**
+ * "Book a viewing" form beside a property. Sends a lead to the CRM like the contact form,
+ * with the property title and reference in the message.
+ */
+export function ViewingForm({ title, reference }: { title: string; reference: string }) {
+  const { t, locale } = useI18n();
+  const sendLead = useServerFn(sendLeadFn);
+  const [status, setStatus] = useState("");
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (sending) return;
+    const form = e.currentTarget;
+    const missing = [...form.querySelectorAll<HTMLInputElement>("[required]")].find((el) =>
+      el.type === "checkbox" ? !el.checked : !el.value.trim() || !el.checkValidity(),
+    );
+    if (missing) {
+      setStatus(
+        missing.type === "checkbox"
+          ? t.talk.errConsent
+          : missing.type === "email"
+            ? t.talk.errEmail
+            : t.talk.errName,
+      );
+      missing.focus();
+      return;
+    }
+    const data = new FormData(form);
+    const text = (k: string) => String(data.get(k) ?? "").trim();
+    const lead = {
+      name: [text("first"), text("last")].filter(Boolean).join(" "),
+      email: text("email"),
+      phone: text("phone"),
+      interest: "es" as const,
+      message: `${text("msg")}\n\n${title} (ref. ${reference})`.trim(),
+      language: locale.code,
+      website: String(data.get("website") ?? ""),
+    };
+    if (lead.website) {
+      setDone(true);
+      return;
+    }
+    setSending(true);
+    setStatus(t.talk.sending);
+    try {
+      const result = await sendLead({ data: lead });
+      if (!result.ok) {
+        setStatus(t.talk.errSend);
+        return;
+      }
+      trackLeadSubmission(lead);
+      setStatus("");
+      setDone(true);
+    } catch {
+      setStatus(t.talk.errSend);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="pd-form" id="viewing">
+      <h2 className="label">{t.results.book}</h2>
+      {done ? (
+        <p className="pd-form-done" role="status">
+          {t.talk.thanks}
+        </p>
+      ) : (
+        <form noValidate onSubmit={onSubmit} aria-busy={sending}>
+          <label className="hp-field" aria-hidden="true">
+            Website
+            <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+          </label>
+          <div className="pd-form-row">
+            <label>
+              <span>{t.detail.firstName}*</span>
+              <input name="first" required autoComplete="given-name" />
+            </label>
+            <label>
+              <span>{t.detail.lastName}</span>
+              <input name="last" autoComplete="family-name" />
+            </label>
+          </div>
+          <label>
+            <span>{t.talk.email}*</span>
+            <input name="email" type="email" required autoComplete="email" />
+          </label>
+          <label>
+            <span>{t.talk.phone}</span>
+            <input name="phone" type="tel" autoComplete="tel" />
+          </label>
+          <label>
+            <span>{t.detail.message}</span>
+            <textarea name="msg" rows={4} defaultValue={t.detail.viewingMessage} />
+          </label>
+          <label className="pd-consent">
+            <input type="checkbox" required /> <span>{t.talk.consent}</span>
+          </label>
+          <p className="pd-form-status" role="status">
+            {status}
+          </p>
+          <button className="btn btn-ink" type="submit" disabled={sending}>
+            {sending ? t.talk.sending : t.results.book} <Icon name="arrow" />
+          </button>
+        </form>
+      )}
+      <p className="pd-form-vip">
+        <span>{t.contact.vipLabel}</span>
+        <a className="num" href={contact.vipPhoneHref}>
+          {contact.vipPhone}
+        </a>
+      </p>
+    </div>
+  );
+}

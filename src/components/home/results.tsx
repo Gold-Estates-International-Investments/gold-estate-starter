@@ -10,10 +10,13 @@ export function PropertyCard({
   l,
   filters,
   index,
+  bookOnDetail = false,
 }: {
   l: Listing;
   filters: Filters | null;
   index: number;
+  /** "Book a viewing" opens the form on the home's own page (used where there is no #talk). */
+  bookOnDetail?: boolean;
 }) {
   const { t, formatPrice, locale } = useI18n();
   const [saved, setSaved] = useState(false);
@@ -82,13 +85,19 @@ export function PropertyCard({
         )}
         <div className="card-foot">
           <span className="price num">{formatPrice(l.price)}</span>
-          <a
-            className="btn btn-gold"
-            href="#talk"
-            onClick={() => searchActions.setMessage(t.results.bookMessage(l.title, l.id))}
-          >
-            {t.results.book} <Icon name="arrow" />
-          </a>
+          {bookOnDetail && href ? (
+            <a className="btn btn-gold" href={`${href}#viewing`}>
+              {t.results.book} <Icon name="arrow" />
+            </a>
+          ) : (
+            <a
+              className="btn btn-gold"
+              href="#talk"
+              onClick={() => searchActions.setMessage(t.results.bookMessage(l.title, l.id))}
+            >
+              {t.results.book} <Icon name="arrow" />
+            </a>
+          )}
         </div>
       </div>
     </article>
