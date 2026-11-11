@@ -131,6 +131,18 @@ export const nl: Dict = {
     notFoundText:
       "Ze is misschien verkocht of uit de verkoop genomen. Bekijk vergelijkbare woningen.",
     project: "Project",
+    enlarge: "Foto vergroten",
+    firstName: "Voornaam",
+    lastName: "Achternaam",
+    message: "Bericht",
+    viewingMessage: "Ik wil graag meer weten over deze woning en een bezoek plannen.",
+    pool: "Zwembad",
+    yes: "Ja",
+    poolPrivate: "Privé",
+    poolCommunal: "Gemeenschappelijk",
+    location: "Locatie",
+    openMap: "Open in Google Maps",
+    similar: "Vergelijkbare woningen",
   },
   listings: {
     slug: "aanbod",

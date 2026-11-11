@@ -22,6 +22,10 @@ export const nlBe: Dict = {
     seeAll: "Bekijk alle artikels",
     ctaText: "Een raadgever die beide markten kent, helpt je vrijblijvend op weg.",
   },
+  detail: {
+    ...nl.detail,
+    viewingMessage: "Ik wil graag meer weten over deze woning en een bezoek inplannen.",
+  },
   talk: {
     ...nl.talk,
     titleA: "Laat ons",

@@ -131,6 +131,19 @@ export const de: Dict = {
     notFoundText:
       "Sie wurde vielleicht verkauft oder vom Markt genommen. Sehen Sie sich ähnliche Immobilien an.",
     project: "Projekt",
+    enlarge: "Foto vergrößern",
+    firstName: "Vorname",
+    lastName: "Nachname",
+    message: "Nachricht",
+    viewingMessage:
+      "Ich möchte mehr über diese Immobilie erfahren und eine Besichtigung vereinbaren.",
+    pool: "Pool",
+    yes: "Ja",
+    poolPrivate: "Privat",
+    poolCommunal: "Gemeinschaftlich",
+    location: "Lage",
+    openMap: "In Google Maps öffnen",
+    similar: "Ähnliche Immobilien",
   },
   listings: {
     slug: "immobilien",
