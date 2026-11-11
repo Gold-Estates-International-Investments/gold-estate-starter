@@ -150,6 +150,22 @@ export const fr: Dict = {
     openMap: "Ouvrir dans Google Maps",
     similar: "Biens similaires",
   },
+  favorites: {
+    saveShort: "Enregistrer",
+    title: "Mes favoris",
+    empty: "Pas encore de favoris",
+    emptyText:
+      "Touchez le cœur d'un bien pour le garder ici. Vos favoris restent enregistrés sur cet appareil.",
+    remove: (t: string) => `Retirer ${t} des favoris`,
+    sendTitle: "Envoyez-moi mes favoris",
+    sendText:
+      "Nous vous envoyons cette liste par e-mail et un conseiller vérifie la disponibilité et des biens similaires, sans engagement.",
+    send: "Envoyer ma liste",
+    sent: "Merci. Votre liste est en route et un conseiller vous contacte dans un délai d'un jour ouvrable.",
+    leadIntro: (n: number) => `Liste de favoris du site (${n} biens) :`,
+    saved: "Ajouté aux favoris",
+    count: (n: number) => `${n} favoris`,
+  },
   listings: {
     slug: "biens",
     title: "Tous nos biens",

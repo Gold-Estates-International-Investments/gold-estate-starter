@@ -149,6 +149,22 @@ export const es: Dict = {
     openMap: "Abrir en Google Maps",
     similar: "Propiedades similares",
   },
+  favorites: {
+    saveShort: "Guardar",
+    title: "Mis favoritos",
+    empty: "Aún no hay favoritos",
+    emptyText:
+      "Toca el corazón de una vivienda para guardarla aquí. Tus favoritos se quedan guardados en este dispositivo.",
+    remove: (t: string) => `Quitar ${t} de favoritos`,
+    sendTitle: "Envíame mis favoritos",
+    sendText:
+      "Te enviamos esta lista por e-mail y un asesor comprueba la disponibilidad y viviendas similares, sin compromiso.",
+    send: "Enviar mi lista",
+    sent: "Gracias. Tu lista está en camino y un asesor te contactará en un día laborable.",
+    leadIntro: (n: number) => `Lista de favoritos de la web (${n} viviendas):`,
+    saved: "Guardado en favoritos",
+    count: (n: number) => `${n} favoritos`,
+  },
   listings: {
     slug: "propiedades",
     title: "Todas las propiedades",

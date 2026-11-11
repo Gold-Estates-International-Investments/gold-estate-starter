@@ -1,0 +1,221 @@
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState, type FormEvent } from "react";
+import { Icon } from "@/components/icons";
+import { propertyPath, useI18n } from "@/i18n";
+import { useBotGuard } from "@/lib/bot-guard";
+import {
+  favoriteActions,
+  favoritesPanel,
+  useFavorites,
+  useFavoritesPanel,
+  type Favorite,
+} from "@/lib/favorites";
+import { sendLead as sendLeadFn } from "@/lib/lead.functions";
+import { trackLeadSubmission } from "@/lib/lead-tracking";
+
+function FavoriteRow({ f }: { f: Favorite }) {
+  const { t, locale, formatPrice } = useI18n();
+  const href = f.pid ? propertyPath(locale.code, f.id, f.title) : undefined;
+  return (
+    <li className="fav-row">
+      <a className="fav-row-img" href={href} tabIndex={-1} aria-hidden="true">
+        {f.img ? <img src={f.img} alt="" loading="lazy" decoding="async" /> : null}
+      </a>
+      <div className="fav-row-body">
+        <a className="fav-row-title" href={href}>
+          {f.title}
+        </a>
+        <span className="fav-row-place">{[f.town, f.region].filter(Boolean).join(" · ")}</span>
+        <span className="fav-row-facts num">
+          {[
+            f.price ? formatPrice(f.price) : null,
+            f.beds ? `${f.beds} ${t.detail.bedrooms.toLowerCase()}` : null,
+            f.m2 ? `${f.m2} m²` : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </span>
+      </div>
+      <button
+        type="button"
+        className="fav-row-remove"
+        aria-label={t.favorites.remove(f.title)}
+        onClick={() => favoriteActions.remove(f.id)}
+      >
+        <Icon name="x" />
+      </button>
+    </li>
+  );
+}
+
+function SendForm({ list }: { list: Favorite[] }) {
+  const { t, locale, formatPrice } = useI18n();
+  const sendLead = useServerFn(sendLeadFn);
+  const guard = useBotGuard();
+  const [status, setStatus] = useState("");
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (sending) return;
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const email = String(data.get("email") ?? "").trim();
+    const consent = data.get("consent") === "on";
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setStatus(t.talk.errEmail);
+    if (!consent) return setStatus(t.talk.errConsent);
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const lines = list.map(
+      (f) =>
+        `• ${f.title} (ref. ${f.id})${f.price ? ` – ${formatPrice(f.price)}` : ""}${
+          f.pid ? `\n  ${origin}${propertyPath(locale.code, f.id, f.title)}` : ""
+        }`,
+    );
+    const lead = {
+      name: String(data.get("name") ?? "").trim() || email,
+      email,
+      phone: String(data.get("phone") ?? "").trim(),
+      interest:
+        list.some((f) => !f.pid) && list.some((f) => f.pid)
+          ? ("both" as const)
+          : list.some((f) => !f.pid)
+            ? ("ae" as const)
+            : ("es" as const),
+      message: `${t.favorites.leadIntro(list.length)}\n\n${lines.join("\n")}`,
+      language: locale.code,
+      website: String(data.get("website") ?? ""),
+    };
+    if (lead.website) return setDone(true);
+    setSending(true);
+    setStatus(t.talk.sending);
+    try {
+      const proof = await guard.proof();
+      const result = await sendLead({ data: { ...lead, ...proof, form: "favorites" } });
+      guard.reset();
+      if (!result.ok) {
+        setStatus(
+          result.error === "rate"
+            ? t.talk.errRate
+            : result.error === "bot"
+              ? t.talk.errBot
+              : t.talk.errSend,
+        );
+        return;
+      }
+      trackLeadSubmission(lead);
+      setStatus("");
+      setDone(true);
+    } catch {
+      setStatus(t.talk.errSend);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  if (done)
+    return (
+      <p className="fav-sent" role="status">
+        {t.favorites.sent}
+      </p>
+    );
+  return (
+    <form className="fav-send" noValidate onSubmit={onSubmit} aria-busy={sending}>
+      <h3>{t.favorites.sendTitle}</h3>
+      <p>{t.favorites.sendText}</p>
+      <label className="hp-field" aria-hidden="true">
+        Website
+        <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </label>
+      {guard.widget}
+      <label>
+        <span>{t.talk.name}</span>
+        <input name="name" autoComplete="name" />
+      </label>
+      <label>
+        <span>{t.talk.email}*</span>
+        <input name="email" type="email" required autoComplete="email" />
+      </label>
+      <label>
+        <span>{t.talk.phone}</span>
+        <input name="phone" type="tel" autoComplete="tel" />
+      </label>
+      <label className="fav-consent">
+        <input name="consent" type="checkbox" required /> <span>{t.talk.consent}</span>
+      </label>
+      <p className="fav-status" role="status">
+        {status}
+      </p>
+      <button className="btn btn-gold" type="submit" disabled={sending}>
+        {sending ? t.talk.sending : t.favorites.send} <Icon name="arrow" />
+      </button>
+    </form>
+  );
+}
+
+/** "My favourites": slides in from the right, from the heart in the header. */
+export function FavoritesPanel() {
+  const { t } = useI18n();
+  const open = useFavoritesPanel();
+  const list = useFavorites();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && favoritesPanel.close();
+    document.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [open]);
+
+  return (
+    <>
+      <div
+        className={`fav-backdrop${open ? " open" : ""}`}
+        onClick={() => favoritesPanel.close()}
+        aria-hidden="true"
+      />
+      <aside
+        className={`fav-panel${open ? " open" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.favorites.title}
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div className="fav-head">
+          <h2>
+            {t.favorites.title} <span className="num">({list.length})</span>
+          </h2>
+          <button
+            type="button"
+            className="fav-close"
+            aria-label={t.detail.close}
+            onClick={() => favoritesPanel.close()}
+          >
+            <Icon name="x" />
+          </button>
+        </div>
+        {list.length === 0 ? (
+          <div className="fav-empty">
+            <Icon name="heart" />
+            <h3>{t.favorites.empty}</h3>
+            <p>{t.favorites.emptyText}</p>
+          </div>
+        ) : (
+          <>
+            <ul className="fav-list">
+              {list.map((f) => (
+                <FavoriteRow key={f.id} f={f} />
+              ))}
+            </ul>
+            <SendForm list={list} />
+          </>
+        )}
+      </aside>
+    </>
+  );
+}

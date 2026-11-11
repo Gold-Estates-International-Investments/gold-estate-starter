@@ -1,5 +1,6 @@
 import { Bath, BedDouble, House, LandPlot, Sun, Waves, type LucideIcon } from "lucide-react";
 import { Icon } from "@/components/icons";
+import { favoriteActions, useIsFavorite } from "@/lib/favorites";
 import { LocationMap } from "@/components/listings/location-map";
 import { PropertySlider } from "@/components/listings/property-slider";
 import { SimilarHomes } from "@/components/listings/similar-homes";
@@ -76,6 +77,39 @@ const TYPE_GROUPS: Record<string, "apartment" | "penthouse" | "villa"> = {
 };
 const typeGroup = (code: string | null) => (code ? TYPE_GROUPS[code] : undefined);
 
+/** "Save" on the detail page: the same favourites as the heart on the cards. */
+function SaveButton({ p, title }: { p: PropertyDetail; title: string }) {
+  const { t } = useI18n();
+  const saved = useIsFavorite(p.reference);
+  return (
+    <button
+      type="button"
+      className="pd-save"
+      aria-pressed={saved}
+      onClick={() =>
+        favoriteActions.toggle({
+          id: p.reference,
+          pid: p.id,
+          c: "es",
+          region: p.region ?? "",
+          town: p.town ?? "",
+          type: "apartment",
+          status: p.condition === "new_build" ? "new" : "resale",
+          title,
+          m2: Math.round(p.built_m2 ?? 0),
+          beds: p.bedrooms ?? 0,
+          baths: p.bathrooms ?? 0,
+          price: p.price ?? 0,
+          tags: [],
+          img: p.images[0] ?? "",
+        })
+      }
+    >
+      <Icon name="heart" /> {saved ? t.favorites.saved : t.favorites.saveShort}
+    </button>
+  );
+}
+
 export function PropertyView({ p }: { p: PropertyDetail | null }) {
   const { t, locale, formatPrice } = useI18n();
   const back = listingsPath(locale.code);
@@ -145,6 +179,7 @@ export function PropertyView({ p }: { p: PropertyDetail | null }) {
                 <span>{p.town}</span>
               </>
             )}
+            <SaveButton p={p} title={title} />
           </nav>
 
           <div className="pd-layout">

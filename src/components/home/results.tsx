@@ -3,6 +3,7 @@ import { Icon } from "@/components/icons";
 import { contact, type Listing } from "@/data/gold-estates";
 import { listingsPath, propertyPath, useI18n } from "@/i18n";
 import { filterChips, whyItFits, type FilterKey, type Filters } from "@/lib/property-search";
+import { favoriteActions, useIsFavorite } from "@/lib/favorites";
 import { searchActions, useSearch } from "@/lib/search-store";
 import { useListings, type ListingResult, type Sort } from "@/lib/use-listings";
 
@@ -19,7 +20,7 @@ export function PropertyCard({
   bookOnDetail?: boolean;
 }) {
   const { t, formatPrice, locale } = useI18n();
-  const [saved, setSaved] = useState(false);
+  const saved = useIsFavorite(l.id);
   // Homes from the PMS have a detail page; the Dubai samples do not (yet).
   const href = l.pid ? propertyPath(locale.code, l.id, l.title) : undefined;
   return (
@@ -40,7 +41,7 @@ export function PropertyCard({
           type="button"
           aria-pressed={saved}
           aria-label={t.results.save(l.title)}
-          onClick={() => setSaved((s) => !s)}
+          onClick={() => favoriteActions.toggle(l)}
         >
           <Icon name="heart" />
         </button>

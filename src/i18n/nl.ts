@@ -150,6 +150,22 @@ export const nl: Dict = {
     openMap: "Open in Google Maps",
     similar: "Vergelijkbare woningen",
   },
+  favorites: {
+    saveShort: "Bewaren",
+    title: "Mijn favorieten",
+    empty: "Nog geen favorieten",
+    emptyText:
+      "Tik op het hartje bij een woning om ze hier te bewaren. Je favorieten blijven bewaard op dit toestel.",
+    remove: (t: string) => `${t} uit favorieten verwijderen`,
+    sendTitle: "Stuur mij mijn favorieten",
+    sendText:
+      "We mailen je deze lijst, en een adviseur checkt vrijblijvend de beschikbaarheid en gelijkaardige woningen.",
+    send: "Stuur mijn lijst",
+    sent: "Bedankt. Je lijst is onderweg en een adviseur neemt binnen één werkdag contact op.",
+    leadIntro: (n: number) => `Favorietenlijst van de website (${n} woningen):`,
+    saved: "Bewaard in favorieten",
+    count: (n: number) => `${n} favorieten`,
+  },
   listings: {
     slug: "aanbod",
     title: "Volledig aanbod",
