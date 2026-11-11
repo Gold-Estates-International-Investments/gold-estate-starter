@@ -101,6 +101,27 @@ export type Database = {
         }
         Relationships: []
       }
+      form_submissions: {
+        Row: {
+          created_at: string
+          form: string
+          id: number
+          ip_hash: string
+        }
+        Insert: {
+          created_at?: string
+          form: string
+          id?: never
+          ip_hash: string
+        }
+        Update: {
+          created_at?: string
+          form?: string
+          id?: never
+          ip_hash?: string
+        }
+        Relationships: []
+      }
       import_runs: {
         Row: {
           created_count: number
