@@ -2634,24 +2634,22 @@
     background: var(--ink);
     color: var(--white);
   }
+  /* The first card lines up with the heading line above, also after the arrows: the row's
+     padding and its snap position use the same inset as .wrap (centred above --max). */
   .pd-similar-row {
+    --inset: max(var(--pad), calc((100% - var(--max)) / 2 + var(--pad)));
     display: flex;
     gap: 24px;
     margin-top: 32px;
-    padding: 0 var(--pad) 8px;
+    padding: 0 var(--inset) 8px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--pad);
+    scroll-padding-inline: var(--inset);
     scrollbar-width: thin;
   }
   .pd-similar-row .card {
     flex: 0 0 clamp(270px, 24vw, 340px);
     scroll-snap-align: start;
-  }
-  @media (min-width: 1440px) {
-    .pd-similar-row {
-      padding-inline: calc((100vw - var(--max)) / 2 + var(--pad));
-    }
   }
 
   .pd-mobile-cta {
