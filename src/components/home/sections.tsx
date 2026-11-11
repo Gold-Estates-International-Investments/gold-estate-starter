@@ -186,7 +186,7 @@ export function Talk() {
           result.error === "rate"
             ? t.talk.errRate
             : result.error === "bot"
-              ? t.talk.errBot
+              ? t.talk.errBot + guard.debugCode()
               : t.talk.errSend,
         );
         return;
