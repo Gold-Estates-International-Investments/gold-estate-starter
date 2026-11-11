@@ -28,6 +28,7 @@ records it under `supabase/migrations/` and regenerates
 | `016_fix_pure_sea_coordinates.sql` | Correct location of GE_APP_ALICA_I7475 and the Pure Sea units without coordinates | yes (2026-11-11) |
 | `017_blog.sql` | Blog module: authors, articles with status (draft → published), texts per language, photo bucket `blog-images`, the four team members as authors | yes (2026-11-11) |
 | `018_leads.sql` | Safety net for website leads: stored before HighLevel, retried nightly | yes (2026-11-11) |
+| `019_blue_line_coordinates.sql` | Location of the Blue Line Residence units without coordinates | no |
 
 ## Notes
 
