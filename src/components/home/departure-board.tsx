@@ -108,13 +108,9 @@ export function DepartureBoard({ counts = {} }: { counts?: Record<string, number
                   <span className="muted num">{r.flight ? `≈ ${r.flight}` : ""}</span>
                 </td>
                 <td className="hide-sm board-homes">
-                  {r.homes != null ? (
-                    <span className="num">
-                      {t.board.homesCount(r.homes.toLocaleString(locale.intl))}
-                    </span>
-                  ) : (
-                    <span className="muted">—</span>
-                  )}
+                  <span className="num">
+                    {r.homes != null ? t.board.homesCount(r.homes.toLocaleString(locale.intl)) : ""}
+                  </span>
                 </td>
                 <td className="hide-sm">
                   <span className="num">{timeIn(now, r.tz)}</span>
