@@ -175,6 +175,37 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
   z.object({ action: z.literal("leads_retry") }),
   z.object({
+    action: z.literal("blog_upload_urls"),
+    paths: z.array(z.string().regex(/^legacy\/[\w.-]{1,200}$/)).max(50),
+  }),
+  z.object({
+    action: z.literal("blog_upsert"),
+    posts: z
+      .array(
+        z.object({
+          legacy_id: z.number().int(),
+          date: z.string().max(10).nullable(),
+          topic: z.enum(["invest", "buying", "regions", "living", "events", "dubai", "news"]),
+          cover_path: z.string().max(300).nullable(),
+          legacy_urls: z.array(z.string().max(500)).max(20),
+          translations: z
+            .array(
+              z.object({
+                locale: z.enum(LOCALES),
+                title: z.string().min(1).max(300),
+                slug: z.string().min(1).max(200),
+                excerpt: z.string().max(1000).nullable(),
+                html: z.string().max(300000),
+              }),
+            )
+            .min(1)
+            .max(7),
+        }),
+      )
+      .min(1)
+      .max(10),
+  }),
+  z.object({
     action: z.literal("rewrite_request_done"),
     requestedAt: z.string().max(40).optional(),
   }),
@@ -326,6 +357,12 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
 
     case "projects":
       return upsertProjects(db, req.projects);
+
+    case "blog_upload_urls":
+      return blogUploadUrls(db, req.paths);
+
+    case "blog_upsert":
+      return blogUpsert(db, req.posts);
 
     case "leads_retry": {
       // Website leads that did not reach HighLevel yet (db/pms/018_leads.sql).
@@ -1082,4 +1119,116 @@ async function rewriteSave(
       .in("id", stale);
   }
   return { saved: fresh.length, stale: stale.length };
+}
+
+// ---------------------------------------------------------------------------
+// Blog import (scripts/blog-import): photos to the blog-images bucket, articles to the blog
+// tables (db/pms/017_blog.sql). Texts edited by hand in the PMS (locked) are never overwritten.
+// ---------------------------------------------------------------------------
+async function blogUploadUrls(db: Db, paths: string[]) {
+  const bucket = db.storage.from("blog-images");
+  const publicBase = bucket.getPublicUrl("x").data.publicUrl.replace(/x$/, "");
+  // Photos already copied are skipped.
+  const existing = new Set<string>();
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await bucket.list("legacy", { limit: 1000, offset });
+    if (error) fail(error.message);
+    for (const f of data ?? []) existing.add(`legacy/${f.name}`);
+    if (!data || data.length < 1000) break;
+  }
+  const uploads: Array<{ path: string; url: string }> = [];
+  for (const path of paths) {
+    if (existing.has(path)) continue;
+    const { data, error } = await bucket.createSignedUploadUrl(path, { upsert: true });
+    if (error) fail(error.message);
+    uploads.push({ path, url: data!.signedUrl });
+  }
+  return { publicBase, uploads, skipped: paths.length - uploads.length };
+}
+
+type BlogPostInput = {
+  legacy_id: number;
+  date: string | null;
+  topic: string;
+  cover_path: string | null;
+  legacy_urls: string[];
+  translations: Array<{
+    locale: string;
+    title: string;
+    slug: string;
+    excerpt: string | null;
+    html: string;
+  }>;
+};
+
+async function blogUpsert(db: Db, posts: BlogPostInput[]) {
+  const up = await db
+    .from("blog_posts")
+    .upsert(
+      posts.map((p) => ({
+        legacy_id: p.legacy_id,
+        status: "published",
+        topic: p.topic,
+        cover_path: p.cover_path,
+        published_at: p.date ? `${p.date}T09:00:00Z` : null,
+        source: "import",
+        legacy_urls: p.legacy_urls,
+      })),
+      { onConflict: "legacy_id" },
+    )
+    .select("id, legacy_id");
+  if (up.error) fail(up.error.message);
+  const idOf = new Map(
+    (up.data ?? []).map((r: { id: number; legacy_id: number }) => [r.legacy_id, r.id]),
+  );
+
+  const rows = posts.flatMap((p) =>
+    p.translations.map((t) => ({ post_id: idOf.get(p.legacy_id)!, ...t, origin: "import" })),
+  );
+  const ids = [...idOf.values()];
+  // Keep hand-edited texts; make slugs unique per language.
+  const current = await db
+    .from("blog_post_translations")
+    .select("post_id, locale, locked")
+    .in("post_id", ids);
+  if (current.error) fail(current.error.message);
+  const locked = new Set(
+    (current.data ?? [])
+      .filter((r: { locked: boolean }) => r.locked)
+      .map((r: { post_id: number; locale: string }) => `${r.post_id}:${r.locale}`),
+  );
+  const taken = await db
+    .from("blog_post_translations")
+    .select("post_id, locale, slug")
+    .in(
+      "slug",
+      rows.map((r) => r.slug),
+    );
+  if (taken.error) fail(taken.error.message);
+  const owner = new Map(
+    (taken.data ?? []).map((r: { post_id: number; locale: string; slug: string }) => [
+      `${r.locale}:${r.slug}`,
+      r.post_id,
+    ]),
+  );
+  const seen = new Set<string>();
+  const fresh = rows
+    .filter((r) => !locked.has(`${r.post_id}:${r.locale}`))
+    .map((r) => {
+      let slug = r.slug;
+      const key = () => `${r.locale}:${slug}`;
+      const other = owner.get(key());
+      if ((other != null && other !== r.post_id) || seen.has(key())) {
+        slug = `${r.slug}-${posts.find((p) => idOf.get(p.legacy_id) === r.post_id)!.legacy_id}`;
+      }
+      seen.add(key());
+      return { ...r, slug };
+    });
+  if (fresh.length) {
+    const res = await db
+      .from("blog_post_translations")
+      .upsert(fresh, { onConflict: "post_id,locale" });
+    if (res.error) fail(res.error.message);
+  }
+  return { posts: ids.length, translations: fresh.length, kept: rows.length - fresh.length };
 }
