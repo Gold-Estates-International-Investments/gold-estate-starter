@@ -226,6 +226,9 @@ export const nl: Dict = {
     ],
   },
   talk: {
+    errBot: "We konden niet bevestigen dat je geen robot bent. Probeer het zo meteen opnieuw.",
+    errRate:
+      "Je hebt al meerdere aanvragen verstuurd. We nemen snel contact op; bel ons gerust als het dringend is.",
     titleA: "Laten we",
     titleB: "praten",
     lead: "Vertel ons wat je in gedachten hebt. Een adviseur die beide markten kent, neemt binnen één werkdag contact met je op, in het Nederlands, Frans of Engels.",

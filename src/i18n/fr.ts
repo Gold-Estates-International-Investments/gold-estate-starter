@@ -225,6 +225,10 @@ export const fr: Dict = {
     ],
   },
   talk: {
+    errBot:
+      "Nous n'avons pas pu confirmer que vous n'êtes pas un robot. Veuillez réessayer dans un instant.",
+    errRate:
+      "Vous avez déjà envoyé plusieurs demandes. Nous revenons vers vous rapidement ; pour une urgence, appelez-nous.",
     titleA: "Parlons",
     titleB: "ensemble",
     lead: "Dites-nous ce que vous avez en tête. Un conseiller qui connaît les deux marchés vous recontacte sous un jour ouvrable, en néerlandais, en français ou en anglais.",
