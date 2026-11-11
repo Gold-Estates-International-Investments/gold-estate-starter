@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Flag } from "@/components/flags";
 import { Icon } from "@/components/icons";
 import { board, contact, type Country } from "@/data/gold-estates";
-import { listingsPath, locales, localeHome, useI18n, type LocaleInfo } from "@/i18n";
+import { blogPath, listingsPath, locales, localeHome, useI18n, type LocaleInfo } from "@/i18n";
 import { searchActions } from "@/lib/search-store";
 
 /**
@@ -20,6 +20,7 @@ function useMenuLinks() {
     { label: t.nav.properties, href: listingsPath(locale.code) },
     { label: t.nav.about, href: `${home}#builder` },
     { label: t.nav.clients, href: `${home}#voices` },
+    { label: t.nav.blog, href: blogPath(locale.code) },
     { label: t.nav.contact, href: `${home}#talk` },
   ];
 }

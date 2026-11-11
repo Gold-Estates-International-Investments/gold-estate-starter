@@ -16,6 +16,12 @@ export const nlBe: Dict = {
       "Niet elke woning die we verkopen staat op de website. Laat je wensenlijst achter en een raadgever komt binnen twee werkdagen terug met een shortlist.",
     advisorCta: "Laat een raadgever zoeken",
   },
+  journal: {
+    ...nl.journal,
+    all: "Alle artikels",
+    seeAll: "Bekijk alle artikels",
+    ctaText: "Een raadgever die beide markten kent, helpt je vrijblijvend op weg.",
+  },
   talk: {
     ...nl.talk,
     titleA: "Laat ons",
