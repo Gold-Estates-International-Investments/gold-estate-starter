@@ -63,7 +63,7 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
           result.error === "rate"
             ? t.talk.errRate
             : result.error === "bot"
-              ? t.talk.errBot
+              ? t.talk.errBot + guard.debugCode()
               : t.talk.errSend,
         );
         return;

@@ -63,6 +63,7 @@ export function useBotGuard() {
   const token = useRef<string>("");
   const waiters = useRef<Array<(t: string) => void>>([]);
   const openedAt = useRef<number>(0);
+  const lastError = useRef<string>("");
 
   useEffect(() => {
     openedAt.current = Date.now();
@@ -82,11 +83,17 @@ export function useBotGuard() {
               token.current = t;
               waiters.current.splice(0).forEach((w) => w(t));
             },
+            // Fetch a new token by itself when one expires or a check fails.
+            retry: "auto",
+            "retry-interval": 1500,
+            "refresh-expired": "auto",
             "expired-callback": () => {
               token.current = "";
             },
-            "error-callback": () => {
+            "error-callback": (code?: string) => {
               token.current = "";
+              lastError.current = String(code ?? "unknown");
+              console.warn("Turnstile error", lastError.current);
             },
           });
         })
@@ -94,33 +101,41 @@ export function useBotGuard() {
           // Script blocked (ad blocker, network): the server decides, the other layers apply.
         });
     };
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          io.disconnect();
-          start();
-        }
-      },
-      { rootMargin: "300px" },
-    );
-    io.observe(el);
+    // Start right after the page has loaded (not on first paint), so the token is usually
+    // ready long before the visitor sends the form.
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(start, { timeout: 2500 })
+      : window.setTimeout(start, 1200);
     return () => {
       cancelled = true;
-      io.disconnect();
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
       if (widget.current) window.turnstile?.remove(widget.current);
       widget.current = null;
     };
   }, [locale.code]);
 
-  /** Token (waits up to 8 s for Turnstile) and the time the visitor spent on the form. */
+  /** Token (waits up to 4 s for Turnstile) and the time the visitor spent on the form. */
   const proof = useCallback(async () => {
     const elapsed = Date.now() - openedAt.current;
     if (!SITE_KEY || token.current) return { token: token.current || undefined, elapsed };
     const t = await new Promise<string>((resolve) => {
       waiters.current.push(resolve);
-      setTimeout(() => resolve(""), 8000);
+      setTimeout(() => resolve(""), 4000);
     });
     return { token: t || undefined, elapsed };
+  }, []);
+
+  /**
+   * Turnstile error code (e.g. 110200 = this web address is not in the widget's hostnames),
+   * shown next to the error on test addresses so a set-up problem is easy to spot.
+   */
+  const debugCode = useCallback(() => {
+    if (!lastError.current || typeof window === "undefined") return "";
+    const host = window.location.hostname;
+    return /vibepreview|localhost|127\.0\.0\.1/.test(host)
+      ? ` (Turnstile ${lastError.current} · ${host})`
+      : "";
   }, []);
 
   const reset = useCallback(() => {
@@ -129,5 +144,5 @@ export function useBotGuard() {
   }, []);
 
   const widgetEl = <div ref={box} className="bot-guard" />;
-  return { widget: widgetEl, proof, reset };
+  return { widget: widgetEl, proof, reset, debugCode };
 }
