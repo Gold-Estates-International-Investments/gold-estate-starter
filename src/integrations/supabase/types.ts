@@ -14,6 +14,172 @@ export type Database = {
   }
   public: {
     Tables: {
+      blog_authors: {
+        Row: {
+          active: boolean
+          bio_i18n: Json
+          created_at: string
+          expertise: string[]
+          id: number
+          linkedin_url: string | null
+          name: string
+          photo_path: string | null
+          role_i18n: Json
+          slug: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          bio_i18n?: Json
+          created_at?: string
+          expertise?: string[]
+          id?: number
+          linkedin_url?: string | null
+          name: string
+          photo_path?: string | null
+          role_i18n?: Json
+          slug: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          bio_i18n?: Json
+          created_at?: string
+          expertise?: string[]
+          id?: number
+          linkedin_url?: string | null
+          name?: string
+          photo_path?: string | null
+          role_i18n?: Json
+          slug?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      blog_post_translations: {
+        Row: {
+          excerpt: string | null
+          faq: Json
+          html: string
+          locale: string
+          locked: boolean
+          origin: string
+          post_id: number
+          seo_description: string | null
+          seo_title: string | null
+          slug: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          excerpt?: string | null
+          faq?: Json
+          html?: string
+          locale: string
+          locked?: boolean
+          origin?: string
+          post_id: number
+          seo_description?: string | null
+          seo_title?: string | null
+          slug: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          excerpt?: string | null
+          faq?: Json
+          html?: string
+          locale?: string
+          locked?: boolean
+          origin?: string
+          post_id?: number
+          seo_description?: string | null
+          seo_title?: string | null
+          slug?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_post_translations_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blog_posts: {
+        Row: {
+          author_id: number | null
+          blocks: Json
+          cover_path: string | null
+          cover_url: string | null
+          created_at: string
+          created_by: string | null
+          featured: boolean
+          id: number
+          legacy_id: number | null
+          legacy_urls: string[]
+          published_at: string | null
+          region: string | null
+          source: string
+          status: string
+          topic: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          author_id?: number | null
+          blocks?: Json
+          cover_path?: string | null
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          featured?: boolean
+          id?: number
+          legacy_id?: number | null
+          legacy_urls?: string[]
+          published_at?: string | null
+          region?: string | null
+          source?: string
+          status?: string
+          topic?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          author_id?: number | null
+          blocks?: Json
+          cover_path?: string | null
+          cover_url?: string | null
+          created_at?: string
+          created_by?: string | null
+          featured?: boolean
+          id?: number
+          legacy_id?: number | null
+          legacy_urls?: string[]
+          published_at?: string | null
+          region?: string | null
+          source?: string
+          status?: string
+          topic?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_posts_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "blog_authors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       features: {
         Row: {
           category: string
