@@ -3247,24 +3247,21 @@
   }
 }
 
-/* Departure board: number of homes per region (live from the database). */
+/* Departure board: number of homes per region (live from the database).
+   Same rhythm as the other columns; on phones it moves under the region name. */
 @layer components {
-  .departures .board-homes {
+  .departures td.board-homes {
     white-space: nowrap;
   }
-  .departures .board-homes .num {
-    color: var(--gold-hi, var(--gold));
-    font-weight: 600;
-  }
-  .board-homes-sm {
+  .departures td > span.board-homes-sm {
     display: none;
   }
   @media (max-width: 760px) {
-    .board-homes-sm {
+    .departures td > span.board-homes-sm {
       display: block;
-      margin-top: 2px;
+      padding: 0 0 6px;
       font-size: 12px;
-      opacity: 0.7;
+      color: rgba(255, 255, 255, 0.6);
     }
   }
 }
