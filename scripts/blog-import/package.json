@@ -1,0 +1,9 @@
+{
+  "name": "gold-estates-blog-import",
+  "private": true,
+  "type": "module",
+  "description": "One-off: copies the blog articles of the old site (gold-estates.com/nieuws) into the PMS.",
+  "dependencies": {
+    "cheerio": "1.0.0"
+  }
+}
