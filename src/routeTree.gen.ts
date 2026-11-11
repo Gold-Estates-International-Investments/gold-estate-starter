@@ -9,9 +9,12 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as BlogRouteImport } from './routes/blog'
 import { Route as PmsAdminRouteRouteImport } from './routes/pms-admin/route'
 import { Route as PropertiesRouteImport } from './routes/properties'
 import { Route as LangListingsRouteImport } from './routes/$lang/$listings'
+import { Route as LangBlogRouteImport } from './routes/$lang/blog'
+import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
 import { Route as PmsAdminIndexRouteImport } from './routes/pms-admin/index'
 import { Route as PmsAdminAccountRouteImport } from './routes/pms-admin/account'
 import { Route as PmsAdminFeedsRouteImport } from './routes/pms-admin/feeds'
@@ -20,6 +23,7 @@ import { Route as PmsAdminLoginRouteImport } from './routes/pms-admin/login'
 import { Route as PropertiesSlugRouteImport } from './routes/properties_.$slug'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/index'
 import { Route as LangListingsSlugRouteImport } from './routes/$lang/$listings_.$slug'
+import { Route as LangBlogSlugRouteImport } from './routes/$lang/blog_.$slug'
 import { Route as ApiPmsImportRouteImport } from './routes/api/pms/import'
 import { Route as PmsAdminPandenIndexRouteImport } from './routes/pms-admin/panden/index'
 import { Route as PmsAdminPandenPropertyIdRouteImport } from './routes/pms-admin/panden/$propertyId'
@@ -28,6 +32,11 @@ import { Route as PmsAdminPandenTekstenRouteImport } from './routes/pms-admin/pa
 import { Route as PmsAdminProjectenIndexRouteImport } from './routes/pms-admin/projecten/index'
 import { Route as PmsAdminProjectenProjectIdRouteImport } from './routes/pms-admin/projecten/$projectId'
 
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PmsAdminRouteRoute = PmsAdminRouteRouteImport.update({
   id: '/pms-admin',
   path: '/pms-admin',
@@ -41,6 +50,16 @@ const PropertiesRoute = PropertiesRouteImport.update({
 const LangListingsRoute = LangListingsRouteImport.update({
   id: '/$lang/$listings',
   path: '/$lang/$listings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LangBlogRoute = LangBlogRouteImport.update({
+  id: '/$lang/blog',
+  path: '/$lang/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/blog_/$slug',
+  path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PmsAdminIndexRoute = PmsAdminIndexRouteImport.update({
@@ -83,6 +102,11 @@ const LangListingsSlugRoute = LangListingsSlugRouteImport.update({
   path: '/$lang/$listings/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LangBlogSlugRoute = LangBlogSlugRouteImport.update({
+  id: '/$lang/blog_/$slug',
+  path: '/$lang/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPmsImportRoute = ApiPmsImportRouteImport.update({
   id: '/api/pms/import',
   path: '/api/pms/import',
@@ -123,8 +147,11 @@ const PmsAdminProjectenProjectIdRoute =
 
 export interface FileRoutesByFullPath {
   '/pms-admin': typeof PmsAdminRouteRouteWithChildren
+  '/blog': typeof BlogRoute
   '/properties': typeof PropertiesRoute
   '/$lang/$listings': typeof LangListingsRoute
+  '/$lang/blog': typeof LangBlogRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
@@ -133,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/pms-admin/': typeof PmsAdminIndexRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
+  '/$lang/blog/$slug': typeof LangBlogSlugRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
@@ -142,8 +170,11 @@ export interface FileRoutesByFullPath {
   '/pms-admin/projecten/': typeof PmsAdminProjectenIndexRoute
 }
 export interface FileRoutesByTo {
+  '/blog': typeof BlogRoute
   '/properties': typeof PropertiesRoute
   '/$lang/$listings': typeof LangListingsRoute
+  '/$lang/blog': typeof LangBlogRoute
+  '/blog/$slug': typeof BlogSlugRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
@@ -152,6 +183,7 @@ export interface FileRoutesByTo {
   '/pms-admin': typeof PmsAdminIndexRoute
   '/{-$lang}': typeof Char123LangChar125IndexRoute
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
+  '/$lang/blog/$slug': typeof LangBlogSlugRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
@@ -163,8 +195,11 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/pms-admin': typeof PmsAdminRouteRouteWithChildren
+  '/blog': typeof BlogRoute
   '/properties': typeof PropertiesRoute
   '/$lang/$listings': typeof LangListingsRoute
+  '/$lang/blog': typeof LangBlogRoute
+  '/blog_/$slug': typeof BlogSlugRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
@@ -173,6 +208,7 @@ export interface FileRoutesById {
   '/pms-admin/': typeof PmsAdminIndexRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/$lang/$listings_/$slug': typeof LangListingsSlugRoute
+  '/$lang/blog_/$slug': typeof LangBlogSlugRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
@@ -185,8 +221,11 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/pms-admin'
+    | '/blog'
     | '/properties'
     | '/$lang/$listings'
+    | '/$lang/blog'
+    | '/blog/$slug'
     | '/pms-admin/account'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
@@ -195,6 +234,7 @@ export interface FileRouteTypes {
     | '/pms-admin/'
     | '/{-$lang}/'
     | '/$lang/$listings/$slug'
+    | '/$lang/blog/$slug'
     | '/api/pms/import'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
@@ -204,8 +244,11 @@ export interface FileRouteTypes {
     | '/pms-admin/projecten/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/blog'
     | '/properties'
     | '/$lang/$listings'
+    | '/$lang/blog'
+    | '/blog/$slug'
     | '/pms-admin/account'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
@@ -214,6 +257,7 @@ export interface FileRouteTypes {
     | '/pms-admin'
     | '/{-$lang}'
     | '/$lang/$listings/$slug'
+    | '/$lang/blog/$slug'
     | '/api/pms/import'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
@@ -224,8 +268,11 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/pms-admin'
+    | '/blog'
     | '/properties'
     | '/$lang/$listings'
+    | '/$lang/blog'
+    | '/blog_/$slug'
     | '/pms-admin/account'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
@@ -234,6 +281,7 @@ export interface FileRouteTypes {
     | '/pms-admin/'
     | '/{-$lang}/'
     | '/$lang/$listings_/$slug'
+    | '/$lang/blog_/$slug'
     | '/api/pms/import'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
@@ -245,16 +293,27 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   PmsAdminRouteRoute: typeof PmsAdminRouteRouteWithChildren
+  BlogRoute: typeof BlogRoute
   PropertiesRoute: typeof PropertiesRoute
   LangListingsRoute: typeof LangListingsRoute
+  LangBlogRoute: typeof LangBlogRoute
+  BlogSlugRoute: typeof BlogSlugRoute
   PropertiesSlugRoute: typeof PropertiesSlugRoute
   Char123LangChar125IndexRoute: typeof Char123LangChar125IndexRoute
   LangListingsSlugRoute: typeof LangListingsSlugRoute
+  LangBlogSlugRoute: typeof LangBlogSlugRoute
   ApiPmsImportRoute: typeof ApiPmsImportRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pms-admin': {
       id: '/pms-admin'
       path: '/pms-admin'
@@ -274,6 +333,20 @@ declare module '@tanstack/react-router' {
       path: '/$lang/$listings'
       fullPath: '/$lang/$listings'
       preLoaderRoute: typeof LangListingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$lang/blog': {
+      id: '/$lang/blog'
+      path: '/$lang/blog'
+      fullPath: '/$lang/blog'
+      preLoaderRoute: typeof LangBlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog_/$slug': {
+      id: '/blog_/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pms-admin/': {
@@ -330,6 +403,13 @@ declare module '@tanstack/react-router' {
       path: '/$lang/$listings/$slug'
       fullPath: '/$lang/$listings/$slug'
       preLoaderRoute: typeof LangListingsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$lang/blog_/$slug': {
+      id: '/$lang/blog_/$slug'
+      path: '/$lang/blog/$slug'
+      fullPath: '/$lang/blog/$slug'
+      preLoaderRoute: typeof LangBlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/pms/import': {
@@ -418,11 +498,15 @@ const PmsAdminRouteRouteWithChildren = PmsAdminRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   PmsAdminRouteRoute: PmsAdminRouteRouteWithChildren,
+  BlogRoute: BlogRoute,
   PropertiesRoute: PropertiesRoute,
   LangListingsRoute: LangListingsRoute,
+  LangBlogRoute: LangBlogRoute,
+  BlogSlugRoute: BlogSlugRoute,
   PropertiesSlugRoute: PropertiesSlugRoute,
   Char123LangChar125IndexRoute: Char123LangChar125IndexRoute,
   LangListingsSlugRoute: LangListingsSlugRoute,
+  LangBlogSlugRoute: LangBlogSlugRoute,
   ApiPmsImportRoute: ApiPmsImportRoute,
 }
 export const routeTree = rootRouteImport

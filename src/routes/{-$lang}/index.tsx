@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { DepartureBoard } from "@/components/home/departure-board";
 import { Hero } from "@/components/home/hero";
+import { Journal } from "@/components/home/journal";
 import { Results } from "@/components/home/results";
 import { Builder, Jobs, MobileCta, Talk, Voice } from "@/components/home/sections";
 import { dictionaries, localeFromSegment, localeHome, locales } from "@/i18n";
@@ -62,6 +63,7 @@ function Home() {
         <Jobs />
         <Builder />
         <Voice />
+        <Journal />
         <Talk />
       </main>
       <MobileCta />

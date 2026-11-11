@@ -51,6 +51,9 @@ export function useI18n() {
 export const listingsPath = (code: Locale) =>
   `${localePrefix(code)}/${dictionaries[code].listings.slug}`;
 
+/** URL of the blog overview: "/blog", "/nl/blog", … */
+export const blogPath = (code: Locale) => `${localePrefix(code)}/blog`;
+
 /** Language whose listings slug matches, for a URL like /nl/aanbod. */
 export const localeForListings = (lang: string | undefined, slug: string): Locale | undefined => {
   const code = localeFromSegment(lang);

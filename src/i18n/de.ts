@@ -16,6 +16,7 @@ export const de: Dict = {
     about: "Über uns",
     clients: "Kunden",
     contact: "Kontakt",
+    blog: "Wissenswertes",
     menu: "Menü",
     favourites: "Favoriten",
     letsTalk: "Sprechen wir",
@@ -232,6 +233,28 @@ export const de: Dict = {
     thanks: "Vielen Dank. Ein Berater meldet sich innerhalb eines Werktages bei Ihnen.",
     errSend:
       "Beim Senden Ihrer Anfrage ist etwas schiefgegangen. Bitte versuchen Sie es erneut oder rufen Sie uns an.",
+  },
+  journal: {
+    title: "Wissenswertes & News",
+    all: "Alle Artikel",
+    seeAll: "Alle Artikel ansehen",
+    read: "Artikel lesen",
+    intro:
+      "Praktische Ratgeber, Marktnews und die schönsten Orte an Spaniens Küsten – geschrieben von unserem Team vor Ort.",
+    metaTitle: "Wissenswertes & News zu Immobilien in Spanien | Gold Estates",
+    filter: "Nach Thema filtern",
+    allTopics: "Alle",
+    related: "Weiterlesen",
+    onlyEnglish: "Dieser Artikel ist nur auf Englisch verfügbar.",
+    ctaTitle: "Fragen zum Kauf in Spanien oder Dubai?",
+    ctaText: "Ein Berater, der beide Märkte kennt, unterstützt Sie unverbindlich.",
+    topics: {
+      invest: "Investieren",
+      buying: "Kaufen",
+      regions: "Regionen",
+      living: "Leben in Spanien",
+      events: "Events",
+    },
   },
   announcement: null,
   footer: {

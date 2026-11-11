@@ -18,6 +18,7 @@ export const en = {
     about: "About",
     clients: "Clients",
     contact: "Contact",
+    blog: "Insights & news",
     menu: "Menu",
     favourites: "Favourites",
     letsTalk: "Let’s talk",
@@ -237,6 +238,28 @@ export const en = {
    * Header slot for temporary actions (open days, events, offers). Leave null to show the
    * VIP line instead. Example: { label: "Event", text: "Dubai evening in Brussels", href: "#talk" }
    */
+  journal: {
+    title: "Insights & news",
+    all: "All articles",
+    seeAll: "See all articles",
+    read: "Read article",
+    intro:
+      "Practical guides, market news and the best places on the Spanish coasts, written by our team on the ground.",
+    metaTitle: "Insights & news about property in Spain | Gold Estates",
+    filter: "Filter by topic",
+    allTopics: "All",
+    related: "Keep reading",
+    onlyEnglish: "This article is available in English only.",
+    ctaTitle: "Questions about buying in Spain or Dubai?",
+    ctaText: "An advisor who knows both markets will help you on your way, without obligation.",
+    topics: {
+      invest: "Investing",
+      buying: "Buying guide",
+      regions: "Regions",
+      living: "Living in Spain",
+      events: "Events",
+    },
+  },
   announcement: null as null | { label: string; text: string; href: string },
   footer: {
     tagline: "Property in Spain and Dubai, from first question to keys.",

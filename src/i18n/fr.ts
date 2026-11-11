@@ -16,6 +16,7 @@ export const fr: Dict = {
     about: "À propos",
     clients: "Clients",
     contact: "Contact",
+    blog: "Bon à savoir",
     menu: "Menu",
     favourites: "Favoris",
     letsTalk: "Parlons-en",
@@ -231,6 +232,28 @@ export const fr: Dict = {
     thanks: "Merci. Un conseiller vous contactera sous un jour ouvrable.",
     errSend:
       "Une erreur s’est produite lors de l’envoi de votre demande. Veuillez réessayer ou nous appeler.",
+  },
+  journal: {
+    title: "Bon à savoir & actualités",
+    all: "Tous les articles",
+    seeAll: "Voir tous les articles",
+    read: "Lire l’article",
+    intro:
+      "Guides pratiques, actualités du marché et les plus beaux endroits des côtes espagnoles, rédigés par notre équipe sur place.",
+    metaTitle: "Bon à savoir & actualités sur l’immobilier en Espagne | Gold Estates",
+    filter: "Filtrer par thème",
+    allTopics: "Tout",
+    related: "À lire aussi",
+    onlyEnglish: "Cet article est disponible uniquement en anglais.",
+    ctaTitle: "Des questions sur l’achat en Espagne ou à Dubaï ?",
+    ctaText: "Un conseiller qui connaît les deux marchés vous accompagne, sans engagement.",
+    topics: {
+      invest: "Investir",
+      buying: "Acheter",
+      regions: "Régions",
+      living: "Vivre en Espagne",
+      events: "Événements",
+    },
   },
   announcement: null,
   footer: {
