@@ -1,5 +1,6 @@
 /**
  * Blog articles ("Insights & news"), imported from gold-estates.com/news on 2026-11-11.
+ * Photos are local copies in public/blog (covers/<id>.webp, img/…).
  * Only titles and intros live here (small, used by the overview and the homepage). The full
  * text of each article is in src/content/blog/<id>.json and is loaded on the server.
  * The newest articles exist in every language; older ones only in English.
@@ -23,14 +24,12 @@ export interface BlogPost {
   text: Partial<Record<Locale, PostText>> & { en: PostText };
 }
 
-const SITE = "https://gold-estates.com";
-
 /** Newest first. */
 export const blogPosts: BlogPost[] = [
   {
     id: 503,
     date: "2024-03-28",
-    image: `${SITE}/media/images/news/thumbnails/953f1e85e207193b39362a3bcadbabdd_800x400.jpg`,
+    image: "/blog/covers/503.webp",
     topic: "invest",
     text: {
       en: {
@@ -68,7 +67,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 502,
     date: "2024-02-22",
-    image: `${SITE}/media/images/news/thumbnails/974613b4673777b131d6f6ae0a0f0242_800x400.jpg`,
+    image: "/blog/covers/502.webp",
     topic: "regions",
     text: {
       en: {
@@ -112,7 +111,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 501,
     date: "2024-01-02",
-    image: `${SITE}/media/images/news/thumbnails/73d3456d70a56b3bdb60db62bfcd91da_800x400.jpg`,
+    image: "/blog/covers/501.webp",
     topic: "invest",
     text: {
       en: {
@@ -150,7 +149,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 500,
     date: "2023-12-19",
-    image: `${SITE}/media/images/news/thumbnails/1616caf9a4ccd022558b4f6cfbab5491_800x400.jpg`,
+    image: "/blog/covers/500.webp",
     topic: "buying",
     text: {
       en: {
@@ -188,7 +187,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 499,
     date: "2023-11-17",
-    image: `${SITE}/media/images/news/thumbnails/866020224e7578d2c1ab0668cf2cf0f2_800x400.jpg`,
+    image: "/blog/covers/499.webp",
     topic: "regions",
     text: {
       en: {
@@ -232,7 +231,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 52,
     date: "2023-10-13",
-    image: `${SITE}/media/images/news/thumbnails/6241ac88593a57645dbecf28cbbbc4e3_800x400.jpg`,
+    image: "/blog/covers/52.webp",
     topic: "regions",
     text: {
       en: {
@@ -270,7 +269,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 26,
     date: "2023-09-07",
-    image: `${SITE}/media/images/news/o_1h9pohtln1klaprli0l1hjqi81l.jpg`,
+    image: "/blog/covers/26.webp",
     topic: "regions",
     text: {
       en: {
@@ -290,7 +289,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 486,
     date: "2022-11-16",
-    image: `${SITE}/media/images/news/bananas-2424320_1920-1024x682.jpg`,
+    image: "/blog/covers/486.webp",
     topic: "regions",
     text: {
       en: {
@@ -303,7 +302,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 482,
     date: "2022-10-17",
-    image: `${SITE}/media/images/news/Playa_de_Las_Teresitas_Tenerife-1024x768.jpg`,
+    image: "/blog/covers/482.webp",
     topic: "regions",
     text: {
       en: {
@@ -316,7 +315,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 330,
     date: "2022-09-22",
-    image: `${SITE}/media/images/news/Tabernas-1024x490.jpg`,
+    image: "/blog/covers/330.webp",
     topic: "regions",
     text: {
       en: {
@@ -329,7 +328,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 333,
     date: "2022-08-18",
-    image: `${SITE}/media/images/news/svetlana-gumerova-b10CZze4JYw-unsplash-1024x560.jpg`,
+    image: "/blog/covers/333.webp",
     topic: "regions",
     text: {
       en: {
@@ -342,7 +341,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 266,
     date: "2022-06-12",
-    image: `${SITE}/media/images/news/villajoyosa-gfbd426c35_1920-1024x483.jpg`,
+    image: "/blog/covers/266.webp",
     topic: "regions",
     text: {
       en: {
@@ -355,7 +354,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 268,
     date: "2022-06-09",
-    image: `${SITE}/media/images/news/alicante-g3ad755e51_1920.jpg`,
+    image: "/blog/covers/268.webp",
     topic: "regions",
     text: {
       en: {
@@ -368,7 +367,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 270,
     date: "2022-05-19",
-    image: `${SITE}/media/images/news/yeray-sanchez-joLupZtjfEM-unsplash-scaled.jpg`,
+    image: "/blog/covers/270.webp",
     topic: "living",
     text: {
       en: {
@@ -381,7 +380,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 272,
     date: "2022-03-21",
-    image: `${SITE}/media/images/news/michael-mogensen-5V4tePghO70-unsplash-scaled.jpg`,
+    image: "/blog/covers/272.webp",
     topic: "living",
     text: {
       en: {
@@ -394,7 +393,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 274,
     date: "2022-02-15",
-    image: `${SITE}/media/images/news/Exclusieve-appartementen-met-een-bijzonder-mooi-uitzicht-Estepona7-thumb-11-1024x575.jpg`,
+    image: "/blog/covers/274.webp",
     topic: "invest",
     text: {
       en: {
@@ -408,7 +407,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 277,
     date: "2022-01-11",
-    image: `${SITE}/media/images/news/villajoyosa-gfbd426c35_1920-1024x483.jpg`,
+    image: "/blog/covers/277.webp",
     topic: "regions",
     text: {
       en: {
@@ -420,7 +419,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 276,
     date: "2021-12-11",
-    image: `${SITE}/media/images/news/pexels-david-mcbee-1546168-1024x576.jpg`,
+    image: "/blog/covers/276.webp",
     topic: "buying",
     text: {
       en: {
@@ -434,7 +433,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 278,
     date: "2021-11-15",
-    image: `${SITE}/media/images/news/nrd-D6Tu_L3chLE-unsplash-1024x768.jpg`,
+    image: "/blog/covers/278.webp",
     topic: "living",
     text: {
       en: {
@@ -447,7 +446,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 283,
     date: "2021-10-04",
-    image: `${SITE}/media/images/news/la-rioja-herfst.jpg`,
+    image: "/blog/covers/283.webp",
     topic: "living",
     text: {
       en: {
@@ -460,7 +459,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 282,
     date: "2021-09-01",
-    image: `${SITE}/media/images/news/1200px-Pico_del_Veleta_Sierra_Nevada.jpg`,
+    image: "/blog/covers/282.webp",
     topic: "regions",
     text: {
       en: {
@@ -473,7 +472,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 288,
     date: "2021-07-06",
-    image: `${SITE}/media/images/news/pexels-andrea-piacquadio-3785612-scaled-1.jpg`,
+    image: "/blog/covers/288.webp",
     topic: "buying",
     text: {
       en: {
@@ -487,7 +486,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 290,
     date: "2021-06-01",
-    image: `${SITE}/media/images/news/renovatieplan-scaled-1.jpg`,
+    image: "/blog/covers/290.webp",
     topic: "buying",
     text: {
       en: {
@@ -500,7 +499,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 292,
     date: "2021-05-06",
-    image: `${SITE}/media/images/news/investering-scaled-1.jpg`,
+    image: "/blog/covers/292.webp",
     topic: "invest",
     text: {
       en: {
@@ -513,7 +512,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 294,
     date: "2021-04-09",
-    image: `${SITE}/media/images/news/Playa_del_Moraig.jpg`,
+    image: "/blog/covers/294.webp",
     topic: "regions",
     text: {
       en: {
@@ -525,7 +524,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 296,
     date: "2021-03-04",
-    image: `${SITE}/media/images/news/vrouwen-op-het-strand-scaled-1.jpg`,
+    image: "/blog/covers/296.webp",
     topic: "buying",
     text: {
       en: {
@@ -538,7 +537,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 298,
     date: "2021-02-06",
-    image: `${SITE}/media/images/news/huis-vs-appartement-scaled-1.jpg`,
+    image: "/blog/covers/298.webp",
     topic: "buying",
     text: {
       en: {
@@ -551,7 +550,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 300,
     date: "2021-01-06",
-    image: `${SITE}/media/images/news/tapas-met-vrienden-scaled-1.jpg`,
+    image: "/blog/covers/300.webp",
     topic: "living",
     text: {
       en: {
@@ -564,7 +563,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 302,
     date: "2020-12-03",
-    image: `${SITE}/media/images/news/beste-steden-expats.png`,
+    image: "/blog/covers/302.webp",
     topic: "regions",
     text: {
       en: {
@@ -577,7 +576,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 305,
     date: "2020-11-05",
-    image: `${SITE}/media/images/news/spanje-dingen-om-te-ontdekken.jpg`,
+    image: "/blog/covers/305.webp",
     topic: "living",
     text: {
       en: {
@@ -590,7 +589,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 304,
     date: "2020-10-12",
-    image: `${SITE}/media/images/news/koppel-bankkaart-1024x683.jpg`,
+    image: "/assets/spain-cove.jpg",
     topic: "buying",
     text: {
       en: {
@@ -603,7 +602,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 308,
     date: "2020-08-24",
-    image: `${SITE}/media/images/news/hittegolf-1024x681.jpg`,
+    image: "/blog/img/zwembad-1024x642.webp",
     topic: "living",
     text: {
       en: {
@@ -616,7 +615,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 310,
     date: "2020-07-27",
-    image: `${SITE}/media/images/news/zonneschijn-1024x533.jpg`,
+    image: "/blog/img/estepona-1024x721.webp",
     topic: "regions",
     text: {
       en: {
@@ -629,7 +628,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 312,
     date: "2020-06-25",
-    image: `${SITE}/media/images/news/betonnen-muur-Belgische-kust-1024x576.jpg`,
+    image: "/blog/img/westende-1024x768.webp",
     topic: "buying",
     text: {
       en: {
@@ -642,7 +641,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 318,
     date: "2020-05-27",
-    image: `${SITE}/media/images/news/papierwerk-1024x683.jpg`,
+    image: "/blog/covers/318.webp",
     topic: "buying",
     text: {
       en: {
@@ -655,7 +654,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 314,
     date: "2020-04-27",
-    image: `${SITE}/media/images/news/valkuilen-van-spaans-vastgoed-1024x684.jpg`,
+    image: "/blog/img/parasols-tegen-de-zon-1024x612.webp",
     topic: "buying",
     text: {
       en: {
@@ -668,7 +667,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 316,
     date: "2020-03-31",
-    image: `${SITE}/media/images/news/kosten-Spaans-vastgoed-1024x678.jpg`,
+    image: "/blog/img/berekeningen-1024x683.webp",
     topic: "invest",
     text: {
       en: {
@@ -681,7 +680,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 320,
     date: "2020-03-03",
-    image: `${SITE}/media/images/news/35518763312_3b4d74d1d3_3k-1024x683.jpg`,
+    image: "/assets/spain-cove.jpg",
     topic: "regions",
     text: {
       en: {
@@ -694,7 +693,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 322,
     date: "2020-01-21",
-    image: `${SITE}/media/images/news/2020-1024x684.jpg`,
+    image: "/blog/img/stijgende-prijzen-1024x724.webp",
     topic: "invest",
     text: {
       en: {
@@ -707,7 +706,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 324,
     date: "2019-12-23",
-    image: `${SITE}/media/images/news/kerstmis-in-spanje-1024x683.jpg`,
+    image: "/blog/covers/324.webp",
     topic: "living",
     text: {
       en: {
@@ -720,7 +719,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 326,
     date: "2019-11-29",
-    image: `${SITE}/media/images/news/strand-1024x768.jpg`,
+    image: "/blog/covers/326.webp",
     topic: "regions",
     text: {
       en: {
@@ -733,7 +732,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 370,
     date: "2019-11-04",
-    image: `${SITE}/media/images/news/menigte-1024x576.jpg`,
+    image: "/blog/covers/370.webp",
     topic: "living",
     text: {
       en: {
@@ -745,7 +744,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 372,
     date: "2019-09-25",
-    image: `${SITE}/media/images/news/familie-kijkt-buiten-tv-1024x683.jpg`,
+    image: "/blog/covers/372.webp",
     topic: "living",
     text: {
       en: {
@@ -757,7 +756,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 376,
     date: "2019-08-13",
-    image: `${SITE}/media/images/news/lage-rente-1024x678.jpg`,
+    image: "/blog/covers/376.webp",
     topic: "invest",
     text: {
       en: {
@@ -769,7 +768,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 379,
     date: "2019-07-26",
-    image: `${SITE}/media/images/news/29935e5.jpg`,
+    image: "/blog/covers/379.webp",
     topic: "invest",
     text: {
       en: {
@@ -783,7 +782,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 378,
     date: "2019-06-25",
-    image: `${SITE}/media/images/news/Spaanse-kust-gezondste-plaats-1200x628-1-1024x536.jpg`,
+    image: "/blog/covers/378.webp",
     topic: "living",
     text: {
       en: {
@@ -796,7 +795,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 382,
     date: "2019-05-20",
-    image: `${SITE}/media/images/news/adventure-beach-blue-386025-1024x683.jpg`,
+    image: "/blog/covers/382.webp",
     topic: "buying",
     text: {
       en: {
@@ -810,7 +809,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 387,
     date: "2019-04-19",
-    image: `${SITE}/media/images/news/thumbnail_Pasen-in-Spanje-1200x628px-1024x536.jpg`,
+    image: "/blog/covers/387.webp",
     topic: "living",
     text: {
       en: {
@@ -822,7 +821,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 390,
     date: "2019-04-13",
-    image: `${SITE}/media/images/news/Costa-Blanca-markten.png`,
+    image: "/blog/covers/390.webp",
     topic: "regions",
     text: {
       en: {
@@ -835,7 +834,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 394,
     date: "2019-03-19",
-    image: `${SITE}/media/images/news/Costa-del-Sol-7-uitstapjes-1200x628-1-1024x536.png`,
+    image: "/blog/covers/394.webp",
     topic: "regions",
     text: {
       en: {
@@ -848,7 +847,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 396,
     date: "2019-02-20",
-    image: `${SITE}/media/images/news/Met_pensioen_in_Spanje-1024x536.jpg`,
+    image: "/blog/covers/396.webp",
     topic: "living",
     text: {
       en: {
@@ -860,7 +859,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 400,
     date: "2018-10-22",
-    image: `${SITE}/media/images/news/spanje-vs-portugal-300x250.png`,
+    image: "/blog/covers/400.webp",
     topic: "buying",
     text: {
       en: {
@@ -873,7 +872,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 403,
     date: "2018-09-26",
-    image: `${SITE}/media/images/news/carrying-casual-cheerful-1162964-300x178.jpg`,
+    image: "/blog/covers/403.webp",
     topic: "living",
     text: {
       en: {
@@ -886,7 +885,7 @@ export const blogPosts: BlogPost[] = [
   {
     id: 405,
     date: "2018-08-28",
-    image: `${SITE}/media/images/news/matthew-bennett-425573-unsplash-1024x683.jpg`,
+    image: "/blog/covers/405.webp",
     topic: "living",
     text: {
       en: {
