@@ -1,0 +1,109 @@
+{
+  "_note": "Sobha Realty blocks automated visitors, so its projects are kept by hand here (public figures, Nov 2026, indicative). Replace by Sobha's own price list or feed when available. Photos: upload them per project in the PMS.",
+  "projects": [
+    {
+      "slug": "sobha-sanctuary",
+      "name": "Sobha Sanctuary",
+      "community": "Dubailand",
+      "priceAed": 999000,
+      "bedrooms": "1–5",
+      "type": "Apartments",
+      "handover": "2029",
+      "paragraphs": [
+        "Sobha Sanctuary is Sobha Realty's largest master community in Dubai, launched in January 2026 along Al Ain Road in Dubailand. It combines apartments and villas around green spaces, with neighbourhoods such as The Woods.",
+        "Apartments start from around AED 999,000 and villas from around AED 3.99 million. The villas are planned for handover in 2029."
+      ]
+    },
+    {
+      "slug": "sobha-solis",
+      "name": "Sobha Solis",
+      "community": "Motor City",
+      "priceAed": 1010000,
+      "bedrooms": "1–3",
+      "type": "Apartments",
+      "handover": "December 2027",
+      "paragraphs": [
+        "Sobha Solis is a residential development by Sobha Realty in Motor City, a green and family-friendly part of Dubai close to Dubai Autodrome and the main road links.",
+        "Prices start from around AED 1.01 million, with handover planned for December 2027."
+      ]
+    },
+    {
+      "slug": "sobha-one",
+      "name": "Sobha One",
+      "community": "Sobha Hartland",
+      "priceAed": 1100000,
+      "bedrooms": "1–4",
+      "type": "Apartments",
+      "handover": "Q4 2026",
+      "paragraphs": [
+        "Sobha One is a tower development in Sobha Hartland, Mohammed Bin Rashid City, with views over the Ras Al Khor wildlife sanctuary, the golf course and the Downtown Dubai skyline.",
+        "Published starting prices range from about AED 1.1 to 1.6 million. Handover is planned for the fourth quarter of 2026."
+      ]
+    },
+    {
+      "slug": "sobha-creek-vista-heights",
+      "name": "Sobha Creek Vista Heights",
+      "community": "Sobha Hartland",
+      "priceAed": 1200000,
+      "bedrooms": "1–3",
+      "type": "Apartments",
+      "handover": "2026",
+      "paragraphs": [
+        "Sobha Creek Vista Heights is a pair of residential towers in Sobha Hartland, between Downtown Dubai and Dubai Creek, with views of the creek and the city skyline.",
+        "Prices range from about AED 1.2 to 4.5 million depending on size and floor. Handover is planned for 2026."
+      ]
+    },
+    {
+      "slug": "sobha-verde",
+      "name": "Sobha Verde",
+      "community": "Jumeirah Lake Towers",
+      "priceAed": 1600000,
+      "bedrooms": "1–3",
+      "type": "Apartments",
+      "handover": "2026",
+      "paragraphs": [
+        "Sobha Verde is a residential tower by Sobha Realty in Jumeirah Lake Towers, close to Dubai Marina, the metro and the lakes of JLT.",
+        "Prices start from around AED 1.6 million, with an 80/20 payment plan and handover planned for 2026."
+      ]
+    },
+    {
+      "slug": "skyvue-stellar",
+      "name": "Skyvue Stellar",
+      "community": "Sobha Hartland",
+      "priceAed": 1870000,
+      "bedrooms": "1–3",
+      "type": "Apartments",
+      "handover": "March 2029",
+      "paragraphs": [
+        "Skyvue Stellar is part of Sobha Hartland II in Mohammed Bin Rashid City, a master community with schools, parks and lagoons, minutes from Downtown Dubai.",
+        "Prices start from around AED 1.87 million with a 60/40 payment plan. Handover is planned for March 2029."
+      ]
+    },
+    {
+      "slug": "sobha-central",
+      "name": "Sobha Central",
+      "community": "Sheikh Zayed Road",
+      "priceAed": 1680000,
+      "bedrooms": "1–3",
+      "type": "Apartments",
+      "handover": "December 2029",
+      "paragraphs": [
+        "Sobha Central is a mixed-use development by Sobha Realty on Sheikh Zayed Road, Dubai's main artery, with direct links to Dubai Marina, Downtown Dubai and the business districts.",
+        "Prices start from around AED 1.68 million with a 60/40 payment plan. Handover is planned for December 2029."
+      ]
+    },
+    {
+      "slug": "seahaven-sky-edition",
+      "name": "SeaHaven Sky Edition",
+      "community": "Dubai Harbour",
+      "priceAed": null,
+      "bedrooms": null,
+      "type": "Apartments",
+      "handover": "Q4 2026",
+      "paragraphs": [
+        "SeaHaven Sky Edition is the top segment of Sobha SeaHaven in Dubai Harbour: high-floor residences with sea views over the Palm Jumeirah and Dubai Marina, and direct access to the beach and the marina.",
+        "Prices on request. Handover is planned for the fourth quarter of 2026."
+      ]
+    }
+  ]
+}

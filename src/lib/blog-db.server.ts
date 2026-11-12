@@ -6,7 +6,7 @@
  * Article numbers in URLs stay the same: imported articles keep their old number (legacy_id),
  * new ones use their own id (from 1000).
  */
-import type { BlogPost, BlogTopic } from "@/data/blog";
+import { blogPosts as fixedPosts, type BlogPost, type BlogTopic } from "@/data/blog";
 import type { Locale } from "@/i18n/locales";
 
 function dbConfig() {
@@ -56,6 +56,16 @@ interface Row {
 export type DbBlogPost = BlogPost & { featured?: boolean };
 
 /** Every published article, newest first; null when the database cannot be read. */
+/**
+ * Articles without a photo of their own (the old site lost some): a photo of the same topic
+ * from the designer's set, always the same one per article.
+ */
+function fallbackImage(topic: BlogPost["topic"], id: number) {
+  const pool = fixedPosts.filter((p) => p.topic === topic && p.image);
+  const from = pool.length ? pool : fixedPosts.filter((p) => p.image);
+  return from.length ? from[id % from.length]!.image : "";
+}
+
 export async function blogIndex(): Promise<DbBlogPost[] | null> {
   try {
     const rows = await rest<Row[]>(
@@ -73,7 +83,7 @@ export async function blogIndex(): Promise<DbBlogPost[] | null> {
           date: (r.published_at ?? "").slice(0, 10),
           image: r.cover_path
             ? `${base}/storage/v1/object/public/blog-images/${r.cover_path}`
-            : (r.cover_url ?? ""),
+            : r.cover_url || fallbackImage(TOPIC[r.topic] ?? "living", r.id),
           topic: TOPIC[r.topic] ?? "living",
           text: text as BlogPost["text"],
           featured: r.featured,

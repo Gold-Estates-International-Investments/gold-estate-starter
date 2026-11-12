@@ -8,7 +8,7 @@
  *   node scrape.mjs --only emaar --limit 5
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { OUTSIDE_DUBAI, readProjectPage } from "./page.mjs";
 
 const UA =
@@ -424,7 +424,31 @@ const beyond = siteAdapter({
   },
 });
 
-const DEVELOPERS = [emaar, ellington, damac, binghatti, samana, imtiaz, danube, beyond].filter((d) => !ONLY || ONLY.split(",").includes(d.key));
+// Sobha blocks automated visitors: its projects are kept by hand in sobha.json.
+const sobha = {
+  key: "sobha",
+  name: "Sobha Realty",
+  prefix: "DXB-SBH",
+  async list() {
+    return JSON.parse(readFileSync(new URL("./sobha.json", import.meta.url), "utf8")).projects;
+  },
+  async read(p) {
+    return {
+      ...p,
+      url: "https://www.sobharealty.com",
+      available: null,
+      sizes: null,
+      minSqft: null,
+      paymentPlan: null,
+      images: [],
+      lat: null,
+      lng: null,
+    };
+  },
+  onSale: () => true,
+};
+
+const DEVELOPERS = [emaar, ellington, damac, binghatti, samana, imtiaz, danube, beyond, sobha].filter((d) => !ONLY || ONLY.split(",").includes(d.key));
 const all = [];
 for (const dev of DEVELOPERS) {
   const list = (await dev.list()).slice(0, LIMIT);
