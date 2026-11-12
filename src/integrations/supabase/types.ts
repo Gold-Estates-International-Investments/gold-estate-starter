@@ -416,6 +416,29 @@ export type Database = {
         }
         Relationships: []
       }
+      legacy_property_map: {
+        Row: {
+          mediaelx_id: number
+          property_id: number
+        }
+        Insert: {
+          mediaelx_id: number
+          property_id: number
+        }
+        Update: {
+          mediaelx_id?: number
+          property_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "legacy_property_map_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       locations: {
         Row: {
           country_code: string
@@ -1268,6 +1291,14 @@ export type Database = {
           total: number
           town: string
           type_code: string
+        }[]
+      }
+      sitemap_properties: {
+        Args: { _limit?: number; _offset?: number }
+        Returns: {
+          reference: string
+          titles: Json
+          updated_at: string
         }[]
       }
     }
