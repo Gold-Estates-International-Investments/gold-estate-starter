@@ -1,0 +1,55 @@
+#!/usr/bin/env node
+/**
+ * Copies the home photos that are still served by the old website (gold-estates.com/media/…)
+ * into the PMS storage, before the domain moves to the new site. Run once (GitHub Action,
+ * mode "images"); safe to run again: photos already copied are skipped.
+ * Env: SITE_URL, IMPORT_TOKEN.
+ */
+const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
+const TOKEN = process.env.IMPORT_TOKEN ?? "";
+if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
+
+async function api(body) {
+  const res = await fetch(`${SITE_URL}/api/pms/import`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`${body.action} failed (${res.status}): ${text.slice(0, 300)}`);
+  return JSON.parse(text);
+}
+
+let copied = 0;
+const failed = new Set();
+for (let round = 0; round < 400; round++) {
+  const { items } = await api({ action: "images_to_copy", limit: 50 });
+  const todo = items.filter((i) => !failed.has(i.id));
+  if (!todo.length) break;
+  const done = [];
+  await Promise.all(
+    todo.map(async (item) => {
+      try {
+        const img = await fetch(item.source_url, { headers: { "User-Agent": "GoldEstatesPMS/1.0" } });
+        if (!img.ok) throw new Error(`HTTP ${img.status}`);
+        const put = await fetch(item.url, {
+          method: "PUT",
+          headers: { "Content-Type": img.headers.get("content-type") ?? "image/jpeg", "x-upsert": "true" },
+          body: Buffer.from(await img.arrayBuffer()),
+        });
+        if (!put.ok) throw new Error(`upload ${put.status}`);
+        done.push({ id: item.id, path: item.path });
+      } catch (err) {
+        failed.add(item.id);
+        console.warn(`  not copied: ${item.source_url} (${err.message})`);
+      }
+    }),
+  );
+  if (done.length) await api({ action: "images_copied", items: done });
+  copied += done.length;
+  console.log(`  ${copied} photos copied${failed.size ? `, ${failed.size} failed` : ""}`);
+  // Only failed photos left in this batch: stop instead of asking for them again.
+  if (!done.length) break;
+}
+console.log(`Done: ${copied} photos copied into the PMS storage, ${failed.size} could not be read.`);
+if (failed.size) process.exitCode = 1;

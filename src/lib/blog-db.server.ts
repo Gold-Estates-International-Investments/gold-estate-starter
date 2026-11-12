@@ -49,6 +49,7 @@ interface Row {
   topic: string;
   cover_path: string | null;
   cover_url: string | null;
+  blog_authors: { name: string } | null;
   featured: boolean;
   blog_post_translations: Array<{ locale: Locale; title: string; excerpt: string | null }>;
 }
@@ -69,7 +70,7 @@ function fallbackImage(topic: BlogPost["topic"], id: number) {
 export async function blogIndex(): Promise<DbBlogPost[] | null> {
   try {
     const rows = await rest<Row[]>(
-      "blog_posts?select=id,legacy_id,published_at,topic,cover_path,cover_url,featured,blog_post_translations(locale,title,excerpt)&status=eq.published&order=published_at.desc&limit=2000",
+      "blog_posts?select=id,legacy_id,published_at,topic,cover_path,cover_url,featured,blog_authors(name),blog_post_translations(locale,title,excerpt)&status=eq.published&order=published_at.desc&limit=2000",
     );
     const base = dbConfig().url;
     return rows
@@ -87,6 +88,7 @@ export async function blogIndex(): Promise<DbBlogPost[] | null> {
           topic: TOPIC[r.topic] ?? "living",
           text: text as BlogPost["text"],
           featured: r.featured,
+          ...(r.blog_authors?.name ? { author: r.blog_authors.name } : {}),
         };
       });
   } catch (err) {

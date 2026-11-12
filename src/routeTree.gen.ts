@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as PmsAdminRouteRouteImport } from './routes/pms-admin/route'
 import { Route as PropertiesRouteImport } from './routes/properties'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as LangListingsRouteImport } from './routes/$lang/$listings'
 import { Route as LangBlogRouteImport } from './routes/$lang/blog'
 import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
@@ -22,6 +23,7 @@ import { Route as PmsAdminFeedsRouteImport } from './routes/pms-admin/feeds'
 import { Route as PmsAdminGebruikersRouteImport } from './routes/pms-admin/gebruikers'
 import { Route as PmsAdminLoginRouteImport } from './routes/pms-admin/login'
 import { Route as PropertiesSlugRouteImport } from './routes/properties_.$slug'
+import { Route as SitemapsFileRouteImport } from './routes/sitemaps.$file'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/index'
 import { Route as LangListingsSlugRouteImport } from './routes/$lang/$listings_.$slug'
 import { Route as LangBlogSlugRouteImport } from './routes/$lang/blog_.$slug'
@@ -49,6 +51,11 @@ const PmsAdminRouteRoute = PmsAdminRouteRouteImport.update({
 const PropertiesRoute = PropertiesRouteImport.update({
   id: '/properties',
   path: '/properties',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LangListingsRoute = LangListingsRouteImport.update({
@@ -99,6 +106,11 @@ const PmsAdminLoginRoute = PmsAdminLoginRouteImport.update({
 const PropertiesSlugRoute = PropertiesSlugRouteImport.update({
   id: '/properties_/$slug',
   path: '/properties/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapsFileRoute = SitemapsFileRouteImport.update({
+  id: '/sitemaps/$file',
+  path: '/sitemaps/$file',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Char123LangChar125IndexRoute = Char123LangChar125IndexRouteImport.update({
@@ -173,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/pms-admin': typeof PmsAdminRouteRouteWithChildren
   '/blog': typeof BlogRoute
   '/properties': typeof PropertiesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -182,6 +195,7 @@ export interface FileRoutesByFullPath {
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
   '/properties/$slug': typeof PropertiesSlugRoute
+  '/sitemaps/$file': typeof SitemapsFileRoute
   '/pms-admin/': typeof PmsAdminIndexRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
@@ -200,6 +214,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/blog': typeof BlogRoute
   '/properties': typeof PropertiesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -209,6 +224,7 @@ export interface FileRoutesByTo {
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
   '/properties/$slug': typeof PropertiesSlugRoute
+  '/sitemaps/$file': typeof SitemapsFileRoute
   '/pms-admin': typeof PmsAdminIndexRoute
   '/{-$lang}': typeof Char123LangChar125IndexRoute
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
@@ -229,6 +245,7 @@ export interface FileRoutesById {
   '/pms-admin': typeof PmsAdminRouteRouteWithChildren
   '/blog': typeof BlogRoute
   '/properties': typeof PropertiesRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
   '/blog_/$slug': typeof BlogSlugRoute
@@ -238,6 +255,7 @@ export interface FileRoutesById {
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
   '/properties_/$slug': typeof PropertiesSlugRoute
+  '/sitemaps/$file': typeof SitemapsFileRoute
   '/pms-admin/': typeof PmsAdminIndexRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/$lang/$listings_/$slug': typeof LangListingsSlugRoute
@@ -259,6 +277,7 @@ export interface FileRouteTypes {
     | '/pms-admin'
     | '/blog'
     | '/properties'
+    | '/sitemap.xml'
     | '/$lang/$listings'
     | '/$lang/blog'
     | '/blog/$slug'
@@ -268,6 +287,7 @@ export interface FileRouteTypes {
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
     | '/properties/$slug'
+    | '/sitemaps/$file'
     | '/pms-admin/'
     | '/{-$lang}/'
     | '/$lang/$listings/$slug'
@@ -286,6 +306,7 @@ export interface FileRouteTypes {
   to:
     | '/blog'
     | '/properties'
+    | '/sitemap.xml'
     | '/$lang/$listings'
     | '/$lang/blog'
     | '/blog/$slug'
@@ -295,6 +316,7 @@ export interface FileRouteTypes {
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
     | '/properties/$slug'
+    | '/sitemaps/$file'
     | '/pms-admin'
     | '/{-$lang}'
     | '/$lang/$listings/$slug'
@@ -314,6 +336,7 @@ export interface FileRouteTypes {
     | '/pms-admin'
     | '/blog'
     | '/properties'
+    | '/sitemap.xml'
     | '/$lang/$listings'
     | '/$lang/blog'
     | '/blog_/$slug'
@@ -323,6 +346,7 @@ export interface FileRouteTypes {
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
     | '/properties_/$slug'
+    | '/sitemaps/$file'
     | '/pms-admin/'
     | '/{-$lang}/'
     | '/$lang/$listings_/$slug'
@@ -343,10 +367,12 @@ export interface RootRouteChildren {
   PmsAdminRouteRoute: typeof PmsAdminRouteRouteWithChildren
   BlogRoute: typeof BlogRoute
   PropertiesRoute: typeof PropertiesRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   LangListingsRoute: typeof LangListingsRoute
   LangBlogRoute: typeof LangBlogRoute
   BlogSlugRoute: typeof BlogSlugRoute
   PropertiesSlugRoute: typeof PropertiesSlugRoute
+  SitemapsFileRoute: typeof SitemapsFileRoute
   Char123LangChar125IndexRoute: typeof Char123LangChar125IndexRoute
   LangListingsSlugRoute: typeof LangListingsSlugRoute
   LangBlogSlugRoute: typeof LangBlogSlugRoute
@@ -374,6 +400,13 @@ declare module '@tanstack/react-router' {
       path: '/properties'
       fullPath: '/properties'
       preLoaderRoute: typeof PropertiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$lang/$listings': {
@@ -444,6 +477,13 @@ declare module '@tanstack/react-router' {
       path: '/properties/$slug'
       fullPath: '/properties/$slug'
       preLoaderRoute: typeof PropertiesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemaps/$file': {
+      id: '/sitemaps/$file'
+      path: '/sitemaps/$file'
+      fullPath: '/sitemaps/$file'
+      preLoaderRoute: typeof SitemapsFileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/{-$lang}/': {
@@ -584,10 +624,12 @@ const rootRouteChildren: RootRouteChildren = {
   PmsAdminRouteRoute: PmsAdminRouteRouteWithChildren,
   BlogRoute: BlogRoute,
   PropertiesRoute: PropertiesRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   LangListingsRoute: LangListingsRoute,
   LangBlogRoute: LangBlogRoute,
   BlogSlugRoute: BlogSlugRoute,
   PropertiesSlugRoute: PropertiesSlugRoute,
+  SitemapsFileRoute: SitemapsFileRoute,
   Char123LangChar125IndexRoute: Char123LangChar125IndexRoute,
   LangListingsSlugRoute: LangListingsSlugRoute,
   LangBlogSlugRoute: LangBlogSlugRoute,

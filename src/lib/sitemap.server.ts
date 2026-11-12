@@ -1,0 +1,104 @@
+/**
+ * Sitemaps for search engines: /sitemap.xml (index) → /sitemaps/pages.xml, /sitemaps/blog.xml
+ * and /sitemaps/homes-<language>.xml (one per language; each well under the 50,000 limit).
+ */
+import { postPath, postVersions } from "@/data/blog";
+import {
+  blogPath,
+  contentLocale,
+  listingsPath,
+  locales,
+  localeHome,
+  propertyPath,
+  type Locale,
+} from "@/i18n";
+import { blogIndex } from "./blog-db.server";
+import { abs } from "./seo";
+
+const xml = (body: string) =>
+  new Response(`<?xml version="1.0" encoding="UTF-8"?>\n${body}`, {
+    headers: {
+      "content-type": "application/xml; charset=utf-8",
+      "cache-control": "public, max-age=3600, s-maxage=3600",
+    },
+  });
+
+const esc = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const urlset = (entries: Array<{ loc: string; lastmod?: string | null }>) =>
+  xml(
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries
+      .map(
+        (e) =>
+          `<url><loc>${esc(abs(e.loc))}</loc>${e.lastmod ? `<lastmod>${e.lastmod.slice(0, 10)}</lastmod>` : ""}</url>`,
+      )
+      .join("\n")}\n</urlset>`,
+  );
+
+export function sitemapIndex() {
+  const files = ["pages", "blog", ...locales.map((l) => `homes-${l.code}`)];
+  return xml(
+    `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${files
+      .map((f) => `<sitemap><loc>${abs(`/sitemaps/${f}.xml`)}</loc></sitemap>`)
+      .join("\n")}\n</sitemapindex>`,
+  );
+}
+
+function dbConfig() {
+  return {
+    url: process.env["SUPABASE_URL"] ?? (import.meta.env["VITE_SUPABASE_URL"] as string),
+    key:
+      process.env["SUPABASE_PUBLISHABLE_KEY"] ??
+      (import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string),
+  };
+}
+
+type HomeRow = { reference: string; updated_at: string | null; titles: Record<string, string> };
+
+async function allHomes(): Promise<HomeRow[]> {
+  const { url, key } = dbConfig();
+  const out: HomeRow[] = [];
+  for (let offset = 0; offset < 50_000; offset += 1000) {
+    const res = await fetch(`${url}/rest/v1/rpc/sitemap_properties`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ _offset: offset, _limit: 1000 }),
+    });
+    if (!res.ok) throw new Error(`sitemap_properties ${res.status}`);
+    const rows = (await res.json()) as HomeRow[];
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return out;
+}
+
+export async function sitemapFile(name: string): Promise<Response | null> {
+  if (name === "pages") {
+    return urlset(
+      locales.flatMap((l) => [
+        { loc: localeHome(l.code) },
+        { loc: listingsPath(l.code) },
+        { loc: blogPath(l.code) },
+      ]),
+    );
+  }
+  if (name === "blog") {
+    const posts = (await blogIndex()) ?? [];
+    return urlset(
+      posts.flatMap((p) => postVersions(p).map((c) => ({ loc: postPath(c, p), lastmod: p.date }))),
+    );
+  }
+  const code = name.match(/^homes-([a-z-]+)$/)?.[1] as Locale | undefined;
+  if (code && locales.some((l) => l.code === code)) {
+    const homes = await allHomes();
+    const lang = contentLocale(code);
+    return urlset(
+      homes.map((h) => ({
+        loc: propertyPath(code, h.reference, h.titles[lang] ?? h.titles["en"] ?? null),
+        lastmod: h.updated_at,
+      })),
+    );
+  }
+  return null;
+}

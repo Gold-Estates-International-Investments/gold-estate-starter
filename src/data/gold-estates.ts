@@ -45,7 +45,8 @@ export interface BoardRow {
 
 export const countryName: Record<Country, string> = { es: "Spain", ae: "Dubai" };
 
-const GE = "https://gold-estates.com/img/";
+// Copied from the old website (it disappears when the domain moves).
+const GE = "/assets/site/";
 const US = (id: string) => `https://images.unsplash.com/${id}?w=900&q=78&auto=format&fit=crop`;
 
 export const listings: Listing[] = [

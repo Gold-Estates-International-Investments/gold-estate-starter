@@ -14,7 +14,7 @@ import { searchActions, useSearch } from "@/lib/search-store";
 const jobs: Array<{ dest: Country; img: string; regions: string; flight: string }> = [
   {
     dest: "es",
-    img: "https://gold-estates.com/media/images/banner/banner_4.jpeg",
+    img: "/assets/site/banner_4.jpeg",
     regions: "Costa Blanca, Costa del Sol, Costa Cálida, Tenerife",
     flight: "≈ 2 h 20",
   },

@@ -20,7 +20,7 @@ on:
       mode:
         description: "What to import"
         type: choice
-        options: ["feeds", "projects", "rewrite", "blog", "dubai"]
+        options: ["feeds", "projects", "rewrite", "blog", "dubai", "images"]
         default: "feeds"
       target:
         description: "Site to import into (default: the IMPORT_TARGET variable, else dev)"
@@ -94,6 +94,14 @@ jobs:
           npm ci --no-audit --no-fund
           node import.mjs
 
+      - name: Photos (one-off, copy photos still on the old website into the PMS storage)
+        if: ${{ inputs.mode == 'images' }}
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+        run: node copy-images.mjs
+
       - name: Dubai (projects from the developers' websites)
         if: ${{ inputs.mode == 'dubai' || github.event_name == 'schedule' }}
         working-directory: scripts/dubai-import
@@ -105,7 +113,7 @@ jobs:
           node import.mjs
 
       - name: Import feeds
-        if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' && inputs.mode != 'blog' && inputs.mode != 'dubai' }}
+        if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' && inputs.mode != 'blog' && inputs.mode != 'dubai' && inputs.mode != 'images' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
@@ -122,7 +130,7 @@ jobs:
       # Collects finished rewrites; sends new ones only if the PMS allows it (Teksten page),
       # or always in mode "rewrite" started by hand in GitHub.
       - name: Unique texts (collect finished batches, submit new ones)
-        if: ${{ inputs.mode != 'projects' && inputs.mode != 'blog' }}
+        if: ${{ inputs.mode != 'projects' && inputs.mode != 'blog' && inputs.mode != 'images' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
