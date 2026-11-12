@@ -96,6 +96,7 @@ export const fr: Dict = {
     note: "Durées de vol indicatives, pour des vols directs. Les régions de Dubaï sont provisoires jusqu’à confirmation de Gold Estates.",
     homes: "Offre",
     homesCount: (n: string) => `${n} biens`,
+    projectsCount: (n: string) => `${n} projets`,
     known: {
       "Costa Calida": "Murcie, Mar Menor · eau chaude et golf",
       "Costa de Almeria": "Mojácar, Vera · criques calmes et lumière du désert",
@@ -180,6 +181,7 @@ export const fr: Dict = {
     loading: "Chargement…",
   },
   results: {
+    priceOnRequest: "Prix sur demande",
     selection: "La sélection de la semaine",
     selectedIn: (country) => `Sélection en ${country}`,
     fits: "Voici ce qui correspond",

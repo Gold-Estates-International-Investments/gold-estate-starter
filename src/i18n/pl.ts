@@ -96,6 +96,7 @@ export const pl: Dict = {
     note: "Czasy lotów są orientacyjne i dotyczą lotów bezpośrednich. Regiony w Dubaju są tymczasowe, dopóki Gold Estates nie potwierdzi wyboru.",
     homes: "Oferta",
     homesCount: (n: string) => `${n} domów`,
+    projectsCount: (n: string) => `Projekty: ${n}`,
     known: {
       "Costa Calida": "Murcja, Mar Menor · ciepła woda i golf",
       "Costa de Almeria": "Mojácar, Vera · spokojne zatoczki i pustynne światło",
@@ -179,6 +180,7 @@ export const pl: Dict = {
     loading: "Ładowanie…",
   },
   results: {
+    priceOnRequest: "Cena na zapytanie",
     selection: "Wybór tygodnia",
     selectedIn: (country) => `Wybrane: ${country}`,
     fits: "To do Ciebie pasuje",

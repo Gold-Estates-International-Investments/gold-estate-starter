@@ -7,6 +7,8 @@ import type { Listing, PropertyTag, PropertyType } from "@/data/gold-estates";
 
 export interface ListingQuery {
   locale: string;
+  /** "es" | "ae"; empty = both. */
+  country?: "es" | "ae" | undefined;
   region?: string | undefined;
   type?: PropertyType | undefined;
   beds?: number | undefined;
@@ -45,6 +47,7 @@ function typeOf(code: string | null): PropertyType {
 interface Row {
   id: number;
   reference: string;
+  country_code?: string | null;
   region: string | null;
   town: string | null;
   area: string | null;
@@ -103,8 +106,8 @@ function toListing(r: Row): Listing {
   return {
     id: r.reference,
     pid: r.id,
-    c: "es",
-    region: r.region ?? "Spain",
+    c: r.country_code === "ae" ? "ae" : "es",
+    region: r.region ?? (r.country_code === "ae" ? "Dubai" : "Spain"),
     town: r.town ?? "",
     type: typeOf(r.type_code),
     status: r.condition === "new_build" ? "new" : "resale",
@@ -124,7 +127,7 @@ function toListing(r: Row): Listing {
 
 export async function searchListings(q: ListingQuery): Promise<ListingPage> {
   try {
-    const data = await rpc<Row[]>("search_properties", {
+    const args: Record<string, unknown> = {
       _locale: q.locale,
       _region: q.region ?? null,
       _types: q.type ? TYPE_CODES[q.type] : null,
@@ -138,7 +141,18 @@ export async function searchListings(q: ListingQuery): Promise<ListingPage> {
       _sort: q.sort === "asc" ? "price_asc" : q.sort === "desc" ? "price_desc" : "match",
       _limit: q.pageSize,
       _offset: (q.page - 1) * q.pageSize,
-    });
+    };
+    let data: Row[];
+    if (q.country) {
+      try {
+        data = await rpc<Row[]>("search_properties", { ...args, _country: q.country });
+      } catch {
+        // Before db/pms/021_dubai.sql the function has no country yet: all homes are Spanish.
+        data = q.country === "es" ? await rpc<Row[]>("search_properties", args) : [];
+      }
+    } else {
+      data = await rpc<Row[]>("search_properties", args);
+    }
     const rows = data ?? [];
     return { ok: true, items: rows.map(toListing), total: Number(rows[0]?.total ?? 0) };
   } catch (err) {
@@ -147,14 +161,23 @@ export async function searchListings(q: ListingQuery): Promise<ListingPage> {
   }
 }
 
-export async function regionCounts(): Promise<Record<string, number>> {
+export interface RegionCounts {
+  es: Record<string, number>;
+  ae: Record<string, number>;
+}
+
+/** Homes per region, per country (before db/pms/021 every region counts as Spain). */
+export async function regionCounts(): Promise<RegionCounts> {
+  const out: RegionCounts = { es: {}, ae: {} };
   try {
-    const data = await rpc<Array<{ region: string; homes: number }>>("region_counts");
-    return Object.fromEntries((data ?? []).map((r) => [r.region, Number(r.homes)]));
+    const data =
+      await rpc<Array<{ region: string; homes: number; country_code?: string }>>("region_counts");
+    for (const r of data ?? [])
+      out[r.country_code === "ae" ? "ae" : "es"][r.region] = Number(r.homes);
   } catch (err) {
     console.error("regionCounts failed:", err);
-    return {};
   }
+  return out;
 }
 
 export interface PropertyDetail {

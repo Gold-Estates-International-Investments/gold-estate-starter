@@ -1,6 +1,6 @@
 /**
- * Homes for the website: Spain from the database (PMS), Dubai from the sample listings until
- * real Dubai stock is connected. Used by the homepage results and the listings page.
+ * Homes for the website from the database (PMS): Spain, and Dubai projects from the developer
+ * imports. Until those are in the database, the Dubai sample listings stand in. Used by the homepage results and the listings page.
  */
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { board, listings as samples, type Listing, type Scope } from "@/data/gold-estates";
@@ -35,31 +35,12 @@ function sortItems(items: Listing[], sort: Sort) {
   return items;
 }
 
-/** Fetches one page; never throws (falls back to the sample listings). */
-export async function loadListings(req: ListingRequest): Promise<ListingResult> {
-  const f = req.filters;
-  const scope = f?.scope ?? req.scope;
-  const wantsSpain = scope !== "ae" && !(f?.region && dubaiRegions.has(f.region));
-  const wantsDubai = scope !== "es";
-  const dubai = wantsDubai
-    ? dubaiSamples.filter((l) => (f ? matches(l, { ...f, scope: "ae" }) : true))
-    : [];
-
-  if (!wantsSpain) {
-    const all = sortItems(dubai, req.sort);
-    const start = (req.page - 1) * req.pageSize;
-    return { items: all.slice(start, start + req.pageSize), total: all.length };
-  }
-
-  // Curated selection on the homepage: featured homes (with Dubai samples mixed in for "both").
-  const selection = !f;
-  const dubaiShare = selection && wantsDubai ? Math.min(2, dubai.length) : 0;
+function baseQuery(req: ListingRequest, f: Filters | null): ListingQueryInput {
   const query: ListingQueryInput = {
     locale: req.locale,
     sort: req.sort,
     page: req.page,
-    pageSize: selection ? req.pageSize - dubaiShare : req.pageSize,
-    featuredOnly: selection,
+    pageSize: req.pageSize,
   };
   if (f?.region) query.region = f.region;
   if (f?.type) query.type = f.type;
@@ -68,46 +49,84 @@ export async function loadListings(req: ListingRequest): Promise<ListingResult> 
   if (f?.sea) query.sea = true;
   if (f?.golf) query.golf = true;
   if (f?.status) query.status = f.status;
+  return query;
+}
 
-  let page = await getListings({ data: query });
-  // Fewer featured homes than places: fill up with the newest homes.
-  if (page.ok && selection && page.items.length < (query.pageSize ?? 0)) {
-    const more = await getListings({
-      data: { ...query, featuredOnly: false, pageSize: query.pageSize },
-    });
-    if (more.ok) {
-      const seen = new Set(page.items.map((l) => l.id));
-      page = {
-        ...page,
-        items: [...page.items, ...more.items.filter((l) => !seen.has(l.id))].slice(
-          0,
-          query.pageSize,
-        ),
-      };
-    }
-  }
+/** Dubai projects from the database, or null when there are none yet (then: samples). */
+async function dubaiFromDb(query: ListingQueryInput): Promise<ListingResult | null> {
+  const page = await getListings({ data: { ...query, country: "ae" } });
+  if (!page.ok || page.total === 0) return null;
+  return { items: page.items, total: page.total };
+}
 
-  if (!page.ok) {
-    // Database not reachable (or not migrated yet): keep the site working with the samples.
-    const pool = [...spainSamples, ...dubai];
-    const all = sortItems(f ? pool.filter((l) => matches(l, f)) : pool, req.sort);
+/** Fetches one page; never throws (falls back to the sample listings). */
+export async function loadListings(req: ListingRequest): Promise<ListingResult> {
+  const f = req.filters;
+  const scope = f?.scope ?? req.scope;
+  const wantsSpain = scope !== "ae" && !(f?.region && dubaiRegions.has(f.region));
+  const wantsDubai = scope !== "es";
+  const samplesDubai = wantsDubai
+    ? dubaiSamples.filter((l) => (f ? matches(l, { ...f, scope: "ae" }) : true))
+    : [];
+  const query = baseQuery(req, f);
+  const slice = (all: Listing[]) => {
     const start = (req.page - 1) * req.pageSize;
     return { items: all.slice(start, start + req.pageSize), total: all.length };
+  };
+
+  // Dubai only.
+  if (!wantsSpain) {
+    const db = await dubaiFromDb(query);
+    return db ?? slice(sortItems(samplesDubai, req.sort));
   }
 
-  if (selection) {
+  // Curated selection on the homepage: featured Spanish homes, with two Dubai projects for "both".
+  if (!f) {
+    const dubaiShare = wantsDubai ? 2 : 0;
+    const size = req.pageSize - dubaiShare;
+    let page = await getListings({
+      data: { ...query, country: "es", featuredOnly: true, pageSize: size },
+    });
+    if (page.ok && page.items.length < size) {
+      const more = await getListings({ data: { ...query, country: "es", pageSize: size } });
+      if (more.ok) {
+        const seen = new Set(page.items.map((l) => l.id));
+        page = {
+          ...page,
+          items: [...page.items, ...more.items.filter((l) => !seen.has(l.id))].slice(0, size),
+        };
+      }
+    }
+    if (!page.ok) return slice([...spainSamples, ...samplesDubai]);
+    const dubai = dubaiShare
+      ? ((await dubaiFromDb({ ...query, pageSize: dubaiShare }))?.items ??
+        samplesDubai.slice(0, dubaiShare))
+      : [];
     const items = [...page.items];
-    // Put the Dubai samples in places 3 and 6, like the original design.
-    dubai
-      .slice(0, dubaiShare)
-      .forEach((l, i) => items.splice(Math.min(items.length, 2 + i * 3), 0, l));
+    // Dubai in places 3 and 6, like the original design.
+    dubai.forEach((l, i) => items.splice(Math.min(items.length, 2 + i * 3), 0, l));
     return { items, total: items.length };
   }
-  // Search: Dubai samples that fit are added after the Spanish results on the first page.
-  const extra = req.page === 1 ? dubai : [];
+
+  // Search.
+  const country = scope === "both" ? undefined : scope;
+  const page = await getListings({ data: country ? { ...query, country } : query });
+  if (!page.ok) {
+    // Database not reachable: keep the site working with the samples.
+    const pool = [...spainSamples, ...samplesDubai];
+    return slice(
+      sortItems(
+        pool.filter((l) => matches(l, f)),
+        req.sort,
+      ),
+    );
+  }
+  // Until Dubai projects are in the database, the Dubai samples that fit follow on page 1.
+  const dubaiInDb = wantsDubai && page.items.some((l) => l.c === "ae");
+  const extra = wantsDubai && !dubaiInDb && req.page === 1 ? samplesDubai : [];
   return {
     items: [...page.items, ...sortItems(extra, req.sort)],
-    total: page.total + dubai.length,
+    total: page.total + extra.length,
   };
 }
 

@@ -96,6 +96,7 @@ export const de: Dict = {
     note: "Flugzeiten sind ungefähre Angaben für Direktflüge. Die Regionen in Dubai sind vorläufig, bis Gold Estates die Auswahl bestätigt.",
     homes: "Angebot",
     homesCount: (n: string) => `${n} Immobilien`,
+    projectsCount: (n: string) => `${n} Projekte`,
     known: {
       "Costa Calida": "Murcia, Mar Menor · warmes Wasser und Golf",
       "Costa de Almeria": "Mojácar, Vera · ruhige Buchten und Wüstenlicht",
@@ -181,6 +182,7 @@ export const de: Dict = {
     loading: "Wird geladen…",
   },
   results: {
+    priceOnRequest: "Preis auf Anfrage",
     selection: "Die Auswahl dieser Woche",
     selectedIn: (country) => `Ausgewählt in ${country}`,
     fits: "Das passt zu Ihnen",

@@ -98,6 +98,7 @@ export const en = {
     note: "Flight times are approximate direct flights. Dubai regions are placeholders until Gold Estates confirms its selection.",
     homes: "Homes",
     homesCount: (n: string) => `${n} homes`,
+    projectsCount: (n: string) => `${n} projects`,
     known: {
       "Costa Calida": "Murcia, Mar Menor · warm water and golf",
       "Costa de Almeria": "Mojácar, Vera · quiet coves and desert light",
@@ -181,6 +182,7 @@ export const en = {
     loading: "Loading…",
   },
   results: {
+    priceOnRequest: "Price on request",
     selection: "This week’s selection",
     selectedIn: (country: string) => `Selected in ${country}`,
     fits: "Here’s what fits",
