@@ -96,6 +96,7 @@ export const nl: Dict = {
     note: "Vluchttijden zijn bij benadering, voor rechtstreekse vluchten. De regio’s in Dubai zijn voorlopig, tot Gold Estates de selectie bevestigt.",
     homes: "Aanbod",
     homesCount: (n: string) => `${n} woningen`,
+    projectsCount: (n: string) => `${n} projecten`,
     known: {
       "Costa Calida": "Murcia, Mar Menor · warm water en golf",
       "Costa de Almeria": "Mojácar, Vera · rustige baaien en woestijnlicht",
@@ -180,6 +181,7 @@ export const nl: Dict = {
     loading: "Laden…",
   },
   results: {
+    priceOnRequest: "Prijs op aanvraag",
     selection: "Selectie van deze week",
     selectedIn: (country) => `Geselecteerd in ${country}`,
     fits: "Dit past bij je",

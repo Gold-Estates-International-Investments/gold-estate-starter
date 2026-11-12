@@ -9,6 +9,7 @@ import { propertyDetail, regionCounts, searchListings } from "./listings.server"
 
 const querySchema = z.object({
   locale: z.enum(["nl", "nl-be", "en", "fr", "es", "pl", "de"]),
+  country: z.enum(["es", "ae"]).optional(),
   region: z.string().max(80).optional(),
   type: z.enum(["apartment", "penthouse", "villa"]).optional(),
   beds: z.number().int().min(1).max(20).optional(),

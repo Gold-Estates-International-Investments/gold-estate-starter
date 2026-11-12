@@ -96,6 +96,7 @@ export const es: Dict = {
     note: "Duración aproximada de vuelos directos. Las regiones de Dubái son provisionales hasta que Gold Estates confirme su selección.",
     homes: "Oferta",
     homesCount: (n: string) => `${n} viviendas`,
+    projectsCount: (n: string) => `${n} proyectos`,
     known: {
       "Costa Calida": "Murcia, Mar Menor · agua cálida y golf",
       "Costa de Almeria": "Mojácar, Vera · calas tranquilas y luz del desierto",
@@ -179,6 +180,7 @@ export const es: Dict = {
     loading: "Cargando…",
   },
   results: {
+    priceOnRequest: "Precio a consultar",
     selection: "La selección de esta semana",
     selectedIn: (country) => `Selección en ${country}`,
     fits: "Esto es lo que encaja",

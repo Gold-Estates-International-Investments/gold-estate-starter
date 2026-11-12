@@ -1,5 +1,6 @@
 import { Icon } from "@/components/icons";
 import { board, type BoardRow } from "@/data/gold-estates";
+import type { RegionCounts } from "@/lib/listings.server";
 import { scrollToId, timeIn, useNow, useReducedMotion, useReveal } from "@/hooks/use-departures";
 import { useI18n } from "@/i18n";
 import { searchActions } from "@/lib/search-store";
@@ -12,21 +13,25 @@ const MIN_HOMES = 10;
  * the Dubai destinations. A region that appears in a feed shows up by itself. Without counts
  * (database unavailable) the board falls back to the fixed list.
  */
-function boardRows(counts: Record<string, number>): Array<BoardRow & { homes?: number }> {
-  const spain = Object.entries(counts)
-    .filter(([, n]) => n >= MIN_HOMES)
-    .sort((a, b) => b[1] - a[1])
-    .map(([region, homes]) => {
-      const meta = board.find((b) => b.region === region);
-      return {
-        c: "es" as const,
-        region,
-        known: meta?.known ?? "",
-        flight: meta?.flight ?? "",
-        tz: meta?.tz ?? "Europe/Madrid",
-        homes,
-      };
-    });
+function boardRows(counts: RegionCounts): Array<BoardRow & { homes?: number }> {
+  const fromDb = (c: "es" | "ae", min: number) =>
+    Object.entries(counts[c])
+      .filter(([, n]) => n >= min)
+      .sort((a, b) => b[1] - a[1])
+      .map(([region, homes]) => {
+        const meta = board.find((b) => b.region === region);
+        return {
+          c,
+          region,
+          known: meta?.known ?? "",
+          flight: meta?.flight ?? (c === "ae" ? "6 h 30 · DXB" : ""),
+          tz: meta?.tz ?? (c === "ae" ? "Asia/Dubai" : "Europe/Madrid"),
+          homes,
+        };
+      });
+  const spain = fromDb("es", MIN_HOMES);
+  // Dubai: the communities with the most projects (a project counts as one line).
+  const dubai = fromDb("ae", 3).slice(0, 6);
   const fixedSpain = board.filter(
     (b) =>
       b.c === "es" &&
@@ -34,11 +39,14 @@ function boardRows(counts: Record<string, number>): Array<BoardRow & { homes?: n
         b.region,
       ),
   );
-  return [...(spain.length ? spain : fixedSpain), ...board.filter((b) => b.c === "ae")];
+  return [
+    ...(spain.length ? spain : fixedSpain),
+    ...(dubai.length ? dubai : board.filter((b) => b.c === "ae")),
+  ];
 }
 
 /** "Departures from Brussels": the region navigation, styled as a departure board. */
-export function DepartureBoard({ counts = {} }: { counts?: Record<string, number> }) {
+export function DepartureBoard({ counts = { es: {}, ae: {} } }: { counts?: RegionCounts }) {
   const { t, locale } = useI18n();
   const rows = boardRows(counts);
   const now = useNow(30000);
@@ -97,7 +105,9 @@ export function DepartureBoard({ counts = {} }: { counts?: Record<string, number
                   </a>
                   {r.homes != null && (
                     <span className="board-homes-sm num">
-                      {t.board.homesCount(r.homes.toLocaleString(locale.intl))}
+                      {(r.c === "ae" ? t.board.projectsCount : t.board.homesCount)(
+                        r.homes.toLocaleString(locale.intl),
+                      )}
                     </span>
                   )}
                 </td>
@@ -109,7 +119,11 @@ export function DepartureBoard({ counts = {} }: { counts?: Record<string, number
                 </td>
                 <td className="hide-sm board-homes">
                   <span className="num">
-                    {r.homes != null ? t.board.homesCount(r.homes.toLocaleString(locale.intl)) : ""}
+                    {r.homes != null
+                      ? (r.c === "ae" ? t.board.projectsCount : t.board.homesCount)(
+                          r.homes.toLocaleString(locale.intl),
+                        )
+                      : ""}
                   </span>
                 </td>
                 <td className="hide-sm">

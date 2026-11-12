@@ -198,7 +198,7 @@ export function PropertyView({ p }: { p: PropertyDetail | null }) {
                   <p className="pd-place">{[place, p.region].filter(Boolean).join(" · ")}</p>
                 </div>
                 <div className="pd-price num">
-                  {p.price ? formatPrice(p.price) : "—"}
+                  {p.price ? formatPrice(p.price) : t.results.priceOnRequest}
                   {p.price_previous && p.price && p.price_previous > p.price ? (
                     <s className="pd-was">{formatPrice(p.price_previous)}</s>
                   ) : null}

@@ -85,7 +85,9 @@ export function PropertyCard({
           <span />
         )}
         <div className="card-foot">
-          <span className="price num">{formatPrice(l.price)}</span>
+          <span className="price num">
+            {l.price ? formatPrice(l.price) : t.results.priceOnRequest}
+          </span>
           {bookOnDetail && href ? (
             <a className="btn btn-gold" href={`${href}#viewing`}>
               {t.results.book} <Icon name="arrow" />

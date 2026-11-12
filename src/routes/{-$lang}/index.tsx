@@ -29,7 +29,7 @@ export const Route = createFileRoute("/{-$lang}/")({
         pageSize: 6,
       }),
       // Homes per region for the departure board (empty when the database is unavailable).
-      getRegionCounts().catch(() => ({}) as Record<string, number>),
+      getRegionCounts().catch(() => ({ es: {}, ae: {} })),
     ]);
     return { selection, counts };
   },
