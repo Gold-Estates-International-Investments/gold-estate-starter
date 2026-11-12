@@ -4,7 +4,7 @@
  */
 import { notFound, redirect } from "@tanstack/react-router";
 import type { ArticleData } from "@/components/blog/article-page";
-import { postIdFromSlug, postLocale, postPath, type BlogPost } from "@/data/blog";
+import { postIdFromSlug, postLocale, postPath, postsForLocale, type BlogPost } from "@/data/blog";
 import type { Locale } from "@/i18n";
 import { getArticle, getBlogIndex } from "./blog.functions";
 
@@ -15,7 +15,7 @@ import { getArticle, getBlogIndex } from "./blog.functions";
 function related(all: BlogPost[], post: BlogPost, code: Locale) {
   const score = (p: BlogPost) =>
     (postLocale(p, code) !== code ? 2 : 0) + (p.topic === post.topic ? 0 : 1);
-  return all
+  return postsForLocale(all, code)
     .filter((p) => p.id !== post.id)
     .map((p, i) => ({ p, s: score(p) * 10000 + i }))
     .sort((a, b) => a.s - b.s)

@@ -35,7 +35,12 @@ export const Route = createFileRoute("/{-$lang}/")({
     ]).then(([selection, counts, blog]) => {
       // Homepage articles: the ones marked "featured" in the PMS, else the newest three.
       const featured = blog.filter((p) => "featured" in p && p.featured);
-      return { selection, counts, journal: (featured.length ? featured : blog).slice(0, 3) };
+      // Per language the journal picks three (see Journal): send enough of each language.
+      return {
+        selection,
+        counts,
+        journal: [...new Map([...featured, ...blog.slice(0, 120)].map((p) => [p.id, p])).values()],
+      };
     });
     return data;
   },

@@ -36,6 +36,7 @@ records it under `supabase/migrations/` and regenerates
 | `024_form_blocks.sql` | Records which protection layer stopped a form submission (PMS → Aanvragen & beveiliging) | yes (2026-11-12) |
 | `025_blog_missing_photos.sql` | Removes the 51 blog photos that no longer existed on the old site; new cover where needed | no |
 | `026_dubai_sobha.sql` | Sobha Realty projects (kept by hand); they arrive offline until photos are added | no |
+| `027_legacy_property.sql` | Looks up an old Mediaelx home number for the redirects from the old website | no |
 
 ## Notes
 
