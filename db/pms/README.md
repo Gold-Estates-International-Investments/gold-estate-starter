@@ -31,6 +31,7 @@ records it under `supabase/migrations/` and regenerates
 | `019_blue_line_coordinates.sql` | Location of the Blue Line Residence units without coordinates | yes (2026-11-12) |
 | `020_feed_format_website.sql` | Feed type `website` (projects read from developer websites) | yes (2026-11-12) |
 | `021_dubai.sql` | One feed per Dubai developer (Emaar, Ellington active); search and region counts per country | yes (2026-11-12) |
+| `022_text_fallback.sql` | Homes not rewritten yet (new Dubai projects) show the source name and text until Claude's text is saved | no |
 
 ## Notes
 
