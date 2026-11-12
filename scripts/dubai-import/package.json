@@ -1,0 +1,6 @@
+{
+  "name": "gold-estates-dubai-import",
+  "private": true,
+  "type": "module",
+  "description": "Reads the projects of our Dubai developers from their own websites and imports them into the PMS."
+}
