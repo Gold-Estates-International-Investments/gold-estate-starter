@@ -1188,6 +1188,7 @@ export type Database = {
       region_counts: {
         Args: never
         Returns: {
+          country_code: string
           homes: number
           region: string
         }[]
@@ -1195,6 +1196,7 @@ export type Database = {
       search_properties: {
         Args: {
           _condition?: string
+          _country?: string
           _featured_only?: boolean
           _golf?: boolean
           _include_sold?: boolean
@@ -1217,6 +1219,7 @@ export type Database = {
           bedrooms: number
           built_m2: number
           condition: string
+          country_code: string
           featured: boolean
           golf: boolean
           id: number
@@ -1244,6 +1247,7 @@ export type Database = {
         | "inmovilla"
         | "resales_online"
         | "mediaelx"
+        | "website"
       import_status: "running" | "success" | "failed"
       location_level: "country" | "province" | "town" | "area"
       project_status: "coming_soon" | "selling" | "sold_out"
@@ -1384,6 +1388,7 @@ export const Constants = {
         "inmovilla",
         "resales_online",
         "mediaelx",
+        "website",
       ],
       import_status: ["running", "success", "failed"],
       location_level: ["country", "province", "town", "area"],
