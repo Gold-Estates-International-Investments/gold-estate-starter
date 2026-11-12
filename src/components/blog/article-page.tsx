@@ -57,7 +57,10 @@ export function ArticleView({ data }: { data: ArticleData }) {
   if (!post) return null;
   const text = postText(post, locale.code);
   // Flemish visitors reading the Dutch text get no "translation missing" note.
-  const fallback = data.lang !== locale.code && !(locale.code === "nl-be" && data.lang === "nl");
+  const fallback =
+    data.lang !== locale.code &&
+    !(locale.code === "nl-be" && data.lang === "nl") &&
+    !(locale.code === "fr-be" && data.lang === "fr");
   const home = localeHome(locale.code);
 
   return (

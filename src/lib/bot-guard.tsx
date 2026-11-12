@@ -45,6 +45,7 @@ function loadTurnstile(): Promise<Turnstile> {
 const LANG: Record<string, string> = {
   nl: "nl",
   "nl-be": "nl",
+  "fr-be": "fr",
   en: "en",
   fr: "fr",
   es: "es",

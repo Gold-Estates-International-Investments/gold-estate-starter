@@ -6,7 +6,15 @@ import { PropertySlider } from "@/components/listings/property-slider";
 import { SimilarHomes } from "@/components/listings/similar-homes";
 import { ViewingForm } from "@/components/listings/viewing-form";
 import { DescriptionWithNearby, type NearbyLocale } from "@/components/pms/nearby";
-import { dictionaries, listingsPath, locales, propertyPath, useI18n, type Locale } from "@/i18n";
+import {
+  contentLocale,
+  dictionaries,
+  listingsPath,
+  locales,
+  propertyPath,
+  useI18n,
+  type Locale,
+} from "@/i18n";
 import type { PropertyDetail } from "@/lib/listings.server";
 
 /** <head> for a detail page: SEO title and text, photo for sharing, every language version. */
@@ -17,7 +25,7 @@ export function propertyHead(code: Locale, p: PropertyDetail | null) {
   const title = p.text?.seo_title || `${p.text?.title ?? p.reference} | Gold Estates`;
   const description = p.text?.seo_description ?? t.listings.metaDescription;
   const image = p.images[0];
-  const canonical = propertyPath(code, p.reference, p.titles[code] ?? p.text?.title);
+  const canonical = propertyPath(code, p.reference, p.titles[contentLocale(code)] ?? p.text?.title);
   return {
     meta: [
       { title },
@@ -33,7 +41,7 @@ export function propertyHead(code: Locale, p: PropertyDetail | null) {
       ...locales.map((l) => ({
         rel: "alternate",
         hrefLang: l.htmlLang,
-        href: propertyPath(l.code, p.reference, p.titles[l.code] ?? p.titles["en"]),
+        href: propertyPath(l.code, p.reference, p.titles[contentLocale(l.code)] ?? p.titles["en"]),
       })),
     ],
     scripts: [
@@ -224,7 +232,7 @@ export function PropertyView({ p }: { p: PropertyDetail | null }) {
                   <DescriptionWithNearby
                     html={p.text.description}
                     places={p.nearby}
-                    locale={locale.code as NearbyLocale}
+                    locale={contentLocale(locale.code) as NearbyLocale}
                   />
                 </div>
               )}

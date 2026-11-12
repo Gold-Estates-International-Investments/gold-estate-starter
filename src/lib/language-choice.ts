@@ -3,13 +3,13 @@
  *
  * Order: 1. the language the visitor picked in the menu before (cookie ge_lang),
  * 2. the languages set on their device (Accept-Language), 3. their country (Cloudflare, by IP).
- * Belgium: Dutch speakers get Belgian Dutch (BE), French speakers French. Search engines are
+ * Belgium: Dutch speakers get Belgian Dutch, French speakers Belgian French (Belgian flag). Search engines are
  * never redirected, so Google keeps indexing every language under its own address.
  */
 import type { Locale } from "@/i18n/locales";
 
 export const LANG_COOKIE = "ge_lang";
-const SUPPORTED: Locale[] = ["nl", "nl-be", "en", "fr", "es", "pl", "de"];
+const SUPPORTED: Locale[] = ["nl", "nl-be", "en", "fr", "fr-be", "es", "pl", "de"];
 
 /** Called from the language menu: the choice wins over automatic detection for a year. */
 export function rememberLanguage(code: Locale) {
@@ -65,8 +65,8 @@ export function chooseLocale(input: {
   for (const { lang, region } of languages(input.acceptLanguage ?? "")) {
     if (lang === "nl") return region === "be" || (!region && country === "BE") ? "nl-be" : "nl";
     if (lang === "vls" || lang === "li") return "nl-be";
-    if (lang === "fr" || lang === "es" || lang === "pl" || lang === "de" || lang === "en")
-      return lang;
+    if (lang === "fr") return region === "be" || (!region && country === "BE") ? "fr-be" : "fr";
+    if (lang === "es" || lang === "pl" || lang === "de" || lang === "en") return lang;
     if (lang === "ca" || lang === "gl" || lang === "eu") return "es";
   }
   return BY_COUNTRY[country] ?? "en";
