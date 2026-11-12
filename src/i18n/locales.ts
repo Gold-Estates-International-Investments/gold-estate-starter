@@ -34,8 +34,8 @@ export const locales: readonly LocaleInfo[] = [
     path: "nl-be",
     htmlLang: "nl-BE",
     intl: "nl-BE",
-    short: "NL",
-    label: "Nederlands (België)",
+    short: "BE",
+    label: "België (Nederlands)",
     flag: "be",
   },
   {
@@ -61,8 +61,8 @@ export const locales: readonly LocaleInfo[] = [
     path: "fr-be",
     htmlLang: "fr-BE",
     intl: "fr-BE",
-    short: "FR",
-    label: "Français (Belgique)",
+    short: "BE",
+    label: "Belgique (français)",
     flag: "be",
   },
   {

@@ -5,7 +5,15 @@ import { favoritesPanel, useFavorites } from "@/lib/favorites";
 import { Flag } from "@/components/flags";
 import { Icon } from "@/components/icons";
 import { board, contact, type Country } from "@/data/gold-estates";
-import { blogPath, listingsPath, locales, localeHome, useI18n, type LocaleInfo } from "@/i18n";
+import {
+  blogPath,
+  getLocale,
+  listingsPath,
+  locales,
+  localeHome,
+  useI18n,
+  type LocaleInfo,
+} from "@/i18n";
 import { searchActions } from "@/lib/search-store";
 
 /**
@@ -28,11 +36,41 @@ function useMenuLinks() {
   ];
 }
 
+const isBelgian = (code: string) => code === "nl-be" || code === "fr-be";
+
+/**
+ * The languages in the menu, with one Belgian flag ("BE"): Belgian Dutch or Belgian French,
+ * whichever fits the visitor (the current page, else the device language).
+ */
+function useMenuLocales(current: LocaleInfo): readonly LocaleInfo[] {
+  const [french, setFrench] = useState(false);
+  useEffect(() => {
+    try {
+      const prefs = (navigator.languages ?? [navigator.language]).map((l) => l.toLowerCase());
+      const fr = prefs.findIndex((l) => l.startsWith("fr"));
+      const nl = prefs.findIndex((l) => l.startsWith("nl"));
+      setFrench(fr >= 0 && (nl < 0 || fr < nl));
+    } catch {
+      // No language info: Belgian Dutch.
+    }
+  }, []);
+  const belgian: LocaleInfo["code"] = isBelgian(current.code)
+    ? current.code
+    : current.code === "fr" || french
+      ? "fr-be"
+      : "nl-be";
+  // Always in the same place (after NL), whichever language is behind it.
+  return locales
+    .filter((l) => l.code !== "fr-be")
+    .map((l) => (l.code === "nl-be" ? getLocale(belgian) : l));
+}
+
 /** Language links point to the home page of each language (/, /nl, /nl-be, …). */
 function LanguageSwitcher({ current }: { current: LocaleInfo }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
+  const menuLocales = useMenuLocales(current);
 
   useEffect(() => {
     if (!open) return;
@@ -63,7 +101,7 @@ function LanguageSwitcher({ current }: { current: LocaleInfo }) {
       </button>
       {open && (
         <ul className="lang-menu" aria-label={t.nav.chooseLanguage}>
-          {locales.map((l) => (
+          {menuLocales.map((l) => (
             <li key={l.code}>
               <a
                 href={localeHome(l.code)}
@@ -147,6 +185,7 @@ function RegionList({ country, onPick }: { country: Country; onPick: () => void 
 
 function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, locale } = useI18n();
+  const menuLocales = useMenuLocales(locale);
   const home = localeHome(locale.code);
   const links = useMenuLinks();
   return (
@@ -200,7 +239,7 @@ function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
             </a>
           </div>
           <div className="site-menu-lang" role="group" aria-label={t.nav.language}>
-            {locales.map((l) => (
+            {menuLocales.map((l) => (
               <a
                 key={l.code}
                 href={localeHome(l.code)}
