@@ -93,6 +93,26 @@ async function overLimit(ipHash: string, limits = LIMITS): Promise<boolean> {
   }
 }
 
+export type BlockLayer = "honeypot" | "too_fast" | "links" | "rate";
+
+async function visitorHash() {
+  return sha256(`${process.env["TURNSTILE_SECRET_KEY"] ?? "ge"}:${clientIp()}`);
+}
+
+/** Records a stopped submission for PMS → Aanvragen & beveiliging (db/pms/024). Never throws. */
+export async function recordBlock(form: string, layer: BlockLayer, ipHash?: string) {
+  try {
+    const client = await db();
+    const { error } = await client
+      .from("form_blocks")
+      .insert({ form: form.slice(0, 40), layer, ip_hash: ipHash ?? (await visitorHash()) });
+    if (error) throw error;
+  } catch (err) {
+    // Table missing (before 024): the protection itself still works.
+    console.error("bot-guard: could not record block", err);
+  }
+}
+
 async function remember(form: string, ipHash: string) {
   try {
     const client = await db();
@@ -111,10 +131,12 @@ export async function guardSubmission(input: {
 }): Promise<GuardResult> {
   // Bots fill in and send instantly. Pretend it worked so they do not adapt.
   if (input.elapsedMs != null && input.elapsedMs < MIN_FILL_MS) {
+    await recordBlock(input.form, "too_fast");
     return { ok: false, reason: "bot", silent: true };
   }
   // Link spam: a real enquiry rarely contains more than two links.
   if ((input.text.match(/https?:\/\/|www\./gi) ?? []).length > 2) {
+    await recordBlock(input.form, "links");
     return { ok: false, reason: "spam", silent: true };
   }
   const ip = clientIp();
@@ -122,8 +144,9 @@ export async function guardSubmission(input: {
   // a real person must never be turned away. Accept, but with a stricter limit and a tag.
   const human = await verifyTurnstile(input.token, ip);
 
-  const ipHash = await sha256(`${process.env["TURNSTILE_SECRET_KEY"] ?? "ge"}:${ip}`);
+  const ipHash = await visitorHash();
   if (await overLimit(ipHash, human === false ? LIMITS_UNVERIFIED : LIMITS)) {
+    await recordBlock(input.form, "rate", ipHash);
     return { ok: false, reason: "rate" };
   }
   await remember(input.form, ipHash);

@@ -1,0 +1,485 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { ExternalLink, RefreshCw } from "lucide-react";
+import { Fragment, useMemo, useState } from "react";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { CLOUDFLARE_ACCOUNT_ID } from "@/lib/cloudflare";
+import { db, formatDate } from "@/lib/pms/db";
+import { SchemaHint } from "@/lib/pms/schema-hint";
+import { getTurnstileStats, resendLeads } from "@/lib/pms/security.functions";
+
+const PERIODS = [
+  { days: 1, label: "24 uur" },
+  { days: 7, label: "7 dagen" },
+  { days: 30, label: "30 dagen" },
+] as const;
+
+export const Route = createFileRoute("/pms-admin/aanvragen")({
+  validateSearch: z.object({
+    days: z
+      .union([z.literal(1), z.literal(7), z.literal(30)])
+      .optional()
+      .catch(undefined),
+  }),
+  component: RequestsPage,
+});
+
+interface Lead {
+  id: number;
+  created_at: string;
+  form: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  interest: string | null;
+  message: string | null;
+  language: string | null;
+  verified: boolean | null;
+  crm_status: "pending" | "sent" | "failed";
+  crm_error: string | null;
+  attempts: number;
+}
+
+interface Block {
+  created_at: string;
+  form: string;
+  layer: Layer;
+}
+
+type Layer = "honeypot" | "too_fast" | "links" | "rate";
+
+const FORMS: Record<string, string> = {
+  contact: "Contact",
+  viewing: "Bezichtiging",
+  favorites: "Favorieten",
+};
+
+const LAYERS: Record<Layer, { label: string; text: string }> = {
+  honeypot: {
+    label: "Verborgen veld",
+    text: "Een onzichtbaar veld dat alleen bots invullen.",
+  },
+  too_fast: {
+    label: "Te snel verstuurd",
+    text: "Binnen 2,5 seconden na openen verstuurd: geen mens.",
+  },
+  links: {
+    label: "Linkspam",
+    text: "Meer dan twee links in het bericht.",
+  },
+  rate: {
+    label: "Te vaak",
+    text: "Dezelfde bezoeker stuurde te veel formulieren kort na elkaar.",
+  },
+};
+
+const INTEREST: Record<string, string> = { es: "Spanje", ae: "Dubai", both: "Beide" };
+
+/** Cloudflare's event types, in the words of the Turnstile dashboard. */
+const TURNSTILE_EVENTS: Record<string, string> = {
+  challenge_issued: "Controles getoond",
+  challenge_solved: "Geslaagd (mens)",
+  challenge_failed: "Mislukt",
+  challenge_timeout: "Verlopen",
+  challenge_error: "Fout",
+  pre_clearance_issued: "Vooraf vrijgegeven",
+};
+
+const CRM: Record<Lead["crm_status"], { label: string; cls: string }> = {
+  sent: { label: "In CRM", cls: "bg-emerald-50 text-emerald-800" },
+  pending: { label: "Wacht", cls: "bg-amber-50 text-amber-800" },
+  failed: { label: "Mislukt", cls: "bg-red-50 text-red-800" },
+};
+
+const nf = (n: number | undefined) => (n == null ? "…" : n.toLocaleString("nl-BE"));
+
+function dayKey(iso: string) {
+  return iso.slice(0, 10);
+}
+
+function RequestsPage() {
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: "/pms-admin/aanvragen" });
+  const days = search.days ?? 7;
+  const since = useMemo(
+    () => new Date(Date.now() - days * 864e5).toISOString(),
+    // Recomputed when the period changes; a minute of drift does not matter.
+    [days],
+  );
+  const qc = useQueryClient();
+  const [open, setOpen] = useState<number | null>(null);
+
+  const leads = useQuery({
+    queryKey: ["pms", "leads", days],
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("leads")
+        .select(
+          "id, created_at, form, name, email, phone, interest, message, language, verified, crm_status, crm_error, attempts",
+        )
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .limit(500);
+      if (error) throw error;
+      return (data ?? []) as Lead[];
+    },
+  });
+
+  const blocks = useQuery({
+    queryKey: ["pms", "form-blocks", days],
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("form_blocks")
+        .select("created_at, form, layer")
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .limit(10000);
+      if (error) throw error;
+      return (data ?? []) as Block[];
+    },
+  });
+
+  const fetchTurnstile = useServerFn(getTurnstileStats);
+  const turnstile = useQuery({
+    queryKey: ["pms", "turnstile", days],
+    queryFn: () => fetchTurnstile({ data: { days } }),
+    staleTime: 5 * 60_000,
+  });
+
+  const resend = useServerFn(resendLeads);
+  const retry = useMutation({
+    mutationFn: () => resend(),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["pms", "leads"] }),
+  });
+
+  const list = useMemo(() => leads.data ?? [], [leads.data]);
+  const blocked = useMemo(() => blocks.data ?? [], [blocks.data]);
+  const verified = list.filter((l) => l.verified === true).length;
+  const unverified = list.filter((l) => l.verified !== true).length;
+  const notInCrm = list.filter((l) => l.crm_status !== "sent").length;
+
+  const perLayer = (Object.keys(LAYERS) as Layer[]).map((layer) => ({
+    layer,
+    count: blocked.filter((b) => b.layer === layer).length,
+  }));
+  const maxLayer = Math.max(1, ...perLayer.map((l) => l.count));
+
+  // Per day: accepted requests and stopped attempts.
+  const chart = useMemo(() => {
+    const out: Array<{ day: string; leads: number; blocks: number }> = [];
+    const n = days === 1 ? 1 : days;
+    for (let i = n - 1; i >= 0; i--) {
+      const day = dayKey(new Date(Date.now() - i * 864e5).toISOString());
+      out.push({ day, leads: 0, blocks: 0 });
+    }
+    const at = new Map(out.map((d) => [d.day, d]));
+    for (const l of list) {
+      const d = at.get(dayKey(l.created_at));
+      if (d) d.leads++;
+    }
+    for (const b of blocked) {
+      const d = at.get(dayKey(b.created_at));
+      if (d) d.blocks++;
+    }
+    return out;
+  }, [list, blocked, days]);
+  const chartMax = Math.max(1, ...chart.map((d) => d.leads + d.blocks));
+
+  const tiles = [
+    { label: "Aanvragen", value: leads.data ? list.length : undefined },
+    { label: "Bevestigd door Cloudflare", value: leads.data ? verified : undefined },
+    {
+      label: "Niet bevestigd",
+      value: leads.data ? unverified : undefined,
+      hint: "Toch aanvaard (geen frictie), met label in het CRM",
+    },
+    { label: "Tegengehouden", value: blocks.data ? blocked.length : undefined },
+    {
+      label: "Nog niet in CRM",
+      value: leads.data ? notInCrm : undefined,
+      alert: notInCrm > 0,
+    },
+  ];
+
+  const ts = turnstile.data;
+  const tsTypes = ts
+    ? Object.entries(ts.totals).sort(
+        ([a], [b]) =>
+          Object.keys(TURNSTILE_EVENTS).indexOf(a) - Object.keys(TURNSTILE_EVENTS).indexOf(b),
+      )
+    : [];
+
+  return (
+    <div className="wrap py-8 md:py-12">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="label text-gold-ink">Website</p>
+          <h1 className="mt-2 text-4xl font-light tracking-[-0.03em] md:text-5xl">
+            Aanvragen &amp; beveiliging
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            Elke aanvraag van de website (contact, bezichtiging, favorieten) en wat de beveiliging
+            tegenhield. Aanvragen worden eerst hier bewaard en dan naar HighLevel gestuurd; lukt dat
+            niet, dan probeert het systeem het elke nacht opnieuw.
+          </p>
+        </div>
+        <div className="flex border border-line bg-white" role="group" aria-label="Periode">
+          {PERIODS.map((p) => (
+            <button
+              key={p.days}
+              type="button"
+              aria-pressed={days === p.days}
+              onClick={() => void navigate({ search: { days: p.days } })}
+              className={`px-4 py-2 text-sm ${days === p.days ? "bg-ink text-white" : "hover:bg-paper"}`}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {(leads.error || blocks.error) && <SchemaHint error={leads.error ?? blocks.error} />}
+
+      <div className="mt-6 grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-5">
+        {tiles.map((t) => (
+          <div key={t.label} className="bg-white px-4 py-4">
+            <div className="label text-muted-foreground">{t.label}</div>
+            <div className={`num mt-1 text-3xl font-light ${t.alert ? "text-red-700" : ""}`}>
+              {nf(t.value)}
+            </div>
+            {t.hint && <div className="mt-1 text-xs text-muted-foreground">{t.hint}</div>}
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-8 grid gap-8 lg:grid-cols-2">
+        <section aria-labelledby="per-day">
+          <h2 id="per-day" className="label text-muted-foreground">
+            Per dag
+          </h2>
+          <div className="mt-3 border border-line bg-white p-4">
+            <div
+              className="flex h-36 items-end gap-[3px]"
+              role="img"
+              aria-label="Aanvragen en tegengehouden pogingen per dag"
+            >
+              {chart.map((d) => (
+                <div
+                  key={d.day}
+                  className="flex h-full flex-1 flex-col justify-end"
+                  title={`${new Date(d.day).toLocaleDateString("nl-BE", { day: "numeric", month: "short" })}: ${d.leads} aanvragen, ${d.blocks} tegengehouden`}
+                >
+                  <div
+                    className="bg-muted-foreground/30"
+                    style={{ height: `${(d.blocks / chartMax) * 100}%` }}
+                  />
+                  <div
+                    className="bg-gold"
+                    style={{
+                      height: `${(d.leads / chartMax) * 100}%`,
+                      marginTop: d.blocks && d.leads ? 2 : 0,
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 flex gap-5 text-xs text-muted-foreground">
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block size-2.5 bg-gold" /> Aanvragen
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block size-2.5 bg-muted-foreground/30" /> Tegengehouden
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="layers">
+          <h2 id="layers" className="label text-muted-foreground">
+            Tegengehouden per beveiligingslaag
+          </h2>
+          <ul className="mt-3 divide-y divide-line border border-line bg-white">
+            {perLayer.map(({ layer, count }) => (
+              <li key={layer} className="grid grid-cols-[1fr_auto] gap-x-4 px-4 py-3">
+                <div>
+                  <div className="text-sm font-medium">{LAYERS[layer].label}</div>
+                  <div className="text-xs text-muted-foreground">{LAYERS[layer].text}</div>
+                </div>
+                <div className="num self-center text-right text-xl font-light">
+                  {blocks.data ? count.toLocaleString("nl-BE") : "…"}
+                </div>
+                <div className="col-span-2 mt-2 h-1 bg-paper">
+                  <div
+                    className="h-full bg-ink"
+                    style={{ width: `${(count / maxLayer) * 100}%` }}
+                  />
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Bots krijgen geen foutmelding (ze zien “bedankt”), zodat ze zich niet aanpassen.
+          </p>
+        </section>
+      </div>
+
+      <section className="mt-8" aria-labelledby="turnstile">
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2 id="turnstile" className="label text-muted-foreground">
+            Cloudflare Turnstile
+          </h2>
+          <a
+            href={`https://dash.cloudflare.com/${CLOUDFLARE_ACCOUNT_ID}/turnstile`}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-ink"
+          >
+            Open in Cloudflare <ExternalLink className="size-3" />
+          </a>
+        </div>
+        <div className="mt-3 border border-line bg-white">
+          {turnstile.isLoading ? (
+            <p className="px-4 py-4 text-sm text-muted-foreground">
+              Cijfers ophalen bij Cloudflare…
+            </p>
+          ) : turnstile.error || (ts && !ts.ok) ? (
+            <p className="px-4 py-4 text-sm text-muted-foreground">
+              Geen cijfers van Cloudflare:{" "}
+              {ts?.error ??
+                (turnstile.error instanceof Error ? turnstile.error.message : "onbekende fout")}
+            </p>
+          ) : tsTypes.length === 0 ? (
+            <p className="px-4 py-4 text-sm text-muted-foreground">
+              Nog geen controles in deze periode.
+            </p>
+          ) : (
+            <dl className="grid grid-cols-2 gap-px bg-line md:grid-cols-4">
+              {tsTypes.map(([type, count]) => (
+                <div key={type} className="bg-white px-4 py-3">
+                  <dt className="text-xs text-muted-foreground">
+                    {TURNSTILE_EVENTS[type] ?? type.replace(/_/g, " ")}
+                  </dt>
+                  <dd className="num mt-1 text-2xl font-light">{count.toLocaleString("nl-BE")}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+      </section>
+
+      <section className="mt-8" aria-labelledby="requests">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="requests" className="label text-muted-foreground">
+            Aanvragen
+          </h2>
+          {notInCrm > 0 && (
+            <div className="flex items-center gap-3">
+              {retry.data && (
+                <span className="text-xs text-muted-foreground" role="status">
+                  {retry.data.sent} verstuurd, {retry.data.failed} mislukt
+                </span>
+              )}
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={retry.isPending}
+                onClick={() => retry.mutate()}
+              >
+                <RefreshCw className={`size-4 ${retry.isPending ? "animate-spin" : ""}`} /> Nu
+                opnieuw naar CRM
+              </Button>
+            </div>
+          )}
+        </div>
+        {retry.error && (
+          <p className="mt-2 text-sm text-red-700">
+            {retry.error instanceof Error ? retry.error.message : "Opnieuw versturen mislukt."}
+          </p>
+        )}
+        <div className="mt-3 overflow-x-auto bg-white">
+          <table className="w-full min-w-[900px] text-sm">
+            <thead className="text-left text-xs text-muted-foreground">
+              <tr className="border-b border-line">
+                <th className="px-3 py-2 font-medium">Datum</th>
+                <th className="px-3 py-2 font-medium">Formulier</th>
+                <th className="px-3 py-2 font-medium">Naam</th>
+                <th className="px-3 py-2 font-medium">Contact</th>
+                <th className="px-3 py-2 font-medium">Interesse</th>
+                <th className="px-3 py-2 font-medium">Taal</th>
+                <th className="px-3 py-2 font-medium">Cloudflare</th>
+                <th className="px-3 py-2 font-medium">CRM</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((l) => (
+                <Fragment key={l.id}>
+                  <tr
+                    className="cursor-pointer border-b border-line last:border-0 hover:bg-paper"
+                    onClick={() => setOpen(open === l.id ? null : l.id)}
+                    aria-expanded={open === l.id}
+                  >
+                    <td className="whitespace-nowrap px-3 py-2 text-xs text-muted-foreground">
+                      {formatDate(l.created_at)}
+                    </td>
+                    <td className="px-3 py-2">{FORMS[l.form] ?? l.form}</td>
+                    <td className="px-3 py-2 font-medium">{l.name}</td>
+                    <td className="px-3 py-2">
+                      <a
+                        href={`mailto:${l.email}`}
+                        className="hover:underline"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {l.email}
+                      </a>
+                      {l.phone && <div className="text-xs text-muted-foreground">{l.phone}</div>}
+                    </td>
+                    <td className="px-3 py-2">{INTEREST[l.interest ?? ""] ?? "—"}</td>
+                    <td className="px-3 py-2 uppercase">{l.language ?? "—"}</td>
+                    <td className="px-3 py-2 text-xs">
+                      {l.verified === true
+                        ? "Bevestigd"
+                        : l.verified === false
+                          ? "Niet bevestigd"
+                          : "Niet gecontroleerd"}
+                    </td>
+                    <td className="px-3 py-2">
+                      <span
+                        className={`inline-block px-2 py-0.5 text-xs ${CRM[l.crm_status].cls}`}
+                        title={l.crm_error ?? undefined}
+                      >
+                        {CRM[l.crm_status].label}
+                      </span>
+                    </td>
+                  </tr>
+                  {open === l.id && (
+                    <tr className="border-b border-line bg-paper/60">
+                      <td colSpan={8} className="px-3 py-3">
+                        <p className="max-w-3xl whitespace-pre-line text-sm">
+                          {l.message || "Geen bericht."}
+                        </p>
+                        {l.crm_status !== "sent" && l.crm_error && (
+                          <p className="mt-2 text-xs text-red-700">
+                            CRM-fout na {l.attempts} poging(en): {l.crm_error}
+                          </p>
+                        )}
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              ))}
+              {leads.data && list.length === 0 && (
+                <tr>
+                  <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
+                    Geen aanvragen in deze periode.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}

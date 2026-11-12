@@ -29,7 +29,16 @@ async function api(body) {
 
 const projects = JSON.parse(readFileSync(new URL("./data/projects.json", import.meta.url), "utf8"));
 const { feeds } = await api({ action: "feeds" });
-const PREFIX = { emaar: "DXB-EMR", ellington: "DXB-ELL" };
+const PREFIX = {
+  emaar: "DXB-EMR",
+  ellington: "DXB-ELL",
+  damac: "DXB-DMC",
+  binghatti: "DXB-BNG",
+  samana: "DXB-SMN",
+  imtiaz: "DXB-IMZ",
+  danube: "DXB-DNB",
+  beyond: "DXB-BYD",
+};
 
 for (const [key, prefix] of Object.entries(PREFIX)) {
   const feed = feeds.find((f) => f.prefix === prefix);

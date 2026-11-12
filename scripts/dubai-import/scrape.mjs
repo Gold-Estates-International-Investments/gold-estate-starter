@@ -9,6 +9,7 @@
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { OUTSIDE_DUBAI, readProjectPage } from "./page.mjs";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36";
@@ -271,7 +272,159 @@ const ellington = {
   onSale: () => true,
 };
 
-const DEVELOPERS = [emaar, ellington].filter((d) => !ONLY || ONLY.split(",").includes(d.key));
+// --------------------------------------------------------------------------- Other developers
+// One shared page reader (page.mjs); per developer only where the list of projects comes from.
+
+const locs = (xml) => [...String(xml ?? "").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1].trim()));
+const lastSegment = (url) => url.split("?")[0].split("/").filter(Boolean).pop() ?? "";
+/** "DAMAC Bay by Cavalli | Dubai Harbour Apartments" → "DAMAC Bay by Cavalli". */
+const cleanTitle = (t, dev) =>
+  decode(String(t ?? ""))
+    .split(/\s*\|\s*|\s[–—-]\s/)[0]
+    // "SAMANA Barari Lagoons in Majan, Dubai" → "SAMANA Barari Lagoons"
+    .replace(/\s+in\s+[A-Z][\w\s,]*$/, "")
+    .replace(/\s+at\s+[A-Z][\w\s]*,\s*Dubai$/, "")
+    .replace(new RegExp(`\\s+(?:by|-)\\s+${dev}.*$`, "i"), "")
+    .replace(/\s+for sale.*$/i, "")
+    .trim();
+
+/** Offices, shops and hotels without homes are not for our buyers. */
+const NOT_RESIDENTIAL = /\b(office|offices|workplace|commercial|retail|business park|warehouse)\b/i;
+const RESIDENTIAL = /\b(residen\w*|apartments?|homes?|villas?|townhouses?|penthouses?|studios?|bedrooms?)\b/i;
+
+function siteAdapter({ key, name, prefix, host, short, list, nameFromSlug = false }) {
+  return {
+    key,
+    name,
+    prefix,
+    list,
+    async read(entry) {
+      const { url, name: listed = "", extraText = "" } = typeof entry === "string" ? { url: entry } : entry;
+      const html = typeof entry === "object" && entry.html ? entry.html : await text(url);
+      if (!html || /<h1[^>]*>\s*404/i.test(html)) return null;
+      const p = readProjectPage(html, { url, name: listed, hostPattern: host, extraText });
+      const projectName = nameFromSlug
+        ? titleCase(lastSegment(url).replace(new RegExp(`-by-${short}(-\\d+)?$`, "i"), "").replace(/-\d+$/, ""))
+            .replace(/\b(Ii|Iii|Iv|Vi)\b/g, (m) => m.toUpperCase())
+        : decode(listed) || cleanTitle(p.title, short);
+      if (!projectName || OUTSIDE_DUBAI.test(`${projectName} ${p.title} ${p.description}`)) return null;
+      const intro = `${p.title} ${p.description} ${p.paragraphs.slice(0, 2).join(" ")}`;
+      if (NOT_RESIDENTIAL.test(intro) && !RESIDENTIAL.test(intro)) return null;
+      p.paragraphs = p.paragraphs.map((x) => x.replace(/^["“”\s]+|["“”\s]+$/g, ""));
+      return {
+        ...p,
+        slug: lastSegment(url).toLowerCase().replace(/[^a-z0-9-]+/g, "-"),
+        name: projectName,
+        community: p.community ?? "Dubai",
+        available: null,
+        sizes: null,
+        minSqft: null,
+        paymentPlan: null,
+      };
+    },
+    /** On sale: not marked sold out, with real text and at least one photo. */
+    onSale: (p) => !p.soldOut && p.paragraphs.length > 0 && p.images.length > 0,
+  };
+}
+
+const damac = siteAdapter({
+  key: "damac",
+  name: "DAMAC Properties",
+  prefix: "DXB-DMC",
+  short: "DAMAC",
+  host: /damacproperties\.com|ctfassets\.net/,
+  async list() {
+    const urls = locs(await text("https://www.damacproperties.com/en/sitemap.xml"));
+    return [...new Set(urls.filter((u) => /\/en\/projects\/[^/]+\/$/.test(u)))];
+  },
+});
+
+const binghatti = siteAdapter({
+  key: "binghatti",
+  name: "Binghatti",
+  prefix: "DXB-BNG",
+  short: "Binghatti",
+  host: /binghatti/,
+  async list() {
+    const urls = locs(await text("https://www.binghatti.com/sitemap.xml"));
+    return [...new Set(urls.filter((u) => /\/en\/projects\/[^/]+$/.test(u)))];
+  },
+});
+
+const samana = siteAdapter({
+  key: "samana",
+  name: "Samana Developers",
+  prefix: "DXB-SMN",
+  short: "SAMANA",
+  host: /samanadevelopers\.com/,
+  async list() {
+    const urls = locs(await text("https://www.samanadevelopers.com/sitemap.xml"));
+    return [...new Set(urls.filter((u) => /\/projects\/[^/]+$/.test(u)))];
+  },
+});
+
+const imtiaz = siteAdapter({
+  key: "imtiaz",
+  name: "Imtiaz Developments",
+  prefix: "DXB-IMZ",
+  short: "Imtiaz",
+  host: /imtiaz\.ae/,
+  nameFromSlug: true,
+  async list() {
+    const html = await text("https://imtiaz.ae/properties");
+    return [...new Set([...String(html ?? "").matchAll(/href="(https:\/\/imtiaz\.ae\/property\/[^"#?]+)"/g)].map((m) => m[1]))];
+  },
+});
+
+const danube = siteAdapter({
+  key: "danube",
+  name: "Danube Properties",
+  prefix: "DXB-DNB",
+  short: "Danube",
+  host: /danubeproperties\.com/,
+  async list() {
+    const out = [];
+    for (let page = 1; page <= 5; page++) {
+      const res = await get(
+        `https://www.danubeproperties.com/wp-json/wp/v2/osf_portfolio?per_page=100&page=${page}&_fields=link,title,content,excerpt,yoast_head_json`,
+      );
+      if (!res) break;
+      const items = await res.json();
+      if (!Array.isArray(items) || !items.length) break;
+      for (const p of items) {
+        const url = String(p.link ?? "").replace("://danubeproperties.com", "://www.danubeproperties.com");
+        if (!/\/portfolio\//.test(url) || /\/(ar|de|ru|fr|zh)\//.test(url)) continue;
+        out.push({
+          url,
+          name: decode(String(p.title?.rendered ?? p.title ?? "")).trim(),
+          extraText: decode(String(p.excerpt?.rendered ?? "").replace(/<[^>]+>/g, " ")),
+          // The pages themselves redirect to another host; the API carries the same content.
+          html: `<title>${p.yoast_head_json?.title ?? ""}</title><meta name="description" content="${String(
+            p.yoast_head_json?.description ?? "",
+          ).replace(/"/g, "&quot;")}"><meta property="og:image" content="${
+            p.yoast_head_json?.og_image?.[0]?.url ?? ""
+          }">${p.content?.rendered ?? ""}`,
+        });
+      }
+      if (items.length < 100) break;
+    }
+    return out;
+  },
+});
+
+const beyond = siteAdapter({
+  key: "beyond",
+  name: "Beyond Developments",
+  prefix: "DXB-BYD",
+  short: "Beyond",
+  host: /beyonddevelopments\.ae/,
+  async list() {
+    const urls = locs(await text("https://beyonddevelopments.ae/sitemap.xml"));
+    return [...new Set(urls.filter((u) => /\/Projects\/[^/]+$/i.test(u)).map((u) => `${u}/`))];
+  },
+});
+
+const DEVELOPERS = [emaar, ellington, damac, binghatti, samana, imtiaz, danube, beyond].filter((d) => !ONLY || ONLY.split(",").includes(d.key));
 const all = [];
 for (const dev of DEVELOPERS) {
   const list = (await dev.list()).slice(0, LIMIT);

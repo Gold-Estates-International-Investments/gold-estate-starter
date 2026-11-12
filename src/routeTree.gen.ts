@@ -16,6 +16,7 @@ import { Route as LangListingsRouteImport } from './routes/$lang/$listings'
 import { Route as LangBlogRouteImport } from './routes/$lang/blog'
 import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
 import { Route as PmsAdminIndexRouteImport } from './routes/pms-admin/index'
+import { Route as PmsAdminAanvragenRouteImport } from './routes/pms-admin/aanvragen'
 import { Route as PmsAdminAccountRouteImport } from './routes/pms-admin/account'
 import { Route as PmsAdminFeedsRouteImport } from './routes/pms-admin/feeds'
 import { Route as PmsAdminGebruikersRouteImport } from './routes/pms-admin/gebruikers'
@@ -68,6 +69,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
 const PmsAdminIndexRoute = PmsAdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
+const PmsAdminAanvragenRoute = PmsAdminAanvragenRouteImport.update({
+  id: '/aanvragen',
+  path: '/aanvragen',
   getParentRoute: () => PmsAdminRouteRoute,
 } as any)
 const PmsAdminAccountRoute = PmsAdminAccountRouteImport.update({
@@ -170,6 +176,7 @@ export interface FileRoutesByFullPath {
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
@@ -196,6 +203,7 @@ export interface FileRoutesByTo {
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
@@ -224,6 +232,7 @@ export interface FileRoutesById {
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
   '/blog_/$slug': typeof BlogSlugRoute
+  '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
@@ -253,6 +262,7 @@ export interface FileRouteTypes {
     | '/$lang/$listings'
     | '/$lang/blog'
     | '/blog/$slug'
+    | '/pms-admin/aanvragen'
     | '/pms-admin/account'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
@@ -279,6 +289,7 @@ export interface FileRouteTypes {
     | '/$lang/$listings'
     | '/$lang/blog'
     | '/blog/$slug'
+    | '/pms-admin/aanvragen'
     | '/pms-admin/account'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
@@ -306,6 +317,7 @@ export interface FileRouteTypes {
     | '/$lang/$listings'
     | '/$lang/blog'
     | '/blog_/$slug'
+    | '/pms-admin/aanvragen'
     | '/pms-admin/account'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
@@ -390,6 +402,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/pms-admin/'
       preLoaderRoute: typeof PmsAdminIndexRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
+    '/pms-admin/aanvragen': {
+      id: '/pms-admin/aanvragen'
+      path: '/aanvragen'
+      fullPath: '/pms-admin/aanvragen'
+      preLoaderRoute: typeof PmsAdminAanvragenRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
     '/pms-admin/account': {
@@ -522,6 +541,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface PmsAdminRouteRouteChildren {
+  PmsAdminAanvragenRoute: typeof PmsAdminAanvragenRoute
   PmsAdminAccountRoute: typeof PmsAdminAccountRoute
   PmsAdminFeedsRoute: typeof PmsAdminFeedsRoute
   PmsAdminGebruikersRoute: typeof PmsAdminGebruikersRoute
@@ -539,6 +559,7 @@ interface PmsAdminRouteRouteChildren {
 }
 
 const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
+  PmsAdminAanvragenRoute: PmsAdminAanvragenRoute,
   PmsAdminAccountRoute: PmsAdminAccountRoute,
   PmsAdminFeedsRoute: PmsAdminFeedsRoute,
   PmsAdminGebruikersRoute: PmsAdminGebruikersRoute,
