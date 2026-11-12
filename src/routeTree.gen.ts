@@ -25,6 +25,9 @@ import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/i
 import { Route as LangListingsSlugRouteImport } from './routes/$lang/$listings_.$slug'
 import { Route as LangBlogSlugRouteImport } from './routes/$lang/blog_.$slug'
 import { Route as ApiPmsImportRouteImport } from './routes/api/pms/import'
+import { Route as PmsAdminBlogIndexRouteImport } from './routes/pms-admin/blog/index'
+import { Route as PmsAdminBlogPostIdRouteImport } from './routes/pms-admin/blog/$postId'
+import { Route as PmsAdminBlogNieuwRouteImport } from './routes/pms-admin/blog/nieuw'
 import { Route as PmsAdminPandenIndexRouteImport } from './routes/pms-admin/panden/index'
 import { Route as PmsAdminPandenPropertyIdRouteImport } from './routes/pms-admin/panden/$propertyId'
 import { Route as PmsAdminPandenNieuwRouteImport } from './routes/pms-admin/panden/nieuw'
@@ -112,6 +115,21 @@ const ApiPmsImportRoute = ApiPmsImportRouteImport.update({
   path: '/api/pms/import',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PmsAdminBlogIndexRoute = PmsAdminBlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
+const PmsAdminBlogPostIdRoute = PmsAdminBlogPostIdRouteImport.update({
+  id: '/blog/$postId',
+  path: '/blog/$postId',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
+const PmsAdminBlogNieuwRoute = PmsAdminBlogNieuwRouteImport.update({
+  id: '/blog/nieuw',
+  path: '/blog/nieuw',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
 const PmsAdminPandenIndexRoute = PmsAdminPandenIndexRouteImport.update({
   id: '/panden/',
   path: '/panden/',
@@ -162,10 +180,13 @@ export interface FileRoutesByFullPath {
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
   '/$lang/blog/$slug': typeof LangBlogSlugRoute
   '/api/pms/import': typeof ApiPmsImportRoute
+  '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
+  '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
   '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
+  '/pms-admin/blog/': typeof PmsAdminBlogIndexRoute
   '/pms-admin/panden/': typeof PmsAdminPandenIndexRoute
   '/pms-admin/projecten/': typeof PmsAdminProjectenIndexRoute
 }
@@ -185,10 +206,13 @@ export interface FileRoutesByTo {
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
   '/$lang/blog/$slug': typeof LangBlogSlugRoute
   '/api/pms/import': typeof ApiPmsImportRoute
+  '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
+  '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
   '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
+  '/pms-admin/blog': typeof PmsAdminBlogIndexRoute
   '/pms-admin/panden': typeof PmsAdminPandenIndexRoute
   '/pms-admin/projecten': typeof PmsAdminProjectenIndexRoute
 }
@@ -210,10 +234,13 @@ export interface FileRoutesById {
   '/$lang/$listings_/$slug': typeof LangListingsSlugRoute
   '/$lang/blog_/$slug': typeof LangBlogSlugRoute
   '/api/pms/import': typeof ApiPmsImportRoute
+  '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
+  '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
   '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
+  '/pms-admin/blog/': typeof PmsAdminBlogIndexRoute
   '/pms-admin/panden/': typeof PmsAdminPandenIndexRoute
   '/pms-admin/projecten/': typeof PmsAdminProjectenIndexRoute
 }
@@ -236,10 +263,13 @@ export interface FileRouteTypes {
     | '/$lang/$listings/$slug'
     | '/$lang/blog/$slug'
     | '/api/pms/import'
+    | '/pms-admin/blog/$postId'
+    | '/pms-admin/blog/nieuw'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
     | '/pms-admin/projecten/$projectId'
+    | '/pms-admin/blog/'
     | '/pms-admin/panden/'
     | '/pms-admin/projecten/'
   fileRoutesByTo: FileRoutesByTo
@@ -259,10 +289,13 @@ export interface FileRouteTypes {
     | '/$lang/$listings/$slug'
     | '/$lang/blog/$slug'
     | '/api/pms/import'
+    | '/pms-admin/blog/$postId'
+    | '/pms-admin/blog/nieuw'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
     | '/pms-admin/projecten/$projectId'
+    | '/pms-admin/blog'
     | '/pms-admin/panden'
     | '/pms-admin/projecten'
   id:
@@ -283,10 +316,13 @@ export interface FileRouteTypes {
     | '/$lang/$listings_/$slug'
     | '/$lang/blog_/$slug'
     | '/api/pms/import'
+    | '/pms-admin/blog/$postId'
+    | '/pms-admin/blog/nieuw'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
     | '/pms-admin/projecten/$projectId'
+    | '/pms-admin/blog/'
     | '/pms-admin/panden/'
     | '/pms-admin/projecten/'
   fileRoutesById: FileRoutesById
@@ -419,6 +455,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPmsImportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pms-admin/blog/': {
+      id: '/pms-admin/blog/'
+      path: '/blog'
+      fullPath: '/pms-admin/blog/'
+      preLoaderRoute: typeof PmsAdminBlogIndexRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
+    '/pms-admin/blog/$postId': {
+      id: '/pms-admin/blog/$postId'
+      path: '/blog/$postId'
+      fullPath: '/pms-admin/blog/$postId'
+      preLoaderRoute: typeof PmsAdminBlogPostIdRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
+    '/pms-admin/blog/nieuw': {
+      id: '/pms-admin/blog/nieuw'
+      path: '/blog/nieuw'
+      fullPath: '/pms-admin/blog/nieuw'
+      preLoaderRoute: typeof PmsAdminBlogNieuwRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
     '/pms-admin/panden/': {
       id: '/pms-admin/panden/'
       path: '/panden'
@@ -470,10 +527,13 @@ interface PmsAdminRouteRouteChildren {
   PmsAdminGebruikersRoute: typeof PmsAdminGebruikersRoute
   PmsAdminLoginRoute: typeof PmsAdminLoginRoute
   PmsAdminIndexRoute: typeof PmsAdminIndexRoute
+  PmsAdminBlogPostIdRoute: typeof PmsAdminBlogPostIdRoute
+  PmsAdminBlogNieuwRoute: typeof PmsAdminBlogNieuwRoute
   PmsAdminPandenPropertyIdRoute: typeof PmsAdminPandenPropertyIdRoute
   PmsAdminPandenNieuwRoute: typeof PmsAdminPandenNieuwRoute
   PmsAdminPandenTekstenRoute: typeof PmsAdminPandenTekstenRoute
   PmsAdminProjectenProjectIdRoute: typeof PmsAdminProjectenProjectIdRoute
+  PmsAdminBlogIndexRoute: typeof PmsAdminBlogIndexRoute
   PmsAdminPandenIndexRoute: typeof PmsAdminPandenIndexRoute
   PmsAdminProjectenIndexRoute: typeof PmsAdminProjectenIndexRoute
 }
@@ -484,10 +544,13 @@ const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
   PmsAdminGebruikersRoute: PmsAdminGebruikersRoute,
   PmsAdminLoginRoute: PmsAdminLoginRoute,
   PmsAdminIndexRoute: PmsAdminIndexRoute,
+  PmsAdminBlogPostIdRoute: PmsAdminBlogPostIdRoute,
+  PmsAdminBlogNieuwRoute: PmsAdminBlogNieuwRoute,
   PmsAdminPandenPropertyIdRoute: PmsAdminPandenPropertyIdRoute,
   PmsAdminPandenNieuwRoute: PmsAdminPandenNieuwRoute,
   PmsAdminPandenTekstenRoute: PmsAdminPandenTekstenRoute,
   PmsAdminProjectenProjectIdRoute: PmsAdminProjectenProjectIdRoute,
+  PmsAdminBlogIndexRoute: PmsAdminBlogIndexRoute,
   PmsAdminPandenIndexRoute: PmsAdminPandenIndexRoute,
   PmsAdminProjectenIndexRoute: PmsAdminProjectenIndexRoute,
 }
