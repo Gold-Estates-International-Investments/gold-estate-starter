@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { legacyTarget, type LegacyLookup } from "./lib/legacy-redirects";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -77,9 +78,44 @@ function withSecurityHeaders(request: Request, response: Response): Response {
   });
 }
 
+/** Finds an old Mediaelx home number in the database (db/pms/027_legacy_property.sql). */
+const lookupLegacyHome: LegacyLookup = async (mediaelxId) => {
+  const url = process.env["SUPABASE_URL"] ?? (import.meta.env["VITE_SUPABASE_URL"] as string);
+  const key =
+    process.env["SUPABASE_PUBLISHABLE_KEY"] ??
+    (import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string);
+  const res = await fetch(`${url}/rest/v1/rpc/legacy_property`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ _mediaelx_id: mediaelxId }),
+  });
+  if (!res.ok) throw new Error(`legacy_property ${res.status}`);
+  const rows = (await res.json()) as Array<{
+    reference: string | null;
+    town: string | null;
+    region: string | null;
+  }>;
+  return rows[0] ?? null;
+};
+
+/** 301 for addresses of the old website (src/lib/legacy-redirects.ts), else null. */
+async function legacyRedirect(request: Request): Promise<Response | null> {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  const url = new URL(request.url);
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/pms-admin")) return null;
+  const target = await legacyTarget(url.pathname, lookupLegacyHome);
+  if (!target) return null;
+  return new Response(null, {
+    status: 301,
+    headers: { location: target, "cache-control": "public, max-age=86400" },
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const moved = await legacyRedirect(request);
+      if (moved) return withSecurityHeaders(request, moved);
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return withSecurityHeaders(request, await normalizeCatastrophicSsrResponse(response));

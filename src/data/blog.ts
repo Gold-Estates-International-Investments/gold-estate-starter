@@ -918,6 +918,24 @@ export function postLocale(post: BlogPost, code: Locale): Locale {
   return (Object.keys(post.text)[0] as Locale | undefined) ?? "en";
 }
 
+const dutch = (code: Locale) => code === "nl" || code === "nl-be";
+
+/**
+ * The articles for a reader: those written in their language (Dutch and Belgian Dutch share
+ * one set). The old site wrote each language separately, so mixing languages would show the
+ * same story several times. Languages with only a few articles of their own (German, Polish)
+ * get the English articles after their own.
+ */
+export function postsForLocale<T extends BlogPost>(posts: T[], code: Locale): T[] {
+  const own = posts.filter((p) => {
+    const l = postLocale(p, code);
+    return l === code || (dutch(code) && dutch(l));
+  });
+  if (own.length >= 20 || code === "en") return own;
+  const seen = new Set(own.map((p) => p.id));
+  return [...own, ...posts.filter((p) => !seen.has(p.id) && p.text.en)];
+}
+
 export const postText = (post: BlogPost, code: Locale): PostText =>
   post.text[postLocale(post, code)] ?? { title: "", excerpt: "" };
 
