@@ -796,6 +796,8 @@ function PhotosTab({
           .insert({ property_id: p.id, position: pos, storage_path: path });
         if (ins.error) throw ins.error;
       }
+      // Own photos: the feed import must keep them (and never replace them by the feed's).
+      await markCustom();
     });
 
   return (

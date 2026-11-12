@@ -38,6 +38,7 @@ const PREFIX = {
   imtiaz: "DXB-IMZ",
   danube: "DXB-DNB",
   beyond: "DXB-BYD",
+  sobha: "DXB-SBH",
 };
 
 for (const [key, prefix] of Object.entries(PREFIX)) {

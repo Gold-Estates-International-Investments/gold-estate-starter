@@ -34,6 +34,8 @@ records it under `supabase/migrations/` and regenerates
 | `022_text_fallback.sql` | Homes not rewritten yet (new Dubai projects) show the source name and text until Claude's text is saved | yes (2026-11-12) |
 | `023_dubai_more_developers.sql` | Switches on the Dubai imports of DAMAC, Binghatti, Samana, Imtiaz, Danube and Beyond | yes (2026-11-12) |
 | `024_form_blocks.sql` | Records which protection layer stopped a form submission (PMS → Aanvragen & beveiliging) | yes (2026-11-12) |
+| `025_blog_missing_photos.sql` | Removes the 51 blog photos that no longer existed on the old site; new cover where needed | no |
+| `026_dubai_sobha.sql` | Sobha Realty projects (kept by hand); they arrive offline until photos are added | no |
 
 ## Notes
 
