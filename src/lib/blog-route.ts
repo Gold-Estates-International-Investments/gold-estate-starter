@@ -5,7 +5,7 @@
 import { notFound, redirect } from "@tanstack/react-router";
 import type { ArticleData } from "@/components/blog/article-page";
 import { postIdFromSlug, postLocale, postPath, postsForLocale, type BlogPost } from "@/data/blog";
-import type { Locale } from "@/i18n";
+import { blogPath, type Locale } from "@/i18n";
 import { getArticle, getBlogIndex } from "./blog.functions";
 
 /**
@@ -27,7 +27,11 @@ export async function loadArticle(locale: Locale, slug: string): Promise<Article
   const id = postIdFromSlug(slug);
   const all = await getBlogIndex();
   const post = id === undefined ? undefined : all.find((p) => p.id === id);
-  if (!post) throw notFound();
+  // An old article that no longer exists: the blog overview instead of an error page.
+  if (!post) {
+    if (id !== undefined) throw redirect({ href: blogPath(locale), statusCode: 301 });
+    throw notFound();
+  }
   const canonical = postPath(locale, post);
   if (canonical.split("/").pop() !== slug) throw redirect({ href: canonical, statusCode: 301 });
   const lang = postLocale(post, locale);

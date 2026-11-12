@@ -1,4 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { postsForLocale } from "@/data/blog";
 import { jsonLd, languageLinks, organizationLd, shareMeta } from "@/lib/seo";
 import { DepartureBoard } from "@/components/home/departure-board";
 import { Hero } from "@/components/home/hero";
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/{-$lang}/")({
   },
   // The featured selection is rendered on the server (fast first paint, visible to Google).
   loader: async ({ params }) => {
+    const code = localeFromSegment(params.lang) ?? "en";
     const data = await Promise.all([
       loadListings({
         locale: localeFromSegment(params.lang) ?? "en",
@@ -34,14 +36,12 @@ export const Route = createFileRoute("/{-$lang}/")({
       getRegionCounts().catch(() => ({ es: {}, ae: {} })),
       getBlogIndex().catch(() => []),
     ]).then(([selection, counts, blog]) => {
-      // Homepage articles: the ones marked "featured" in the PMS, else the newest three.
-      const featured = blog.filter((p) => "featured" in p && p.featured);
-      // Per language the journal picks three (see Journal): send enough of each language.
-      return {
-        selection,
-        counts,
-        journal: [...new Map([...featured, ...blog.slice(0, 120)].map((p) => [p.id, p])).values()],
-      };
+      // Homepage articles in the visitor's language: those marked "featured" in the PMS
+      // first, then the newest. Only these three go to the browser.
+      const mine = postsForLocale(blog, code);
+      const featured = mine.filter((p) => "featured" in p && p.featured);
+      const journal = [...new Map([...featured, ...mine].map((p) => [p.id, p])).values()];
+      return { selection, counts, journal: journal.slice(0, 3) };
     });
     return data;
   },
