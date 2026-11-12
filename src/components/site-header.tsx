@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { rememberLanguage } from "@/lib/language-choice";
 import { FavoritesPanel } from "@/components/favorites-panel";
 import { favoritesPanel, useFavorites } from "@/lib/favorites";
 import { Flag } from "@/components/flags";
@@ -70,7 +71,10 @@ function LanguageSwitcher({ current }: { current: LocaleInfo }) {
                 lang={l.htmlLang}
                 title={l.label}
                 aria-current={l.code === current.code ? "true" : undefined}
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  rememberLanguage(l.code);
+                  setOpen(false);
+                }}
               >
                 <Flag code={l.flag} />
                 <span className="lang-code">{l.short}</span>
@@ -205,6 +209,7 @@ function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
                 aria-current={l.code === locale.code ? "true" : undefined}
                 aria-label={l.label}
                 title={l.label}
+                onClick={() => rememberLanguage(l.code)}
               >
                 <Flag code={l.flag} />
                 <span>{l.short}</span>
