@@ -1205,6 +1205,14 @@ export type Database = {
     }
     Functions: {
       is_valid_locale: { Args: { _locale: string }; Returns: boolean }
+      legacy_property: {
+        Args: { _mediaelx_id: number }
+        Returns: {
+          reference: string
+          region: string
+          town: string
+        }[]
+      }
       property_detail: {
         Args: { _locale?: string; _reference: string }
         Returns: Json
