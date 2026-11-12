@@ -395,7 +395,11 @@ async function main() {
   } else {
     feeds = (await api({ action: "feeds" })).feeds;
   }
-  feeds = feeds.filter((f) => f.format !== "mediaelx" && (!ONLY.length || ONLY.includes(f.id)));
+  // "mediaelx" = own projects (import-projects.mjs); "website" = Dubai developers
+  // (scripts/dubai-import). Neither is an XML feed.
+  feeds = feeds.filter(
+    (f) => f.format !== "mediaelx" && f.format !== "website" && (!ONLY.length || ONLY.includes(f.id)),
+  );
 
   // Phase 1: download and parse everything (a few seconds per feed).
   const loaded = [];

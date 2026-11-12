@@ -20,7 +20,7 @@ on:
       mode:
         description: "What to import"
         type: choice
-        options: ["feeds", "projects", "rewrite", "blog"]
+        options: ["feeds", "projects", "rewrite", "blog", "dubai"]
         default: "feeds"
       target:
         description: "Site to import into (default: the IMPORT_TARGET variable, else dev)"
@@ -94,8 +94,18 @@ jobs:
           npm ci --no-audit --no-fund
           node import.mjs
 
+      - name: Dubai (projects from the developers' websites)
+        if: ${{ inputs.mode == 'dubai' || github.event_name == 'schedule' }}
+        working-directory: scripts/dubai-import
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+        run: |
+          node scrape.mjs
+          node import.mjs
+
       - name: Import feeds
-        if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' && inputs.mode != 'blog' }}
+        if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' && inputs.mode != 'blog' && inputs.mode != 'dubai' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
