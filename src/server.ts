@@ -103,6 +103,33 @@ const lookupLegacyHome: LegacyLookup = async (mediaelxId) => {
   return rows[0] ?? null;
 };
 
+/**
+ * Remembers addresses that end in "not found" on the live site (db/pms/030_not_found_log.sql),
+ * so missing redirects show up in PMS → Aanvragen. Never delays or breaks the response.
+ */
+function logNotFound(request: Request, response: Response, ctx: unknown) {
+  if (response.status !== 404 || request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (!PRODUCTION_HOSTS.includes(url.hostname)) return;
+  if (/^\/(api|pms-admin|assets|_build|@)/.test(url.pathname)) return;
+  const supabaseUrl =
+    process.env["SUPABASE_URL"] ?? (import.meta.env["VITE_SUPABASE_URL"] as string);
+  const key =
+    process.env["SUPABASE_PUBLISHABLE_KEY"] ??
+    (import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string);
+  const referrer = request.headers.get("referer");
+  const task = fetch(`${supabaseUrl}/rest/v1/rpc/log_not_found`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      _path: url.pathname,
+      _referrer: referrer && !referrer.includes(url.hostname) ? referrer : null,
+    }),
+  }).catch(() => {});
+  const waitUntil = (ctx as { waitUntil?: (p: Promise<unknown>) => void } | null)?.waitUntil;
+  if (typeof waitUntil === "function") waitUntil.call(ctx, task);
+}
+
 /** 301 for addresses of the old website (src/lib/legacy-redirects.ts), else null. */
 async function legacyRedirect(request: Request): Promise<Response | null> {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
@@ -151,6 +178,7 @@ export default {
       if (language) return withSecurityHeaders(request, language);
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
+      logNotFound(request, response, ctx);
       return withSecurityHeaders(request, await normalizeCatastrophicSsrResponse(response));
     } catch (error) {
       console.error(error);

@@ -142,6 +142,26 @@ function RequestsPage() {
   });
 
   const fetchTurnstile = useServerFn(getTurnstileStats);
+  // Addresses that gave "not found" on the live site (db/pms/030): missing redirects.
+  const notFound = useQuery({
+    queryKey: ["pms", "not-found", days],
+    queryFn: async () => {
+      const { data, error } = await db
+        .from("not_found_log")
+        .select("path, hits, referrer, last_seen")
+        .gte("last_seen", since)
+        .order("hits", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      return (data ?? []) as Array<{
+        path: string;
+        hits: number;
+        referrer: string | null;
+        last_seen: string;
+      }>;
+    },
+  });
+
   const turnstile = useQuery({
     queryKey: ["pms", "turnstile", days],
     queryFn: () => fetchTurnstile({ data: { days } }),
@@ -365,6 +385,55 @@ function RequestsPage() {
                 </div>
               ))}
             </dl>
+          )}
+        </div>
+      </section>
+
+      <section className="mt-8" aria-labelledby="not-found">
+        <h2 id="not-found" className="label text-muted-foreground">
+          Niet gevonden op de website (404)
+        </h2>
+        <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
+          Adressen waar bezoekers op een foutpagina kwamen, meestal oude links. Een adres dat vaak
+          voorkomt, krijgt best een doorverwijzing. Alleen op gold-estates.com bijgehouden.
+        </p>
+        <div className="mt-3 overflow-x-auto bg-white">
+          {notFound.error ? (
+            <p className="px-4 py-4 text-sm text-muted-foreground">
+              Nog niet beschikbaar (voer db/pms/030_not_found_log.sql uit).
+            </p>
+          ) : (
+            <table className="w-full min-w-[640px] text-sm">
+              <thead className="text-left text-xs text-muted-foreground">
+                <tr className="border-b border-line">
+                  <th className="px-3 py-2 font-medium">Adres</th>
+                  <th className="px-3 py-2 font-medium">Keer</th>
+                  <th className="px-3 py-2 font-medium">Kwam van</th>
+                  <th className="px-3 py-2 font-medium">Laatst</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(notFound.data ?? []).map((r) => (
+                  <tr key={r.path} className="border-b border-line last:border-0">
+                    <td className="max-w-md break-all px-3 py-2 font-mono text-xs">{r.path}</td>
+                    <td className="num px-3 py-2">{r.hits.toLocaleString("nl-BE")}</td>
+                    <td className="max-w-xs truncate px-3 py-2 text-xs text-muted-foreground">
+                      {r.referrer ?? "—"}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2 text-xs text-muted-foreground">
+                      {formatDate(r.last_seen)}
+                    </td>
+                  </tr>
+                ))}
+                {notFound.data && notFound.data.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">
+                      Geen foutpagina’s in deze periode.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
           )}
         </div>
       </section>

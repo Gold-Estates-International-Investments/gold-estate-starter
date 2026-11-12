@@ -34,11 +34,12 @@ records it under `supabase/migrations/` and regenerates
 | `022_text_fallback.sql` | Homes not rewritten yet (new Dubai projects) show the source name and text until Claude's text is saved | yes (2026-11-12) |
 | `023_dubai_more_developers.sql` | Switches on the Dubai imports of DAMAC, Binghatti, Samana, Imtiaz, Danube and Beyond | yes (2026-11-12) |
 | `024_form_blocks.sql` | Records which protection layer stopped a form submission (PMS → Aanvragen & beveiliging) | yes (2026-11-12) |
-| `025_blog_missing_photos.sql` | Removes the 51 blog photos that no longer existed on the old site; new cover where needed | no |
-| `026_dubai_sobha.sql` | Sobha Realty projects (kept by hand); they arrive offline until photos are added | no |
-| `027_legacy_property.sql` | Looks up an old Mediaelx home number for the redirects from the old website | no |
-| `028_sitemap.sql` | Homes online with their titles, for the sitemap search engines read | no |
-| `029_legacy_property_map.sql` | 1,089 old-site homes matched to new homes, so their old addresses lead to the home itself | no |
+| `025_blog_missing_photos.sql` | Removes the 51 blog photos that no longer existed on the old site; new cover where needed | yes (2026-11-12) |
+| `026_dubai_sobha.sql` | Sobha Realty projects (kept by hand); they arrive offline until photos are added | yes (2026-11-12) |
+| `027_legacy_property.sql` | Looks up an old Mediaelx home number for the redirects from the old website | yes (2026-11-12) |
+| `028_sitemap.sql` | Homes online with their titles, for the sitemap search engines read | yes (2026-11-12) |
+| `029_legacy_property_map.sql` | 1,089 old-site homes matched to new homes, so their old addresses lead to the home itself | yes (2026-11-12) |
+| `030_not_found_log.sql` | Addresses that gave "not found" on the website (PMS → Aanvragen), to catch missing redirects | no |
 
 ## Notes
 
