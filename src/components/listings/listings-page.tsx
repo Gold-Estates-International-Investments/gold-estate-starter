@@ -1,4 +1,5 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { languageLinks, shareMeta } from "@/lib/seo";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Icon } from "@/components/icons";
@@ -58,20 +59,21 @@ export function listingsHead(code: Locale, search: Search) {
     meta: [
       { title: page > 1 ? `${t.listings.metaTitle} (${page})` : t.listings.metaTitle },
       { name: "description", content: t.listings.metaDescription },
-      { property: "og:title", content: t.listings.metaTitle },
-      { property: "og:description", content: t.listings.metaDescription },
-      { property: "og:type", content: "website" },
+      ...shareMeta({
+        code,
+        title: t.listings.metaTitle,
+        description: t.listings.metaDescription,
+        path: listingsPath(code),
+      }),
       // Search variations are not separate pages for Google; the plain list is.
       ...(search.q ? [{ name: "robots", content: "noindex, follow" }] : []),
     ],
-    links: [
-      ...locales.map((l) => ({
-        rel: "alternate",
-        hrefLang: l.htmlLang,
-        href: listingsPath(l.code),
-      })),
-      { rel: "alternate", hrefLang: "x-default", href: listingsPath("en") },
-    ],
+    links: languageLinks(
+      code,
+      listingsPath,
+      undefined,
+      page > 1 && !search.q ? `${listingsPath(code)}?page=${page}` : listingsPath(code),
+    ),
   };
 }
 

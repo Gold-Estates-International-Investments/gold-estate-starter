@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { languageLinks, shareMeta } from "@/lib/seo";
 import { PostCard } from "@/components/blog/post-card";
 import {
   blogPosts as fixedPosts,
@@ -15,14 +16,14 @@ export function blogHead(code: Locale) {
     meta: [
       { title: t.journal.metaTitle },
       { name: "description", content: t.journal.intro },
-      { property: "og:title", content: t.journal.metaTitle },
-      { property: "og:description", content: t.journal.intro },
-      { property: "og:type", content: "website" },
+      ...shareMeta({
+        code,
+        title: t.journal.metaTitle,
+        description: t.journal.intro,
+        path: blogPath(code),
+      }),
     ],
-    links: [
-      ...locales.map((l) => ({ rel: "alternate", hrefLang: l.htmlLang, href: blogPath(l.code) })),
-      { rel: "alternate", hrefLang: "x-default", href: blogPath("en") },
-    ],
+    links: languageLinks(code, blogPath),
   };
 }
 

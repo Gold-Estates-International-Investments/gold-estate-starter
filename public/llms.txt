@@ -1,0 +1,22 @@
+# Gold Estates International Investments
+
+> Gold Estates is a Belgian-run real estate company that sells, develops and builds property on the Spanish coasts (Costa Blanca, Costa Calida, Costa del Sol, Tenerife) and sells new-build projects in Dubai. Personal guidance from the first question to the keys, in Dutch, French, English and Spanish.
+
+Key facts:
+- Office in Spain: Calle Valentia 7, 03570 La Vila Joiosa (Alicante), Spain.
+- Phone (VIP service, 24/7): +32 470 88 31 79 · Email: info@gold-estates.com
+- Spain: thousands of new-build and resale homes, villas, apartments and penthouses, many with sea or golf views.
+- Dubai: off-plan projects from developers such as Emaar, DAMAC, Sobha, Binghatti, Ellington, Samana, Imtiaz, Danube and Beyond.
+- Languages of the website: English (/), Dutch (/nl), Belgian Dutch (/nl-be), French (/fr), Belgian French (/fr-be), Spanish (/es), Polish (/pl), German (/de).
+
+## Main pages
+
+- [Homes for sale in Spain and Dubai](https://gold-estates.com/properties): all homes, searchable by region, type, bedrooms, price, sea view, golf and pool.
+- [Woningen te koop (Nederlands)](https://gold-estates.com/nl-be/aanbod)
+- [Biens à vendre (français)](https://gold-estates.com/fr-be/biens)
+- [Blog and buying guides](https://gold-estates.com/blog): buying property in Spain, costs and taxes, regions, living in Spain, investing in Dubai.
+- [Contact](https://gold-estates.com/#talk)
+
+## Optional
+
+- [Sitemap](https://gold-estates.com/sitemap.xml): every home and article in every language.

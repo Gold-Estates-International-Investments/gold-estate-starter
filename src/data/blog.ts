@@ -19,6 +19,8 @@ export interface BlogPost {
   /** ISO date (yyyy-mm-dd). */
   date: string;
   image: string;
+  /** Writer (database articles); the company when unknown. */
+  author?: string;
   topic: BlogTopic;
   /** Title and intro per language; missing languages fall back (nl-be → nl → en). */
   /** Title and intro per language; any language may be missing (see postLocale). */
@@ -935,6 +937,18 @@ export function postsForLocale<T extends BlogPost>(posts: T[], code: Locale): T[
   if (own.length >= 20 || code === "en") return own;
   const seen = new Set(own.map((p) => p.id));
   return [...own, ...posts.filter((p) => !seen.has(p.id) && p.text.en)];
+}
+
+/**
+ * The languages that are real versions of an article (their own text); the Belgian versions
+ * count with the Dutch and French text they show. Search engines get only these.
+ */
+export function postVersions(post: BlogPost): Locale[] {
+  const all: Locale[] = ["nl", "nl-be", "en", "fr", "fr-be", "es", "pl", "de"];
+  return all.filter((c) => {
+    const l = postLocale(post, c);
+    return l === c || (c === "fr-be" && l === "fr") || (dutch(c) && dutch(l));
+  });
 }
 
 export const postText = (post: BlogPost, code: Locale): PostText =>

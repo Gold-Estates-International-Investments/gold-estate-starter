@@ -174,6 +174,14 @@ const nearbySchema = z.object({
 export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
   z.object({ action: z.literal("leads_retry") }),
+  z.object({ action: z.literal("images_to_copy"), limit: z.number().int().min(1).max(50) }),
+  z.object({
+    action: z.literal("images_copied"),
+    items: z
+      .array(z.object({ id: z.number().int(), path: z.string().min(3).max(200) }))
+      .min(1)
+      .max(50),
+  }),
   z.object({
     action: z.literal("blog_upload_urls"),
     paths: z.array(z.string().regex(/^legacy\/[\w.-]{1,200}$/)).max(50),
@@ -360,6 +368,12 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
 
     case "blog_upload_urls":
       return blogUploadUrls(db, req.paths);
+
+    case "images_to_copy":
+      return imagesToCopy(db, req.limit);
+
+    case "images_copied":
+      return imagesCopied(db, req.items);
 
     case "blog_upsert":
       return blogUpsert(db, req.posts);
@@ -1125,6 +1139,58 @@ async function rewriteSave(
 // Blog import (scripts/blog-import): photos to the blog-images bucket, articles to the blog
 // tables (db/pms/017_blog.sql). Texts edited by hand in the PMS (locked) are never overwritten.
 // ---------------------------------------------------------------------------
+/**
+ * Photos still served by the old website (gold-estates.com/media/…, the own projects from
+ * Mediaelx). They disappear when the domain moves to the new site, so they are copied into
+ * the PMS storage first (scripts/pms-import/copy-images.mjs). Returns the next batch with an
+ * upload address per photo.
+ */
+async function imagesToCopy(db: Db, limit: number) {
+  const { data, error } = await db
+    .from("property_images")
+    .select("id, property_id, source_url")
+    .is("storage_path", null)
+    .or(
+      "source_url.ilike.https://gold-estates.com/%,source_url.ilike.https://www.gold-estates.com/%",
+    )
+    .order("id")
+    .limit(limit);
+  if (error) fail(error.message);
+  const bucket = db.storage.from("property-images");
+  const items: Array<{ id: number; source_url: string; path: string; url: string }> = [];
+  for (const r of (data ?? []) as Array<{ id: number; property_id: number; source_url: string }>) {
+    const ext = (
+      r.source_url.split("?")[0]!.match(/\.(jpe?g|png|webp|gif)$/i)?.[1] ?? "jpg"
+    ).toLowerCase();
+    const path = `${r.property_id}/old-site-${r.id}.${ext}`;
+    const up = await bucket.createSignedUploadUrl(path, { upsert: true });
+    if (up.error) fail(up.error.message);
+    items.push({ id: r.id, source_url: r.source_url, path, url: up.data!.signedUrl });
+  }
+  return { items };
+}
+
+/** Marks copied photos; their homes keep these photos on later imports (images_custom). */
+async function imagesCopied(db: Db, items: Array<{ id: number; path: string }>) {
+  const propertyIds = new Set<number>();
+  for (const item of items) {
+    const res = await db
+      .from("property_images")
+      .update({ storage_path: item.path })
+      .eq("id", item.id)
+      .select("property_id")
+      .single();
+    if (res.error) fail(res.error.message);
+    propertyIds.add((res.data as { property_id: number }).property_id);
+  }
+  const flag = await db
+    .from("properties")
+    .update({ images_custom: true })
+    .in("id", [...propertyIds]);
+  if (flag.error && !/images_custom/i.test(flag.error.message)) fail(flag.error.message);
+  return { saved: items.length };
+}
+
 async function blogUploadUrls(db: Db, paths: string[]) {
   const bucket = db.storage.from("blog-images");
   const publicBase = bucket.getPublicUrl("x").data.publicUrl.replace(/x$/, "");

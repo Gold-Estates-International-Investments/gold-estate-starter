@@ -1,7 +1,16 @@
 import { PostCard, usePostDate } from "@/components/blog/post-card";
+import {
+  abs,
+  breadcrumbLd,
+  jsonLd,
+  languageLinks,
+  publisherRef,
+  shareMeta,
+  SITE_ORIGIN,
+} from "@/lib/seo";
 import { Icon } from "@/components/icons";
 import { contact } from "@/data/gold-estates";
-import { postLocale, postPath, postText, type BlogPost } from "@/data/blog";
+import { postLocale, postPath, postText, postVersions, type BlogPost } from "@/data/blog";
 import {
   blogPath,
   dictionaries,
@@ -27,25 +36,56 @@ export function articleHead(code: Locale, data: ArticleData | undefined) {
   const post = data?.post;
   if (!post) return { meta: [{ title: dictionaries[code].journal.metaTitle }] };
   const text = postText(post, code);
-  // Only languages with their own text are separate versions for search engines.
-  const versions = locales.filter((l) => postLocale(post, l.code) === l.code);
+  // Only languages with their own text are versions for search engines (the Belgian
+  // versions count with the Dutch and French text they show).
+  const versions = postVersions(post);
+  const path = postPath(code, post);
+  // A page in a language without its own text shows another language: not a separate page.
+  const own = versions.includes(code);
+  const lang = postLocale(post, code);
+  const canonical = own ? path : postPath(versions[0] ?? lang, post);
+  const author = post.author ?? "Gold Estates";
   return {
     meta: [
       { title: `${text.title} | Gold Estates` },
       { name: "description", content: text.excerpt },
-      { property: "og:title", content: text.title },
-      { property: "og:description", content: text.excerpt },
-      { property: "og:image", content: post.image },
-      { property: "og:type", content: "article" },
+      ...shareMeta({
+        code,
+        title: text.title,
+        description: text.excerpt,
+        path,
+        image: post.image,
+        type: "article",
+      }),
       { property: "article:published_time", content: post.date },
     ],
-    links: [
-      ...versions.map((l) => ({
-        rel: "alternate",
-        hrefLang: l.htmlLang,
-        href: postPath(l.code, post),
-      })),
-      { rel: "alternate", hrefLang: "x-default", href: postPath("en", post) },
+    links: languageLinks(code, (c) => postPath(c, post), versions, canonical),
+    scripts: [
+      jsonLd({
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        headline: text.title,
+        description: text.excerpt,
+        image: post.image ? [abs(post.image)] : undefined,
+        datePublished: post.date,
+        dateModified: post.date,
+        inLanguage: getLocale(lang).htmlLang,
+        mainEntityOfPage: abs(canonical),
+        author: { "@type": author === "Gold Estates" ? "Organization" : "Person", name: author },
+        publisher: {
+          "@type": "Organization",
+          name: "Gold Estates",
+          ...publisherRef,
+          logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/assets/logo-positive.svg` },
+        },
+      }),
+      jsonLd(
+        breadcrumbLd([
+          { name: "Gold Estates", path: localeHome(code) },
+          { name: dictionaries[code].nav.blog, path: blogPath(code) },
+          { name: text.title, path },
+        ]),
+      ),
     ],
   };
 }

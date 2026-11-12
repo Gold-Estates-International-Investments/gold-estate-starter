@@ -9,12 +9,14 @@ import { DescriptionWithNearby, type NearbyLocale } from "@/components/pms/nearb
 import {
   contentLocale,
   dictionaries,
+  getLocale,
   listingsPath,
-  locales,
+  localeHome,
   propertyPath,
   useI18n,
   type Locale,
 } from "@/i18n";
+import { abs, breadcrumbLd, jsonLd, languageLinks, publisherRef, shareMeta } from "@/lib/seo";
 import type { PropertyDetail } from "@/lib/listings.server";
 
 /** <head> for a detail page: SEO title and text, photo for sharing, every language version. */
@@ -24,52 +26,63 @@ export function propertyHead(code: Locale, p: PropertyDetail | null) {
     return { meta: [{ title: t.detail.notFoundTitle }, { name: "robots", content: "noindex" }] };
   const title = p.text?.seo_title || `${p.text?.title ?? p.reference} | Gold Estates`;
   const description = p.text?.seo_description ?? t.listings.metaDescription;
-  const image = p.images[0];
-  const canonical = propertyPath(code, p.reference, p.titles[contentLocale(code)] ?? p.text?.title);
+  const pathFor = (c: Locale) =>
+    propertyPath(c, p.reference, p.titles[contentLocale(c)] ?? p.titles["en"] ?? p.text?.title);
+  const path = pathFor(code);
+  const dubai = p.reference.startsWith("DXB-") || /dubai/i.test(p.province ?? "");
+  const listing = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateListing",
+    name: p.text?.title ?? p.reference,
+    description,
+    url: abs(path),
+    image: p.images.slice(0, 6),
+    inLanguage: getLocale(code).htmlLang,
+    offers: p.price
+      ? {
+          "@type": "Offer",
+          price: p.price,
+          priceCurrency: "EUR",
+          availability: p.sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+          seller: publisherRef,
+        }
+      : undefined,
+    about: {
+      "@type":
+        p.type_code === "villa" || p.type_code === "casas" ? "SingleFamilyResidence" : "Apartment",
+      numberOfRooms: p.bedrooms ?? undefined,
+      numberOfBathroomsTotal: p.bathrooms ?? undefined,
+      floorSize: p.built_m2
+        ? { "@type": "QuantitativeValue", value: Math.round(p.built_m2), unitCode: "MTK" }
+        : undefined,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: p.town ?? undefined,
+        addressRegion: p.province ?? undefined,
+        addressCountry: dubai ? "AE" : "ES",
+      },
+      geo:
+        p.lat != null && p.lng != null
+          ? { "@type": "GeoCoordinates", latitude: p.lat, longitude: p.lng }
+          : undefined,
+    },
+  };
   return {
     meta: [
       { title },
       { name: "description", content: description },
-      { property: "og:title", content: p.text?.title ?? title },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "website" },
-      ...(image ? [{ property: "og:image", content: image }] : []),
-      { name: "twitter:card", content: "summary_large_image" },
+      ...shareMeta({ code, title: p.text?.title ?? title, description, path, image: p.images[0] }),
     ],
-    links: [
-      { rel: "canonical", href: canonical },
-      ...locales.map((l) => ({
-        rel: "alternate",
-        hrefLang: l.htmlLang,
-        href: propertyPath(l.code, p.reference, p.titles[contentLocale(l.code)] ?? p.titles["en"]),
-      })),
-    ],
+    links: languageLinks(code, pathFor),
     scripts: [
-      {
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "RealEstateListing",
-          name: p.text?.title ?? p.reference,
-          description,
-          url: canonical,
-          image: p.images.slice(0, 6),
-          offers: p.price
-            ? {
-                "@type": "Offer",
-                price: p.price,
-                priceCurrency: "EUR",
-                availability: p.sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
-              }
-            : undefined,
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: p.town ?? undefined,
-            addressRegion: p.province ?? undefined,
-            addressCountry: "ES",
-          },
-        }),
-      },
+      jsonLd(listing),
+      jsonLd(
+        breadcrumbLd([
+          { name: "Gold Estates", path: localeHome(code) },
+          { name: t.nav.properties, path: listingsPath(code) },
+          { name: p.text?.title ?? p.reference, path },
+        ]),
+      ),
     ],
   };
 }

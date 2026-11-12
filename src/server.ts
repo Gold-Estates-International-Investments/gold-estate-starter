@@ -5,6 +5,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { localeHome } from "./i18n/locales";
 import { chooseLocale, isBot } from "./lib/language-choice";
 import { legacyTarget, type LegacyLookup } from "./lib/legacy-redirects";
+import { PRODUCTION_HOSTS } from "./lib/seo";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -68,7 +69,9 @@ function withSecurityHeaders(request: Request, response: Response): Response {
   const headers = new Headers(response.headers);
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!headers.has(k)) headers.set(k, v);
   // The PMS and its API are never meant for search engines or shared caches.
-  const path = new URL(request.url).pathname;
+  const { pathname: path, hostname } = new URL(request.url);
+  // Only the live domain may be indexed; previews (AI Studio) would be duplicate content.
+  if (!PRODUCTION_HOSTS.includes(hostname)) headers.set("x-robots-tag", "noindex, nofollow");
   if (path.startsWith("/pms-admin") || path.startsWith("/api/")) {
     headers.set("x-robots-tag", "noindex, nofollow");
     if (!headers.has("cache-control")) headers.set("cache-control", "private, no-store");

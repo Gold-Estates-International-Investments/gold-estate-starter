@@ -1,4 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { jsonLd, languageLinks, organizationLd, shareMeta } from "@/lib/seo";
 import { DepartureBoard } from "@/components/home/departure-board";
 import { Hero } from "@/components/home/hero";
 import { Journal } from "@/components/home/journal";
@@ -51,20 +52,17 @@ export const Route = createFileRoute("/{-$lang}/")({
       meta: [
         { title: t.meta.title },
         { name: "description", content: t.meta.description },
-        { property: "og:title", content: t.meta.title },
-        { property: "og:description", content: t.meta.description },
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary_large_image" },
+        ...shareMeta({
+          code,
+          title: t.meta.title,
+          description: t.meta.description,
+          path: localeHome(code),
+        }),
       ],
-      // Tell search engines about every language version of this page.
-      links: [
-        ...locales.map((l) => ({
-          rel: "alternate",
-          hrefLang: l.htmlLang,
-          href: localeHome(l.code),
-        })),
-        { rel: "alternate", hrefLang: "x-default", href: "/" },
-      ],
+      // Canonical address and every language version of this page (absolute, for Google).
+      links: languageLinks(code, localeHome),
+      // Who Gold Estates is, for Google's knowledge panel and AI assistants.
+      scripts: [jsonLd(organizationLd(code))],
     };
   },
   component: Home,
