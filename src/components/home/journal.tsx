@@ -1,11 +1,12 @@
 import { PostCard } from "@/components/blog/post-card";
 import { Icon } from "@/components/icons";
-import { featuredPosts } from "@/data/blog";
+import { featuredPosts as fixedFeatured, type BlogPost } from "@/data/blog";
 import { useReveal } from "@/hooks/use-departures";
 import { blogPath, useI18n } from "@/i18n";
 
 /** Homepage: three featured articles ("Insights & news") between the reviews and contact. */
-export function Journal() {
+export function Journal({ posts }: { posts?: BlogPost[] }) {
+  const featuredPosts = posts?.length ? posts : fixedFeatured;
   const { t, locale } = useI18n();
   const ref = useReveal<HTMLDivElement>();
   const [lead, ...rest] = featuredPosts;

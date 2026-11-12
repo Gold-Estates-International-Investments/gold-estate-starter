@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { PostCard } from "@/components/blog/post-card";
-import { blogPosts, type BlogTopic } from "@/data/blog";
+import { blogPosts as fixedPosts, type BlogPost, type BlogTopic } from "@/data/blog";
 import { blogPath, dictionaries, locales, useI18n, type Locale } from "@/i18n";
 
 /** Page title, description and language alternates for /blog, /nl/blog, … */
@@ -24,7 +24,8 @@ export function blogHead(code: Locale) {
 const topicOrder: BlogTopic[] = ["invest", "buying", "regions", "living", "events"];
 
 /** Overview of every article, newest first, with a topic filter. */
-export function BlogView() {
+export function BlogView({ posts }: { posts?: BlogPost[] }) {
+  const blogPosts = posts ?? fixedPosts;
   const { t } = useI18n();
   const [topic, setTopic] = useState<BlogTopic | "all">("all");
   const list = topic === "all" ? blogPosts : blogPosts.filter((p) => p.topic === topic);

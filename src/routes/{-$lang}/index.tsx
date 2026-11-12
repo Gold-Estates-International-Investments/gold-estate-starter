@@ -5,6 +5,7 @@ import { Journal } from "@/components/home/journal";
 import { Results } from "@/components/home/results";
 import { Builder, Jobs, MobileCta, Talk, Voice } from "@/components/home/sections";
 import { dictionaries, localeFromSegment, localeHome, locales } from "@/i18n";
+import { getBlogIndex } from "@/lib/blog.functions";
 import { getRegionCounts } from "@/lib/listings.functions";
 import { loadListings } from "@/lib/use-listings";
 
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/{-$lang}/")({
   },
   // The featured selection is rendered on the server (fast first paint, visible to Google).
   loader: async ({ params }) => {
-    const [selection, counts] = await Promise.all([
+    const data = await Promise.all([
       loadListings({
         locale: localeFromSegment(params.lang) ?? "en",
         scope: "both",
@@ -30,8 +31,13 @@ export const Route = createFileRoute("/{-$lang}/")({
       }),
       // Homes per region for the departure board (empty when the database is unavailable).
       getRegionCounts().catch(() => ({ es: {}, ae: {} })),
-    ]);
-    return { selection, counts };
+      getBlogIndex().catch(() => []),
+    ]).then(([selection, counts, blog]) => {
+      // Homepage articles: the ones marked "featured" in the PMS, else the newest three.
+      const featured = blog.filter((p) => "featured" in p && p.featured);
+      return { selection, counts, journal: (featured.length ? featured : blog).slice(0, 3) };
+    });
+    return data;
   },
   head: ({ params }) => {
     const code = localeFromSegment(params.lang) ?? "en";
@@ -60,7 +66,7 @@ export const Route = createFileRoute("/{-$lang}/")({
 });
 
 function Home() {
-  const { selection, counts } = Route.useLoaderData();
+  const { selection, counts, journal } = Route.useLoaderData();
   return (
     <>
       <main id="top">
@@ -70,7 +76,7 @@ function Home() {
         <Jobs />
         <Builder />
         <Voice />
-        <Journal />
+        <Journal posts={journal} />
         <Talk />
       </main>
       <MobileCta />
