@@ -11,7 +11,9 @@ import type { Locale } from "@/i18n/locales";
 
 function dbConfig() {
   const url =
-    process.env["SUPABASE_URL"] ?? (import.meta.env["VITE_SUPABASE_URL"] as string | undefined) ?? "";
+    process.env["SUPABASE_URL"] ??
+    (import.meta.env["VITE_SUPABASE_URL"] as string | undefined) ??
+    "";
   const key =
     process.env["SUPABASE_PUBLISHABLE_KEY"] ??
     (import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string | undefined) ??
@@ -87,7 +89,9 @@ export async function blogIndex(): Promise<DbBlogPost[] | null> {
 export async function blogArticleHtml(id: number, lang: Locale): Promise<string | null> {
   try {
     const column = id >= 1000 ? "id" : "legacy_id";
-    const rows = await rest<Array<{ blog_post_translations: Array<{ locale: string; html: string }> }>>(
+    const rows = await rest<
+      Array<{ blog_post_translations: Array<{ locale: string; html: string }> }>
+    >(
       `blog_posts?select=blog_post_translations(locale,html)&${column}=eq.${id}&status=eq.published&limit=1`,
     );
     const texts = rows[0]?.blog_post_translations ?? [];

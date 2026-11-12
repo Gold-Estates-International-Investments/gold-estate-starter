@@ -267,6 +267,30 @@ export type Database = {
         }
         Relationships: []
       }
+      form_blocks: {
+        Row: {
+          created_at: string
+          form: string
+          id: number
+          ip_hash: string | null
+          layer: string
+        }
+        Insert: {
+          created_at?: string
+          form: string
+          id?: never
+          ip_hash?: string | null
+          layer: string
+        }
+        Update: {
+          created_at?: string
+          form?: string
+          id?: never
+          ip_hash?: string | null
+          layer?: string
+        }
+        Relationships: []
+      }
       form_submissions: {
         Row: {
           created_at: string
