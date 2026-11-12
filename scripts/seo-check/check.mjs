@@ -47,6 +47,7 @@ const results = await pool(old, 6, async (u) => {
   const first = await get(`${SITE}${path}`, "manual");
   const location = first.headers.get("location");
   if (first.status === 200) return { path, ok: true, note: "same address on the new site" };
+  // Old article that no longer exists → blog overview: fine.
   if (first.status !== 301 || !location)
     return { path, ok: false, note: `expected 301, got ${first.status}` };
   const final = await get(new URL(location, SITE).href);
@@ -60,7 +61,9 @@ for (const r of bad) problems.push(`Old address ${r.path}: ${r.note}`);
 // Sitemaps.
 const index = await get(`${SITE}/sitemap.xml`);
 const indexXml = index.status === 200 ? await index.text() : "";
-const files = [...indexXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+// On a test address the sitemaps name the live domain: check them on the tested site.
+const onSite = (u) => u.replace(/^https:\/\/(www\.)?gold-estates\.com/, SITE);
+const files = [...indexXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => onSite(m[1]));
 if (!files.length) problems.push(`Sitemap index ${SITE}/sitemap.xml: ${index.status}, no files`);
 let homeUrls = [];
 for (const f of files) {
@@ -68,7 +71,8 @@ for (const f of files) {
   const xml = res.status === 200 ? await res.text() : "";
   const n = (xml.match(/<loc>/g) ?? []).length;
   if (res.status !== 200 || n === 0) problems.push(`Sitemap ${f}: status ${res.status}, ${n} addresses`);
-  if (/homes-nl-be/.test(f)) homeUrls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  if (/homes-nl-be/.test(f))
+    homeUrls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => onSite(m[1]));
 }
 const sampleHomes = homeUrls.sort(() => Math.random() - 0.5).slice(0, 30);
 const homeChecks = await pool(sampleHomes, 5, async (u) => ({ u, s: (await get(u)).status }));

@@ -135,7 +135,10 @@ async function legacyRedirect(request: Request): Promise<Response | null> {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const url = new URL(request.url);
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/pms-admin")) return null;
-  const target = await legacyTarget(url.pathname, lookupLegacyHome);
+  let target = await legacyTarget(url.pathname, lookupLegacyHome);
+  // "/nl/" → "/nl": one address per page, permanently (the router would answer 307).
+  if (!target && url.pathname.length > 1 && url.pathname.endsWith("/"))
+    target = `${url.pathname.replace(/\/+$/, "")}${url.search}`;
   if (!target) return null;
   return new Response(null, {
     status: 301,
@@ -143,22 +146,36 @@ async function legacyRedirect(request: Request): Promise<Response | null> {
   });
 }
 
+/** Regional versions of one language: same texts, other flag (Belgium vs. the Netherlands/France). */
+const SIBLINGS: Record<string, string> = { nl: "nl-be", "nl-be": "nl", fr: "fr-be", "fr-be": "fr" };
+
 /**
- * The bare home page ("/") in the visitor's own language (src/lib/language-choice.ts).
- * Only "/", never deeper pages or search engines; temporary (302) so Google keeps "/".
+ * The visitor's own language version (src/lib/language-choice.ts), for real visitors only
+ * (never search engines), temporary (302):
+ * - the bare home page "/" → the visitor's language;
+ * - a page under /nl or /fr → the same page under /nl-be or /fr-be for visitors from Belgium,
+ *   and the other way round. Deeper pages never switch to another language.
  */
 function languageRedirect(request: Request): Response | null {
   if (request.method !== "GET") return null;
   const url = new URL(request.url);
-  if (url.pathname !== "/") return null;
+  if (/^\/(api|pms-admin|assets|sitemap|sitemaps|_build)\b/.test(url.pathname)) return null;
+  const first = url.pathname.split("/")[1] ?? "";
+  if (url.pathname !== "/" && !(first in SIBLINGS)) return null;
   if (isBot(request.headers.get("user-agent"))) return null;
   const code = chooseLocale({
     cookie: request.headers.get("cookie"),
     acceptLanguage: request.headers.get("accept-language"),
     country: request.headers.get("cf-ipcountry"),
   });
-  const target = localeHome(code);
-  if (target === "/") return null;
+  let target: string | null = null;
+  if (url.pathname === "/") {
+    const home = localeHome(code);
+    if (home !== "/") target = home;
+  } else if (SIBLINGS[first] === code) {
+    target = `/${code}${url.pathname.slice(first.length + 1)}`;
+  }
+  if (!target) return null;
   return new Response(null, {
     status: 302,
     headers: {

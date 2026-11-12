@@ -84,6 +84,10 @@ export async function loadListings(req: ListingRequest): Promise<ListingResult> 
   if (!f) {
     const dubaiShare = wantsDubai ? 2 : 0;
     const size = req.pageSize - dubaiShare;
+    // Dubai is asked at the same time as Spain (no waiting in turn).
+    const dubaiReq = dubaiShare
+      ? dubaiFromDb({ ...query, pageSize: dubaiShare }).catch(() => null)
+      : Promise.resolve(null);
     let page = await getListings({
       data: { ...query, country: "es", featuredOnly: true, pageSize: size },
     });
@@ -98,10 +102,7 @@ export async function loadListings(req: ListingRequest): Promise<ListingResult> 
       }
     }
     if (!page.ok) return slice([...spainSamples, ...samplesDubai]);
-    const dubai = dubaiShare
-      ? ((await dubaiFromDb({ ...query, pageSize: dubaiShare }))?.items ??
-        samplesDubai.slice(0, dubaiShare))
-      : [];
+    const dubai = dubaiShare ? ((await dubaiReq)?.items ?? samplesDubai.slice(0, dubaiShare)) : [];
     const items = [...page.items];
     // Dubai in places 3 and 6, like the original design.
     dubai.forEach((l, i) => items.splice(Math.min(items.length, 2 + i * 3), 0, l));

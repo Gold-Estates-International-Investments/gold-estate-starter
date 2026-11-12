@@ -3,6 +3,7 @@
  * and maps them to the card shape the design uses (src/data/gold-estates.ts → Listing).
  */
 import { readNearby, type NearbyPlace } from "@/components/pms/nearby";
+import { memo } from "./memo.server";
 import type { Listing, PropertyTag, PropertyType } from "@/data/gold-estates";
 
 export interface ListingQuery {
@@ -167,7 +168,12 @@ export interface RegionCounts {
 }
 
 /** Homes per region, per country (before db/pms/021 every region counts as Spain). */
-export async function regionCounts(): Promise<RegionCounts> {
+/** Homes per region (memory cache: 5 minutes, refreshed in the background). */
+export function regionCounts(): Promise<RegionCounts> {
+  return memo("regionCounts", 5 * 60_000, loadRegionCounts);
+}
+
+async function loadRegionCounts(): Promise<RegionCounts> {
   const out: RegionCounts = { es: {}, ae: {} };
   try {
     const data =

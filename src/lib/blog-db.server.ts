@@ -7,6 +7,7 @@
  * new ones use their own id (from 1000).
  */
 import { blogPosts as fixedPosts, type BlogPost, type BlogTopic } from "@/data/blog";
+import { memo } from "./memo.server";
 import type { Locale } from "@/i18n/locales";
 
 function dbConfig() {
@@ -67,7 +68,12 @@ function fallbackImage(topic: BlogPost["topic"], id: number) {
   return from.length ? from[id % from.length]!.image : "";
 }
 
-export async function blogIndex(): Promise<DbBlogPost[] | null> {
+/** Every published article (memory cache: 5 minutes, refreshed in the background). */
+export function blogIndex(): Promise<DbBlogPost[] | null> {
+  return memo("blogIndex", 5 * 60_000, loadBlogIndex);
+}
+
+async function loadBlogIndex(): Promise<DbBlogPost[] | null> {
   try {
     const rows = await rest<Row[]>(
       "blog_posts?select=id,legacy_id,published_at,topic,cover_path,cover_url,featured,blog_authors(name),blog_post_translations(locale,title,excerpt)&status=eq.published&order=published_at.desc&limit=2000",
