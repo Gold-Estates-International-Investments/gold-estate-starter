@@ -2,6 +2,8 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { localeHome } from "./i18n/locales";
+import { chooseLocale, isBot } from "./lib/language-choice";
 import { legacyTarget, type LegacyLookup } from "./lib/legacy-redirects";
 
 type ServerEntry = {
@@ -111,11 +113,39 @@ async function legacyRedirect(request: Request): Promise<Response | null> {
   });
 }
 
+/**
+ * The bare home page ("/") in the visitor's own language (src/lib/language-choice.ts).
+ * Only "/", never deeper pages or search engines; temporary (302) so Google keeps "/".
+ */
+function languageRedirect(request: Request): Response | null {
+  if (request.method !== "GET") return null;
+  const url = new URL(request.url);
+  if (url.pathname !== "/") return null;
+  if (isBot(request.headers.get("user-agent"))) return null;
+  const code = chooseLocale({
+    cookie: request.headers.get("cookie"),
+    acceptLanguage: request.headers.get("accept-language"),
+    country: request.headers.get("cf-ipcountry"),
+  });
+  const target = localeHome(code);
+  if (target === "/") return null;
+  return new Response(null, {
+    status: 302,
+    headers: {
+      location: `${target}${url.search}${url.hash}`,
+      "cache-control": "private, no-store",
+      vary: "accept-language, cookie",
+    },
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const moved = await legacyRedirect(request);
       if (moved) return withSecurityHeaders(request, moved);
+      const language = languageRedirect(request);
+      if (language) return withSecurityHeaders(request, language);
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return withSecurityHeaders(request, await normalizeCatastrophicSsrResponse(response));
