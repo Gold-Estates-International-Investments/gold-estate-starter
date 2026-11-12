@@ -1,5 +1,6 @@
 import {
   Building2,
+  Newspaper,
   Landmark,
   LayoutDashboard,
   Rss,
@@ -56,6 +57,14 @@ export const PMS_NAV: PmsNavItem[] = [
     label: "Projecten",
     icon: Landmark,
     motion: "bounce",
+    pinned: true,
+  },
+  {
+    key: "blog",
+    to: "/pms-admin/blog",
+    label: "Blog",
+    icon: Newspaper,
+    motion: "pop",
     pinned: true,
   },
   {
