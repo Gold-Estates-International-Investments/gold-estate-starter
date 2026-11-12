@@ -34,7 +34,8 @@ export const getArticle = createServerFn({ method: "GET" })
       .parse(data),
   )
   .handler(async ({ data }) => {
-    const html = (await blogArticleHtml(data.id, data.lang)) ?? (await articleHtml(data.id, data.lang));
+    const html =
+      (await blogArticleHtml(data.id, data.lang)) ?? (await articleHtml(data.id, data.lang));
     if (html) setResponseHeaders(new Headers({ "cache-control": CACHE }));
     return html;
   });
