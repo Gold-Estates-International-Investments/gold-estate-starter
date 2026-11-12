@@ -913,6 +913,7 @@ export const featuredPosts = featuredPostIds
 export function postLocale(post: BlogPost, code: Locale): Locale {
   if (post.text[code]) return code;
   if (code === "nl-be" && post.text.nl) return "nl";
+  if (code === "fr-be" && post.text.fr) return "fr";
   if (code === "nl" && post.text["nl-be"]) return "nl-be";
   if (post.text.en) return "en";
   return (Object.keys(post.text)[0] as Locale | undefined) ?? "en";
@@ -929,7 +930,7 @@ const dutch = (code: Locale) => code === "nl" || code === "nl-be";
 export function postsForLocale<T extends BlogPost>(posts: T[], code: Locale): T[] {
   const own = posts.filter((p) => {
     const l = postLocale(p, code);
-    return l === code || (dutch(code) && dutch(l));
+    return l === code || (dutch(code) && dutch(l)) || (code === "fr-be" && l === "fr");
   });
   if (own.length >= 20 || code === "en") return own;
   const seen = new Set(own.map((p) => p.id));

@@ -4,7 +4,7 @@ import type { FlagCode } from "@/components/flags";
  * Site languages (same set as gold-estates.com). English lives at "/", every other language
  * under its own path, e.g. /nl, /nl-be, /fr — good for Google (one URL per language).
  */
-export type Locale = "nl" | "nl-be" | "en" | "fr" | "es" | "pl" | "de";
+export type Locale = "nl" | "nl-be" | "en" | "fr" | "fr-be" | "es" | "pl" | "de";
 
 export interface LocaleInfo {
   code: Locale;
@@ -34,8 +34,8 @@ export const locales: readonly LocaleInfo[] = [
     path: "nl-be",
     htmlLang: "nl-BE",
     intl: "nl-BE",
-    short: "BE",
-    label: "Vlaams",
+    short: "NL",
+    label: "Nederlands (België)",
     flag: "be",
   },
   {
@@ -51,10 +51,19 @@ export const locales: readonly LocaleInfo[] = [
     code: "fr",
     path: "fr",
     htmlLang: "fr",
-    intl: "fr-BE",
+    intl: "fr-FR",
     short: "FR",
     label: "Français",
     flag: "fr",
+  },
+  {
+    code: "fr-be",
+    path: "fr-be",
+    htmlLang: "fr-BE",
+    intl: "fr-BE",
+    short: "FR",
+    label: "Français (Belgique)",
+    flag: "be",
   },
   {
     code: "es",
@@ -86,6 +95,14 @@ export const locales: readonly LocaleInfo[] = [
 ];
 
 export const defaultLocale: Locale = "en";
+
+/**
+ * Language of the stored texts (homes, articles) for a site language: the Belgian versions
+ * use the Dutch and French texts. (nl-be also has texts of its own; the data layer prefers
+ * them and falls back to nl.)
+ */
+export const contentLocale = (code: Locale): Exclude<Locale, "fr-be"> =>
+  code === "fr-be" ? "fr" : code;
 
 export const getLocale = (code: Locale): LocaleInfo => locales.find((l) => l.code === code)!;
 

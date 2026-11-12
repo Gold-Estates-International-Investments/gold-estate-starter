@@ -4,7 +4,7 @@
  */
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { board, listings as samples, type Listing, type Scope } from "@/data/gold-estates";
-import type { Locale } from "@/i18n";
+import { contentLocale, type Locale } from "@/i18n";
 import { getListings, type ListingQueryInput } from "./listings.functions";
 import { matches, type Filters } from "./property-search";
 
@@ -37,7 +37,7 @@ function sortItems(items: Listing[], sort: Sort) {
 
 function baseQuery(req: ListingRequest, f: Filters | null): ListingQueryInput {
   const query: ListingQueryInput = {
-    locale: req.locale,
+    locale: contentLocale(req.locale),
     sort: req.sort,
     page: req.page,
     pageSize: req.pageSize,

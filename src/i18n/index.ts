@@ -23,6 +23,8 @@ export const dictionaries: Record<Locale, Dict> = {
   "nl-be": nlBe,
   en,
   fr,
+  // Belgian French: the French texts (only the flag and the address differ).
+  "fr-be": fr,
   es,
   pl,
   de,
