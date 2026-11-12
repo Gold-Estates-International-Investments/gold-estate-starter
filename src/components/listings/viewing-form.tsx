@@ -49,6 +49,8 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
       website: String(data.get("website") ?? ""),
     };
     if (lead.website) {
+      // Counted on the server (PMS → Aanvragen & beveiliging); never reaches the CRM.
+      void sendLead({ data: { ...lead, form: "viewing" } }).catch(() => {});
       setDone(true);
       return;
     }

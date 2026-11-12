@@ -171,6 +171,8 @@ export function Talk() {
       website: String(data.get("website") ?? ""),
     };
     if (lead.website) {
+      // Counted on the server (PMS → Aanvragen & beveiliging); never reaches the CRM.
+      void sendLead({ data: { ...lead, form: "contact" } }).catch(() => {});
       setStatus(t.talk.thanks);
       form.reset();
       return;

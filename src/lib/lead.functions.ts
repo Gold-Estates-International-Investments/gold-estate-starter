@@ -7,7 +7,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { guardSubmission } from "./bot-guard.server";
+import { guardSubmission, recordBlock } from "./bot-guard.server";
 import { acceptLead } from "./leads.server";
 
 const leadSchema = z.object({
@@ -32,7 +32,10 @@ export const sendLead = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { website, token, elapsed, form, ...lead } = data;
     // A filled honeypot means a bot: pretend it worked, but never touch the CRM.
-    if (website) return { ok: true };
+    if (website) {
+      await recordBlock(form, "honeypot");
+      return { ok: true };
+    }
     const guard = await guardSubmission({
       form,
       token,

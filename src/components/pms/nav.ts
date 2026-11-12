@@ -4,6 +4,7 @@ import {
   Landmark,
   LayoutDashboard,
   Rss,
+  ShieldCheck,
   Sparkles,
   UserCog,
   Users,
@@ -65,6 +66,14 @@ export const PMS_NAV: PmsNavItem[] = [
     label: "Blog",
     icon: Newspaper,
     motion: "pop",
+    pinned: true,
+  },
+  {
+    key: "requests",
+    to: "/pms-admin/aanvragen",
+    label: "Aanvragen",
+    icon: ShieldCheck,
+    motion: "pulse",
     pinned: true,
   },
   {

@@ -86,7 +86,11 @@ function SendForm({ list }: { list: Favorite[] }) {
       language: locale.code,
       website: String(data.get("website") ?? ""),
     };
-    if (lead.website) return setDone(true);
+    if (lead.website) {
+      // Counted on the server (PMS → Aanvragen & beveiliging); never reaches the CRM.
+      void sendLead({ data: { ...lead, form: "favorites" } }).catch(() => {});
+      return setDone(true);
+    }
     setSending(true);
     setStatus(t.talk.sending);
     try {
