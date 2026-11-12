@@ -1,0 +1,99 @@
+/**
+ * Server-only: the blog from the database (PMS → Blog, db/pms/017_blog.sql), in the shape the
+ * site's blog components use (src/data/blog.ts → BlogPost). Read with the public key, so only
+ * published articles whose date has passed are ever returned.
+ *
+ * Article numbers in URLs stay the same: imported articles keep their old number (legacy_id),
+ * new ones use their own id (from 1000).
+ */
+import type { BlogPost, BlogTopic } from "@/data/blog";
+import type { Locale } from "@/i18n/locales";
+
+function dbConfig() {
+  const url =
+    process.env["SUPABASE_URL"] ?? (import.meta.env["VITE_SUPABASE_URL"] as string | undefined) ?? "";
+  const key =
+    process.env["SUPABASE_PUBLISHABLE_KEY"] ??
+    (import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string | undefined) ??
+    "";
+  return { url, key };
+}
+
+async function rest<T>(path: string): Promise<T> {
+  const { url, key } = dbConfig();
+  if (!url || !key) throw new Error("Database URL or key missing");
+  const res = await fetch(`${url}/rest/v1/${path}`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+  });
+  if (!res.ok) throw new Error(`blog ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return (await res.json()) as T;
+}
+
+/** The site groups articles in five topics; Dubai and news go with the closest one. */
+const TOPIC: Record<string, BlogTopic> = {
+  invest: "invest",
+  buying: "buying",
+  regions: "regions",
+  living: "living",
+  events: "events",
+  dubai: "invest",
+  news: "living",
+};
+
+interface Row {
+  id: number;
+  legacy_id: number | null;
+  published_at: string | null;
+  topic: string;
+  cover_path: string | null;
+  cover_url: string | null;
+  featured: boolean;
+  blog_post_translations: Array<{ locale: Locale; title: string; excerpt: string | null }>;
+}
+
+export type DbBlogPost = BlogPost & { featured?: boolean };
+
+/** Every published article, newest first; null when the database cannot be read. */
+export async function blogIndex(): Promise<DbBlogPost[] | null> {
+  try {
+    const rows = await rest<Row[]>(
+      "blog_posts?select=id,legacy_id,published_at,topic,cover_path,cover_url,featured,blog_post_translations(locale,title,excerpt)&status=eq.published&order=published_at.desc&limit=2000",
+    );
+    const base = dbConfig().url;
+    return rows
+      .filter((r) => r.blog_post_translations?.length)
+      .map((r) => {
+        const text: Record<string, { title: string; excerpt: string }> = {};
+        for (const t of r.blog_post_translations)
+          text[t.locale] = { title: t.title, excerpt: t.excerpt ?? "" };
+        return {
+          id: r.legacy_id ?? r.id,
+          date: (r.published_at ?? "").slice(0, 10),
+          image: r.cover_path
+            ? `${base}/storage/v1/object/public/blog-images/${r.cover_path}`
+            : (r.cover_url ?? ""),
+          topic: TOPIC[r.topic] ?? "living",
+          text: text as BlogPost["text"],
+          featured: r.featured,
+        };
+      });
+  } catch (err) {
+    console.error("blogIndex failed:", err);
+    return null;
+  }
+}
+
+/** Article text in one language (best match chosen by the caller); null if not found. */
+export async function blogArticleHtml(id: number, lang: Locale): Promise<string | null> {
+  try {
+    const column = id >= 1000 ? "id" : "legacy_id";
+    const rows = await rest<Array<{ blog_post_translations: Array<{ locale: string; html: string }> }>>(
+      `blog_posts?select=blog_post_translations(locale,html)&${column}=eq.${id}&status=eq.published&limit=1`,
+    );
+    const texts = rows[0]?.blog_post_translations ?? [];
+    return texts.find((t) => t.locale === lang)?.html ?? null;
+  } catch (err) {
+    console.error("blogArticleHtml failed:", err);
+    return null;
+  }
+}

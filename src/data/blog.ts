@@ -21,7 +21,8 @@ export interface BlogPost {
   image: string;
   topic: BlogTopic;
   /** Title and intro per language; missing languages fall back (nl-be → nl → en). */
-  text: Partial<Record<Locale, PostText>> & { en: PostText };
+  /** Title and intro per language; any language may be missing (see postLocale). */
+  text: Partial<Record<Locale, PostText>>;
 }
 
 /** Newest first. */
@@ -904,15 +905,21 @@ export const featuredPosts = featuredPostIds
   .map((id) => blogPosts.find((p) => p.id === id))
   .filter((p): p is BlogPost => Boolean(p));
 
-/** Language actually used for a post: the requested one, else Dutch for Flemish, else English. */
+/**
+ * Language actually used for a post: the requested one; Flemish and Dutch stand in for each
+ * other; then English; then whatever the article exists in (many old articles have one
+ * language only).
+ */
 export function postLocale(post: BlogPost, code: Locale): Locale {
   if (post.text[code]) return code;
   if (code === "nl-be" && post.text.nl) return "nl";
-  return "en";
+  if (code === "nl" && post.text["nl-be"]) return "nl-be";
+  if (post.text.en) return "en";
+  return (Object.keys(post.text)[0] as Locale | undefined) ?? "en";
 }
 
 export const postText = (post: BlogPost, code: Locale): PostText =>
-  post.text[postLocale(post, code)] ?? post.text.en;
+  post.text[postLocale(post, code)] ?? { title: "", excerpt: "" };
 
 export const findPost = (id: number) => blogPosts.find((p) => p.id === id);
 

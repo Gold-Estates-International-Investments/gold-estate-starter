@@ -4,18 +4,34 @@
  */
 import { notFound, redirect } from "@tanstack/react-router";
 import type { ArticleData } from "@/components/blog/article-page";
-import { findPost, postIdFromSlug, postLocale, postPath } from "@/data/blog";
+import { postIdFromSlug, postLocale, postPath, type BlogPost } from "@/data/blog";
 import type { Locale } from "@/i18n";
-import { getArticle } from "./blog.functions";
+import { getArticle, getBlogIndex } from "./blog.functions";
+
+/**
+ * Up to three other articles: in the reader's language before fallbacks, same topic before
+ * other topics, newest first within each group.
+ */
+function related(all: BlogPost[], post: BlogPost, code: Locale) {
+  const score = (p: BlogPost) =>
+    (postLocale(p, code) !== code ? 2 : 0) + (p.topic === post.topic ? 0 : 1);
+  return all
+    .filter((p) => p.id !== post.id)
+    .map((p, i) => ({ p, s: score(p) * 10000 + i }))
+    .sort((a, b) => a.s - b.s)
+    .slice(0, 3)
+    .map(({ p }) => p);
+}
 
 export async function loadArticle(locale: Locale, slug: string): Promise<ArticleData> {
   const id = postIdFromSlug(slug);
-  const post = id === undefined ? undefined : findPost(id);
+  const all = await getBlogIndex();
+  const post = id === undefined ? undefined : all.find((p) => p.id === id);
   if (!post) throw notFound();
   const canonical = postPath(locale, post);
   if (canonical.split("/").pop() !== slug) throw redirect({ href: canonical, statusCode: 301 });
   const lang = postLocale(post, locale);
   const html = await getArticle({ data: { id: post.id, lang } });
   if (!html) throw notFound();
-  return { id: post.id, lang, html };
+  return { id: post.id, lang, html, post, related: related(all, post, locale) };
 }

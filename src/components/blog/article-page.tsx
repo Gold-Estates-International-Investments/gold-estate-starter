@@ -1,7 +1,7 @@
 import { PostCard, usePostDate } from "@/components/blog/post-card";
 import { Icon } from "@/components/icons";
 import { contact } from "@/data/gold-estates";
-import { blogPosts, findPost, postLocale, postPath, postText, type BlogPost } from "@/data/blog";
+import { postLocale, postPath, postText, type BlogPost } from "@/data/blog";
 import {
   blogPath,
   dictionaries,
@@ -17,11 +17,14 @@ export interface ArticleData {
   /** Language of the text that is shown (may be English when no translation exists). */
   lang: Locale;
   html: string;
+  /** The article and up to three related ones (from the database, see lib/blog-route). */
+  post: BlogPost;
+  related: BlogPost[];
 }
 
 /** Title, description, social image and language alternates of an article. */
 export function articleHead(code: Locale, data: ArticleData | undefined) {
-  const post = data ? findPost(data.id) : undefined;
+  const post = data?.post;
   if (!post) return { meta: [{ title: dictionaries[code].journal.metaTitle }] };
   const text = postText(post, code);
   // Only languages with their own text are separate versions for search engines.
@@ -47,25 +50,10 @@ export function articleHead(code: Locale, data: ArticleData | undefined) {
   };
 }
 
-/**
- * Up to three other articles: in the reader's language before English fallbacks, same topic
- * before other topics, newest first within each group.
- */
-function related(post: BlogPost, code: Locale) {
-  const score = (p: BlogPost) =>
-    (postLocale(p, code) === "en" && code !== "en" ? 2 : 0) + (p.topic === post.topic ? 0 : 1);
-  return blogPosts
-    .filter((p) => p.id !== post.id)
-    .map((p, i) => ({ p, s: score(p) * 1000 + i }))
-    .sort((a, b) => a.s - b.s)
-    .slice(0, 3)
-    .map(({ p }) => p);
-}
-
 export function ArticleView({ data }: { data: ArticleData }) {
   const { t, locale } = useI18n();
   const formatDate = usePostDate();
-  const post = findPost(data.id);
+  const post = data.post;
   if (!post) return null;
   const text = postText(post, locale.code);
   // Flemish visitors reading the Dutch text get no "translation missing" note.
@@ -121,7 +109,7 @@ export function ArticleView({ data }: { data: ArticleData }) {
           </a>
         </div>
         <div className="blog-grid">
-          {related(post, locale.code).map((p) => (
+          {data.related.map((p) => (
             <PostCard key={p.id} post={p} />
           ))}
         </div>
