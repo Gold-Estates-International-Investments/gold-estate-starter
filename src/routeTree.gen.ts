@@ -19,7 +19,6 @@ import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
 import { Route as PmsAdminIndexRouteImport } from './routes/pms-admin/index'
 import { Route as PmsAdminAanvragenRouteImport } from './routes/pms-admin/aanvragen'
 import { Route as PmsAdminAccountRouteImport } from './routes/pms-admin/account'
-import { Route as PmsAdminDocumentenRouteImport } from './routes/pms-admin/documenten'
 import { Route as PmsAdminFeedsRouteImport } from './routes/pms-admin/feeds'
 import { Route as PmsAdminGebruikersRouteImport } from './routes/pms-admin/gebruikers'
 import { Route as PmsAdminLoginRouteImport } from './routes/pms-admin/login'
@@ -87,11 +86,6 @@ const PmsAdminAanvragenRoute = PmsAdminAanvragenRouteImport.update({
 const PmsAdminAccountRoute = PmsAdminAccountRouteImport.update({
   id: '/account',
   path: '/account',
-  getParentRoute: () => PmsAdminRouteRoute,
-} as any)
-const PmsAdminDocumentenRoute = PmsAdminDocumentenRouteImport.update({
-  id: '/documenten',
-  path: '/documenten',
   getParentRoute: () => PmsAdminRouteRoute,
 } as any)
 const PmsAdminFeedsRoute = PmsAdminFeedsRouteImport.update({
@@ -197,7 +191,6 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
-  '/pms-admin/documenten': typeof PmsAdminDocumentenRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
@@ -227,7 +220,6 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
-  '/pms-admin/documenten': typeof PmsAdminDocumentenRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
@@ -259,7 +251,6 @@ export interface FileRoutesById {
   '/blog_/$slug': typeof BlogSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
-  '/pms-admin/documenten': typeof PmsAdminDocumentenRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
@@ -292,7 +283,6 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
-    | '/pms-admin/documenten'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
@@ -322,7 +312,6 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
-    | '/pms-admin/documenten'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
@@ -353,7 +342,6 @@ export interface FileRouteTypes {
     | '/blog_/$slug'
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
-    | '/pms-admin/documenten'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
@@ -461,13 +449,6 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/pms-admin/account'
       preLoaderRoute: typeof PmsAdminAccountRouteImport
-      parentRoute: typeof PmsAdminRouteRoute
-    }
-    '/pms-admin/documenten': {
-      id: '/pms-admin/documenten'
-      path: '/documenten'
-      fullPath: '/pms-admin/documenten'
-      preLoaderRoute: typeof PmsAdminDocumentenRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
     '/pms-admin/feeds': {
@@ -602,7 +583,6 @@ declare module '@tanstack/react-router' {
 interface PmsAdminRouteRouteChildren {
   PmsAdminAanvragenRoute: typeof PmsAdminAanvragenRoute
   PmsAdminAccountRoute: typeof PmsAdminAccountRoute
-  PmsAdminDocumentenRoute: typeof PmsAdminDocumentenRoute
   PmsAdminFeedsRoute: typeof PmsAdminFeedsRoute
   PmsAdminGebruikersRoute: typeof PmsAdminGebruikersRoute
   PmsAdminLoginRoute: typeof PmsAdminLoginRoute
@@ -621,7 +601,6 @@ interface PmsAdminRouteRouteChildren {
 const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
   PmsAdminAanvragenRoute: PmsAdminAanvragenRoute,
   PmsAdminAccountRoute: PmsAdminAccountRoute,
-  PmsAdminDocumentenRoute: PmsAdminDocumentenRoute,
   PmsAdminFeedsRoute: PmsAdminFeedsRoute,
   PmsAdminGebruikersRoute: PmsAdminGebruikersRoute,
   PmsAdminLoginRoute: PmsAdminLoginRoute,

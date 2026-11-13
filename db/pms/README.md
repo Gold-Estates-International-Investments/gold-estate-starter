@@ -40,7 +40,7 @@ records it under `supabase/migrations/` and regenerates
 | `028_sitemap.sql` | Homes online with their titles, for the sitemap search engines read | yes (2026-11-12) |
 | `029_legacy_property_map.sql` | 1,089 old-site homes matched to new homes, so their old addresses lead to the home itself | yes (2026-11-12) |
 | `030_not_found_log.sql` | Addresses that gave "not found" on the website (PMS → Aanvragen), to catch missing redirects | no |
-| `031_company_documents.sql` | Company documents (licences, certificates) in a private, admin-only store with expiry dates | no |
+| `031` | (not used: company documents page removed before it was applied) | — |
 | `032_penthouse_307_back_on_market.sql` | Pure Sea penthouse 3.07 for sale again: bespoke interior, garage for 5–7 cars, new texts (locked) | no |
 | `033_penthouse_307_from_mediaelx.sql` | Penthouse 3.07: title, text (7 languages) and 10 photos as updated in Mediaelx; replaces 032 | no |
 | `034_penthouse_307_price.sql` | Penthouse 3.07: asking price € 2,200,000 | no |
