@@ -100,6 +100,7 @@ const lookupLegacyHome: LegacyLookup = async (mediaelxId) => {
     reference: string | null;
     town: string | null;
     region: string | null;
+    sold?: boolean | null;
   }>;
   return rows[0] ?? null;
 };

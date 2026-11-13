@@ -216,6 +216,15 @@ export const en = {
     photo: "Photo",
     availability: (available: number, total: number) => `${available} of ${total} available`,
   },
+  gone: {
+    sold: "This home has been sold.",
+    notAvailable: "This home is no longer available.",
+    found: (n: number, place: string, count: string = String(n)) =>
+      `Good news: we found ${count} similar ${n === 1 ? "home" : "homes"} in and around ${place || "…"} that are for sale right now.`,
+    none: (place: string) =>
+      `We have no similar homes online in ${place || "…"} right now, but often there are off-market options.`,
+    cta: "Ask an advisor",
+  },
   results: {
     priceOnRequest: "Price on request",
     selection: "This week’s selection",

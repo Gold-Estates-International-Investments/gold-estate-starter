@@ -45,6 +45,7 @@ records it under `supabase/migrations/` and regenerates
 | `033_penthouse_307_from_mediaelx.sql` | Penthouse 3.07: title, text (7 languages) and 10 photos as updated in Mediaelx; replaces 032 | no |
 | `034_penthouse_307_price.sql` | Penthouse 3.07: asking price € 2,200,000 | no |
 | `035_projects_on_website.sql` | Own projects on the website: photo series per project (PMS), overview and project pages with units | no |
+| `036_legacy_property_sold.sql` | Old-website redirects know whether a home was sold (message on the similar homes page) | no |
 
 ## Notes
 
