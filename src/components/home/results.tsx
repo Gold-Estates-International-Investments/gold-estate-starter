@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { cardPhoto } from "@/lib/photo";
 import { Icon } from "@/components/icons";
 import { contact, type Listing } from "@/data/gold-estates";
 import { listingsPath, propertyPath, useI18n } from "@/i18n";
@@ -29,10 +30,15 @@ export function PropertyCard({
         {l.img ? (
           href ? (
             <a href={href} tabIndex={-1} aria-hidden="true">
-              <img src={l.img} alt="" loading="lazy" decoding="async" />
+              <img {...cardPhoto(l.img)} alt="" loading="lazy" decoding="async" />
             </a>
           ) : (
-            <img src={l.img} alt={`${l.title}, ${l.town}`} loading="lazy" decoding="async" />
+            <img
+              {...cardPhoto(l.img)}
+              alt={`${l.title}, ${l.town}`}
+              loading="lazy"
+              decoding="async"
+            />
           )
         ) : null}
         <span className="card-country">{t.countries[l.c]}</span>

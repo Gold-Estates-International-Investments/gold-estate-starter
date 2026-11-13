@@ -1,4 +1,5 @@
 import { Icon } from "@/components/icons";
+import { cardPhoto } from "@/lib/photo";
 import { postLocale, postPath, postText, type BlogPost } from "@/data/blog";
 import { getLocale, useI18n } from "@/i18n";
 
@@ -32,7 +33,7 @@ export function PostCard({
     <article className={`post post-${variant}`}>
       <a className="post-link" href={postPath(locale.code, post)}>
         <div className="post-media">
-          <img src={post.image} alt="" loading="lazy" decoding="async" />
+          <img {...cardPhoto(post.image)} alt="" loading="lazy" decoding="async" />
         </div>
         <div className="post-body">
           <p className="post-meta">

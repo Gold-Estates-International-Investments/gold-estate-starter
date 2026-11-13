@@ -1,4 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
+import { thumbPhoto } from "@/lib/photo";
 import { useEffect, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { propertyPath, useI18n } from "@/i18n";
@@ -19,7 +20,7 @@ function FavoriteRow({ f }: { f: Favorite }) {
   return (
     <li className="fav-row">
       <a className="fav-row-img" href={href} tabIndex={-1} aria-hidden="true">
-        {f.img ? <img src={f.img} alt="" loading="lazy" decoding="async" /> : null}
+        {f.img ? <img {...thumbPhoto(f.img)} alt="" loading="lazy" decoding="async" /> : null}
       </a>
       <div className="fav-row-body">
         <a className="fav-row-title" href={href}>
