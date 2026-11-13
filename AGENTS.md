@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to AI Studio and show up in
 > the editor, so keep the branch in a working state.
 <!-- VIBE:END -->
+
+## Company details
+
+Company facts (offices, Dubai licence and office address, renewal dates) are in
+`docs/bedrijfsgegevens.md`. Use them instead of asking again; keep personal data out of it.
