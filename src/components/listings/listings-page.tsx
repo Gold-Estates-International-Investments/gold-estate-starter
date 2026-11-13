@@ -25,6 +25,8 @@ export const searchSchema = z.object({
   page: z.number().int().min(1).max(1000).optional().catch(undefined),
   /** Filters the visitor removed from what the search understood. */
   off: z.string().max(100).optional().catch(undefined),
+  /** Arrived from an old link to a home that is no longer online (src/lib/legacy-redirects). */
+  gone: z.enum(["sold", "gone"]).optional().catch(undefined),
 });
 export type Search = z.infer<typeof searchSchema>;
 
@@ -129,6 +131,23 @@ export function ListingsView({ initial }: { initial: ListingResult }) {
   return (
     <>
       <main id="top" className="listings-page">
+        {search.gone && (
+          <aside className="gone-note wrap" role="status">
+            <div>
+              <p className="gone-note-title">
+                {search.gone === "sold" ? t.gone.sold : t.gone.notAvailable}
+              </p>
+              <p>
+                {total > 0
+                  ? t.gone.found(total, search.q ?? "", total.toLocaleString(locale.intl))
+                  : t.gone.none(search.q ?? "")}
+              </p>
+            </div>
+            <a className="btn btn-gold" href="#talk">
+              {t.gone.cta} <Icon name="arrow" />
+            </a>
+          </aside>
+        )}
         <section className="listings-head wrap">
           <h1>{t.listings.title}</h1>
           <p className="listings-intro">{t.listings.intro}</p>

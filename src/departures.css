@@ -3767,3 +3767,30 @@
     background: var(--paper);
   }
 }
+
+/* Message on top of similar homes, for visitors from an old link to a home that is gone. */
+@layer components {
+  .gone-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 28px;
+    margin-top: clamp(24px, 4vw, 40px);
+    padding-top: 22px;
+    padding-bottom: 22px;
+    border-left: 4px solid var(--gold);
+    background: var(--paper);
+  }
+  .gone-note p {
+    margin: 0;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .gone-note .gone-note-title {
+    margin-bottom: 4px;
+    color: var(--ink);
+    font-size: clamp(19px, 2vw, 23px);
+    font-weight: 400;
+  }
+}

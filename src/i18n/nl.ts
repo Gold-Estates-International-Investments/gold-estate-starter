@@ -215,6 +215,15 @@ export const nl: Dict = {
     photo: "Foto",
     availability: (available: number, total: number) => `${available} van ${total} beschikbaar`,
   },
+  gone: {
+    sold: "Deze woning is inmiddels verkocht.",
+    notAvailable: "Deze woning is niet langer beschikbaar.",
+    found: (n: number, place: string, count: string = String(n)) =>
+      `Goed nieuws: we vonden ${count} vergelijkbare ${n === 1 ? "woning" : "woningen"} in en rond ${place || "…"} die nu te koop ${n === 1 ? "staat" : "staan"}.`,
+    none: (place: string) =>
+      `We hebben nu geen vergelijkbare woningen online in ${place || "…"}, maar vaak zijn er nog mogelijkheden buiten de markt.`,
+    cta: "Laat een raadgever zoeken",
+  },
   results: {
     priceOnRequest: "Prijs op aanvraag",
     selection: "Selectie van deze week",

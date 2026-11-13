@@ -101,9 +101,13 @@ const titleCase = (s: string) =>
 
 const search = (code: Locale, q: string) => `${listingsPath(code)}?q=${encodeURIComponent(q)}`;
 
-export type LegacyLookup = (
-  mediaelxId: number,
-) => Promise<{ reference: string | null; town: string | null; region: string | null } | null>;
+export type LegacyLookup = (mediaelxId: number) => Promise<{
+  reference: string | null;
+  town: string | null;
+  region: string | null;
+  /** Known as sold in the PMS (db/pms/036); unknown before that. */
+  sold?: boolean | null;
+} | null>;
 
 /**
  * The new address for an old path, or null when the path is not an old-site address.
@@ -138,8 +142,10 @@ async function mapLegacy(pathname: string, lookup: LegacyLookup): Promise<string
       console.error("legacy redirect lookup failed", err);
     }
     if (found?.reference) return propertyPath(code, found.reference);
+    // Similar homes, with a message on top: sold, or no longer available.
+    const gone = `gone=${found?.sold ? "sold" : "gone"}`;
     const where = found?.town ?? town ?? found?.region;
-    return where ? search(code, where) : listingsPath(code);
+    return where ? `${search(code, where)}&${gone}` : `${listingsPath(code)}?${gone}`;
   }
 
   // Articles: /nieuws/503/slug/ → the article (same number on the new site).

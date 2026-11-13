@@ -215,6 +215,15 @@ export const fr: Dict = {
     photo: "Photo",
     availability: (available: number, total: number) => `${available} sur ${total} disponibles`,
   },
+  gone: {
+    sold: "Ce bien a été vendu.",
+    notAvailable: "Ce bien n’est plus disponible.",
+    found: (n: number, place: string, count: string = String(n)) =>
+      `Bonne nouvelle : nous avons trouvé ${count} ${n === 1 ? "bien" : "biens"} similaires à ${place || "…"} et alentours, à vendre dès maintenant.`,
+    none: (place: string) =>
+      `Nous n’avons pas de biens similaires en ligne à ${place || "…"} pour le moment, mais il existe souvent des options hors marché.`,
+    cta: "Demander à un conseiller",
+  },
   results: {
     priceOnRequest: "Prix sur demande",
     selection: "La sélection de la semaine",
