@@ -7,12 +7,15 @@ import {
   blogPath,
   contentLocale,
   listingsPath,
+  projectPath,
+  projectsPath,
   locales,
   localeHome,
   propertyPath,
   type Locale,
 } from "@/i18n";
 import { blogIndex } from "./blog-db.server";
+import { siteProjects } from "./projects.server";
 import { abs } from "./seo";
 
 const xml = (body: string) =>
@@ -37,7 +40,7 @@ const urlset = (entries: Array<{ loc: string; lastmod?: string | null }>) =>
   );
 
 export function sitemapIndex() {
-  const files = ["pages", "blog", ...locales.map((l) => `homes-${l.code}`)];
+  const files = ["pages", "projects", "blog", ...locales.map((l) => `homes-${l.code}`)];
   return xml(
     `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${files
       .map((f) => `<sitemap><loc>${abs(`/sitemaps/${f}.xml`)}</loc></sitemap>`)
@@ -80,7 +83,21 @@ export async function sitemapFile(name: string): Promise<Response | null> {
         { loc: localeHome(l.code) },
         { loc: listingsPath(l.code) },
         { loc: blogPath(l.code) },
+        { loc: projectsPath(l.code) },
       ]),
+    );
+  }
+  if (name === "projects") {
+    const list = await siteProjects("en");
+    return urlset(
+      locales.flatMap((l) =>
+        list.map((p) => ({
+          loc: projectPath(
+            l.code,
+            p.slug_i18n[contentLocale(l.code)] ?? p.slug_i18n["en"] ?? p.slug,
+          ),
+        })),
+      ),
     );
   }
   if (name === "blog") {

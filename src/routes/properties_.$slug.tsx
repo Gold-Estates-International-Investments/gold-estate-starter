@@ -2,6 +2,7 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { propertyHead, PropertyView } from "@/components/listings/property-page";
 import { propertyPath, referenceFromSlug } from "@/i18n";
 import { getProperty } from "@/lib/listings.functions";
+import { projectHrefFor } from "@/lib/project-link";
 
 /** Property detail page in English: /properties/ge-app-alica-i13755-sunny-apartment-in-altea */
 export const Route = createFileRoute("/properties_/$slug")({
@@ -14,13 +15,14 @@ export const Route = createFileRoute("/properties_/$slug")({
     const canonical = propertyPath("en", p.reference, p.titles["en"] ?? p.text?.title);
     if (`/properties/${params.slug}` !== canonical)
       throw redirect({ href: canonical, statusCode: 301 });
-    return p;
+    return { p, projectHref: await projectHrefFor(p.project, "en") };
   },
-  head: ({ loaderData }) => propertyHead("en", loaderData ?? null),
+  head: ({ loaderData }) => propertyHead("en", loaderData?.p ?? null),
   component: Page,
   notFoundComponent: () => <PropertyView p={null} />,
 });
 
 function Page() {
-  return <PropertyView p={Route.useLoaderData()} />;
+  const { p, projectHref } = Route.useLoaderData();
+  return <PropertyView p={p} projectHref={projectHref} />;
 }

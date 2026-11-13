@@ -7,6 +7,7 @@ import { usePmsAuth } from "@/lib/pms/auth";
 import { db, formatEuro } from "@/lib/pms/db";
 import { PROJECT_STATUS, type ProjectStatus } from "@/lib/pms/projects";
 import { SchemaHint } from "@/lib/pms/schema-hint";
+import { ProjectPhotos } from "@/components/pms/project-photos";
 
 export const Route = createFileRoute("/pms-admin/projecten/$projectId")({
   component: ProjectPage,
@@ -191,7 +192,7 @@ function ProjectPage() {
                   </select>
                 </label>
                 <label className="flex items-center justify-between gap-3">
-                  <span>Online op de website</span>
+                  <span>Online op de website (projectenpagina)</span>
                   <input
                     type="checkbox"
                     checked={p.published}
@@ -211,6 +212,8 @@ function ProjectPage() {
               </div>
             </div>
           </div>
+
+          <ProjectPhotos projectId={id} canEdit={canEdit} />
 
           <section className="mt-10 bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">

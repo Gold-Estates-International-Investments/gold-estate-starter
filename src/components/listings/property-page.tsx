@@ -131,7 +131,14 @@ function SaveButton({ p, title }: { p: PropertyDetail; title: string }) {
   );
 }
 
-export function PropertyView({ p }: { p: PropertyDetail | null }) {
+export function PropertyView({
+  p,
+  projectHref,
+}: {
+  p: PropertyDetail | null;
+  /** Page of the project this home belongs to, when it is on the website. */
+  projectHref?: string | null;
+}) {
   const { t, locale, formatPrice } = useI18n();
   const back = listingsPath(locale.code);
 
@@ -280,7 +287,7 @@ export function PropertyView({ p }: { p: PropertyDetail | null }) {
                 {p.project && (
                   <div>
                     <dt>{t.detail.project}</dt>
-                    <dd>{p.project}</dd>
+                    <dd>{projectHref ? <a href={projectHref}>{p.project}</a> : p.project}</dd>
                   </div>
                 )}
                 {p.delivery_date && p.condition === "new_build" && (

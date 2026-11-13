@@ -7,7 +7,14 @@
  *
  * Language: on the old site no prefix meant Belgian Dutch; on the new site it means English.
  */
-import { blogPath, listingsPath, localeHome, propertyPath, type Locale } from "@/i18n";
+import {
+  blogPath,
+  listingsPath,
+  localeHome,
+  projectsPath,
+  propertyPath,
+  type Locale,
+} from "@/i18n";
 
 const OLD_LANG: Record<string, Locale> = {
   "": "nl-be",
@@ -43,18 +50,20 @@ const TO_LISTINGS = new Set([
   "areas",
   "zones",
   "bereiche",
-  "projecten",
-  "projects",
-  "proyectos",
-  "projets",
-  "projekte",
-  "projektowanie",
   "favorieten",
   "favorites",
   "favoritos",
   "favoris",
   "favoriten",
   "ulubione",
+]);
+const TO_PROJECTS = new Set([
+  "projecten",
+  "projects",
+  "proyectos",
+  "projets",
+  "projekte",
+  "projektowanie",
 ]);
 const TO_CONTACT = new Set([
   "verkopen-van-uw-woning",
@@ -149,6 +158,7 @@ async function mapLegacy(pathname: string, lookup: LegacyLookup): Promise<string
     const region = REGIONS.find(([re]) => re.test(first))?.[1];
     return region ? search(code, region) : listingsPath(code);
   }
+  if (TO_PROJECTS.has(first)) return projectsPath(code);
   if (TO_LISTINGS.has(first)) return listingsPath(code);
   if (TO_CONTACT.has(first)) return `${localeHome(code)}#talk`;
   if (TO_HOME.has(first)) return localeHome(code);

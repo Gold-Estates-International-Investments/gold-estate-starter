@@ -1,17 +1,38 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { propertyHead, PropertyView } from "@/components/listings/property-page";
+import { projectHead, ProjectView } from "@/components/projects/project-page";
+import { projectSlug } from "@/components/projects/projects-page";
 import {
   contentLocale,
   localeForListings,
+  localeForProjects,
+  projectPath,
   propertyPath,
   referenceFromSlug,
   type Locale,
 } from "@/i18n";
 import { getProperty } from "@/lib/listings.functions";
+import { projectHrefFor } from "@/lib/project-link";
+import { getProject } from "@/lib/projects.functions";
 
-/** Property detail page in the other languages: /nl/aanbod/ge-app-alica-i13755-… */
+/**
+ * Detail pages in the other languages:
+ * - a property: /nl/aanbod/ge-app-alica-i13755-…
+ * - a project:  /nl-be/projecten/pure-sea-…
+ */
 export const Route = createFileRoute("/$lang/$listings_/$slug")({
   loader: async ({ params }) => {
+    const current = `/${params.lang}/${params.listings}/${params.slug}`;
+    const projectLocale = localeForProjects(params.lang, params.listings);
+    if (projectLocale) {
+      const project = await getProject({
+        data: { slug: params.slug, locale: contentLocale(projectLocale) },
+      });
+      if (!project) throw notFound();
+      const canonical = projectPath(projectLocale, projectSlug(project, projectLocale));
+      if (current !== canonical) throw redirect({ href: canonical, statusCode: 301 });
+      return { kind: "project" as const, project, locale: projectLocale };
+    }
     const locale = localeForListings(params.lang, params.listings) as Locale | undefined;
     const reference = referenceFromSlug(params.slug);
     if (!locale || !reference) throw notFound();
@@ -22,19 +43,30 @@ export const Route = createFileRoute("/$lang/$listings_/$slug")({
       p.reference,
       p.titles[contentLocale(locale)] ?? p.text?.title,
     );
-    const current = `/${params.lang}/${params.listings}/${params.slug}`;
     if (current !== canonical) throw redirect({ href: canonical, statusCode: 301 });
-    return { p, locale };
+    return {
+      kind: "property" as const,
+      p,
+      locale,
+      projectHref: await projectHrefFor(p.project, locale),
+    };
   },
-  head: ({ loaderData, params }) =>
-    propertyHead(
+  head: ({ loaderData, params }) => {
+    if (loaderData?.kind === "project") return projectHead(loaderData.locale, loaderData.project);
+    return propertyHead(
       loaderData?.locale ?? (localeForListings(params.lang, params.listings) as Locale) ?? "en",
-      loaderData?.p ?? null,
-    ),
+      loaderData?.kind === "property" ? loaderData.p : null,
+    );
+  },
   component: Page,
   notFoundComponent: () => <PropertyView p={null} />,
 });
 
 function Page() {
-  return <PropertyView p={Route.useLoaderData().p} />;
+  const data = Route.useLoaderData();
+  return data.kind === "project" ? (
+    <ProjectView p={data.project} />
+  ) : (
+    <PropertyView p={data.p} projectHref={data.projectHref} />
+  );
 }

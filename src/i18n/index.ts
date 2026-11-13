@@ -53,6 +53,19 @@ export function useI18n() {
 export const listingsPath = (code: Locale) =>
   `${localePrefix(code)}/${dictionaries[code].listings.slug}`;
 
+/** URL of the projects overview: "/projects", "/nl-be/projecten", "/fr-be/projets", … */
+export const projectsPath = (code: Locale) =>
+  `${localePrefix(code)}/${dictionaries[code].projects.slug}`;
+
+/** Language whose projects word matches, for a URL like /nl-be/projecten. */
+export const localeForProjects = (lang: string | undefined, slug: string): Locale | undefined => {
+  const code = localeFromSegment(lang);
+  return code && dictionaries[code].projects.slug === slug ? code : undefined;
+};
+
+/** Project page: /nl-be/projecten/pure-sea-… (the project's own slug in that language). */
+export const projectPath = (code: Locale, slug: string) => `${projectsPath(code)}/${slug}`;
+
 /** URL of the blog overview: "/blog", "/nl/blog", … */
 export const blogPath = (code: Locale) => `${localePrefix(code)}/blog`;
 

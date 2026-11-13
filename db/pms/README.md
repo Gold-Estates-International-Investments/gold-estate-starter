@@ -44,6 +44,7 @@ records it under `supabase/migrations/` and regenerates
 | `032_penthouse_307_back_on_market.sql` | Pure Sea penthouse 3.07 for sale again: bespoke interior, garage for 5–7 cars, new texts (locked) | no |
 | `033_penthouse_307_from_mediaelx.sql` | Penthouse 3.07: title, text (7 languages) and 10 photos as updated in Mediaelx; replaces 032 | no |
 | `034_penthouse_307_price.sql` | Penthouse 3.07: asking price € 2,200,000 | no |
+| `035_projects_on_website.sql` | Own projects on the website: photo series per project (PMS), overview and project pages with units | no |
 
 ## Notes
 
