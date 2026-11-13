@@ -41,6 +41,7 @@ records it under `supabase/migrations/` and regenerates
 | `029_legacy_property_map.sql` | 1,089 old-site homes matched to new homes, so their old addresses lead to the home itself | yes (2026-11-12) |
 | `030_not_found_log.sql` | Addresses that gave "not found" on the website (PMS → Aanvragen), to catch missing redirects | no |
 | `031_company_documents.sql` | Company documents (licences, certificates) in a private, admin-only store with expiry dates | no |
+| `032_penthouse_307_back_on_market.sql` | Pure Sea penthouse 3.07 for sale again: bespoke interior, garage for 5–7 cars, new texts (locked) | no |
 
 ## Notes
 
