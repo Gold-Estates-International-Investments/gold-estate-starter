@@ -42,6 +42,7 @@ records it under `supabase/migrations/` and regenerates
 | `030_not_found_log.sql` | Addresses that gave "not found" on the website (PMS → Aanvragen), to catch missing redirects | no |
 | `031_company_documents.sql` | Company documents (licences, certificates) in a private, admin-only store with expiry dates | no |
 | `032_penthouse_307_back_on_market.sql` | Pure Sea penthouse 3.07 for sale again: bespoke interior, garage for 5–7 cars, new texts (locked) | no |
+| `033_penthouse_307_from_mediaelx.sql` | Penthouse 3.07: title, text (7 languages) and 10 photos as updated in Mediaelx; replaces 032 | no |
 
 ## Notes
 
