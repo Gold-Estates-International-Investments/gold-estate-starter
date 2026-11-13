@@ -1,6 +1,5 @@
 import {
   Building2,
-  FileText,
   Newspaper,
   Landmark,
   LayoutDashboard,
@@ -84,14 +83,6 @@ export const PMS_NAV: PmsNavItem[] = [
     icon: Rss,
     motion: "pulse",
     pinned: true,
-  },
-  {
-    key: "documents",
-    to: "/pms-admin/documenten",
-    label: "Documenten",
-    icon: FileText,
-    motion: "pop",
-    adminOnly: true,
   },
   {
     key: "users",
