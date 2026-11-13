@@ -1,4 +1,5 @@
 import { PostCard, usePostDate } from "@/components/blog/post-card";
+import { largePhoto } from "@/lib/photo";
 import {
   abs,
   breadcrumbLd,
@@ -122,7 +123,7 @@ export function ArticleView({ data }: { data: ArticleData }) {
           )}
         </header>
         <figure className="article-hero wrap">
-          <img src={post.image} alt="" />
+          <img {...largePhoto(post.image)} alt="" fetchPriority="high" />
         </figure>
         <div className="article-body" dangerouslySetInnerHTML={{ __html: data.html }} />
       </article>

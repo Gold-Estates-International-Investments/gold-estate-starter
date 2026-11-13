@@ -7,6 +7,7 @@
  * new ones use their own id (from 1000).
  */
 import { blogPosts as fixedPosts, type BlogPost, type BlogTopic } from "@/data/blog";
+import { PHOTO_WIDTHS, resized } from "./photo";
 import { memo } from "./memo.server";
 import type { Locale } from "@/i18n/locales";
 
@@ -104,6 +105,24 @@ async function loadBlogIndex(): Promise<DbBlogPost[] | null> {
 }
 
 /** Article text in one language (best match chosen by the caller); null if not found. */
+/**
+ * Photos inside an article: resized WebP versions (src/lib/photo.ts) with the original as
+ * fallback when the resize service cannot be reached.
+ */
+function withResizedPhotos(html: string) {
+  return html.replace(
+    /<img\b([^>]*?)\ssrc="(https?:\/\/[^"]+)"([^>]*)>/gi,
+    (tag, before, src, after) => {
+      if (/srcset=|\.svg(\?|")/i.test(tag)) return tag;
+      const set = [PHOTO_WIDTHS.sm, PHOTO_WIDTHS.md, PHOTO_WIDTHS.lg]
+        .map((w) => `${resized(src, w)} ${w}w`)
+        .join(", ");
+      const safe = src.replace(/'/g, "%27");
+      return `<img${before} src="${resized(src, PHOTO_WIDTHS.md)}" srcset="${set}" sizes="(max-width: 800px) 100vw, 760px" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='${safe}'"${after}>`;
+    },
+  );
+}
+
 export async function blogArticleHtml(id: number, lang: Locale): Promise<string | null> {
   try {
     const column = id >= 1000 ? "id" : "legacy_id";
@@ -113,7 +132,8 @@ export async function blogArticleHtml(id: number, lang: Locale): Promise<string 
       `blog_posts?select=blog_post_translations(locale,html)&${column}=eq.${id}&status=eq.published&limit=1`,
     );
     const texts = rows[0]?.blog_post_translations ?? [];
-    return texts.find((t) => t.locale === lang)?.html ?? null;
+    const html = texts.find((t) => t.locale === lang)?.html;
+    return html ? withResizedPhotos(html) : null;
   } catch (err) {
     console.error("blogArticleHtml failed:", err);
     return null;

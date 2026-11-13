@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { largePhoto, photoProps, PHOTO_WIDTHS } from "@/lib/photo";
 import { Icon } from "@/components/icons";
 import { useI18n } from "@/i18n";
 
@@ -44,7 +45,7 @@ export function PropertySlider({ images, title }: { images: string[]; title: str
             aria-label={`${t.detail.enlarge} – ${i + 1}/${count}`}
           >
             <img
-              src={src}
+              {...largePhoto(src)}
               alt={i === 0 ? title : ""}
               loading={i < 3 ? "eager" : "lazy"}
               fetchPriority={i === 0 ? "high" : undefined}
@@ -132,7 +133,7 @@ function Lightbox({
       onClick={onClose}
     >
       <img
-        src={images[i]}
+        {...photoProps(images[i] ?? "", "100vw", [PHOTO_WIDTHS.md, PHOTO_WIDTHS.lg])}
         alt={`${title} – ${i + 1}/${count}`}
         onClick={(e) => e.stopPropagation()}
       />
