@@ -7,7 +7,12 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@leadconnector/vite-tanstack-config";
 
+// A new id per build: the edge page cache (src/lib/edge-cache.ts) starts empty after every
+// publish, so visitors never get pages that point to the previous build's files.
+const BUILD_ID = Date.now().toString(36);
+
 export default defineConfig({
+  vite: { define: { __BUILD_ID__: JSON.stringify(BUILD_ID) } },
   // Browser errors stay in the trusted parent-frame console-log flow;
   // do not expose the bridge collector on the public sandbox tunnel.
   devServerBridge: { errorCollector: false },

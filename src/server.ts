@@ -4,6 +4,7 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 import { localeHome } from "./i18n/locales";
 import { chooseLocale, isBot } from "./lib/language-choice";
+import { withEdgeCache } from "./lib/edge-cache";
 import { legacyTarget, type LegacyLookup } from "./lib/legacy-redirects";
 import { PRODUCTION_HOSTS } from "./lib/seo";
 
@@ -194,9 +195,12 @@ export default {
       const language = languageRedirect(request);
       if (language) return withSecurityHeaders(request, language);
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      // Public pages come from the edge cache when possible (src/lib/edge-cache.ts).
+      const response = await withEdgeCache(request, ctx, async () =>
+        normalizeCatastrophicSsrResponse(await handler.fetch(request, env, ctx)),
+      );
       logNotFound(request, response, ctx);
-      return withSecurityHeaders(request, await normalizeCatastrophicSsrResponse(response));
+      return withSecurityHeaders(request, response);
     } catch (error) {
       console.error(error);
       return withSecurityHeaders(
