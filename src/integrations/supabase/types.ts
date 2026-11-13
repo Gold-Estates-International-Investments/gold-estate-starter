@@ -486,6 +486,30 @@ export type Database = {
           },
         ]
       }
+      not_found_log: {
+        Row: {
+          first_seen: string
+          hits: number
+          last_seen: string
+          path: string
+          referrer: string | null
+        }
+        Insert: {
+          first_seen?: string
+          hits?: number
+          last_seen?: string
+          path: string
+          referrer?: string | null
+        }
+        Update: {
+          first_seen?: string
+          hits?: number
+          last_seen?: string
+          path?: string
+          referrer?: string | null
+        }
+        Relationships: []
+      }
       pms_bootstrap_admins: {
         Row: {
           email: string
@@ -1235,6 +1259,10 @@ export type Database = {
           region: string
           town: string
         }[]
+      }
+      log_not_found: {
+        Args: { _path: string; _referrer?: string }
+        Returns: undefined
       }
       property_detail: {
         Args: { _locale?: string; _reference: string }
