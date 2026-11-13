@@ -1167,6 +1167,32 @@ async function imagesToCopy(db: Db, limit: number) {
     if (up.error) fail(up.error.message);
     items.push({ id: r.id, source_url: r.source_url, path, url: up.data!.signedUrl });
   }
+  // Project photos (db/pms/035) still on the old website: same treatment, ids marked "p".
+  if (items.length < limit) {
+    const proj = await db
+      .from("project_images")
+      .select("id, project_id, source_url")
+      .is("storage_path", null)
+      .or(
+        "source_url.ilike.https://gold-estates.com/%,source_url.ilike.https://www.gold-estates.com/%",
+      )
+      .order("id")
+      .limit(limit - items.length);
+    // Before 035 the table does not exist: nothing to do.
+    for (const r of (proj.data ?? []) as Array<{
+      id: number;
+      project_id: number;
+      source_url: string;
+    }>) {
+      const ext = (
+        r.source_url.split("?")[0]!.match(/\.(jpe?g|png|webp|gif)$/i)?.[1] ?? "jpg"
+      ).toLowerCase();
+      const path = `projects/${r.project_id}/old-site-${r.id}.${ext}`;
+      const up = await bucket.createSignedUploadUrl(path, { upsert: true });
+      if (up.error) fail(up.error.message);
+      items.push({ id: -r.id, source_url: r.source_url, path, url: up.data!.signedUrl });
+    }
+  }
   return { items };
 }
 
@@ -1174,6 +1200,15 @@ async function imagesToCopy(db: Db, limit: number) {
 async function imagesCopied(db: Db, items: Array<{ id: number; path: string }>) {
   const propertyIds = new Set<number>();
   for (const item of items) {
+    // Negative ids are project photos (see imagesToCopy).
+    if (item.id < 0) {
+      const res = await db
+        .from("project_images")
+        .update({ storage_path: item.path })
+        .eq("id", -item.id);
+      if (res.error) fail(res.error.message);
+      continue;
+    }
     const res = await db
       .from("property_images")
       .update({ storage_path: item.path })
@@ -1183,11 +1218,13 @@ async function imagesCopied(db: Db, items: Array<{ id: number; path: string }>) 
     if (res.error) fail(res.error.message);
     propertyIds.add((res.data as { property_id: number }).property_id);
   }
-  const flag = await db
-    .from("properties")
-    .update({ images_custom: true })
-    .in("id", [...propertyIds]);
-  if (flag.error && !/images_custom/i.test(flag.error.message)) fail(flag.error.message);
+  if (propertyIds.size) {
+    const flag = await db
+      .from("properties")
+      .update({ images_custom: true })
+      .in("id", [...propertyIds]);
+    if (flag.error && !/images_custom/i.test(flag.error.message)) fail(flag.error.message);
+  }
   return { saved: items.length };
 }
 
