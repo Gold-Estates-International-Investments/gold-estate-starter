@@ -974,8 +974,26 @@
     gap: 12px;
     justify-content: flex-end;
   }
+  /* On the gold block: the dark button turns white on hover (gold would disappear), the
+     outline button turns dark with white text. Icon and text sit close together. */
   .advisor-actions .btn-line {
+    justify-content: center;
+    gap: 10px;
     color: var(--ink);
+  }
+  .advisor-actions .btn-line .icon {
+    transform: none;
+  }
+  .advisor-actions .btn-ink:hover,
+  .advisor-actions .btn-ink:focus-visible {
+    background: var(--white);
+    color: var(--ink);
+  }
+  .advisor-actions .btn-line:hover,
+  .advisor-actions .btn-line:focus-visible {
+    background: var(--ink);
+    color: var(--white);
+    box-shadow: none;
   }
   .empty {
     grid-column: 1 / -1;
