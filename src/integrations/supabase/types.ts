@@ -594,6 +594,41 @@ export type Database = {
         }
         Relationships: []
       }
+      project_images: {
+        Row: {
+          created_at: string
+          id: number
+          position: number
+          project_id: number
+          source_url: string | null
+          storage_path: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          position?: number
+          project_id: number
+          source_url?: string | null
+          storage_path?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          position?: number
+          project_id?: number
+          source_url?: string | null
+          storage_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_images_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           content_i18n: Json
@@ -1351,6 +1386,8 @@ export type Database = {
           type_code: string
         }[]
       }
+      site_project: { Args: { _locale?: string; _slug: string }; Returns: Json }
+      site_projects: { Args: { _locale?: string }; Returns: Json }
       sitemap_properties: {
         Args: { _limit?: number; _offset?: number }
         Returns: {
