@@ -44,11 +44,11 @@ records it under `supabase/migrations/` and regenerates
 | `032_penthouse_307_back_on_market.sql` | Pure Sea penthouse 3.07 for sale again: bespoke interior, garage for 5–7 cars, new texts (locked) | no |
 | `033_penthouse_307_from_mediaelx.sql` | Penthouse 3.07: title, text (7 languages) and 10 photos as updated in Mediaelx; replaces 032 | no |
 | `034_penthouse_307_price.sql` | Penthouse 3.07: asking price € 2,200,000 | no |
-| `035_projects_on_website.sql` | Own projects on the website: photo series per project (PMS), overview and project pages with units | no |
-| `036_legacy_property_sold.sql` | Old-website redirects know whether a home was sold (message on the similar homes page) | no |
+| `035_projects_on_website.sql` | Own projects on the website: photo series per project (PMS), overview and project pages with units | yes (2026-11-16) |
+| `036_legacy_property_sold.sql` | Old-website redirects know whether a home was sold (message on the similar homes page) | yes (2026-11-16) |
 | `037_alnair.sql` | Dubai from Alnair: feed DXB-ALN, developers with "show on website", projects online per developer | yes (2026-11-16) |
-| `038_dubai_old_feeds_off.sql` | Switches off the old Dubai feeds (developer websites) — run after the first Alnair import | no |
-| `039_dubai_highlights.sql` | Selling points of Dubai projects (payment plan, DLD waiver, handover) for labels and payment plan | no |
+| `038_dubai_old_feeds_off.sql` | Switches off the old Dubai feeds (developer websites) — run after the first Alnair import | yes (2026-11-16) |
+| `039_dubai_highlights.sql` | Selling points of Dubai projects (payment plan, DLD waiver, handover) for labels and payment plan | yes (2026-11-16) |
 | `040_sold_homes_keep_their_page.sql` | Sold and withdrawn homes keep their page (message + similar homes); old links lead to that page | no |
 
 ## Notes

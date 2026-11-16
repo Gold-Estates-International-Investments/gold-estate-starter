@@ -25,7 +25,7 @@ const DIRECT = process.env.ALNAIR_DIRECT === "1";
 const DRY = process.env.DRY_RUN === "1" || !SITE_URL;
 const LIMIT = Number(process.env.ALNAIR_LIMIT || "0"); // test: only the first N projects
 /** Change when the mapping below changes, so every project is rebuilt once. */
-const MAPPING_VERSION = "1";
+const MAPPING_VERSION = "2";
 const PREFIX = "DXB-ALN";
 const BATCH = 20;
 const TOUCH_BATCH = 400;
