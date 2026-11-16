@@ -246,6 +246,7 @@ export const en = {
     progress: "Construction",
   },
   results: {
+    studio: "Studio",
     priceOnRequest: "Price on request",
     selection: "This week’s selection",
     selectedIn: (country: string) => `Selected in ${country}`,

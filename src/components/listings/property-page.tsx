@@ -124,6 +124,7 @@ function SaveButton({ p, title }: { p: PropertyDetail; title: string }) {
           title,
           m2: Math.round(p.built_m2 ?? 0),
           beds: p.bedrooms ?? 0,
+          studio: p.bedrooms === 0 && p.reference.startsWith("DXB-"),
           baths: p.bathrooms ?? 0,
           price: p.price ?? 0,
           tags: [],
@@ -172,7 +173,9 @@ export function PropertyView({
   if (p.built_m2) specs.push({ icon: House, label: t.detail.built, value: m2(p.built_m2) });
   if (p.plot_m2) specs.push({ icon: LandPlot, label: t.detail.plot, value: m2(p.plot_m2) });
   if (p.terrace_m2) specs.push({ icon: Sun, label: t.detail.terrace, value: m2(p.terrace_m2) });
-  if (p.bedrooms)
+  if (p.bedrooms === 0 && p.reference.startsWith("DXB-"))
+    specs.push({ icon: BedDouble, label: t.detail.bedrooms, value: t.results.studio });
+  else if (p.bedrooms)
     specs.push({ icon: BedDouble, label: t.detail.bedrooms, value: String(p.bedrooms) });
   if (p.bathrooms)
     specs.push({ icon: Bath, label: t.detail.bathrooms, value: String(p.bathrooms) });

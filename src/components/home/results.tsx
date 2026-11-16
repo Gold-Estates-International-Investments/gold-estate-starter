@@ -71,18 +71,24 @@ export function PropertyCard({
           )}
         </h3>
         <div className="card-specs num">
-          <span>
-            <Icon name="area" />
-            {l.m2} m²
-          </span>
-          <span>
-            <Icon name="bed" />
-            {l.beds}
-          </span>
-          <span>
-            <Icon name="bath" />
-            {l.baths}
-          </span>
+          {l.m2 > 0 && (
+            <span>
+              <Icon name="area" />
+              {l.m2} m²
+            </span>
+          )}
+          {(l.beds > 0 || l.studio) && (
+            <span>
+              <Icon name="bed" />
+              {l.beds > 0 ? l.beds : t.results.studio}
+            </span>
+          )}
+          {l.baths > 0 && (
+            <span>
+              <Icon name="bath" />
+              {l.baths}
+            </span>
+          )}
         </div>
         {filters ? (
           <p className="card-why">

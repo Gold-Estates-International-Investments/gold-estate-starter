@@ -244,6 +244,7 @@ export const es: Dict = {
     progress: "Obra",
   },
   results: {
+    studio: "Estudio",
     priceOnRequest: "Precio a consultar",
     selection: "La selección de esta semana",
     selectedIn: (country) => `Selección en ${country}`,

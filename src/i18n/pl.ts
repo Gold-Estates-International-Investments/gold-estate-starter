@@ -244,6 +244,7 @@ export const pl: Dict = {
     progress: "Budowa",
   },
   results: {
+    studio: "Kawalerka",
     priceOnRequest: "Cena na zapytanie",
     selection: "Wybór tygodnia",
     selectedIn: (country) => `Wybrane: ${country}`,

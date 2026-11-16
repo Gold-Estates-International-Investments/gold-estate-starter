@@ -115,6 +115,8 @@ function toListing(r: Row): Listing {
     title: r.title ?? [r.type_code, r.town].filter(Boolean).join(" · "),
     m2: Math.round(Number(r.built_m2 ?? 0)),
     beds: r.bedrooms ?? 0,
+    // Alnair (Dubai) uses 0 for studios; in the Spanish feeds 0 usually means "not given".
+    studio: r.bedrooms === 0 && r.country_code === "ae",
     baths: r.bathrooms ?? 0,
     price: Number(r.price ?? 0),
     tags,
