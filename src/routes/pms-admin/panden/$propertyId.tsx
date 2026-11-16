@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { shrinkImage } from "@/lib/shrink-image";
 import { AvailabilitySwitch, availabilityOf } from "@/components/pms/availability";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
@@ -784,11 +785,11 @@ function PhotosTab({
       let pos = images.reduce((m, i) => Math.max(m, i.position), -1);
       for (const file of Array.from(files)) {
         if (!file.type.startsWith("image/")) continue;
-        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-        const path = `${p.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const img = await shrinkImage(file);
+        const path = `${p.id}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${img.ext}`;
         const up = await db.storage
           .from("property-images")
-          .upload(path, file, { contentType: file.type });
+          .upload(path, img.blob, { contentType: img.type });
         if (up.error) throw up.error;
         pos += 1;
         const ins = await db

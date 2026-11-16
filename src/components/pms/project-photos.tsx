@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { shrinkImage } from "@/lib/shrink-image";
 import { ArrowLeft, ArrowRight, Check, ImagePlus, Images, Star, Trash2, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -115,11 +116,11 @@ export function ProjectPhotos({ projectId, canEdit }: { projectId: number; canEd
       let pos = nextPosition();
       for (const file of Array.from(files)) {
         if (!file.type.startsWith("image/")) continue;
-        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-        const path = `projects/${projectId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const img = await shrinkImage(file);
+        const path = `projects/${projectId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${img.ext}`;
         const up = await db.storage
           .from("property-images")
-          .upload(path, file, { contentType: file.type });
+          .upload(path, img.blob, { contentType: img.type });
         if (up.error) throw up.error;
         const ins = await db
           .from("project_images")

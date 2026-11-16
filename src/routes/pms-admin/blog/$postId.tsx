@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { shrinkImage } from "@/lib/shrink-image";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ExternalLink, ImagePlus, Lock, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -230,11 +231,11 @@ function MetaEditor({
 
   const upload = useMutation({
     mutationFn: async (file: File) => {
-      const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-      const path = `posts/${post.id}/${Date.now()}.${ext}`;
+      const img = await shrinkImage(file);
+      const path = `posts/${post.id}/${Date.now()}.${img.ext}`;
       const up = await db.storage
         .from("blog-images")
-        .upload(path, file, { contentType: file.type, upsert: true });
+        .upload(path, img.blob, { contentType: img.type, upsert: true });
       if (up.error) throw up.error;
       const res = await db
         .from("blog_posts")
