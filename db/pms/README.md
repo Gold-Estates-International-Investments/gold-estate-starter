@@ -49,7 +49,7 @@ records it under `supabase/migrations/` and regenerates
 | `037_alnair.sql` | Dubai from Alnair: feed DXB-ALN, developers with "show on website", projects online per developer | yes (2026-11-16) |
 | `038_dubai_old_feeds_off.sql` | Switches off the old Dubai feeds (developer websites) — run after the first Alnair import | yes (2026-11-16) |
 | `039_dubai_highlights.sql` | Selling points of Dubai projects (payment plan, DLD waiver, handover) for labels and payment plan | yes (2026-11-16) |
-| `040_sold_homes_keep_their_page.sql` | Sold and withdrawn homes keep their page (message + similar homes); old links lead to that page | no |
+| `040_sold_homes_keep_their_page.sql` | Sold and withdrawn homes keep their page (message + similar homes); old links lead to that page | yes (2026-11-16) |
 
 ## Notes
 
