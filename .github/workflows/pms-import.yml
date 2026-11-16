@@ -94,7 +94,7 @@ jobs:
           npm ci --no-audit --no-fund
           node import.mjs
 
-      - name: Photos (one-off: copy photos still on the old website into the PMS storage, make stored photos smaller)
+      - name: "Photos (one-off: copy old-site photos into the PMS storage, make stored photos smaller)"
         if: ${{ inputs.mode == 'images' }}
         working-directory: scripts/pms-import
         env:
