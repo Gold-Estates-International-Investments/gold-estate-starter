@@ -23,8 +23,8 @@ interface Feed {
   url: string;
   active: boolean;
   auto_publish: boolean;
-  /** db/pms/041: skip resale homes of this feed. Undefined before 041. */
-  new_build_only?: boolean;
+  /** db/pms/041: show this feed's resale homes on the website. Undefined before 041. */
+  show_resale?: boolean;
   mediaelx_partner: string | null;
   source_count: number | null;
   source_latest_date: string | null;
@@ -318,18 +318,18 @@ function FeedDialog({
     format: feed?.format ?? ("kyero" as FeedFormat),
     active: feed?.active ?? true,
     auto_publish: feed?.auto_publish ?? true,
-    new_build_only: feed?.new_build_only ?? true,
+    show_resale: feed?.show_resale ?? false,
     notes: feed?.notes ?? "",
   });
   const save = useMutation({
     mutationFn: async () => {
-      const { new_build_only, ...rest } = form;
+      const { show_resale, ...rest } = form;
       const row = {
         ...rest,
         notes: form.notes || null,
         prefix: form.prefix.toUpperCase(),
         // Only once db/pms/041 has run (the column is then part of the loaded feed).
-        ...(feed && "new_build_only" in feed ? { new_build_only } : {}),
+        ...(feed && "show_resale" in feed ? { show_resale } : {}),
       };
       const res = feed
         ? await db.from("feeds").update(row).eq("id", feed.id)
@@ -419,10 +419,10 @@ function FeedDialog({
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
-            checked={form.new_build_only}
-            onChange={(e) => set("new_build_only", e.target.checked)}
+            checked={form.show_resale}
+            onChange={(e) => set("show_resale", e.target.checked)}
           />
-          Alleen nieuwbouw (herverkoop uit deze feed niet importeren)
+          Herverkoop tonen op de website (uit: wel in het PMS, niet online)
         </label>
         <div className="space-y-1.5">
           <Label htmlFor="f-notes">Notities</Label>

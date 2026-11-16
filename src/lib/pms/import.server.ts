@@ -348,13 +348,12 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
 
   switch (req.action) {
     case "feeds": {
-      const cols = "id, name, prefix, format, url, active, auto_publish, mediaelx_partner";
-      let res = await db.from("feeds").select(`${cols}, new_build_only`).order("id");
-      // Before db/pms/041 the column does not exist: import everything, as before.
-      if (res.error && /new_build_only/.test(res.error.message))
-        res = (await db.from("feeds").select(cols).order("id")) as typeof res;
-      if (res.error) fail(res.error.message);
-      return { feeds: res.data };
+      const { data, error } = await db
+        .from("feeds")
+        .select("id, name, prefix, format, url, active, auto_publish, mediaelx_partner")
+        .order("id");
+      if (error) fail(error.message);
+      return { feeds: data };
     }
 
     case "start": {
