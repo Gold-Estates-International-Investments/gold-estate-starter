@@ -324,7 +324,8 @@ export const testimonials = [
 ];
 
 export const contact = {
-  vipPhone: "+32 470 88 31 79",
-  vipPhoneHref: "tel:+32470883179",
+  // Shown numbers: src/lib/phone.ts (Belgian / Dutch by visitor). This one is for structured data.
+  vipPhone: "+32 460 25 68 49",
+  vipPhoneHref: "tel:+32460256849",
   email: "info@gold-estates.com",
 };

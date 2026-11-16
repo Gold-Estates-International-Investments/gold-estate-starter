@@ -2,6 +2,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { contact, testimonials, type Country } from "@/data/gold-estates";
+import { usePhone } from "@/lib/phone";
 import { useReveal } from "@/hooks/use-departures";
 import { useI18n } from "@/i18n";
 import { useBotGuard } from "@/lib/bot-guard";
@@ -134,6 +135,7 @@ export function Voice() {
 /* ---------- Contact ---------- */
 
 export function Talk() {
+  const phone = usePhone();
   const { t, locale } = useI18n();
   const message = useSearch((s) => s.message);
   const [status, setStatus] = useState("");
@@ -215,8 +217,8 @@ export function Talk() {
           <p className="talk-lead">{t.talk.lead}</p>
           <div className="vip">
             <span className="label">{t.contact.vipLabel}</span>
-            <a className="num" href={contact.vipPhoneHref}>
-              {contact.vipPhone}
+            <a className="num" href={phone.href}>
+              {phone.display}
             </a>
             <small>
               {t.contact.orEmail} <a href={`mailto:${contact.email}`}>{contact.email}</a>
@@ -287,6 +289,7 @@ export function Talk() {
 /* ---------- Sticky call-to-action on mobile ---------- */
 
 export function MobileCta() {
+  const phone = usePhone();
   const { t } = useI18n();
   const [show, setShow] = useState(false);
   useEffect(() => {
@@ -304,7 +307,7 @@ export function MobileCta() {
       <a className="btn btn-gold" href="#talk">
         {t.nav.letsTalk}
       </a>
-      <a className="btn btn-ink" href={contact.vipPhoneHref} aria-label={t.contact.callVip}>
+      <a className="btn btn-ink" href={phone.href} aria-label={t.contact.callVip}>
         <Icon name="phone" />
       </a>
     </div>

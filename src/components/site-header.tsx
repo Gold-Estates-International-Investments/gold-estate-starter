@@ -5,6 +5,7 @@ import { favoritesPanel, useFavorites } from "@/lib/favorites";
 import { Flag } from "@/components/flags";
 import { Icon } from "@/components/icons";
 import { board, contact, type Country } from "@/data/gold-estates";
+import { usePhone } from "@/lib/phone";
 import {
   blogPath,
   getLocale,
@@ -130,6 +131,7 @@ function LanguageSwitcher({ current }: { current: LocaleInfo }) {
 
 /** Middle of the header: a temporary action when set, otherwise the VIP line. */
 function HeaderNote() {
+  const phone = usePhone();
   const { t } = useI18n();
   const a = t.announcement;
   return (
@@ -144,8 +146,8 @@ function HeaderNote() {
       ) : (
         <>
           <span className="label">{t.contact.vipLabel}</span>
-          <a className="num" href={contact.vipPhoneHref}>
-            {contact.vipPhone}
+          <a className="num" href={phone.href}>
+            {phone.display}
           </a>
         </>
       )}
@@ -186,6 +188,7 @@ function RegionList({ country, onPick }: { country: Country; onPick: () => void 
 }
 
 function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const phone = usePhone();
   const { t, locale } = useI18n();
   const menuLocales = useMenuLocales(locale);
   const home = localeHome(locale.code);
@@ -236,8 +239,8 @@ function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
           </a>
           <div className="site-menu-vip">
             <span className="label">{t.contact.vipLabel}</span>
-            <a className="num" href={contact.vipPhoneHref}>
-              {contact.vipPhone}
+            <a className="num" href={phone.href}>
+              {phone.display}
             </a>
           </div>
           <div className="site-menu-lang" role="group" aria-label={t.nav.language}>

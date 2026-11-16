@@ -3,6 +3,7 @@ import { OfferChips } from "@/components/listings/offer";
 import { cardPhoto } from "@/lib/photo";
 import { Icon } from "@/components/icons";
 import { contact, type Listing } from "@/data/gold-estates";
+import { usePhone } from "@/lib/phone";
 import { listingsPath, propertyPath, useI18n } from "@/i18n";
 import { filterChips, whyItFits, type FilterKey, type Filters } from "@/lib/property-search";
 import { favoriteActions, useIsFavorite } from "@/lib/favorites";
@@ -122,6 +123,7 @@ export function PropertyCard({
 }
 
 export function AdvisorBlock({ hasResults, query }: { hasResults: boolean; query: string }) {
+  const phone = usePhone();
   const { t } = useI18n();
   return (
     <aside className="advisor">
@@ -137,7 +139,7 @@ export function AdvisorBlock({ hasResults, query }: { hasResults: boolean; query
         >
           {t.results.advisorCta} <Icon name="arrow" />
         </a>
-        <a className="btn btn-line" href={contact.vipPhoneHref}>
+        <a className="btn btn-line" href={phone.href}>
           <Icon name="phone" /> {t.contact.vipLine}
         </a>
       </div>

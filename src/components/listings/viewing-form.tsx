@@ -2,6 +2,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { contact } from "@/data/gold-estates";
+import { usePhone } from "@/lib/phone";
 import { useI18n } from "@/i18n";
 import { useBotGuard } from "@/lib/bot-guard";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
@@ -12,6 +13,7 @@ import { trackLeadSubmission } from "@/lib/lead-tracking";
  * with the property title and reference in the message.
  */
 export function ViewingForm({ title, reference }: { title: string; reference: string }) {
+  const phone = usePhone();
   const { t, locale } = useI18n();
   const sendLead = useServerFn(sendLeadFn);
   const guard = useBotGuard();
@@ -129,8 +131,8 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
       )}
       <p className="pd-form-vip">
         <span>{t.contact.vipLabel}</span>
-        <a className="num" href={contact.vipPhoneHref}>
-          {contact.vipPhone}
+        <a className="num" href={phone.href}>
+          {phone.display}
         </a>
       </p>
     </div>

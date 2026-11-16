@@ -11,6 +11,7 @@ import {
 } from "@/lib/seo";
 import { Icon } from "@/components/icons";
 import { contact } from "@/data/gold-estates";
+import { usePhone } from "@/lib/phone";
 import { postLocale, postPath, postText, postVersions, type BlogPost } from "@/data/blog";
 import {
   blogPath,
@@ -92,6 +93,7 @@ export function articleHead(code: Locale, data: ArticleData | undefined) {
 }
 
 export function ArticleView({ data }: { data: ArticleData }) {
+  const phone = usePhone();
   const { t, locale } = useI18n();
   const formatDate = usePostDate();
   const post = data.post;
@@ -138,8 +140,8 @@ export function ArticleView({ data }: { data: ArticleData }) {
             <a className="btn btn-gold" href={`${home}#talk`}>
               {t.nav.letsTalk} <Icon name="arrow" />
             </a>
-            <a className="num" href={contact.vipPhoneHref}>
-              {contact.vipPhone}
+            <a className="num" href={phone.href}>
+              {phone.display}
             </a>
           </div>
         </div>
