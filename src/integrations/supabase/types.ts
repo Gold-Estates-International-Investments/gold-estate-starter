@@ -237,6 +237,7 @@ export type Database = {
           name: string
           notes: string | null
           prefix: string
+          show_resale: boolean
           source_checked_at: string | null
           source_count: number | null
           source_latest_date: string | null
@@ -257,6 +258,7 @@ export type Database = {
           name: string
           notes?: string | null
           prefix: string
+          show_resale?: boolean
           source_checked_at?: string | null
           source_count?: number | null
           source_latest_date?: string | null
@@ -277,6 +279,7 @@ export type Database = {
           name?: string
           notes?: string | null
           prefix?: string
+          show_resale?: boolean
           source_checked_at?: string | null
           source_count?: number | null
           source_latest_date?: string | null
