@@ -57,6 +57,10 @@ const itemSchema = z.object({
     .max(LOCALES.length),
   images: z.array(z.string().url().max(1000)).max(80),
   features: z.array(z.object({ code: z.string().max(80), name: z.string().max(160) })).max(120),
+  /** Developer of a project (Dubai, db/pms/037); controls whether it is online. */
+  developer: z.string().max(160).nullable().optional(),
+  /** Nothing for sale right now (Alnair): kept in the PMS, not shown in searches. */
+  sold: z.boolean().optional(),
 });
 export type ImportItem = z.infer<typeof itemSchema>;
 
@@ -175,6 +179,13 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
   z.object({ action: z.literal("leads_retry") }),
   z.object({ action: z.literal("images_to_copy"), limit: z.number().int().min(1).max(50) }),
+  z.object({
+    action: z.literal("alnair"),
+    path: z
+      .string()
+      .regex(/^\/client\/v1\/(projects|developers|catalogs)(\/[A-Za-z0-9_-]{1,120})?$/),
+    query: z.record(z.string(), z.string().max(200)).optional(),
+  }),
   z.object({
     action: z.literal("images_copied"),
     items: z
@@ -371,6 +382,9 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
 
     case "images_to_copy":
       return imagesToCopy(db, req.limit);
+
+    case "alnair":
+      return alnairGet(req.path, req.query ?? {});
 
     case "images_copied":
       return imagesCopied(db, req.items);
@@ -659,6 +673,8 @@ async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportI
     feed_seen_at: now,
     feed_updated_at: now,
     archived_at: null,
+    ...(i.developer !== undefined ? { developer: i.developer } : {}),
+    ...(i.sold !== undefined ? { sold: i.sold } : {}),
   });
 
   // Existing properties: update data, but leave publish/featured choices made in the PMS alone.
@@ -1025,19 +1041,26 @@ async function upsertOwn(db: Db, items: OwnItem[]) {
 
 /** Properties waiting for unique texts, with their facts and source texts. */
 async function rewriteQueue(db: Db, limit: number, afterId: number, ids?: number[]) {
-  let q = db
-    .from("properties")
-    .select(
-      "id, reference, source, operation, condition, country_code, province, town, area, costa, bedrooms, bathrooms, toilets, built_m2, useful_m2, plot_m2, terrace_m2, garden_m2, solarium_m2, pool, parking, floor, year_built, delivery_date, energy_consumption, distance_beach_m, distance_golf_m, distance_airport_m, text_source_hash, property_types(code, name_i18n), projects(name), property_features(features(name_i18n)), property_source_texts(locale, title, description)",
-    )
-    .in("source", ["feed", "mediaelx"])
-    .gt("id", afterId)
-    .order("id")
-    .limit(limit);
-  q = ids?.length
-    ? q.in("id", ids)
-    : q.in("text_status", ["pending", "failed"]).is("archived_at", null);
-  const res = await q;
+  const columns =
+    "id, reference, source, operation, condition, country_code, province, town, area, costa, bedrooms, bathrooms, toilets, built_m2, useful_m2, plot_m2, terrace_m2, garden_m2, solarium_m2, pool, parking, floor, year_built, delivery_date, energy_consumption, distance_beach_m, distance_golf_m, distance_airport_m, text_source_hash, property_types(code, name_i18n), projects(name), property_features(features(name_i18n)), property_source_texts(locale, title, description)";
+  const run = (withDeveloper: boolean) => {
+    let q = db
+      .from("properties")
+      .select(withDeveloper ? `${columns}, developer` : columns)
+      .in("source", ["feed", "mediaelx"])
+      .gt("id", afterId)
+      .order("id")
+      .limit(limit);
+    // Only homes that are online: a Dubai project of a developer that is switched off is not
+    // rewritten (no credit spent) until it is switched on (db/pms/037).
+    q = ids?.length
+      ? q.in("id", ids)
+      : q.in("text_status", ["pending", "failed"]).is("archived_at", null).eq("published", true);
+    return q;
+  };
+  let res = await run(true);
+  // Before db/pms/037 the developer column does not exist yet.
+  if (res.error && /developer/i.test(res.error.message)) res = await run(false);
   if (res.error) fail(res.error.message);
   return { items: res.data ?? [] };
 }
@@ -1139,6 +1162,34 @@ async function rewriteSave(
 // Blog import (scripts/blog-import): photos to the blog-images bucket, articles to the blog
 // tables (db/pms/017_blog.sql). Texts edited by hand in the PMS (locked) are never overwritten.
 // ---------------------------------------------------------------------------
+/**
+ * Read-only pass-through to the Alnair API for the nightly Dubai import
+ * (scripts/dubai-import/alnair.mjs). The key lives only in the AI Studio secret
+ * ALNAIR_API_KEY; the importer never sees it. Only the listed GET paths are allowed.
+ */
+async function alnairGet(path: string, query: Record<string, string>) {
+  const key = process.env["ALNAIR_API_KEY"];
+  if (!key) fail("ALNAIR_API_KEY is not set in the AI Studio secrets.");
+  const url = new URL(`https://api.alnair.ae${path}`);
+  for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
+  const res = await fetch(url, {
+    headers: {
+      "X-API-Key": key!,
+      "X-CITY": "dubai",
+      "Accept-Language": query["lang"] ?? "en",
+      Accept: "application/json",
+    },
+  });
+  const text = await res.text();
+  let body: unknown = null;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    body = { raw: text.slice(0, 300) };
+  }
+  return { status: res.status, retryAfter: res.headers.get("retry-after"), body };
+}
+
 /**
  * Photos still served by the old website (gold-estates.com/media/…, the own projects from
  * Mediaelx). They disappear when the domain moves to the new site, so they are copied into

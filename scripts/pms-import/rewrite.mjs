@@ -115,6 +115,8 @@ function facts(p) {
     listing: p.operation === "sale" ? "for sale" : "for rent",
     condition:
       p.condition === "new_build" ? "new build" : p.condition === "resale" ? "resale" : null,
+    country: p.country_code === "ae" ? "United Arab Emirates (Dubai)" : "Spain",
+    developer: p.country_code === "ae" ? (p.developer ?? null) : null,
     town: p.town,
     area: p.area,
     province: p.province,

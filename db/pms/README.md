@@ -46,6 +46,8 @@ records it under `supabase/migrations/` and regenerates
 | `034_penthouse_307_price.sql` | Penthouse 3.07: asking price € 2,200,000 | no |
 | `035_projects_on_website.sql` | Own projects on the website: photo series per project (PMS), overview and project pages with units | no |
 | `036_legacy_property_sold.sql` | Old-website redirects know whether a home was sold (message on the similar homes page) | no |
+| `037_alnair.sql` | Dubai from Alnair: feed DXB-ALN, developers with "show on website", projects online per developer | no |
+| `038_dubai_old_feeds_off.sql` | Switches off the old Dubai feeds (developer websites) — run after the first Alnair import | no |
 
 ## Notes
 
