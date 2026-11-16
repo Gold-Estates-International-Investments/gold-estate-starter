@@ -53,11 +53,19 @@ const FORBIDDEN =
 const FORBIDDEN_CASED = /\bHIP\b/;
 
 // A key made outside a workspace needs the workspace id (GitHub variable/secret ANTHROPIC_WORKSPACE_ID).
-const anthropic = new Anthropic(
-  process.env.ANTHROPIC_WORKSPACE_ID
+// The SDK retries short outages itself (5xx, 429) with growing pauses.
+const anthropic = new Anthropic({
+  maxRetries: 6,
+  ...(process.env.ANTHROPIC_WORKSPACE_ID
     ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
-    : {},
-);
+    : {}),
+});
+
+/** A temporary Anthropic problem (overloaded, 5xx, rate limit): try again later, not a failure. */
+const transient = (err) => {
+  const status = Number(err?.status);
+  return status === 429 || status >= 500 || /overloaded|timeout|ECONNRESET|fetch failed/i.test(String(err?.message));
+};
 
 // ---------------------------------------------------------------------------
 // Site API
@@ -519,7 +527,14 @@ async function main() {
       const until = Date.now() + WAIT_MIN * 60_000;
       while (Date.now() < until) {
         await new Promise((r) => setTimeout(r, 15_000));
-        if (await collectBatch(sent.id, meta)) break;
+        try {
+          if (await collectBatch(sent.id, meta)) break;
+        } catch (err) {
+          // A short outage while checking: the batch keeps running at Anthropic and is
+          // collected on the next check or the next night. Not a failure.
+          if (!transient(err)) throw err;
+          console.warn(`Collect: Anthropic briefly unavailable (${err.status ?? err.message}); checking again.`);
+        }
       }
     }
   }
@@ -527,6 +542,24 @@ async function main() {
 
 main().catch(async (err) => {
   console.error(err);
+  if (transient(err)) {
+    // Anthropic was briefly unavailable: nothing is lost (sent batches are collected on the
+    // next run). Say so in the PMS instead of "failed".
+    const now = new Date().toISOString();
+    await progress({
+      batch_id: null,
+      phase: "processing",
+      homes: 0,
+      requests: 0,
+      succeeded: 0,
+      errored: 0,
+      saved: 0,
+      started_at: now,
+      updated_at: now,
+      message: "Anthropic was even niet bereikbaar; de volgende ronde gaat gewoon verder.",
+    }).catch(() => {});
+    process.exit(0);
+  }
   // Show the failure in the PMS instead of leaving the progress bar silent.
   const reason = err?.error?.error?.message ?? err?.message ?? String(err);
   const now = new Date().toISOString();
