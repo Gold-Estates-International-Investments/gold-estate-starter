@@ -122,10 +122,12 @@ export type Database = {
           created_by: string | null
           featured: boolean
           id: number
+          kind: string
           legacy_id: number | null
           legacy_urls: string[]
           published_at: string | null
           region: string | null
+          sort_order: number
           source: string
           status: string
           topic: string
@@ -141,10 +143,12 @@ export type Database = {
           created_by?: string | null
           featured?: boolean
           id?: number
+          kind?: string
           legacy_id?: number | null
           legacy_urls?: string[]
           published_at?: string | null
           region?: string | null
+          sort_order?: number
           source?: string
           status?: string
           topic?: string
@@ -160,10 +164,12 @@ export type Database = {
           created_by?: string | null
           featured?: boolean
           id?: number
+          kind?: string
           legacy_id?: number | null
           legacy_urls?: string[]
           published_at?: string | null
           region?: string | null
+          sort_order?: number
           source?: string
           status?: string
           topic?: string
