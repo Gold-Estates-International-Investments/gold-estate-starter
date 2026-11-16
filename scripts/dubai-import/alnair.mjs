@@ -134,6 +134,54 @@ function nearbyLines(d, lat, lng) {
   return lines.slice(0, 12);
 }
 
+const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+
+/**
+ * Selling points as data (properties.highlights, db/pms/037): the website turns them into
+ * labels on the photo ("60/40", "Post-handover", "DLD waiver", "Pre-sale") and a payment plan.
+ * Only what Alnair states; nothing is guessed.
+ */
+function highlights(p, d, statusKeys) {
+  const out = {};
+  const plan = (d.payment_plans ?? [])[0];
+  const info = plan?.info ?? {};
+  // DLD fee (normally 4%): part of the booking amount in Alnair, but not part of the
+  // "60/40" split buyers talk about. A waiver only when the plan says it is 0 or waived.
+  const steps = Object.values(plan?.items ?? {}).flat();
+  const dld = steps.filter((s) => s?.key === "payment_plan_when_tax_fee" || /dld/i.test(s?.milestone ?? ""));
+  const dldPct = dld.reduce((n, s) => n + num(s.percent), 0);
+  if (
+    /waiv/i.test(plan?.title ?? "") ||
+    dld.some((s) => /waiv/i.test(s?.milestone ?? "")) ||
+    (dld.length && dld.every((s) => num(s.percent) === 0 && num(s.price) === 0 && num(s.total_percent) === 0))
+  )
+    out.dldWaiver = true;
+  const booking = Math.max(0, num(info.on_booking_percent) - dldPct);
+  const construction = num(info.on_construction_percent);
+  const handoverPct = num(info.on_handover_percent);
+  const post = num(info.post_handover_percent);
+  const sum = booking + construction + handoverPct + post;
+  // Only a real split (something left to pay at or after handover).
+  if (sum >= 98 && sum <= 102 && handoverPct + post > 0) {
+    out.booking = booking;
+    out.construction = construction;
+    out.handover = handoverPct;
+    if (post > 0) out.post = post;
+    out.plan = `${Math.round(booking + construction)}/${Math.round(handoverPct + post)}`;
+    const after = info.period_after_handover;
+    if (post > 0 && after?.count && after?.period) out.postPeriod = `${after.count} ${after.period}`;
+  }
+  if (statusKeys.includes("project_sales_status_eoi")) out.stage = "eoi";
+  else if (statusKeys.includes("project_sales_status_new_launch")) out.stage = "launch";
+  else if (statusKeys.includes("project_sales_status_announcement")) out.stage = "announcement";
+  else if (d.completed_at || Number(d.construction_percent) >= 100) out.stage = "ready";
+  const h = handover(d);
+  if (h && out.stage !== "ready") out.handoverAt = h;
+  if (d.construction_percent != null && out.stage !== "ready")
+    out.progress = Math.round(Number(d.construction_percent));
+  return out;
+}
+
 function item(p, d, statusKeys) {
   const total = p.statistics?.total ?? {};
   const unitStats = p.statistics?.units ?? p.statistics?.villas ?? {};
@@ -221,6 +269,7 @@ function item(p, d, statusKeys) {
     features: [],
     developer,
     sold: !forSale,
+    highlights: highlights(p, d, statusKeys),
   };
   out.text_hash = sha1([title, description]);
   return out;

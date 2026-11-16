@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { OfferChips } from "@/components/listings/offer";
 import { cardPhoto } from "@/lib/photo";
 import { Icon } from "@/components/icons";
 import { contact, type Listing } from "@/data/gold-estates";
@@ -42,6 +43,7 @@ export function PropertyCard({
           )
         ) : null}
         <span className="card-country">{t.countries[l.c]}</span>
+        <OfferChips offer={l.offer} />
         <button
           className="fav"
           type="button"

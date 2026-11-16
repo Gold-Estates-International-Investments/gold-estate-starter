@@ -1,4 +1,5 @@
 import { Bath, BedDouble, House, LandPlot, Sun, Waves, type LucideIcon } from "lucide-react";
+import { PaymentPlan } from "@/components/listings/offer";
 import { Icon } from "@/components/icons";
 import { favoriteActions, useIsFavorite } from "@/lib/favorites";
 import { LocationMap } from "@/components/listings/location-map";
@@ -246,6 +247,8 @@ export function PropertyView({
                   ))}
                 </dl>
               )}
+
+              <PaymentPlan offer={p.offer} />
 
               {p.text?.description && (
                 <div className="pd-text">

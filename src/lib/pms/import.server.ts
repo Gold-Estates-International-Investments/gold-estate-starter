@@ -61,6 +61,10 @@ const itemSchema = z.object({
   developer: z.string().max(160).nullable().optional(),
   /** Nothing for sale right now (Alnair): kept in the PMS, not shown in searches. */
   sold: z.boolean().optional(),
+  /** Selling points of a Dubai project (db/pms/037): payment plan, DLD waiver, stage, … */
+  highlights: z
+    .record(z.string(), z.union([z.string().max(40), z.number(), z.boolean()]))
+    .optional(),
 });
 export type ImportItem = z.infer<typeof itemSchema>;
 
@@ -675,6 +679,7 @@ async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportI
     archived_at: null,
     ...(i.developer !== undefined ? { developer: i.developer } : {}),
     ...(i.sold !== undefined ? { sold: i.sold } : {}),
+    ...(i.highlights !== undefined ? { highlights: i.highlights } : {}),
   });
 
   // Existing properties: update data, but leave publish/featured choices made in the PMS alone.
@@ -694,13 +699,18 @@ async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportI
   const batches: Array<Array<Record<string, unknown>>> = [updates, insertRows];
   for (const rows of batches) {
     if (!rows.length) continue;
-    const res = await db
-      .from("properties")
-      .upsert(rows, {
-        onConflict: rows === insertRows ? "feed_id,external_ref" : "id",
-        defaultToNull: false,
-      })
-      .select("id, external_ref");
+    const upsert = (r: Array<Record<string, unknown>>) =>
+      db
+        .from("properties")
+        .upsert(r, {
+          onConflict: rows === insertRows ? "feed_id,external_ref" : "id",
+          defaultToNull: false,
+        })
+        .select("id, external_ref");
+    let res = await upsert(rows);
+    // Before db/pms/039 the highlights column does not exist: save the rest.
+    if (res.error && /highlights/i.test(res.error.message))
+      res = await upsert(rows.map(({ highlights: _h, ...r }) => r));
     if (res.error) fail(res.error.message);
     for (const r of res.data ?? []) idByRef.set(r.external_ref, r.id);
   }

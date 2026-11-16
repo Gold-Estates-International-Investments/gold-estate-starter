@@ -3923,3 +3923,132 @@
     font-weight: 400;
   }
 }
+
+/* Dubai selling points: labels on card photos and the payment plan on the property page. */
+@layer components {
+  .offer-chips {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: calc(100% - 24px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    pointer-events: none;
+  }
+  .offer-chip {
+    padding: 5px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    text-transform: uppercase;
+    box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.5);
+  }
+  .offer-chip.is-gold {
+    background: var(--gold);
+    color: var(--ink);
+  }
+  .offer-chip.is-ink {
+    background: rgba(17, 18, 20, 0.88);
+    color: #fff;
+  }
+  .offer-chip.is-light {
+    background: rgba(255, 255, 255, 0.92);
+    color: var(--ink);
+  }
+
+  .pay-plan {
+    margin: clamp(24px, 3vw, 36px) 0;
+    padding: 22px 24px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--gold);
+    background: #fff;
+  }
+  .pay-plan-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .pay-plan-split {
+    font-size: clamp(28px, 3vw, 38px);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+  .pay-plan-bar {
+    display: flex;
+    gap: 3px;
+    height: 12px;
+    margin-top: 16px;
+  }
+  .pay-plan .seg {
+    display: block;
+    min-width: 6px;
+  }
+  .pay-plan .seg-0 {
+    background: var(--gold-ink);
+  }
+  .pay-plan .seg-1 {
+    background: var(--gold);
+  }
+  .pay-plan .seg-2 {
+    background: var(--ink);
+  }
+  .pay-plan .seg-3 {
+    background: var(--ink-3);
+  }
+  .pay-plan-parts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px 20px;
+    margin: 16px 0 0;
+  }
+  .pay-plan-parts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+  }
+  .pay-plan-parts dt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .pay-plan-parts dd {
+    margin: 0;
+    font-weight: 600;
+  }
+  .pay-plan .dot {
+    width: 10px;
+    height: 10px;
+    flex: none;
+  }
+  .pay-plan-facts {
+    margin: 16px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .pay-plan-progress {
+    height: 4px;
+    margin-top: 8px;
+    background: var(--paper);
+  }
+  .pay-plan-progress span {
+    display: block;
+    height: 100%;
+    background: var(--gold);
+  }
+  .pay-plan-note {
+    margin: 12px 0 0;
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+}

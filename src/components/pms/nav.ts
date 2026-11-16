@@ -13,8 +13,8 @@ import {
 
 /**
  * Every PMS section. `motion` picks the hover animation in src/pms.css.
- * `pinned` items always show in the header bar; the others appear there once
- * they have been used recently. `soon` items are planned and not clickable.
+ * The header bar shows the three sections used last (per browser); every section is in
+ * the "Menu" panel. `pinned` is no longer used. `soon` items are planned and not clickable.
  */
 export interface PmsNavItem {
   key: string;
@@ -38,7 +38,6 @@ export const PMS_NAV: PmsNavItem[] = [
     icon: LayoutDashboard,
     motion: "pop",
     exact: true,
-    pinned: true,
   },
   {
     key: "properties",
@@ -46,7 +45,6 @@ export const PMS_NAV: PmsNavItem[] = [
     label: "Panden",
     icon: Building2,
     motion: "bounce",
-    pinned: true,
     children: [
       { to: "/pms-admin/panden", label: "Alle panden", icon: Building2, exact: true },
       { to: "/pms-admin/panden/teksten", label: "Teksten", icon: Sparkles },
@@ -58,7 +56,6 @@ export const PMS_NAV: PmsNavItem[] = [
     label: "Projecten",
     icon: Landmark,
     motion: "bounce",
-    pinned: true,
   },
   {
     key: "blog",
@@ -66,7 +63,6 @@ export const PMS_NAV: PmsNavItem[] = [
     label: "Blog",
     icon: Newspaper,
     motion: "pop",
-    pinned: true,
   },
   {
     key: "requests",
@@ -74,7 +70,6 @@ export const PMS_NAV: PmsNavItem[] = [
     label: "Aanvragen",
     icon: ShieldCheck,
     motion: "pulse",
-    pinned: true,
   },
   {
     key: "developers",
@@ -89,7 +84,6 @@ export const PMS_NAV: PmsNavItem[] = [
     label: "Feeds",
     icon: Rss,
     motion: "pulse",
-    pinned: true,
   },
   {
     key: "users",
@@ -97,7 +91,6 @@ export const PMS_NAV: PmsNavItem[] = [
     label: "Gebruikers",
     icon: Users,
     motion: "wiggle",
-    pinned: true,
     adminOnly: true,
   },
   {
@@ -117,7 +110,10 @@ export function matchNav(pathname: string): PmsNavItem | undefined {
 }
 
 const RECENT_KEY = "pms.recent";
-const RECENT_MAX = 3;
+// Four, so three remain besides the overview.
+const RECENT_MAX = 4;
+/** Shown in the bar before anything was used in this browser. */
+export const DEFAULT_RECENT = ["properties", "projects", "blog"];
 
 /** Recently used sections (per browser). Storage can be unavailable; that is fine. */
 export function readRecent(): string[] {
