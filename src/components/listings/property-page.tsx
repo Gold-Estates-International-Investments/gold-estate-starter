@@ -290,7 +290,15 @@ export function PropertyView({
                 {p.project && (
                   <div>
                     <dt>{t.detail.project}</dt>
-                    <dd>{projectHref ? <a href={projectHref}>{p.project}</a> : p.project}</dd>
+                    <dd>
+                      {projectHref ? (
+                        <a className="pd-project-link" href={projectHref}>
+                          {p.project} <Icon name="arrow" />
+                        </a>
+                      ) : (
+                        p.project
+                      )}
+                    </dd>
                   </div>
                 )}
                 {p.delivery_date && p.condition === "new_build" && (
