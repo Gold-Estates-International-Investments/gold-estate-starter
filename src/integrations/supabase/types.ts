@@ -180,6 +180,24 @@ export type Database = {
           },
         ]
       }
+      developers: {
+        Row: {
+          created_at: string
+          name: string
+          show_on_site: boolean
+        }
+        Insert: {
+          created_at?: string
+          name: string
+          show_on_site?: boolean
+        }
+        Update: {
+          created_at?: string
+          name?: string
+          show_on_site?: boolean
+        }
+        Relationships: []
+      }
       features: {
         Row: {
           category: string
@@ -677,6 +695,7 @@ export type Database = {
           created_by: string | null
           currency: string
           delivery_date: string | null
+          developer: string | null
           distance_airport_m: number | null
           distance_amenities_m: number | null
           distance_beach_m: number | null
@@ -752,6 +771,7 @@ export type Database = {
           created_by?: string | null
           currency?: string
           delivery_date?: string | null
+          developer?: string | null
           distance_airport_m?: number | null
           distance_amenities_m?: number | null
           distance_beach_m?: number | null
@@ -827,6 +847,7 @@ export type Database = {
           created_by?: string | null
           currency?: string
           delivery_date?: string | null
+          developer?: string | null
           distance_airport_m?: number | null
           distance_amenities_m?: number | null
           distance_beach_m?: number | null
@@ -1251,6 +1272,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      developer_overview: {
+        Args: never
+        Returns: {
+          for_sale: number
+          name: string
+          projects: number
+          show_on_site: boolean
+        }[]
+      }
       is_valid_locale: { Args: { _locale: string }; Returns: boolean }
       legacy_property: {
         Args: { _mediaelx_id: number }
