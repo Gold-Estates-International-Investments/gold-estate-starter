@@ -47,6 +47,10 @@ export const searchActions = {
     const filters = query ? parseQuery(query, state.scope) : { scope: state.scope };
     set({ query, filters, scope: filters.scope, searchId: state.searchId + 1 });
   },
+  /** Search with filters chosen by hand (the filter panel under the AI search bar). */
+  apply(filters: Filters) {
+    set({ query: "", filters, scope: filters.scope, searchId: state.searchId + 1 });
+  },
   /** Change destination; re-runs an active search so results follow. */
   setScope(scope: Scope) {
     set({ scope });

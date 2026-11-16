@@ -576,6 +576,119 @@
     text-underline-offset: 0.25em;
     cursor: pointer;
   }
+  /* Classic filters: a quiet link under the AI bar opens a compact panel. */
+  .ask-hint .ask-manual-toggle {
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9);
+    text-decoration-color: rgba(255, 255, 255, 0.45);
+    white-space: nowrap;
+  }
+  .ask-manual {
+    margin-top: 12px;
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--ink);
+    padding: 18px 20px;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px 16px;
+    align-items: end;
+    animation: ask-manual-in 0.25s var(--ease);
+  }
+  @keyframes ask-manual-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  .ask-manual label:not(.check) {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .ask-manual label > span,
+  .ask-manual legend {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .ask-manual select {
+    height: 40px;
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: var(--white);
+    padding: 0 10px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .ask-manual fieldset {
+    grid-column: 1 / span 4;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 20px;
+  }
+  .ask-manual legend {
+    float: left;
+    margin-right: 6px;
+  }
+  .ask-manual .check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .ask-manual .check input {
+    accent-color: var(--gold-ink);
+    width: 16px;
+    height: 16px;
+  }
+  .ask-manual-actions {
+    grid-column: 5 / span 2;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 18px;
+  }
+  .ask-manual-actions .link {
+    background: none;
+    border: 0;
+    padding: 0;
+    font-size: 13px;
+    color: var(--ink-3);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+  .ask-manual-actions .btn {
+    height: 44px;
+    padding: 0 20px;
+    font-size: 13px;
+  }
+  @media (max-width: 1000px) {
+    .ask-manual {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .ask-manual fieldset,
+    .ask-manual-actions {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 560px) {
+    .ask-manual {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      padding: 14px;
+    }
+    .ask-manual-actions .btn {
+      flex: 1;
+      justify-content: center;
+    }
+  }
   .hero-bottom {
     padding-bottom: 32px;
   }
