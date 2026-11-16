@@ -1322,6 +1322,7 @@ export type Database = {
         Returns: {
           reference: string
           region: string
+          sold: boolean
           town: string
         }[]
       }
