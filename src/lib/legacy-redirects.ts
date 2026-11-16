@@ -142,10 +142,13 @@ async function mapLegacy(pathname: string, lookup: LegacyLookup): Promise<string
       console.error("legacy redirect lookup failed", err);
     }
     if (found?.reference) return propertyPath(code, found.reference);
-    // Similar homes, with a message on top: sold, or no longer available.
-    const gone = `gone=${found?.sold ? "sold" : "gone"}`;
+    // Similar homes, with a message on top: sold, or no longer available. A home that is
+    // still in the PMS but deliberately not shown (e.g. resale, db/pms/041): no message.
+    const hidden = found && !found.sold;
+    const gone = hidden ? "" : `gone=${found?.sold ? "sold" : "gone"}`;
     const where = found?.town ?? town ?? found?.region;
-    return where ? `${search(code, where)}&${gone}` : `${listingsPath(code)}?${gone}`;
+    if (where) return gone ? `${search(code, where)}&${gone}` : search(code, where);
+    return gone ? `${listingsPath(code)}?${gone}` : listingsPath(code);
   }
 
   // Articles: /nieuws/503/slug/ → the article (same number on the new site).
