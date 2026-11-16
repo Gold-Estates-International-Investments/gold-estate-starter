@@ -9,6 +9,25 @@ documenten bewaart Gold Estates zelf (Google Drive).
 - Kantoor: Calle Valentia 7, 03570 La Vila Joiosa (Alicante), Spanje
 - Telefoon website: +32 460 25 68 49 (België, ook voor alle andere landen) · +31 970 102 87 895 (Nederland) — beide naar de voicemail (Vlaams en Nederlands); src/lib/phone.ts · info@gold-estates.com
 
+## België – Company 13 bv (BIV-erkenning)
+
+Bron: biv-legale-informatie.gold-estates.com (gelezen 16-11-2026).
+
+- Handelsnaam: Gold Estates · Vennootschap: **Company 13 bv**
+- Zetel: Moeistraat 22a, 9830 Sint-Martens-Latem, België
+- Ondernemingsnummer (KBO): **0839.481.946** · btw: **BE0839.481.946**
+- Beroepstitel: **vastgoedmakelaar-bemiddelaar**, BIV-erkenningsnummer **509647**, erkend in België
+- Toezicht: Beroepsinstituut van Vastgoedmakelaars (BIV), Luxemburgstraat 16 B, 1000 Brussel,
+  +32 2 505 38 50, info@biv.be — onderworpen aan de BIV-plichtenleer (deontologische code)
+- BA-verzekering en borgstelling: AXA Belgium, polis **730.390.160**
+
+## Spanje – Costa Blanca Flamenca SL (oude site, colofon/privacy)
+
+- Handelsnaam Gold Estates · CIF **B-42544759**
+- Op de oude site nog met het oude adres (Torres Quevedo 10, Alicante); kantoor nu Calle Valentia 7,
+  La Vila Joiosa. Bevoegde rechtbank volgens de oude colofon: Elche, Spaans recht.
+- RAICV-nummer: **nog te bezorgen** (stond niet op de oude site).
+
 ## Dubai – E S T E Properties L.L.C
 
 - Rechtsvorm: Limited Liability Company (LLC), Dubai
@@ -28,4 +47,4 @@ documenten bewaart Gold Estates zelf (Google Drive).
 - Nog te bezorgen: RERA/DLD-kantoorregistratie (ORN) en BRN van de makelaars; die moeten op
   Dubai-advertenties staan.
 
-_Bijgewerkt: 13-11-2026 (uit de handelsvergunning en het Ejari-huurcontract)._
+_Bijgewerkt: 16-11-2026 (handelsvergunning, Ejari-huurcontract, BIV-pagina en colofon van de oude site)._
