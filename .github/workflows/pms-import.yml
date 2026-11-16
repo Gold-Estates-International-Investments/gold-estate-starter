@@ -20,7 +20,7 @@ on:
       mode:
         description: "What to import"
         type: choice
-        options: ["feeds", "projects", "rewrite", "blog", "dubai", "images"]
+        options: ["feeds", "projects", "rewrite", "blog", "dubai", "images", "guides"]
         default: "feeds"
       target:
         description: "Site to import into (default: the IMPORT_TARGET variable, else dev)"
@@ -104,6 +104,16 @@ jobs:
           node copy-images.mjs
           node shrink-images.mjs
 
+      - name: "Guides (translate the Dutch guides and store them as concepts in the PMS)"
+        if: ${{ inputs.mode == 'guides' }}
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
+        run: node guides.mjs
+
       - name: Dubai (projects from Alnair)
         if: ${{ inputs.mode == 'dubai' || github.event_name == 'schedule' }}
         working-directory: scripts/dubai-import
@@ -114,7 +124,7 @@ jobs:
         run: node alnair.mjs
 
       - name: Import feeds
-        if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' && inputs.mode != 'blog' && inputs.mode != 'dubai' && inputs.mode != 'images' }}
+        if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' && inputs.mode != 'blog' && inputs.mode != 'dubai' && inputs.mode != 'images' && inputs.mode != 'guides' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
@@ -131,7 +141,7 @@ jobs:
       # Collects finished rewrites; sends new ones only if the PMS allows it (Teksten page),
       # or always in mode "rewrite" started by hand in GitHub.
       - name: Unique texts (collect finished batches, submit new ones)
-        if: ${{ inputs.mode != 'projects' && inputs.mode != 'blog' && inputs.mode != 'images' }}
+        if: ${{ inputs.mode != 'projects' && inputs.mode != 'blog' && inputs.mode != 'images' && inputs.mode != 'guides' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
