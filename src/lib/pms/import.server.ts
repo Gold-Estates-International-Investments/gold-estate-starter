@@ -184,6 +184,12 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("leads_retry") }),
   z.object({ action: z.literal("images_to_copy"), limit: z.number().int().min(1).max(50) }),
   z.object({
+    action: z.literal("stored_images"),
+    table: z.enum(["property", "project", "blog"]),
+    after: z.number().int().min(0),
+    limit: z.number().int().min(1).max(50),
+  }),
+  z.object({
     action: z.literal("alnair"),
     path: z
       .string()
@@ -389,6 +395,9 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
 
     case "alnair":
       return alnairGet(req.path, req.query ?? {});
+
+    case "stored_images":
+      return storedImages(db, req.table, req.after, req.limit);
 
     case "images_copied":
       return imagesCopied(db, req.items);
@@ -1255,6 +1264,50 @@ async function imagesToCopy(db: Db, limit: number) {
     }
   }
   return { items };
+}
+
+/**
+ * Photos in the PMS storage, for the one-time shrink (scripts/pms-import/shrink-images.mjs):
+ * per photo the public URL to read it and a signed URL to overwrite it at the same path.
+ */
+async function storedImages(
+  db: Db,
+  table: "property" | "project" | "blog",
+  after: number,
+  limit: number,
+) {
+  const source =
+    table === "blog"
+      ? { from: "blog_posts", col: "cover_path", bucket: "blog-images" }
+      : {
+          from: table === "property" ? "property_images" : "project_images",
+          col: "storage_path",
+          bucket: "property-images",
+        };
+  const { data, error } = await db
+    .from(source.from)
+    .select(`id, ${source.col}`)
+    .not(source.col, "is", null)
+    .gt("id", after)
+    .order("id")
+    .limit(limit);
+  if (error) fail(error.message);
+  const bucket = db.storage.from(source.bucket);
+  const rows = (data ?? []) as unknown as Array<Record<string, unknown> & { id: number }>;
+  const items: Array<{ id: number; path: string; get: string; put: string }> = [];
+  for (const r of rows) {
+    const path = String(r[source.col] ?? "");
+    if (!path) continue;
+    const up = await bucket.createSignedUploadUrl(path, { upsert: true });
+    if (up.error) continue; // e.g. the file no longer exists: skip it
+    items.push({
+      id: r.id,
+      path,
+      get: bucket.getPublicUrl(path).data.publicUrl,
+      put: up.data!.signedUrl,
+    });
+  }
+  return { items, next: rows.length ? rows[rows.length - 1]!.id : null };
 }
 
 /** Marks copied photos; their homes keep these photos on later imports (images_custom). */

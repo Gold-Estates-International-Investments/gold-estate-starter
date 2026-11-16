@@ -5,6 +5,8 @@
  * mode "images"); safe to run again: photos already copied are skipped.
  * Env: SITE_URL, IMPORT_TOKEN.
  */
+import { shrink } from "./shrink.mjs";
+
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
 if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
@@ -30,12 +32,20 @@ for (let round = 0; round < 400; round++) {
   await Promise.all(
     todo.map(async (item) => {
       try {
-        const img = await fetch(item.source_url, { headers: { "User-Agent": "GoldEstatesPMS/1.0" } });
+        const img = await fetch(item.source_url, {
+          headers: { "User-Agent": "GoldEstatesPMS/1.0" },
+        });
         if (!img.ok) throw new Error(`HTTP ${img.status}`);
+        const original = Buffer.from(await img.arrayBuffer());
+        // Stored at most 1600 px (same format), like photos uploaded in the PMS.
+        const small = await shrink(original);
         const put = await fetch(item.url, {
           method: "PUT",
-          headers: { "Content-Type": img.headers.get("content-type") ?? "image/jpeg", "x-upsert": "true" },
-          body: Buffer.from(await img.arrayBuffer()),
+          headers: {
+            "Content-Type": small?.type ?? img.headers.get("content-type") ?? "image/jpeg",
+            "x-upsert": "true",
+          },
+          body: small?.buffer ?? original,
         });
         if (!put.ok) throw new Error(`upload ${put.status}`);
         done.push({ id: item.id, path: item.path });
@@ -51,5 +61,7 @@ for (let round = 0; round < 400; round++) {
   // Only failed photos left in this batch: stop instead of asking for them again.
   if (!done.length) break;
 }
-console.log(`Done: ${copied} photos copied into the PMS storage, ${failed.size} could not be read.`);
+console.log(
+  `Done: ${copied} photos copied into the PMS storage, ${failed.size} could not be read.`,
+);
 if (failed.size) process.exitCode = 1;

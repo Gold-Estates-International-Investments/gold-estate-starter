@@ -94,13 +94,15 @@ jobs:
           npm ci --no-audit --no-fund
           node import.mjs
 
-      - name: Photos (one-off, copy photos still on the old website into the PMS storage)
+      - name: Photos (one-off: copy photos still on the old website into the PMS storage, make stored photos smaller)
         if: ${{ inputs.mode == 'images' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
-        run: node copy-images.mjs
+        run: |
+          node copy-images.mjs
+          node shrink-images.mjs
 
       - name: Dubai (projects from Alnair)
         if: ${{ inputs.mode == 'dubai' || github.event_name == 'schedule' }}
