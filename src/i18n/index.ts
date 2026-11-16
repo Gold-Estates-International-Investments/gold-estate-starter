@@ -66,6 +66,19 @@ export const localeForProjects = (lang: string | undefined, slug: string): Local
 /** Project page: /nl-be/projecten/pure-sea-… (the project's own slug in that language). */
 export const projectPath = (code: Locale, slug: string) => `${projectsPath(code)}/${slug}`;
 
+/** URL of the guides overview: "/guides", "/nl/gidsen", "/es/guias", "/de/ratgeber", … */
+export const guidesPath = (code: Locale) =>
+  `${localePrefix(code)}/${dictionaries[code].guides.slug}`;
+
+/** Language whose guides word matches, for a URL like /nl/gidsen. */
+export const localeForGuides = (lang: string | undefined, slug: string): Locale | undefined => {
+  const code = localeFromSegment(lang);
+  return code && dictionaries[code].guides.slug === slug ? code : undefined;
+};
+
+/** A guide: /nl/gidsen/een-woning-kopen-in-spanje (the guide's own slug in that language). */
+export const guidePath = (code: Locale, slug: string) => `${guidesPath(code)}/${slug}`;
+
 /** URL of the blog overview: "/blog", "/nl/blog", … */
 export const blogPath = (code: Locale) => `${localePrefix(code)}/blog`;
 

@@ -5,14 +5,23 @@ import {
   loadListingsPage,
   searchSchema,
 } from "@/components/listings/listings-page";
+import { guidesHead, GuidesView } from "@/components/guides/guides-page";
 import { projectsHead, ProjectsView } from "@/components/projects/projects-page";
-import { contentLocale, localeForListings, localeForProjects, type Locale } from "@/i18n";
+import {
+  contentLocale,
+  localeForGuides,
+  localeForListings,
+  localeForProjects,
+  type Locale,
+} from "@/i18n";
+import { getGuides } from "@/lib/guides.functions";
 import { getProjects } from "@/lib/projects.functions";
 
 /**
  * Second-level pages in the other languages (English lives at /properties and /projects):
  * - listings: /nl/aanbod, /fr/biens, /de/immobilien, …
  * - projects: /nl-be/projecten, /fr-be/projets, /es/proyectos, …
+ * - guides:   /nl/gidsen, /es/guias, /de/ratgeber, …
  */
 export const Route = createFileRoute("/$lang/$listings")({
   validateSearch: searchSchema,
@@ -20,12 +29,15 @@ export const Route = createFileRoute("/$lang/$listings")({
     if (
       !params.lang ||
       (!localeForListings(params.lang, params.listings) &&
-        !localeForProjects(params.lang, params.listings))
+        !localeForProjects(params.lang, params.listings) &&
+        !localeForGuides(params.lang, params.listings))
     )
       throw notFound();
   },
   loaderDeps: ({ search }) => search,
   loader: async ({ params, deps }) => {
+    if (localeForGuides(params.lang, params.listings))
+      return { kind: "guides" as const, guides: await getGuides() };
     const projects = localeForProjects(params.lang, params.listings);
     if (projects)
       return {
@@ -41,6 +53,8 @@ export const Route = createFileRoute("/$lang/$listings")({
     };
   },
   head: ({ params, match }) => {
+    const guides = localeForGuides(params.lang, params.listings);
+    if (guides) return guidesHead(guides);
     const projects = localeForProjects(params.lang, params.listings);
     if (projects) return projectsHead(projects);
     return listingsHead(localeForListings(params.lang, params.listings) ?? "en", match.search);
@@ -50,6 +64,7 @@ export const Route = createFileRoute("/$lang/$listings")({
 
 function Page() {
   const data = Route.useLoaderData();
+  if (data.kind === "guides") return <GuidesView guides={data.guides} />;
   return data.kind === "projects" ? (
     <ProjectsView projects={data.projects} />
   ) : (

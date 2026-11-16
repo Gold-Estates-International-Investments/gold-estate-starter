@@ -9,6 +9,7 @@ export const de: Dict = {
   },
   countries: { es: "Spanien", ae: "Dubai", both: "Spanien & Dubai", belgium: "Belgien" },
   nav: {
+    guides: "Ratgeber",
     projects: "Projekte",
     main: "Hauptmenü",
     mobile: "Mobiles Menü",
@@ -201,6 +202,24 @@ export const de: Dict = {
       "Neubau und Bestand an der Costa Blanca, Costa Calida, Costa del Sol und auf Teneriffa sowie eine Auswahl in Dubai. Suchen Sie in Ihren eigenen Worten.",
     loading: "Wird geladen…",
   },
+  guides: {
+    slug: "ratgeber",
+    title: "Ratgeber",
+    intro:
+      "Klare Antworten auf die Fragen, die Käufer uns am häufigsten stellen: Kaufen in Spanien, Investieren in Dubai, Kosten, Steuern und Finanzierung. Von unserem Team geschrieben und aktuell gehalten.",
+    metaTitle: "Ratgeber zum Immobilienkauf in Spanien und Dubai | Gold Estates",
+    metaDescription:
+      "Praktische Ratgeber und Antworten auf häufige Fragen zum Immobilienkauf in Spanien und zur Investition in Dubai: Ablauf, Kosten, Steuern, Finanzierung und Aufenthalt.",
+    all: "Alle Ratgeber",
+    read: "Ratgeber lesen",
+    faqTitle: "Häufige Fragen",
+    empty:
+      "Die ersten Ratgeber sind unterwegs. Bis dahin beantworten unsere Berater gern Ihre Fragen.",
+    updated: "Aktualisiert",
+    more: "Weitere Ratgeber",
+    allLabel: "Ratgeber",
+    onlyOther: "Dieser Ratgeber ist in Ihrer Sprache noch nicht verfügbar.",
+  },
   projects: {
     slug: "projekte",
     title: "Unsere Projekte",
@@ -389,12 +408,6 @@ export const de: Dict = {
     dubai: "Büro Dubai",
     uae: "Vereinigte Arabische Emirate",
     guides: "Ratgeber",
-    guideLinks: [
-      "Internationale Investitionen",
-      "Investitionsratgeber",
-      "Immobilien-Wegweiser",
-      "Newsletter",
-    ],
     legal: "Impressum · Datenschutz · Cookies · Rechtliche Hinweise BIV",
     design: "Design: Brandnow",
   },

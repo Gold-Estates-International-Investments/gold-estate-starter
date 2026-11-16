@@ -9,6 +9,7 @@ export const pl: Dict = {
   },
   countries: { es: "Hiszpania", ae: "Dubaj", both: "Hiszpania i Dubaj", belgium: "Belgia" },
   nav: {
+    guides: "Poradniki",
     projects: "Inwestycje",
     main: "Menu główne",
     mobile: "Menu mobilne",
@@ -199,6 +200,24 @@ export const pl: Dict = {
       "Nowe i używane domy na Costa Blanca, Costa Calida, Costa del Sol i Teneryfie oraz wybór w Dubaju. Szukaj własnymi słowami.",
     loading: "Ładowanie…",
   },
+  guides: {
+    slug: "poradniki",
+    title: "Poradniki",
+    intro:
+      "Jasne odpowiedzi na pytania, które kupujący zadają nam najczęściej: zakup w Hiszpanii, inwestowanie w Dubaju, koszty, podatki i finansowanie. Napisane przez nasz zespół i na bieżąco aktualizowane.",
+    metaTitle: "Poradniki o zakupie nieruchomości w Hiszpanii i Dubaju | Gold Estates",
+    metaDescription:
+      "Praktyczne poradniki i odpowiedzi na częste pytania o zakup nieruchomości w Hiszpanii i inwestowanie w Dubaju: przebieg, koszty, podatki, finansowanie i pobyt.",
+    all: "Wszystkie poradniki",
+    read: "Przeczytaj poradnik",
+    faqTitle: "Najczęstsze pytania",
+    empty:
+      "Pierwsze poradniki są w drodze. W międzyczasie nasi doradcy chętnie odpowiedzą na Twoje pytania.",
+    updated: "Zaktualizowano",
+    more: "Więcej poradników",
+    allLabel: "Poradniki",
+    onlyOther: "Ten poradnik nie jest jeszcze dostępny w Twoim języku.",
+  },
   projects: {
     slug: "inwestycje",
     title: "Nasze inwestycje",
@@ -383,12 +402,6 @@ export const pl: Dict = {
     dubai: "Biuro w Dubaju",
     uae: "Zjednoczone Emiraty Arabskie",
     guides: "Poradniki",
-    guideLinks: [
-      "Inwestycje międzynarodowe",
-      "Poradnik inwestycyjny",
-      "Przewodnik po nieruchomościach",
-      "Newsletter",
-    ],
     legal: "Informacje prawne · Prywatność · Cookies · Informacje prawne BIV",
     design: "Projekt: Brandnow",
   },

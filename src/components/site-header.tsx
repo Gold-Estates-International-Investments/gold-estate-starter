@@ -6,8 +6,10 @@ import { Flag } from "@/components/flags";
 import { Icon } from "@/components/icons";
 import { board, contact, type Country } from "@/data/gold-estates";
 import { usePhone } from "@/lib/phone";
+import { GuideLinks } from "@/components/guides/guides-page";
 import {
   blogPath,
+  guidesPath,
   getLocale,
   listingsPath,
   locales,
@@ -34,6 +36,7 @@ function useMenuLinks() {
     { label: t.nav.projects, href: projectsPath(locale.code) },
     { label: t.nav.about, href: `${home}#builder` },
     { label: t.nav.clients, href: `${home}#voices` },
+    { label: t.nav.guides, href: guidesPath(locale.code) },
     { label: t.nav.blog, href: blogPath(locale.code) },
     { label: t.nav.contact, href: `${home}#talk` },
   ];
@@ -221,15 +224,7 @@ function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
         <RegionList country="ae" onPick={onClose} />
         <div className="site-menu-col">
           <h3 className="label">{t.footer.guides}</h3>
-          <ul>
-            {t.footer.guideLinks.map((label) => (
-              <li key={label}>
-                <a href="#" onClick={onClose}>
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
+          <GuideLinks onPick={onClose} />
         </div>
       </div>
       <div className="site-menu-foot">

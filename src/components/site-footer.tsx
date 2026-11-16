@@ -1,3 +1,4 @@
+import { GuideLinks } from "@/components/guides/guides-page";
 import { useI18n } from "@/i18n";
 
 export function SiteFooter() {
@@ -34,13 +35,7 @@ export function SiteFooter() {
           </div>
           <div>
             <h4 className="label">{t.footer.guides}</h4>
-            <ul>
-              {t.footer.guideLinks.map((label) => (
-                <li key={label}>
-                  <a href="#">{label}</a>
-                </li>
-              ))}
-            </ul>
+            <GuideLinks />
           </div>
         </div>
         <div className="foot-base">

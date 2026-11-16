@@ -194,6 +194,8 @@ function MetaEditor({
     topic: post.topic,
     author_id: post.author_id ? String(post.author_id) : "",
     featured: post.featured,
+    kind: post.kind ?? "article",
+    sort_order: String(post.sort_order ?? 0),
     published_at: toLocalInput(post.published_at),
     region: post.region ?? "",
   });
@@ -215,6 +217,8 @@ function MetaEditor({
           topic: f.topic,
           author_id: f.author_id ? Number(f.author_id) : null,
           featured: f.featured,
+          // Only once db/pms/043 has run (the columns are then part of the loaded post).
+          ...("kind" in post ? { kind: f.kind, sort_order: Number(f.sort_order) || 0 } : {}),
           published_at: publishedAt ? new Date(publishedAt).toISOString() : null,
           region: f.region || null,
           updated_by: userId,
@@ -337,6 +341,35 @@ function MetaEditor({
           />
           Uitgelicht op de homepage
         </label>
+        {"kind" in post && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="b-kind">Soort</Label>
+              <select
+                id="b-kind"
+                value={f.kind}
+                disabled={!canEdit}
+                onChange={(e) => set("kind", e.target.value as "article" | "guide")}
+                className="h-9 w-full border border-input bg-white px-2 text-sm"
+              >
+                <option value="article">Artikel (Weetjes &amp; nieuws)</option>
+                <option value="guide">Gids (met vragen en antwoorden)</option>
+              </select>
+            </div>
+            {f.kind === "guide" && (
+              <div className="space-y-1.5">
+                <Label htmlFor="b-sort">Volgorde in Gidsen (laag eerst)</Label>
+                <Input
+                  id="b-sort"
+                  type="number"
+                  value={f.sort_order}
+                  disabled={!canEdit}
+                  onChange={(e) => set("sort_order", e.target.value)}
+                />
+              </div>
+            )}
+          </div>
+        )}
         {save.error && <SchemaHint error={save.error} />}
         {canEdit && (
           <div className="flex items-center gap-3">
@@ -419,6 +452,7 @@ function TextsEditor({
     html: "",
     seo_title: "",
     seo_description: "",
+    faq: [],
     origin: "manual",
     locked: false,
   });
@@ -438,6 +472,10 @@ function TextsEditor({
     mutationFn: async () => {
       const row = {
         ...draft,
+        // Empty questions are not saved.
+        faq: (draft.faq ?? [])
+          .map((f) => ({ q: f.q.trim(), a: f.a.trim() }))
+          .filter((f) => f.q && f.a),
         slug: draft.slug || blogSlug(draft.title),
         origin: "manual" as const,
         locked: true,
@@ -548,6 +586,11 @@ function TextsEditor({
             onChange={(e) => set("seo_description", e.target.value)}
           />
         </div>
+        <FaqEditor
+          faq={draft.faq ?? []}
+          disabled={!canEdit}
+          onChange={(faq) => setDraft((d) => ({ ...d, faq }))}
+        />
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-end justify-between gap-2">
             <Label htmlFor={view === "html" ? "bt-html" : undefined}>Tekst</Label>
@@ -623,5 +666,88 @@ function TextsEditor({
         )}
       </form>
     </div>
+  );
+}
+
+/**
+ * Questions and answers for this language (guides; shown as "Veelgestelde vragen" and sent to
+ * search engines as FAQ data). The answer may contain simple HTML (links, bold).
+ */
+function FaqEditor({
+  faq,
+  disabled,
+  onChange,
+}: {
+  faq: Array<{ q: string; a: string }>;
+  disabled: boolean;
+  onChange: (faq: Array<{ q: string; a: string }>) => void;
+}) {
+  const update = (i: number, k: "q" | "a", v: string) =>
+    onChange(faq.map((f, j) => (j === i ? { ...f, [k]: v } : f)));
+  return (
+    <fieldset className="space-y-2 border border-line p-3">
+      <legend className="px-1 text-sm font-medium">
+        Vragen en antwoorden ({faq.length}) — vooral voor gidsen
+      </legend>
+      {faq.map((f, i) => (
+        <div key={i} className="space-y-1.5 border-b border-line pb-3 last:border-0">
+          <div className="flex items-center gap-2">
+            <Input
+              aria-label={`Vraag ${i + 1}`}
+              placeholder="Vraag"
+              value={f.q}
+              disabled={disabled}
+              onChange={(e) => update(i, "q", e.target.value)}
+            />
+            {!disabled && (
+              <div className="flex shrink-0 gap-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={i === 0}
+                  aria-label="Omhoog"
+                  onClick={() => {
+                    const next = [...faq];
+                    [next[i - 1], next[i]] = [next[i]!, next[i - 1]!];
+                    onChange(next);
+                  }}
+                >
+                  ↑
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-label="Verwijderen"
+                  onClick={() => onChange(faq.filter((_, j) => j !== i))}
+                >
+                  ✕
+                </Button>
+              </div>
+            )}
+          </div>
+          <textarea
+            aria-label={`Antwoord ${i + 1}`}
+            placeholder="Antwoord"
+            rows={3}
+            value={f.a}
+            disabled={disabled}
+            onChange={(e) => update(i, "a", e.target.value)}
+            className="w-full border border-input bg-white px-3 py-2 text-sm"
+          />
+        </div>
+      ))}
+      {!disabled && (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={() => onChange([...faq, { q: "", a: "" }])}
+        >
+          + Vraag toevoegen
+        </Button>
+      )}
+    </fieldset>
   );
 }

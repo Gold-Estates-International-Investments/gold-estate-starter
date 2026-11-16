@@ -76,9 +76,13 @@ export function blogIndex(): Promise<DbBlogPost[] | null> {
 
 async function loadBlogIndex(): Promise<DbBlogPost[] | null> {
   try {
-    const rows = await rest<Row[]>(
-      "blog_posts?select=id,legacy_id,published_at,topic,cover_path,cover_url,featured,blog_authors(name),blog_post_translations(locale,title,excerpt)&status=eq.published&order=published_at.desc&limit=2000",
-    );
+    const query =
+      "blog_posts?select=id,legacy_id,published_at,topic,cover_path,cover_url,featured,blog_authors(name),blog_post_translations(locale,title,excerpt)&status=eq.published&order=published_at.desc&limit=2000";
+    // Guides (db/pms/043) have their own pages; before 043 the "kind" column does not exist.
+    const rows = await rest<Row[]>(`${query}&kind=neq.guide`).catch((err: unknown) => {
+      if (/kind/.test(String(err))) return rest<Row[]>(query);
+      throw err;
+    });
     const base = dbConfig().url;
     return rows
       .filter((r) => r.blog_post_translations?.length)
