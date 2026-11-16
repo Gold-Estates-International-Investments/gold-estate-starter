@@ -12,6 +12,24 @@ export type PropertyType = "apartment" | "penthouse" | "villa";
 export type PropertyStatus = "new" | "resale";
 export type PropertyTag = "sea" | "beach" | "golf" | "pool" | "yield" | "city";
 
+/** Selling points of a Dubai project (db/pms/037, from Alnair): only what the source states. */
+export interface Offer {
+  /** Paid until handover / at and after handover, e.g. "60/40" (DLD fee excluded). */
+  plan?: string;
+  booking?: number;
+  construction?: number;
+  handover?: number;
+  /** Share paid after handover (post-handover payment plan). */
+  post?: number;
+  postPeriod?: string;
+  dldWaiver?: boolean;
+  stage?: "eoi" | "launch" | "announcement" | "ready";
+  /** Expected handover, e.g. "Q4 2027". */
+  handoverAt?: string;
+  /** Construction progress in %. */
+  progress?: number;
+}
+
 export interface Listing {
   id: string;
   c: Country;
@@ -33,6 +51,8 @@ export interface Listing {
   featured?: boolean;
   /** In option (reserved) in the PMS. */
   reserved?: boolean;
+  /** Dubai selling points shown as labels on the photo. */
+  offer?: Offer;
 }
 
 export interface BoardRow {

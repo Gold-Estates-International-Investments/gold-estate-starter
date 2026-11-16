@@ -4,7 +4,7 @@
  */
 import { readNearby, type NearbyPlace } from "@/components/pms/nearby";
 import { memo } from "./memo.server";
-import type { Listing, PropertyTag, PropertyType } from "@/data/gold-estates";
+import type { Listing, Offer, PropertyTag, PropertyType } from "@/data/gold-estates";
 
 export interface ListingQuery {
   locale: string;
@@ -126,6 +126,28 @@ function toListing(r: Row): Listing {
   };
 }
 
+/** Dubai selling points (db/pms/037) for the homes on this page; nothing before 037. */
+async function offersFor(ids: number[]): Promise<Map<number, Offer>> {
+  if (!ids.length) return new Map();
+  try {
+    const rows = await rpc<Array<{ id: number; highlights: Offer }>>("property_highlights", {
+      _ids: ids,
+    });
+    return new Map(rows.map((r) => [r.id, r.highlights]));
+  } catch {
+    return new Map();
+  }
+}
+
+async function attachOffers(items: Listing[]) {
+  const ids = items.filter((l) => l.c === "ae" && l.pid).map((l) => l.pid!);
+  const offers = await offersFor(ids);
+  for (const l of items) {
+    const o = l.pid ? offers.get(l.pid) : undefined;
+    if (o) l.offer = o;
+  }
+}
+
 export async function searchListings(q: ListingQuery): Promise<ListingPage> {
   try {
     const args: Record<string, unknown> = {
@@ -155,7 +177,9 @@ export async function searchListings(q: ListingQuery): Promise<ListingPage> {
       data = await rpc<Row[]>("search_properties", args);
     }
     const rows = data ?? [];
-    return { ok: true, items: rows.map(toListing), total: Number(rows[0]?.total ?? 0) };
+    const items = rows.map(toListing);
+    await attachOffers(items);
+    return { ok: true, items, total: Number(rows[0]?.total ?? 0) };
   } catch (err) {
     console.error("searchListings failed:", err);
     return { ok: false, items: [], total: 0 };
@@ -187,6 +211,8 @@ async function loadRegionCounts(): Promise<RegionCounts> {
 }
 
 export interface PropertyDetail {
+  /** Dubai selling points (payment plan, DLD waiver, handover …), db/pms/037. */
+  offer?: Offer;
   id: number;
   reference: string;
   region: string | null;
@@ -244,7 +270,13 @@ export async function propertyDetail(reference: string, locale: string) {
     const images = raw.images
       .map((i) => (i.path ? `${base}/storage/v1/object/public/property-images/${i.path}` : i.url))
       .filter((u): u is string => Boolean(u));
-    return { ...raw, images, nearby: readNearby(raw.nearby) } as PropertyDetail;
+    const offer = (await offersFor([raw.id])).get(raw.id);
+    return {
+      ...raw,
+      images,
+      nearby: readNearby(raw.nearby),
+      ...(offer ? { offer } : {}),
+    } as PropertyDetail;
   } catch (err) {
     console.error("propertyDetail failed:", err);
     return null;

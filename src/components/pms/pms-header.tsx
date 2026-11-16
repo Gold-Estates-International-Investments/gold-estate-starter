@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { ROLE_LABELS } from "@/lib/pms/db";
 import { PmsAvatar } from "./avatar";
-import { PMS_NAV, matchNav, pushRecent, readRecent, type PmsNavItem } from "./nav";
+import { DEFAULT_RECENT, PMS_NAV, matchNav, pushRecent, readRecent, type PmsNavItem } from "./nav";
 import { RewriteIndicator } from "./rewrite-progress";
 
 /**
- * PMS header: the site's white bar with the logo, a tool bar with the pinned
- * and recently used sections, and a compact side panel behind "Menu".
+ * PMS header: the site's white bar with the logo, the three sections used last, and a
+ * compact side panel behind "Menu" with every section.
  */
 export function PmsHeader() {
   const auth = usePmsAuth();
@@ -33,11 +33,12 @@ export function PmsHeader() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  // Bar: pinned sections first, then recently used ones that are not pinned.
-  const pinned = allowed.filter((n) => n.pinned);
-  const recentItems = recent
-    .map((k) => allowed.find((n) => n.key === k && !n.pinned && !n.soon))
-    .filter((n): n is PmsNavItem => Boolean(n));
+  // Bar: the three sections used last (the logo leads to the overview); the rest is in "Menu".
+  const recentItems = [...recent, ...DEFAULT_RECENT]
+    .filter((k, i, all) => k !== "overview" && all.indexOf(k) === i)
+    .map((k) => allowed.find((n) => n.key === k && !n.soon))
+    .filter((n): n is PmsNavItem => Boolean(n))
+    .slice(0, 3);
 
   return (
     <>
@@ -53,12 +54,8 @@ export function PmsHeader() {
           </Link>
 
           <nav className="pms-bar" aria-label="Snelmenu">
-            {pinned.map((item) => (
-              <BarLink key={item.key} item={item} />
-            ))}
-            {recentItems.length > 0 && <span className="pms-bar-sep" aria-hidden="true" />}
             {recentItems.map((item) => (
-              <BarLink key={item.key} item={item} recent />
+              <BarLink key={item.key} item={item} />
             ))}
           </nav>
 
