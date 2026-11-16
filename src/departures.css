@@ -4071,3 +4071,12 @@
     font-size: 13px;
   }
 }
+
+@layer components {
+  /* Sold or withdrawn home: message above its details. */
+  .gone-note.pd-gone {
+    margin: 0 0 clamp(20px, 3vw, 32px);
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+}

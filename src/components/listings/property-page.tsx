@@ -44,7 +44,11 @@ export function propertyHead(code: Locale, p: PropertyDetail | null) {
           "@type": "Offer",
           price: p.price,
           priceCurrency: "EUR",
-          availability: p.sold ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
+          availability: p.sold
+            ? "https://schema.org/SoldOut"
+            : p.gone
+              ? "https://schema.org/Discontinued"
+              : "https://schema.org/InStock",
           seller: publisherRef,
         }
       : undefined,
@@ -183,7 +187,15 @@ export function PropertyView({
           ? t.detail.poolCommunal
           : t.detail.yes,
     });
-  const status = p.sold ? t.detail.sold : p.reserved ? t.detail.reserved : null;
+  const offMarket = p.sold || Boolean(p.gone);
+  const status = p.sold
+    ? t.detail.sold
+    : p.gone
+      ? t.gone.notAvailable
+      : p.reserved
+        ? t.detail.reserved
+        : null;
+  const similarHref = `${back}?q=${encodeURIComponent(p.town ?? p.region ?? "")}`;
   // The rewritten description has its own highlights; the raw feed features are a fallback.
   const hasHighlights = /<ul/i.test(p.text?.description ?? "");
 
@@ -211,6 +223,18 @@ export function PropertyView({
             <SaveButton p={p} title={title} />
           </nav>
 
+          {offMarket && (
+            <aside className="gone-note pd-gone" role="status">
+              <div>
+                <p className="gone-note-title">{p.sold ? t.gone.sold : t.gone.notAvailable}</p>
+                <p>{t.gone.pageText}</p>
+              </div>
+              <a className="btn btn-gold" href={similarHref}>
+                {t.gone.similar(p.town ?? p.region ?? "")} <Icon name="arrow" />
+              </a>
+            </aside>
+          )}
+
           <div className="pd-layout">
             <article className="pd-main">
               <header className="pd-head">
@@ -227,8 +251,12 @@ export function PropertyView({
                   <p className="pd-place">{[place, p.region].filter(Boolean).join(" · ")}</p>
                 </div>
                 <div className="pd-price num">
-                  {p.price ? formatPrice(p.price) : t.results.priceOnRequest}
-                  {p.price_previous && p.price && p.price_previous > p.price ? (
+                  {offMarket
+                    ? (status ?? "")
+                    : p.price
+                      ? formatPrice(p.price)
+                      : t.results.priceOnRequest}
+                  {!offMarket && p.price_previous && p.price && p.price_previous > p.price ? (
                     <s className="pd-was">{formatPrice(p.price_previous)}</s>
                   ) : null}
                 </div>
@@ -323,9 +351,11 @@ export function PropertyView({
         <SimilarHomes reference={p.reference} region={p.region} price={p.price} />
       </main>
       <div className="pd-mobile-cta">
-        <span className="num">{p.price ? formatPrice(p.price) : ""}</span>
-        <a className="btn btn-gold" href="#viewing">
-          {t.results.book} <Icon name="arrow" />
+        <span className="num">
+          {offMarket ? (status ?? "") : p.price ? formatPrice(p.price) : ""}
+        </span>
+        <a className="btn btn-gold" href={offMarket ? similarHref : "#viewing"}>
+          {offMarket ? t.projects.view : t.results.book} <Icon name="arrow" />
         </a>
       </div>
     </>

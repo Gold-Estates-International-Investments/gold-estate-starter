@@ -211,6 +211,8 @@ async function loadRegionCounts(): Promise<RegionCounts> {
 }
 
 export interface PropertyDetail {
+  /** No longer in the feed (sold or withdrawn): the page stays, with a message (db/pms/040). */
+  gone?: boolean;
   /** Dubai selling points (payment plan, DLD waiver, handover …), db/pms/037. */
   offer?: Offer;
   id: number;

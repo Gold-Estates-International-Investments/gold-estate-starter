@@ -221,6 +221,9 @@ export const pl: Dict = {
       `Dobra wiadomość: znaleźliśmy ${count} podobnych ofert w okolicy: ${place || "…"}, dostępnych od zaraz.`,
     none: (place: string) =>
       `Obecnie nie mamy podobnych ofert online w ${place || "…"}, ale często są możliwości poza rynkiem.`,
+    pageText:
+      "Poniżej znajdziesz podobne nieruchomości dostępne od zaraz albo poproś doradcę o wyszukanie.",
+    similar: (place: string) => `Zobacz podobne oferty: ${place}`,
     cta: "Zapytaj doradcę",
   },
   offer: {

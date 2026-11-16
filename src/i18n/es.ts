@@ -221,6 +221,9 @@ export const es: Dict = {
       `Buenas noticias: hemos encontrado ${count} ${n === 1 ? "vivienda" : "viviendas"} similares en ${place || "…"} y alrededores a la venta ahora mismo.`,
     none: (place: string) =>
       `Ahora mismo no tenemos viviendas similares en línea en ${place || "…"}, pero a menudo hay opciones fuera del mercado.`,
+    pageText:
+      "Descubra abajo viviendas similares a la venta ahora mismo, o deje que un asesor busque por usted.",
+    similar: (place: string) => `Ver viviendas similares en ${place}`,
     cta: "Pedir a un asesor",
   },
   offer: {
