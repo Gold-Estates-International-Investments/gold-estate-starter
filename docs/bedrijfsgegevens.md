@@ -7,7 +7,7 @@ documenten bewaart Gold Estates zelf (Google Drive).
 ## Spanje
 
 - Kantoor: Calle Valentia 7, 03570 La Vila Joiosa (Alicante), Spanje
-- VIP-service (24/7): +32 470 88 31 79 · info@gold-estates.com
+- Telefoon website: +32 460 25 68 49 (België, ook voor alle andere landen) · +31 970 102 87 895 (Nederland) — beide naar de voicemail (Vlaams en Nederlands); src/lib/phone.ts · info@gold-estates.com
 
 ## Dubai – E S T E Properties L.L.C
 
