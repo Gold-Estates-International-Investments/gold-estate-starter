@@ -330,6 +330,25 @@ async function runFeed(feed, parsed, owner) {
   }
 
   const { runId, hashes } = await api({ action: "start", feedId: feed.id });
+  // Safety: a feed that suddenly delivers less than half of what is online is treated as a
+  // fault of the source. Everything online stays online (touched), nothing is archived.
+  const live = Object.keys(hashes);
+  if (live.length >= 50 && items.length < live.length * 0.5) {
+    const msg = `Only ${items.length} properties in feed (was ${live.length}); nothing archived — check the feed.`;
+    console.log(`${label}: ${msg}`);
+    for (let i = 0; i < live.length; i += TOUCH_BATCH) {
+      await api({ action: "touch", feedId: feed.id, refs: live.slice(i, i + TOUCH_BATCH) });
+    }
+    await api({
+      action: "finish",
+      feedId: feed.id,
+      runId,
+      sourceCount: parsed.items.length,
+      latestDate: latest,
+      errors: [msg],
+    });
+    return { feed: feed.name, inFeed: items.length, error: msg };
+  }
   const changed = items.filter((i) => hashes[i.external_ref] !== i.hash);
   const unchanged = items
     .filter((i) => hashes[i.external_ref] === i.hash)

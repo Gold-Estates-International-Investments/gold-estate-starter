@@ -307,6 +307,11 @@ if (!DRY) {
   if (before >= 50 && projects.length < before * 0.5) {
     const msg = `Only ${projects.length} projects from Alnair (was ${before}); nothing archived.`;
     console.log(msg);
+    // Keep everything online: mark all live projects as seen, so finish archives nothing.
+    const live = Object.keys(hashes);
+    for (let i = 0; i < live.length; i += 400) {
+      await api({ action: "touch", feedId: feed.id, refs: live.slice(i, i + 400) });
+    }
     await api({ action: "finish", feedId: feed.id, runId, sourceCount: projects.length, latestDate: null, errors: [msg] });
     process.exit(1);
   }
