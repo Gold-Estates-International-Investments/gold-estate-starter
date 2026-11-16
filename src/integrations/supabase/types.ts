@@ -745,6 +745,7 @@ export type Database = {
           feed_updated_at: string | null
           floor: string | null
           garden_m2: number | null
+          highlights: Json
           id: number
           images_custom: boolean
           lat: number | null
@@ -821,6 +822,7 @@ export type Database = {
           feed_updated_at?: string | null
           floor?: string | null
           garden_m2?: number | null
+          highlights?: Json
           id?: number
           images_custom?: boolean
           lat?: number | null
@@ -897,6 +899,7 @@ export type Database = {
           feed_updated_at?: string | null
           floor?: string | null
           garden_m2?: number | null
+          highlights?: Json
           id?: number
           images_custom?: boolean
           lat?: number | null
@@ -1333,6 +1336,13 @@ export type Database = {
       property_detail: {
         Args: { _locale?: string; _reference: string }
         Returns: Json
+      }
+      property_highlights: {
+        Args: { _ids: number[] }
+        Returns: {
+          highlights: Json
+          id: number
+        }[]
       }
       region_counts: {
         Args: never
