@@ -222,6 +222,9 @@ export const nl: Dict = {
       `Goed nieuws: we vonden ${count} vergelijkbare ${n === 1 ? "woning" : "woningen"} in en rond ${place || "…"} die nu te koop ${n === 1 ? "staat" : "staan"}.`,
     none: (place: string) =>
       `We hebben nu geen vergelijkbare woningen online in ${place || "…"}, maar vaak zijn er nog mogelijkheden buiten de markt.`,
+    pageText:
+      "Hieronder vind je vergelijkbare woningen die nu te koop staan, of laat een raadgever voor je zoeken.",
+    similar: (place: string) => `Bekijk vergelijkbare woningen in ${place}`,
     cta: "Laat een raadgever zoeken",
   },
   offer: {

@@ -223,6 +223,9 @@ export const en = {
       `Good news: we found ${count} similar ${n === 1 ? "home" : "homes"} in and around ${place || "…"} that are for sale right now.`,
     none: (place: string) =>
       `We have no similar homes online in ${place || "…"} right now, but often there are off-market options.`,
+    pageText:
+      "Discover similar homes that are for sale right now below, or let an advisor search for you.",
+    similar: (place: string) => `See similar homes in ${place}`,
     cta: "Ask an advisor",
   },
   offer: {
