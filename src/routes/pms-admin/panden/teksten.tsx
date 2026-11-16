@@ -63,6 +63,8 @@ function TextsPage() {
           .select("id", { count: "exact", head: true })
           .in("source", ["feed", "mediaelx"])
           .is("archived_at", null)
+          // Only homes that are online: offline ones get their text when they go online.
+          .eq("published", true)
           .eq("text_status", s.key);
         if (error) throw error;
         out[s.key] = count ?? 0;

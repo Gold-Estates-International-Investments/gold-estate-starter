@@ -116,8 +116,15 @@ function pickSource(p) {
     if (t) return { locale: t.locale, title: t.title, description: strip(t.description) };
   }
   const any = texts.find((x) => x.title || x.description);
-  return any ? { locale: any.locale, title: any.title, description: strip(any.description) } : null;
+  if (any) return { locale: any.locale, title: any.title, description: strip(any.description) };
+  // The feed has no text at all: write from the facts and the location only.
+  return { locale: "none", title: null, description: "", factsOnly: true };
 }
+
+const NO_SOURCE =
+  "NO SOURCE TEXT: the feed gives no description for this home. Write only from the FACTS above. " +
+  "For the area and the nearby places, use well-known, verifiable facts about this location (town, " +
+  "coordinates). Never invent features of the home itself (views, finishes, rooms) that are not in the FACTS.";
 
 function facts(p) {
   const name = (o) => o?.name_i18n?.en ?? null;
@@ -131,6 +138,7 @@ function facts(p) {
     developer: p.country_code === "ae" ? (p.developer ?? null) : null,
     town: p.town,
     area: p.area,
+    coordinates: p.lat != null && p.lng != null ? `${p.lat}, ${p.lng}` : null,
     province: p.province,
     coast: p.costa,
     bedrooms: p.bedrooms,
@@ -278,7 +286,10 @@ function descriptionRequest(groupId, rep, size, source) {
             (size > 1
               ? `This description is shared by ${size} homes in the same development: describe the development and the type of home, without unit-specific numbers.\n`
               : "") +
-            `\nFACTS (JSON):\n${JSON.stringify(f, null, 1)}\n\nSOURCE TEXT (${source.locale}, for facts only — do not copy):\n${source.description.slice(0, 12000)}`,
+            `\nFACTS (JSON):\n${JSON.stringify(f, null, 1)}\n\n` +
+            (source.factsOnly
+              ? NO_SOURCE
+              : `SOURCE TEXT (${source.locale}, for facts only — do not copy):\n${source.description.slice(0, 12000)}`),
         },
       ],
     },
@@ -298,8 +309,11 @@ function titlesRequest(p, source) {
           role: "user",
           content:
             `Write the TITLE, SEO_TITLE and SEO_DESCRIPTION for this home in all seven languages.\n` +
-            `\nFACTS (JSON):\n${JSON.stringify(clean(facts(p)), null, 1)}\n\nSOURCE (${source.locale}, for facts only — do not copy):\n` +
-            `Title: ${source.title ?? "-"}\n${source.description.slice(0, 1500)}`,
+            `\nFACTS (JSON):\n${JSON.stringify(clean(facts(p)), null, 1)}\n\n` +
+            (source.factsOnly
+              ? NO_SOURCE
+              : `SOURCE (${source.locale}, for facts only — do not copy):\n` +
+                `Title: ${source.title ?? "-"}\n${source.description.slice(0, 1500)}`),
         },
       ],
     },
@@ -336,7 +350,10 @@ async function submit(ids) {
       skipped.push(p.id);
       continue;
     }
-    const key = createHash("sha1").update(source.description.toLowerCase()).digest("hex");
+    // Without a source text every home is its own group (nothing to share).
+    const key = source.factsOnly
+      ? `facts:${p.id}`
+      : createHash("sha1").update(source.description.toLowerCase()).digest("hex");
     if (!groups.has(key)) groups.set(key, { rep: p, source, members: [] });
     groups.get(key).members.push({ p, source });
   }

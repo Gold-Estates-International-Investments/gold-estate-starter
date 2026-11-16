@@ -1061,7 +1061,7 @@ async function upsertOwn(db: Db, items: OwnItem[]) {
 /** Properties waiting for unique texts, with their facts and source texts. */
 async function rewriteQueue(db: Db, limit: number, afterId: number, ids?: number[]) {
   const columns =
-    "id, reference, source, operation, condition, country_code, province, town, area, costa, bedrooms, bathrooms, toilets, built_m2, useful_m2, plot_m2, terrace_m2, garden_m2, solarium_m2, pool, parking, floor, year_built, delivery_date, energy_consumption, distance_beach_m, distance_golf_m, distance_airport_m, text_source_hash, property_types(code, name_i18n), projects(name), property_features(features(name_i18n)), property_source_texts(locale, title, description)";
+    "id, reference, source, operation, condition, country_code, province, town, area, costa, lat, lng, bedrooms, bathrooms, toilets, built_m2, useful_m2, plot_m2, terrace_m2, garden_m2, solarium_m2, pool, parking, floor, year_built, delivery_date, energy_consumption, distance_beach_m, distance_golf_m, distance_airport_m, text_source_hash, property_types(code, name_i18n), projects(name), property_features(features(name_i18n)), property_source_texts(locale, title, description)";
   const run = (withDeveloper: boolean) => {
     let q = db
       .from("properties")
