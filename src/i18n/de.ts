@@ -386,8 +386,8 @@ export const de: Dict = {
   footer: {
     tagline: "Immobilien in Spanien und Dubai, von der ersten Frage bis zur Schlüsselübergabe.",
     spainOffice: "Büro Spanien",
-    dubai: "Dubai",
-    dubaiTbc: ["Büroadresse", "folgt"],
+    dubai: "Büro Dubai",
+    uae: "Vereinigte Arabische Emirate",
     guides: "Ratgeber",
     guideLinks: [
       "Internationale Investitionen",

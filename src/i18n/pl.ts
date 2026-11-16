@@ -380,8 +380,8 @@ export const pl: Dict = {
   footer: {
     tagline: "Nieruchomości w Hiszpanii i Dubaju, od pierwszego pytania do kluczy.",
     spainOffice: "Biuro w Hiszpanii",
-    dubai: "Dubaj",
-    dubaiTbc: ["Adres biura", "wkrótce"],
+    dubai: "Biuro w Dubaju",
+    uae: "Zjednoczone Emiraty Arabskie",
     guides: "Poradniki",
     guideLinks: [
       "Inwestycje międzynarodowe",

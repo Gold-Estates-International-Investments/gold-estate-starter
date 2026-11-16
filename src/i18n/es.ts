@@ -379,8 +379,8 @@ export const es: Dict = {
   footer: {
     tagline: "Inmuebles en España y Dubái, de la primera pregunta a la entrega de llaves.",
     spainOffice: "Oficina en España",
-    dubai: "Dubái",
-    dubaiTbc: ["Dirección de la oficina", "por confirmar"],
+    dubai: "Oficina en Dubái",
+    uae: "Emiratos Árabes Unidos",
     guides: "Guías",
     guideLinks: [
       "Inversiones internacionales",

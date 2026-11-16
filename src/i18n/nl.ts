@@ -382,8 +382,8 @@ export const nl: Dict = {
   footer: {
     tagline: "Vastgoed in Spanje en Dubai, van eerste vraag tot sleuteloverdracht.",
     spainOffice: "Kantoor Spanje",
-    dubai: "Dubai",
-    dubaiTbc: ["Kantooradres", "volgt nog"],
+    dubai: "Kantoor Dubai",
+    uae: "Verenigde Arabische Emiraten",
     guides: "Gidsen",
     guideLinks: [
       "Internationale investeringen",
