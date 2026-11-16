@@ -2512,6 +2512,25 @@
   .pd-facts dd {
     margin: 4px 0 0;
   }
+  /* Link from a unit to its project page. */
+  .pd-project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .pd-project-link:hover {
+    color: var(--gold-ink);
+  }
+  .pd-project-link .icon {
+    width: 14px;
+    height: 14px;
+  }
 
   /* "Book a viewing" card */
   .pd-side {
