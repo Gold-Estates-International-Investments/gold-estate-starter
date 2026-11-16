@@ -22,6 +22,16 @@ async function api(body) {
   return JSON.parse(text);
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** fetch with patience: the storage answers 429/5xx when it is busy. */
+async function patient(url, init) {
+  for (let attempt = 0; ; attempt++) {
+    const res = await fetch(url, init);
+    if ((res.status !== 429 && res.status < 500) || attempt === 5) return res;
+    await sleep(2000 * 2 ** attempt);
+  }
+}
+
 const mb = (n) => `${(n / 1024 / 1024).toFixed(1)} MB`;
 let seen = 0;
 let shrunk = 0;
@@ -33,30 +43,32 @@ for (const table of ["property", "project", "blog"]) {
   let cursor = 0;
   for (;;) {
     const { items, next } = await api({ action: "stored_images", table, after: cursor, limit: 25 });
-    await Promise.all(
-      items.map(async (item) => {
-        try {
-          const res = await fetch(item.get);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const buf = Buffer.from(await res.arrayBuffer());
-          seen += 1;
-          const small = await shrink(buf);
-          if (!small) return;
-          const put = await fetch(item.put, {
-            method: "PUT",
-            headers: { "Content-Type": small.type, "x-upsert": "true" },
-            body: small.buffer,
-          });
-          if (!put.ok) throw new Error(`upload ${put.status}`);
-          shrunk += 1;
-          before += buf.length;
-          after += small.buffer.length;
-        } catch (err) {
-          failed += 1;
-          console.warn(`  skipped ${item.path}: ${err.message}`);
-        }
-      }),
-    );
+    // Four at a time: the storage limits how many requests it accepts at once.
+    for (let k = 0; k < items.length; k += 4)
+      await Promise.all(
+        items.slice(k, k + 4).map(async (item) => {
+          try {
+            const res = await patient(item.get);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const buf = Buffer.from(await res.arrayBuffer());
+            seen += 1;
+            const small = await shrink(buf);
+            if (!small) return;
+            const put = await patient(item.put, {
+              method: "PUT",
+              headers: { "Content-Type": small.type, "x-upsert": "true" },
+              body: small.buffer,
+            });
+            if (!put.ok) throw new Error(`upload ${put.status}`);
+            shrunk += 1;
+            before += buf.length;
+            after += small.buffer.length;
+          } catch (err) {
+            failed += 1;
+            console.warn(`  skipped ${item.path}: ${err.message}`);
+          }
+        }),
+      );
     if (next == null) break;
     cursor = next;
     if (seen % 250 < 25)
