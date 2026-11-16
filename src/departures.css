@@ -29,6 +29,9 @@
     border-radius: 0;
   }
   html {
+    /* Safety net: nothing may make the page wider than the screen (Android lets you push
+       such a page sideways; iOS does not). On the root this also applies to fixed elements. */
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 80px;
     scrollbar-color: var(--line) transparent;
@@ -971,8 +974,26 @@
     gap: 12px;
     justify-content: flex-end;
   }
+  /* On the gold block: the dark button turns white on hover (gold would disappear), the
+     outline button turns dark with white text. Icon and text sit close together. */
   .advisor-actions .btn-line {
+    justify-content: center;
+    gap: 10px;
     color: var(--ink);
+  }
+  .advisor-actions .btn-line .icon {
+    transform: none;
+  }
+  .advisor-actions .btn-ink:hover,
+  .advisor-actions .btn-ink:focus-visible {
+    background: var(--white);
+    color: var(--ink);
+  }
+  .advisor-actions .btn-line:hover,
+  .advisor-actions .btn-line:focus-visible {
+    background: var(--ink);
+    color: var(--white);
+    box-shadow: none;
   }
   .empty {
     grid-column: 1 / -1;
@@ -1832,13 +1853,13 @@
       font-size: 20px;
     }
     .advisor {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .advisor-actions {
       justify-content: flex-start;
     }
     .jobs {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 24px;
     }
     .facts li {
@@ -3266,6 +3287,102 @@
   }
 }
 
+/* ---- Small phones (many Android phones are 360–384 px wide) ------------------
+ * Logo, heart and "Menu" must fit next to each other; otherwise the fixed header makes
+ * the whole page wider than the screen and it can be pushed sideways. */
+@layer components {
+  /* Cards never grow wider than their column: long place names and "price + button"
+     wrap instead of pushing the card (and on Android the whole page) wider. */
+  .card {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+  .card-ref {
+    flex-wrap: wrap;
+    gap: 2px 12px;
+  }
+  .card-foot {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  /* Compact enough that price and button share one row in a card of ~420 px. */
+  .card-foot .btn {
+    gap: 12px;
+    padding: 0 14px;
+    letter-spacing: 0.04em;
+  }
+  /* "Price on request" wraps next to the button instead of pushing it to a new row. */
+  .card-foot .price {
+    flex: 1 1 0;
+    min-width: 0;
+    line-height: 1.2;
+  }
+  .card-foot .btn {
+    flex: none;
+  }
+  .job-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .job-body h3 {
+    overflow-wrap: break-word;
+  }
+  .talk-grid > * {
+    min-width: 0;
+  }
+  .talk h2 {
+    overflow-wrap: break-word;
+  }
+  /* Long button texts (French, German, Polish) may wrap on small phones instead of
+     overflowing. */
+  @media (max-width: 420px) {
+    /* One long word ("Porozmawiajmy") must still fit next to the screen edge. */
+    .talk h2 {
+      font-size: min(48px, 12vw);
+    }
+    .job-body .btn {
+      height: auto;
+      min-height: 52px;
+      padding-block: 12px;
+      white-space: normal;
+      text-align: left;
+    }
+    .advisor-actions .btn {
+      height: auto;
+      min-height: 52px;
+      padding-block: 12px;
+      white-space: normal;
+      text-align: left;
+    }
+    .card-foot .price {
+      flex-basis: 100%;
+    }
+    .card-foot .btn {
+      flex: 1 1 auto;
+      justify-content: space-between;
+    }
+    .logo {
+      padding-right: 10px;
+    }
+    .logo img {
+      height: 24px;
+    }
+    .tool {
+      width: 48px;
+    }
+    .tool.menu-btn {
+      gap: 8px;
+      padding: 0 12px;
+    }
+    .menu-btn-label {
+      letter-spacing: 0.1em;
+    }
+    .fav-badge {
+      top: 12px;
+      right: 6px;
+    }
+  }
+}
+
 /* ---- Favourites: header heart with counter and the "My favourites" panel ---- */
 @layer components {
   .tool.fav-tool {
@@ -3308,13 +3425,25 @@
     width: min(460px, 100vw);
     background: var(--white);
     border-left: 3px solid var(--gold);
-    box-shadow: -24px 0 60px rgba(0, 0, 0, 0.18);
     overflow-y: auto;
+    /* Closed: off-screen, without its shadow (that showed as a grey band at the right edge
+       of the page) and hidden after the slide-out. */
+    box-shadow: none;
+    visibility: hidden;
     transform: translateX(100%);
-    transition: transform 0.35s var(--ease);
+    transition:
+      transform 0.35s var(--ease),
+      box-shadow 0.35s var(--ease),
+      visibility 0s linear 0.35s;
   }
   .fav-panel.open {
+    box-shadow: -24px 0 60px rgba(0, 0, 0, 0.18);
+    visibility: visible;
     transform: none;
+    transition:
+      transform 0.35s var(--ease),
+      box-shadow 0.35s var(--ease),
+      visibility 0s;
   }
   .fav-head {
     position: sticky;
