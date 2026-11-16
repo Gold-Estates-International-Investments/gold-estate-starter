@@ -73,7 +73,7 @@ function Home() {
   return (
     <>
       <main id="top">
-        <Hero />
+        <Hero counts={counts} />
         <DepartureBoard counts={counts} />
         <Results initial={selection} />
         <Jobs />
