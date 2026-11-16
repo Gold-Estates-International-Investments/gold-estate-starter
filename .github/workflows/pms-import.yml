@@ -102,15 +102,14 @@ jobs:
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
         run: node copy-images.mjs
 
-      - name: Dubai (projects from the developers' websites)
+      - name: Dubai (projects from Alnair)
         if: ${{ inputs.mode == 'dubai' || github.event_name == 'schedule' }}
         working-directory: scripts/dubai-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
-        run: |
-          node scrape.mjs
-          node import.mjs
+        # Dubai comes from Alnair (db/pms/037). The developers' own websites are no longer read.
+        run: node alnair.mjs
 
       - name: Import feeds
         if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' && inputs.mode != 'blog' && inputs.mode != 'dubai' && inputs.mode != 'images' }}
