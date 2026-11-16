@@ -96,6 +96,31 @@ export function organizationLd(code: Locale) {
           addressRegion: "Alicante",
           addressCountry: "ES",
         },
+        // Second office: Dubai (docs/bedrijfsgegevens.md).
+        location: [
+          {
+            "@type": "Place",
+            name: "Gold Estates – Spain office",
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: "Calle Valentia 7",
+              postalCode: "03570",
+              addressLocality: "La Vila Joiosa",
+              addressRegion: "Alicante",
+              addressCountry: "ES",
+            },
+          },
+          {
+            "@type": "Place",
+            name: "Gold Estates – Dubai office (E S T E Properties L.L.C)",
+            address: {
+              "@type": "PostalAddress",
+              streetAddress: "Office 1-345, Bin Dasmal Building 1, Al Quoz Industrial First",
+              addressLocality: "Dubai",
+              addressCountry: "AE",
+            },
+          },
+        ],
         areaServed: [
           { "@type": "Place", name: "Costa Blanca, Spain" },
           { "@type": "Place", name: "Costa Calida, Spain" },

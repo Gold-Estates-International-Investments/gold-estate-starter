@@ -387,8 +387,8 @@ export const en = {
   footer: {
     tagline: "Property in Spain and Dubai, from first question to keys.",
     spainOffice: "Spain office",
-    dubai: "Dubai",
-    dubaiTbc: ["Office address", "to be confirmed"],
+    dubai: "Dubai office",
+    uae: "United Arab Emirates",
     guides: "Guides",
     guideLinks: [
       "International investments",

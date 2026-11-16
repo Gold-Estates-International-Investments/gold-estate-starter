@@ -27,9 +27,9 @@ export function SiteFooter() {
           <div>
             <h4 className="label">{t.footer.dubai}</h4>
             <ul>
-              {t.footer.dubaiTbc.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
+              <li>Office 1-345, Bin Dasmal Building 1</li>
+              <li>Al Quoz Industrial First</li>
+              <li>Dubai, {t.footer.uae}</li>
             </ul>
           </div>
           <div>
