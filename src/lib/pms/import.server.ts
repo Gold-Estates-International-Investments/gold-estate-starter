@@ -184,6 +184,32 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("leads_retry") }),
   z.object({ action: z.literal("images_to_copy"), limit: z.number().int().min(1).max(50) }),
   z.object({
+    action: z.literal("guide_upsert"),
+    /** Stable key of the guide (scripts/guides/content/<key>.nl.json). */
+    key: z.string().regex(/^[a-z0-9-]{3,60}$/),
+    sort: z.number().int().min(0).max(1000),
+    topic: z.enum(["invest", "buying", "regions", "living", "events", "dubai", "news"]),
+    /** Pexels search for the cover photo (only used while the guide has no cover). */
+    coverQuery: z.string().min(2).max(80),
+    translations: z
+      .array(
+        z.object({
+          locale: z.enum(LOCALES),
+          title: z.string().min(1).max(300),
+          slug: z.string().regex(/^[a-z0-9-]{1,200}$/),
+          excerpt: z.string().max(1000),
+          html: z.string().max(200000),
+          seo_title: z.string().max(200),
+          seo_description: z.string().max(300),
+          faq: z
+            .array(z.object({ q: z.string().min(1).max(500), a: z.string().min(1).max(5000) }))
+            .max(30),
+        }),
+      )
+      .min(1)
+      .max(7),
+  }),
+  z.object({
     action: z.literal("stored_images"),
     table: z.enum(["property", "project", "blog"]),
     after: z.number().int().min(0),
@@ -404,6 +430,9 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
 
     case "blog_upsert":
       return blogUpsert(db, req.posts);
+
+    case "guide_upsert":
+      return guideUpsert(db, req);
 
     case "leads_retry": {
       // Website leads that did not reach HighLevel yet (db/pms/018_leads.sql).
@@ -1361,6 +1390,121 @@ async function blogUploadUrls(db: Db, paths: string[]) {
     uploads.push({ path, url: data!.signedUrl });
   }
   return { publicBase, uploads, skipped: paths.length - uploads.length };
+}
+
+/**
+ * A guide written by the AI pipeline (scripts/pms-import/guides.mjs): stored as a concept
+ * ("review") of kind "guide", so a person reads it before it goes online. Found again by its
+ * key (kept in legacy_urls as "guide:<key>"); texts edited by hand in the PMS (locked) are
+ * never overwritten. The cover photo comes from Pexels once, if the guide has none.
+ */
+async function guideUpsert(
+  db: Db,
+  req: {
+    key: string;
+    sort: number;
+    topic: string;
+    coverQuery: string;
+    translations: Array<{
+      locale: string;
+      title: string;
+      slug: string;
+      excerpt: string;
+      html: string;
+      seo_title: string;
+      seo_description: string;
+      faq: Array<{ q: string; a: string }>;
+    }>;
+  },
+) {
+  const marker = `guide:${req.key}`;
+  const found = await db
+    .from("blog_posts")
+    .select("id, cover_path, cover_url, status")
+    .contains("legacy_urls", [marker])
+    .limit(1);
+  if (found.error) fail(found.error.message);
+  type GuidePost = {
+    id: number;
+    cover_path: string | null;
+    cover_url: string | null;
+    status: string;
+  };
+  let post = (found.data ?? [])[0] as GuidePost | undefined;
+  if (!post) {
+    const ins = await db
+      .from("blog_posts")
+      .insert({
+        kind: "guide",
+        status: "review",
+        topic: req.topic,
+        sort_order: req.sort,
+        source: "ai",
+        legacy_urls: [marker],
+      })
+      .select("id, cover_path, cover_url, status")
+      .single();
+    if (ins.error) fail(ins.error.message);
+    post = ins.data as GuidePost;
+  }
+  const id = post!.id;
+
+  let cover: string | null = post!.cover_path ?? post!.cover_url;
+  if (!cover) cover = await guideCover(db, req.key, req.coverQuery);
+  if (cover && !post!.cover_path && !post!.cover_url) {
+    const up = await db.from("blog_posts").update({ cover_path: cover }).eq("id", id);
+    if (up.error) fail(up.error.message);
+  }
+
+  const current = await db
+    .from("blog_post_translations")
+    .select("locale, locked")
+    .eq("post_id", id);
+  if (current.error) fail(current.error.message);
+  const locked = new Set(
+    (current.data ?? [])
+      .filter((r: { locked: boolean }) => r.locked)
+      .map((r: { locale: string }) => r.locale),
+  );
+  const rows = req.translations
+    .filter((t) => !locked.has(t.locale))
+    .map((t) => ({ post_id: id, ...t, origin: "ai", locked: false }));
+  for (const row of rows) {
+    let res = await db.from("blog_post_translations").upsert(row, { onConflict: "post_id,locale" });
+    // Slug already used by another article in this language: add the guide's number.
+    if (res.error && /slug/.test(res.error.message))
+      res = await db
+        .from("blog_post_translations")
+        .upsert({ ...row, slug: `${row.slug}-${id}` }, { onConflict: "post_id,locale" });
+    if (res.error) fail(res.error.message);
+  }
+  return { id, status: post!.status, cover, saved: rows.length, kept: locked.size };
+}
+
+/** A landscape photo from Pexels, stored in the blog-images bucket; null when not possible. */
+async function guideCover(db: Db, key: string, query: string): Promise<string | null> {
+  const apiKey = process.env["PEXELS_API_KEY"];
+  if (!apiKey) return null;
+  try {
+    const url = new URL("https://api.pexels.com/v1/search");
+    url.searchParams.set("query", query);
+    url.searchParams.set("per_page", "5");
+    url.searchParams.set("orientation", "landscape");
+    const res = await fetch(url, { headers: { Authorization: apiKey } });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { photos?: Array<{ src: { large2x?: string } }> };
+    const src = body.photos?.find((p) => p.src.large2x)?.src.large2x;
+    if (!src) return null;
+    const img = await fetch(src);
+    if (!img.ok) return null;
+    const path = `guides/${key}.jpg`;
+    const up = await db.storage
+      .from("blog-images")
+      .upload(path, await img.arrayBuffer(), { contentType: "image/jpeg", upsert: true });
+    return up.error ? null : path;
+  } catch {
+    return null;
+  }
 }
 
 type BlogPostInput = {
