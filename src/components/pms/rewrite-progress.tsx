@@ -110,6 +110,22 @@ export function RewriteProgressCard() {
   );
   if (!p) return null;
   const running = isRunning(p);
+  // Nothing running: no progress bar, only one quiet line about the last run.
+  if (!running) {
+    const when = new Date(p.updated_at).toLocaleString("nl-BE", {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const ok = p.phase === "done";
+    return (
+      <p className="mt-8 text-sm text-muted-foreground">
+        Er loopt nu geen herschrijving. Laatste run: {when} —{" "}
+        {ok ? `${p.succeeded.toLocaleString("nl-BE")} teksten klaar.` : (p.message ?? "mislukt.")}
+      </p>
+    );
+  }
   const elapsed = now - new Date(p.started_at).getTime();
   const done = p.succeeded + p.errored;
   // Rough estimate from the pace so far (batches speed up and slow down; it is a guide).
