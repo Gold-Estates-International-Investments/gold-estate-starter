@@ -300,10 +300,19 @@ async function runFeed(feed, parsed, owner) {
     return { feed: feed.name, error: parsed.error };
   }
   const { latest } = parsed;
-  const items = feed.active
-    ? parsed.items.filter((i) => owner.get(`${feed.prefix}|${i.external_ref}`)?.feedId === feed.id)
+  // PMS → Feeds "Alleen nieuwbouw" (db/pms/041): resale homes of this feed are left out, so
+  // the ones already imported leave the website at this run.
+  const wanted = feed.new_build_only
+    ? parsed.items.filter((i) => i.condition !== "resale")
     : parsed.items;
-  const skipped = parsed.items.length - items.length;
+  if (wanted.length < parsed.items.length)
+    console.log(
+      `${label}: ${parsed.items.length - wanted.length} resale homes skipped (only new builds)`,
+    );
+  const items = feed.active
+    ? wanted.filter((i) => owner.get(`${feed.prefix}|${i.external_ref}`)?.feedId === feed.id)
+    : wanted;
+  const skipped = wanted.length - items.length;
   if (skipped)
     console.log(`${label}: ${skipped} properties skipped (imported through another feed)`);
   const matched = items.filter((i) => i.mediaelx_id).length;
@@ -417,7 +426,8 @@ async function main() {
   // "mediaelx" = own projects (import-projects.mjs); "website" = Dubai developers
   // (scripts/dubai-import). Neither is an XML feed.
   feeds = feeds.filter(
-    (f) => f.format !== "mediaelx" && f.format !== "website" && (!ONLY.length || ONLY.includes(f.id)),
+    (f) =>
+      f.format !== "mediaelx" && f.format !== "website" && (!ONLY.length || ONLY.includes(f.id)),
   );
 
   // Phase 1: download and parse everything (a few seconds per feed).
