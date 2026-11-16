@@ -9,6 +9,7 @@ export const es: Dict = {
   },
   countries: { es: "España", ae: "Dubái", both: "España y Dubái", belgium: "Bélgica" },
   nav: {
+    guides: "Guías",
     projects: "Proyectos",
     main: "Menú principal",
     mobile: "Menú móvil",
@@ -199,6 +200,24 @@ export const es: Dict = {
       "Obra nueva y segunda mano en la Costa Blanca, Costa Cálida, Costa del Sol y Tenerife, además de una selección en Dubái. Busca con tus propias palabras.",
     loading: "Cargando…",
   },
+  guides: {
+    slug: "guias",
+    title: "Guías",
+    intro:
+      "Respuestas claras a las preguntas que más nos hacen los compradores: comprar en España, invertir en Dubái, gastos, impuestos y financiación. Escritas por nuestro equipo y siempre actualizadas.",
+    metaTitle: "Guías para comprar vivienda en España y Dubái | Gold Estates",
+    metaDescription:
+      "Guías prácticas y respuestas a preguntas frecuentes sobre comprar una vivienda en España e invertir en Dubái: proceso, gastos, impuestos, financiación y residencia.",
+    all: "Todas las guías",
+    read: "Leer la guía",
+    faqTitle: "Preguntas frecuentes",
+    empty:
+      "Las primeras guías están en camino. Mientras tanto, nuestros asesores responderán encantados a sus preguntas.",
+    updated: "Actualizado",
+    more: "Más guías",
+    allLabel: "Guías",
+    onlyOther: "Esta guía aún no está disponible en su idioma.",
+  },
   projects: {
     slug: "proyectos",
     title: "Nuestros proyectos",
@@ -382,12 +401,6 @@ export const es: Dict = {
     dubai: "Oficina en Dubái",
     uae: "Emiratos Árabes Unidos",
     guides: "Guías",
-    guideLinks: [
-      "Inversiones internacionales",
-      "Guía de inversión",
-      "Guía inmobiliaria",
-      "Boletín",
-    ],
     legal: "Aviso legal · Privacidad · Cookies · Información legal BIV",
     design: "Diseño: Brandnow",
   },

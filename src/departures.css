@@ -576,6 +576,61 @@
     text-underline-offset: 0.25em;
     cursor: pointer;
   }
+  /* Guides (db/pms/043): empty state and the questions and answers. */
+  .guides-empty {
+    font-size: 17px;
+    max-width: 60ch;
+  }
+  .guides-empty a {
+    color: var(--gold-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .guide-faq {
+    max-width: 760px;
+    margin-top: 48px;
+  }
+  .guide-faq h2 {
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 300;
+    margin-bottom: 16px;
+  }
+  .guide-faq-item {
+    border-top: 1px solid var(--line);
+  }
+  .guide-faq-item:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .guide-faq-item summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 18px 36px 18px 0;
+    font-size: 18px;
+    font-weight: 600;
+    position: relative;
+  }
+  .guide-faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+  .guide-faq-item summary::after {
+    content: "+";
+    position: absolute;
+    right: 4px;
+    top: 14px;
+    font-size: 24px;
+    font-weight: 300;
+    color: var(--gold-ink);
+  }
+  .guide-faq-item[open] summary::after {
+    content: "–";
+  }
+  .guide-faq-item > div {
+    padding: 0 0 20px;
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--ink-2, var(--ink));
+  }
   /* Classic filters: a quiet link under the AI bar opens a compact panel. */
   .ask-hint .ask-manual-toggle {
     font-weight: 600;

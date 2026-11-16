@@ -11,6 +11,7 @@ export const en = {
   },
   countries: { es: "Spain", ae: "Dubai", both: "Spain & Dubai", belgium: "Belgium" },
   nav: {
+    guides: "Guides",
     projects: "Projects",
     main: "Main",
     mobile: "Mobile",
@@ -201,6 +202,24 @@ export const en = {
       "New-build and resale homes on the Costa Blanca, Costa Calida, Costa del Sol and in Tenerife, plus a selection in Dubai. Search in your own words.",
     loading: "Loading…",
   },
+  guides: {
+    slug: "guides",
+    title: "Guides",
+    intro:
+      "Clear answers to the questions buyers ask us most: buying in Spain, investing in Dubai, costs, taxes and financing. Written by our team, kept up to date.",
+    metaTitle: "Guides to buying property in Spain and Dubai | Gold Estates",
+    metaDescription:
+      "Practical guides and answers to frequent questions about buying property in Spain and investing in Dubai: process, costs, taxes, financing and residency.",
+    all: "All guides",
+    read: "Read the guide",
+    faqTitle: "Frequently asked questions",
+    empty:
+      "The first guides are on their way. In the meantime, our advisers are happy to answer your questions.",
+    updated: "Updated",
+    more: "More guides",
+    allLabel: "Guides",
+    onlyOther: "This guide is not yet available in your language.",
+  },
   projects: {
     slug: "projects",
     title: "Our projects",
@@ -390,12 +409,6 @@ export const en = {
     dubai: "Dubai office",
     uae: "United Arab Emirates",
     guides: "Guides",
-    guideLinks: [
-      "International investments",
-      "Investment guide",
-      "Real estate pathfinder",
-      "Newsletter",
-    ],
     legal: "Legal · Privacy · Cookies · BIV legal information",
     design: "Design: Brandnow",
   },

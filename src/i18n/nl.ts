@@ -9,6 +9,7 @@ export const nl: Dict = {
   },
   countries: { es: "Spanje", ae: "Dubai", both: "Spanje & Dubai", belgium: "België" },
   nav: {
+    guides: "Gidsen",
     projects: "Projecten",
     main: "Hoofdmenu",
     mobile: "Mobiel menu",
@@ -200,6 +201,23 @@ export const nl: Dict = {
       "Nieuwbouw en bestaande woningen aan de Costa Blanca, Costa Calida, Costa del Sol en op Tenerife, plus een selectie in Dubai. Zoek in je eigen woorden.",
     loading: "Laden…",
   },
+  guides: {
+    slug: "gidsen",
+    title: "Gidsen",
+    intro:
+      "Heldere antwoorden op de vragen die kopers ons het vaakst stellen: kopen in Spanje, investeren in Dubai, kosten, belastingen en financiering. Geschreven door ons team en up-to-date gehouden.",
+    metaTitle: "Gidsen over vastgoed kopen in Spanje en Dubai | Gold Estates",
+    metaDescription:
+      "Praktische gidsen en antwoorden op veelgestelde vragen over een woning kopen in Spanje en investeren in Dubai: verloop, kosten, belastingen, financiering en verblijf.",
+    all: "Alle gidsen",
+    read: "Lees de gids",
+    faqTitle: "Veelgestelde vragen",
+    empty: "De eerste gidsen zijn onderweg. Intussen beantwoorden onze adviseurs graag je vragen.",
+    updated: "Bijgewerkt",
+    more: "Meer gidsen",
+    allLabel: "Gidsen",
+    onlyOther: "Deze gids is nog niet beschikbaar in jouw taal.",
+  },
   projects: {
     slug: "projecten",
     title: "Onze projecten",
@@ -385,12 +403,6 @@ export const nl: Dict = {
     dubai: "Kantoor Dubai",
     uae: "Verenigde Arabische Emiraten",
     guides: "Gidsen",
-    guideLinks: [
-      "Internationale investeringen",
-      "Investeringsgids",
-      "Vastgoedwegwijzer",
-      "Nieuwsbrief",
-    ],
     legal: "Juridisch · Privacy · Cookies · Wettelijke informatie BIV",
     design: "Ontwerp: Brandnow",
   },

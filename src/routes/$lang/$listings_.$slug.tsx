@@ -1,9 +1,11 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { propertyHead, PropertyView } from "@/components/listings/property-page";
+import { guideHead, guideHref, GuideView } from "@/components/guides/guides-page";
 import { projectHead, ProjectView } from "@/components/projects/project-page";
 import { projectSlug } from "@/components/projects/projects-page";
 import {
   contentLocale,
+  localeForGuides,
   localeForListings,
   localeForProjects,
   projectPath,
@@ -11,6 +13,7 @@ import {
   referenceFromSlug,
   type Locale,
 } from "@/i18n";
+import { getGuide, getGuides } from "@/lib/guides.functions";
 import { getProperty } from "@/lib/listings.functions";
 import { projectHrefFor } from "@/lib/project-link";
 import { getProject } from "@/lib/projects.functions";
@@ -19,10 +22,22 @@ import { getProject } from "@/lib/projects.functions";
  * Detail pages in the other languages:
  * - a property: /nl/aanbod/ge-app-alica-i13755-…
  * - a project:  /nl-be/projecten/pure-sea-…
+ * - a guide:    /nl/gidsen/een-woning-kopen-in-spanje
  */
 export const Route = createFileRoute("/$lang/$listings_/$slug")({
   loader: async ({ params }) => {
     const current = `/${params.lang}/${params.listings}/${params.slug}`;
+    const guideLocale = localeForGuides(params.lang, params.listings);
+    if (guideLocale) {
+      const [g, others] = await Promise.all([
+        getGuide({ data: { slug: params.slug, locale: guideLocale } }),
+        getGuides(),
+      ]);
+      if (!g) throw notFound();
+      const canonical = guideHref(g, guideLocale);
+      if (current !== canonical) throw redirect({ href: canonical, statusCode: 301 });
+      return { kind: "guide" as const, g, others, locale: guideLocale };
+    }
     const projectLocale = localeForProjects(params.lang, params.listings);
     if (projectLocale) {
       const project = await getProject({
@@ -52,6 +67,7 @@ export const Route = createFileRoute("/$lang/$listings_/$slug")({
     };
   },
   head: ({ loaderData, params }) => {
+    if (loaderData?.kind === "guide") return guideHead(loaderData.locale, loaderData.g);
     if (loaderData?.kind === "project") return projectHead(loaderData.locale, loaderData.project);
     return propertyHead(
       loaderData?.locale ?? (localeForListings(params.lang, params.listings) as Locale) ?? "en",
@@ -64,6 +80,7 @@ export const Route = createFileRoute("/$lang/$listings_/$slug")({
 
 function Page() {
   const data = Route.useLoaderData();
+  if (data.kind === "guide") return <GuideView g={data.g} others={data.others} />;
   return data.kind === "project" ? (
     <ProjectView p={data.project} />
   ) : (

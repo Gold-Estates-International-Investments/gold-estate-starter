@@ -32,6 +32,9 @@ export interface BlogPostRow {
   cover_path: string | null;
   cover_url: string | null;
   featured: boolean;
+  /** db/pms/043: "guide" = shown under Gidsen (undefined before 043). */
+  kind?: "article" | "guide";
+  sort_order?: number;
   published_at: string | null;
   source: "import" | "ai" | "manual";
   legacy_urls: string[];
@@ -47,6 +50,8 @@ export interface BlogTranslation {
   html: string;
   seo_title: string | null;
   seo_description: string | null;
+  /** Questions and answers (used by guides; FAQ data for search engines). */
+  faq?: Array<{ q: string; a: string }>;
   origin: "import" | "ai" | "manual";
   locked: boolean;
 }

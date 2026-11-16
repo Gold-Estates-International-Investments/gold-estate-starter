@@ -9,6 +9,8 @@ import {
   listingsPath,
   projectPath,
   projectsPath,
+  guidePath,
+  guidesPath,
   locales,
   localeHome,
   propertyPath,
@@ -40,7 +42,7 @@ const urlset = (entries: Array<{ loc: string; lastmod?: string | null }>) =>
   );
 
 export function sitemapIndex() {
-  const files = ["pages", "projects", "blog", ...locales.map((l) => `homes-${l.code}`)];
+  const files = ["pages", "projects", "guides", "blog", ...locales.map((l) => `homes-${l.code}`)];
   return xml(
     `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${files
       .map((f) => `<sitemap><loc>${abs(`/sitemaps/${f}.xml`)}</loc></sitemap>`)
@@ -84,7 +86,20 @@ export async function sitemapFile(name: string): Promise<Response | null> {
         { loc: listingsPath(l.code) },
         { loc: blogPath(l.code) },
         { loc: projectsPath(l.code) },
+        { loc: guidesPath(l.code) },
       ]),
+    );
+  }
+  if (name === "guides") {
+    const { guidesIndex } = await import("./guides.server");
+    const list = await guidesIndex();
+    // A guide only in the languages it is written in (fr-be uses the French text).
+    return urlset(
+      locales.flatMap((l) =>
+        list
+          .filter((g) => g.text[contentLocale(l.code)])
+          .map((g) => ({ loc: guidePath(l.code, g.text[contentLocale(l.code)]!.slug) })),
+      ),
     );
   }
   if (name === "projects") {

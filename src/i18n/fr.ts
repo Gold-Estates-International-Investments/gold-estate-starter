@@ -9,6 +9,7 @@ export const fr: Dict = {
   },
   countries: { es: "Espagne", ae: "Dubaï", both: "Espagne & Dubaï", belgium: "Belgique" },
   nav: {
+    guides: "Guides",
     projects: "Projets",
     main: "Menu principal",
     mobile: "Menu mobile",
@@ -200,6 +201,24 @@ export const fr: Dict = {
       "Neuf et revente sur la Costa Blanca, la Costa Calida, la Costa del Sol et à Tenerife, ainsi qu'une sélection à Dubaï. Cherchez avec vos propres mots.",
     loading: "Chargement…",
   },
+  guides: {
+    slug: "guides",
+    title: "Guides",
+    intro:
+      "Des réponses claires aux questions que les acheteurs nous posent le plus souvent : acheter en Espagne, investir à Dubaï, frais, impôts et financement. Rédigés par notre équipe et tenus à jour.",
+    metaTitle: "Guides pour acheter un bien en Espagne et à Dubaï | Gold Estates",
+    metaDescription:
+      "Guides pratiques et réponses aux questions fréquentes sur l’achat d’un bien en Espagne et l’investissement à Dubaï : étapes, frais, impôts, financement et résidence.",
+    all: "Tous les guides",
+    read: "Lire le guide",
+    faqTitle: "Questions fréquentes",
+    empty:
+      "Les premiers guides arrivent. En attendant, nos conseillers répondent volontiers à vos questions.",
+    updated: "Mis à jour",
+    more: "Plus de guides",
+    allLabel: "Guides",
+    onlyOther: "Ce guide n’est pas encore disponible dans votre langue.",
+  },
   projects: {
     slug: "projets",
     title: "Nos projets",
@@ -386,12 +405,6 @@ export const fr: Dict = {
     dubai: "Bureau à Dubaï",
     uae: "Émirats arabes unis",
     guides: "Guides",
-    guideLinks: [
-      "Investissements internationaux",
-      "Guide de l’investissement",
-      "Guide immobilier",
-      "Newsletter",
-    ],
     legal: "Mentions légales · Confidentialité · Cookies · Informations légales IPI",
     design: "Design : Brandnow",
   },
