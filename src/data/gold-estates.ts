@@ -40,6 +40,8 @@ export interface Listing {
   title: string;
   m2: number;
   beds: number;
+  /** 0 bedrooms known from the source: a studio (not "unknown"). */
+  studio?: boolean;
   baths: number;
   price: number;
   tags: PropertyTag[];

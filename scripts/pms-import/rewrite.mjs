@@ -64,7 +64,11 @@ const anthropic = new Anthropic({
 /** A temporary Anthropic problem (overloaded, 5xx, rate limit): try again later, not a failure. */
 const transient = (err) => {
   const status = Number(err?.status);
-  return status === 429 || status >= 500 || /overloaded|timeout|ECONNRESET|fetch failed/i.test(String(err?.message));
+  return (
+    status === 429 ||
+    status >= 500 ||
+    /overloaded|timeout|ECONNRESET|fetch failed/i.test(String(err?.message))
+  );
 };
 
 // ---------------------------------------------------------------------------
@@ -349,6 +353,10 @@ async function submit(ids) {
     }
   }
 
+  if (!requests.length) {
+    console.log(`Submit: nothing to send (${skipped.length} without source text).`);
+    return null;
+  }
   const batch = await anthropic.messages.batches.create({ requests });
   console.log(
     `Submit: batch ${batch.id} with ${requests.length} requests (${groups.size} descriptions, ${marks.length} homes).`,
@@ -533,7 +541,9 @@ async function main() {
           // A short outage while checking: the batch keeps running at Anthropic and is
           // collected on the next check or the next night. Not a failure.
           if (!transient(err)) throw err;
-          console.warn(`Collect: Anthropic briefly unavailable (${err.status ?? err.message}); checking again.`);
+          console.warn(
+            `Collect: Anthropic briefly unavailable (${err.status ?? err.message}); checking again.`,
+          );
         }
       }
     }
