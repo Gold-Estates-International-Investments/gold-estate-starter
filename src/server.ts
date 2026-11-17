@@ -188,9 +188,26 @@ function languageRedirect(request: Request): Response | null {
   });
 }
 
+/**
+ * One address per page: www.gold-estates.com and plain http go to https://gold-estates.com
+ * (301, path and query kept), so search engines never see the same page twice.
+ */
+function canonicalHostRedirect(request: Request): Response | null {
+  const url = new URL(request.url);
+  const www = url.hostname === "www.gold-estates.com";
+  const http = url.protocol === "http:" && url.hostname.endsWith("gold-estates.com");
+  if (!www && !http) return null;
+  return new Response(null, {
+    status: 301,
+    headers: { location: `https://gold-estates.com${url.pathname}${url.search}` },
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const canonical = canonicalHostRedirect(request);
+      if (canonical) return canonical;
       const moved = await legacyRedirect(request);
       if (moved) return withSecurityHeaders(request, moved);
       const language = languageRedirect(request);
