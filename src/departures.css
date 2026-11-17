@@ -1371,8 +1371,8 @@
     color: var(--white);
   }
 
-  /* Team: six small portraits under the reviews. Mixed photo backgrounds are unified in
-     greyscale; colour returns on hover. Phone: compact list with a small square photo. */
+  /* Team: six small colour portraits under the reviews, no hover effect.
+     Phone: compact list with a small square photo. */
   .team {
     padding-block: clamp(72px, 9vw, 128px);
   }
@@ -1404,14 +1404,6 @@
     object-fit: cover;
     object-position: 50% 30%;
     transform: scale(1.04);
-    filter: grayscale(1) brightness(1.12) contrast(0.96);
-    transition:
-      transform 0.9s var(--ease),
-      filter 0.5s var(--ease);
-  }
-  .team-card:hover img {
-    transform: scale(1.08);
-    filter: none;
   }
   .team-meta {
     display: grid;
@@ -1458,13 +1450,6 @@
       border-top: 0;
       margin: 0;
       padding: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .team-card img,
-    .team-card:hover img {
-      transition: none;
-      transform: scale(1.04);
     }
   }
 
