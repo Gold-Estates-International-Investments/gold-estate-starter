@@ -353,6 +353,25 @@ export const en = {
       "“Utterly professional. Nothing is too much to ask. They say what they are going to do, and do what they say.”",
     ],
   },
+  team: {
+    title: "Gold Estates Team",
+    intro:
+      "Six specialists in Belgium, Spain and Dubai. One point of contact, from the first conversation to the handover of the keys.",
+    markets: {
+      intl: "International",
+      es: "Spain",
+      ae: "Dubai",
+      marketing: "Marketing",
+    },
+    roles: {
+      vanessa: "BIV-licensed estate agent, specialised in international property",
+      nicolas: "Sales Manager Spain",
+      brunoVdd: "International Sales",
+      brunoDt: "IT & Marketing",
+      pieter: "Sales Manager Dubai",
+      sylvia: "Sales Spain",
+    },
+  },
   talk: {
     errBot: "We could not confirm you are not a robot. Please try again in a moment.",
     errRate:

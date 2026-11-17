@@ -2,7 +2,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { leadContext } from "@/lib/lead-context";
 import { useEffect, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
-import { contact, testimonials, type Country } from "@/data/gold-estates";
+import { contact, team, testimonials, type Country } from "@/data/gold-estates";
 import { usePhone } from "@/lib/phone";
 import { useReveal } from "@/hooks/use-departures";
 import { useI18n } from "@/i18n";
@@ -129,6 +129,42 @@ export function Voice() {
           </button>
         </div>
       </div>
+    </section>
+  );
+}
+
+/* ---------- Team ---------- */
+
+export function Team() {
+  const { t } = useI18n();
+  const ref = useReveal<HTMLUListElement>();
+  return (
+    <section className="team wrap" id="team" aria-labelledby="team-title">
+      <div className="results-bar">
+        <h2 id="team-title">{t.team.title}</h2>
+        <p>{t.team.intro}</p>
+      </div>
+      <ul className="team-grid reveal" ref={ref}>
+        {team.map((m) => (
+          <li key={m.id} className="team-card">
+            <figure>
+              <img
+                src={m.photo}
+                alt={m.name}
+                width={520}
+                height={520}
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <div className="team-meta">
+              <span className="label">{t.team.markets[m.market]}</span>
+              <strong>{m.name}</strong>
+              <span>{t.team.roles[m.id]}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

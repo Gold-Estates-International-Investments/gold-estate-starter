@@ -351,6 +351,25 @@ export const fr: Dict = {
       "« Extrêmement professionnels. Rien n’est de trop. Ils disent ce qu’ils vont faire, et font ce qu’ils disent. »",
     ],
   },
+  team: {
+    title: "L’équipe Gold Estates",
+    intro:
+      "Six spécialistes en Belgique, en Espagne et à Dubaï. Un interlocuteur unique, du premier échange à la remise des clés.",
+    markets: {
+      intl: "International",
+      es: "Espagne",
+      ae: "Dubaï",
+      marketing: "Marketing",
+    },
+    roles: {
+      vanessa: "Agent immobilier agréé IPI, spécialisé en immobilier international",
+      nicolas: "Sales Manager Espagne",
+      brunoVdd: "International Sales",
+      brunoDt: "IT & Marketing",
+      pieter: "Sales Manager Dubaï",
+      sylvia: "Ventes Espagne",
+    },
+  },
   talk: {
     errBot:
       "Nous n'avons pas pu confirmer que vous n'êtes pas un robot. Veuillez réessayer dans un instant.",

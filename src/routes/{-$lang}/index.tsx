@@ -5,7 +5,7 @@ import { DepartureBoard } from "@/components/home/departure-board";
 import { Hero } from "@/components/home/hero";
 import { Journal } from "@/components/home/journal";
 import { Results } from "@/components/home/results";
-import { Builder, Jobs, MobileCta, Talk, Voice } from "@/components/home/sections";
+import { Builder, Jobs, MobileCta, Talk, Team, Voice } from "@/components/home/sections";
 import { dictionaries, localeFromSegment, localeHome, locales } from "@/i18n";
 import { getBlogIndex } from "@/lib/blog.functions";
 import { getRegionCounts } from "@/lib/listings.functions";
@@ -79,6 +79,7 @@ function Home() {
         <Jobs />
         <Builder />
         <Voice />
+        <Team />
         <Journal posts={journal} />
         <Talk />
       </main>
