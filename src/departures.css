@@ -1376,6 +1376,9 @@
   .team {
     padding-block: clamp(72px, 9vw, 128px);
   }
+  .team .kern-t {
+    margin-right: -0.07em;
+  }
   .team .results-bar p {
     max-width: 42ch;
     color: var(--ink-2);
