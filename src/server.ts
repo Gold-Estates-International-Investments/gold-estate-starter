@@ -196,6 +196,12 @@ function canonicalHostRedirect(request: Request): Response | null {
   const url = new URL(request.url);
   const www = url.hostname === "www.gold-estates.com";
   const http = url.protocol === "http:" && url.hostname.endsWith("gold-estates.com");
+  // The old site's sitemaps (robots.txt, Search Console) → the new sitemap.
+  if (/^\/(sitemap-index\.xml|sitemap\d*\.xml\.gz)$/.test(url.pathname))
+    return new Response(null, {
+      status: 301,
+      headers: { location: "https://gold-estates.com/sitemap.xml" },
+    });
   if (!www && !http) return null;
   return new Response(null, {
     status: 301,
