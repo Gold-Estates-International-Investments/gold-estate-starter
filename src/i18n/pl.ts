@@ -350,6 +350,25 @@ export const pl: Dict = {
       "„W pełni profesjonalnie. Nic nie stanowi problemu. Mówią, co zrobią, i robią to, co mówią.”",
     ],
   },
+  team: {
+    title: "Zespół Gold Estates",
+    intro:
+      "Sześciu specjalistów w Belgii, Hiszpanii i Dubaju. Jedna osoba kontaktowa – od pierwszej rozmowy po przekazanie kluczy.",
+    markets: {
+      intl: "Międzynarodowo",
+      es: "Hiszpania",
+      ae: "Dubaj",
+      marketing: "Marketing",
+    },
+    roles: {
+      vanessa: "Pośrednik nieruchomości BIV, specjalizacja: nieruchomości zagraniczne",
+      nicolas: "Sales Manager Hiszpania",
+      brunoVdd: "International Sales",
+      brunoDt: "IT i marketing",
+      pieter: "Sales Manager Dubaj",
+      sylvia: "Sprzedaż Hiszpania",
+    },
+  },
   talk: {
     errBot: "Nie udało się potwierdzić, że nie jesteś robotem. Spróbuj ponownie za chwilę.",
     errRate:

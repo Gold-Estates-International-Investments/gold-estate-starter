@@ -354,6 +354,25 @@ export const de: Dict = {
       "„Durch und durch professionell. Nichts ist zu viel verlangt. Sie sagen, was sie tun, und tun, was sie sagen.“",
     ],
   },
+  team: {
+    title: "Das Gold Estates Team",
+    intro:
+      "Sechs Spezialisten in Belgien, Spanien und Dubai. Ein fester Ansprechpartner, vom ersten Gespräch bis zur Schlüsselübergabe.",
+    markets: {
+      intl: "International",
+      es: "Spanien",
+      ae: "Dubai",
+      marketing: "Marketing",
+    },
+    roles: {
+      vanessa: "BIV-Immobilienmakler, spezialisiert auf internationale Immobilien",
+      nicolas: "Sales Manager Spanien",
+      brunoVdd: "International Sales",
+      brunoDt: "IT & Marketing",
+      pieter: "Sales Manager Dubai",
+      sylvia: "Vertrieb Spanien",
+    },
+  },
   talk: {
     errBot:
       "Wir konnten nicht bestätigen, dass Sie kein Roboter sind. Bitte versuchen Sie es gleich noch einmal.",

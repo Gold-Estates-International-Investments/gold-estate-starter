@@ -350,6 +350,25 @@ export const es: Dict = {
       "«Profesionales de principio a fin. Nada es demasiado. Dicen lo que van a hacer y hacen lo que dicen.»",
     ],
   },
+  team: {
+    title: "Equipo Gold Estates",
+    intro:
+      "Seis especialistas en Bélgica, España y Dubái. Un único interlocutor, desde la primera conversación hasta la entrega de llaves.",
+    markets: {
+      intl: "Internacional",
+      es: "España",
+      ae: "Dubái",
+      marketing: "Marketing",
+    },
+    roles: {
+      vanessa: "Agente inmobiliario BIV, especialista en propiedades internacionales",
+      nicolas: "Sales Manager España",
+      brunoVdd: "International Sales",
+      brunoDt: "IT y Marketing",
+      pieter: "Sales Manager Dubái",
+      sylvia: "Ventas España",
+    },
+  },
   talk: {
     errBot: "No hemos podido confirmar que no eres un robot. Inténtalo de nuevo en un momento.",
     errRate: "Ya has enviado varias solicitudes. Te responderemos pronto; si es urgente, llámanos.",

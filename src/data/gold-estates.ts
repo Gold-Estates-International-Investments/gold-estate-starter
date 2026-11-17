@@ -323,6 +323,26 @@ export const testimonials = [
   { name: "Bart", town: "Erpe-Mere", quote: "" },
 ];
 
+/** Homepage "Gold Estates Team". Photos live in public/team; label and role text per language in i18n (team.*). */
+export const team = [
+  { id: "vanessa", name: "Vanessa Aerens", market: "intl", photo: "/team/vanessa-aerens.jpg" },
+  { id: "nicolas", name: "Nicolas Devriendt", market: "es", photo: "/team/nicolas-devriendt.jpg" },
+  {
+    id: "brunoVdd",
+    name: "Bruno Van Den Driessche",
+    market: "intl",
+    photo: "/team/bruno-van-den-driessche.jpg",
+  },
+  { id: "brunoDt", name: "Bruno De Troch", market: "marketing", photo: "/team/bruno-de-troch.jpg" },
+  { id: "pieter", name: "Pieter Moyson", market: "ae", photo: "/team/pieter-moyson.jpg" },
+  {
+    id: "sylvia",
+    name: "Sylvia Vandenberghe",
+    market: "es",
+    photo: "/team/sylvia-vandenberghe.jpg",
+  },
+] as const;
+
 export const contact = {
   // Shown numbers: src/lib/phone.ts (Belgian / Dutch by visitor). This one is for structured data.
   vipPhone: "+32 460 25 68 49",

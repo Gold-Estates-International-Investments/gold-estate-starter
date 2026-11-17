@@ -351,6 +351,25 @@ export const nl: Dict = {
       "“Uiterst professioneel. Niets is te veel gevraagd. Ze zeggen wat ze gaan doen, en doen wat ze zeggen.”",
     ],
   },
+  team: {
+    title: "Gold Estates Team",
+    intro:
+      "Zes specialisten in België, Spanje en Dubai. Eén vast aanspreekpunt, van eerste gesprek tot sleuteloverdracht.",
+    markets: {
+      intl: "Internationaal",
+      es: "Spanje",
+      ae: "Dubai",
+      marketing: "Marketing",
+    },
+    roles: {
+      vanessa: "BIV-makelaar, gespecialiseerd in internationaal vastgoed",
+      nicolas: "Sales Manager Spanje",
+      brunoVdd: "International Sales",
+      brunoDt: "IT & Marketing",
+      pieter: "Sales Manager Dubai",
+      sylvia: "Sales Spanje",
+    },
+  },
   talk: {
     errBot: "We konden niet bevestigen dat je geen robot bent. Probeer het zo meteen opnieuw.",
     errRate:
