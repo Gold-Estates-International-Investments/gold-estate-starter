@@ -1,4 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
+import { leadContext } from "@/lib/lead-context";
 import { useEffect, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { contact, testimonials, type Country } from "@/data/gold-estates";
@@ -174,7 +175,7 @@ export function Talk() {
     };
     if (lead.website) {
       // Counted on the server (PMS → Aanvragen & beveiliging); never reaches the CRM.
-      void sendLead({ data: { ...lead, form: "contact" } }).catch(() => {});
+      void sendLead({ data: { ...lead, form: "contact", ...leadContext() } }).catch(() => {});
       setStatus(t.talk.thanks);
       form.reset();
       return;
@@ -183,7 +184,9 @@ export function Talk() {
     setStatus(t.talk.sending);
     try {
       const proof = await guard.proof();
-      const result = await sendLead({ data: { ...lead, ...proof, form: "contact" } });
+      const result = await sendLead({
+        data: { ...lead, ...proof, form: "contact", ...leadContext() },
+      });
       guard.reset();
       if (!result.ok) {
         setStatus(

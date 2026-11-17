@@ -1,4 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
+import { leadContext } from "@/lib/lead-context";
 import { thumbPhoto } from "@/lib/photo";
 import { useEffect, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
@@ -89,14 +90,16 @@ function SendForm({ list }: { list: Favorite[] }) {
     };
     if (lead.website) {
       // Counted on the server (PMS → Aanvragen & beveiliging); never reaches the CRM.
-      void sendLead({ data: { ...lead, form: "favorites" } }).catch(() => {});
+      void sendLead({ data: { ...lead, form: "favorites", ...leadContext() } }).catch(() => {});
       return setDone(true);
     }
     setSending(true);
     setStatus(t.talk.sending);
     try {
       const proof = await guard.proof();
-      const result = await sendLead({ data: { ...lead, ...proof, form: "favorites" } });
+      const result = await sendLead({
+        data: { ...lead, ...proof, form: "favorites", ...leadContext() },
+      });
       guard.reset();
       if (!result.ok) {
         setStatus(

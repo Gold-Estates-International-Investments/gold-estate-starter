@@ -1,4 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
+import { leadContext } from "@/lib/lead-context";
 import { useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { contact } from "@/data/gold-estates";
@@ -52,7 +53,7 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
     };
     if (lead.website) {
       // Counted on the server (PMS → Aanvragen & beveiliging); never reaches the CRM.
-      void sendLead({ data: { ...lead, form: "viewing" } }).catch(() => {});
+      void sendLead({ data: { ...lead, form: "viewing", ...leadContext() } }).catch(() => {});
       setDone(true);
       return;
     }
@@ -60,7 +61,9 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
     setStatus(t.talk.sending);
     try {
       const proof = await guard.proof();
-      const result = await sendLead({ data: { ...lead, ...proof, form: "viewing" } });
+      const result = await sendLead({
+        data: { ...lead, ...proof, form: "viewing", ...leadContext() },
+      });
       guard.reset();
       if (!result.ok) {
         setStatus(

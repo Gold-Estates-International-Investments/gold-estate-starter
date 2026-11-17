@@ -13,23 +13,33 @@ async function db() {
 const TAG_UNVERIFIED = "website-lead-unverified";
 
 /** Stores the lead; returns its id, or null when the table is not there (before 018). */
-async function store(lead: LeadInput, form: string, verified: boolean | null) {
+async function store(
+  lead: LeadInput,
+  form: string,
+  verified: boolean | null,
+  tags: string[],
+  page: string | undefined,
+) {
   try {
     const client = await db();
-    const { data, error } = await client
+    const row = {
+      form,
+      name: lead.name,
+      email: lead.email,
+      phone: lead.phone || null,
+      interest: lead.interest,
+      message: lead.message || null,
+      language: lead.language,
+      verified,
+    };
+    let { data, error } = await client
       .from("leads")
-      .insert({
-        form,
-        name: lead.name,
-        email: lead.email,
-        phone: lead.phone || null,
-        interest: lead.interest,
-        message: lead.message || null,
-        language: lead.language,
-        verified,
-      })
+      .insert({ ...row, tags, page: page ?? null })
       .select("id")
       .single();
+    // Before db/pms/045 there are no tags/page columns.
+    if (error && /tags|page/.test(error.message))
+      ({ data, error } = await client.from("leads").insert(row).select("id").single());
     if (error) throw error;
     return (data as { id: number }).id;
   } catch (err) {
@@ -68,10 +78,11 @@ export async function acceptLead(
   lead: LeadInput,
   form: string,
   verified: boolean | null,
+  tags: string[] = [],
+  page?: string,
 ): Promise<LeadResult> {
-  const id = await store(lead, form, verified);
-  const tags = verified === false ? [TAG_UNVERIFIED] : [];
-  const result = await submitLead(lead, tags);
+  const id = await store(lead, form, verified, tags, page);
+  const result = await submitLead(lead, [...tags, ...(verified === false ? [TAG_UNVERIFIED] : [])]);
   if (id != null) {
     await mark(id, result, 1);
     if (!result.ok) return { ok: true };
@@ -83,18 +94,23 @@ export async function acceptLead(
 export async function retryLeads(limit = 25) {
   const client = await db();
   const since = new Date(Date.now() - 7 * 864e5).toISOString();
-  const { data, error } = await client
-    .from("leads")
-    .select("id, name, email, phone, interest, message, language, verified, attempts")
-    .neq("crm_status", "sent")
-    .lt("attempts", 10)
-    .gte("created_at", since)
-    .order("created_at")
-    .limit(limit);
+  const columns = "id, name, email, phone, interest, message, language, verified, attempts";
+  const query = (cols: string) =>
+    client
+      .from("leads")
+      .select(cols)
+      .neq("crm_status", "sent")
+      .lt("attempts", 10)
+      .gte("created_at", since)
+      .order("created_at")
+      .limit(limit);
+  let { data, error } = await query(`${columns}, tags`);
+  // Before db/pms/045 there is no tags column.
+  if (error && /tags/.test(error.message)) ({ data, error } = await query(columns));
   if (error) throw new Error(error.message);
   let sent = 0;
   let failed = 0;
-  for (const row of (data ?? []) as Array<{
+  for (const row of (data ?? []) as unknown as Array<{
     id: number;
     name: string;
     email: string;
@@ -104,6 +120,7 @@ export async function retryLeads(limit = 25) {
     language: string | null;
     verified: boolean | null;
     attempts: number;
+    tags?: string[] | null;
   }>) {
     const lead: LeadInput = {
       name: row.name,
@@ -113,7 +130,10 @@ export async function retryLeads(limit = 25) {
       message: row.message ?? "",
       language: row.language ?? "en",
     };
-    const result = await submitLead(lead, row.verified === false ? [TAG_UNVERIFIED] : []);
+    const result = await submitLead(lead, [
+      ...(row.tags ?? []),
+      ...(row.verified === false ? [TAG_UNVERIFIED] : []),
+    ]);
     await mark(row.id, result, row.attempts + 1);
     if (result.ok) sent++;
     else failed++;

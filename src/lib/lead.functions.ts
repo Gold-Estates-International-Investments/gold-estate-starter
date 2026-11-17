@@ -6,6 +6,8 @@
  * splitter never drops a sibling the handler depends on.
  */
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { leadTags } from "./lead-tags";
 import { z } from "zod";
 import { guardSubmission, recordBlock } from "./bot-guard.server";
 import { acceptLead } from "./leads.server";
@@ -25,12 +27,29 @@ const leadSchema = z.object({
   elapsed: z.number().min(0).max(864e5).optional(),
   /** Which form ("contact", "viewing"), for the rate limit. */
   form: z.string().max(40).optional().default("contact"),
+  /** Context for the HighLevel tags (src/lib/lead-context.ts). */
+  page: z.string().max(300).optional(),
+  referrer: z.string().max(200).optional(),
+  utm_source: z.string().max(100).optional(),
+  utm_medium: z.string().max(100).optional(),
+  utm_campaign: z.string().max(100).optional(),
 });
 
 export const sendLead = createServerFn({ method: "POST" })
   .validator((data) => leadSchema.parse(data))
   .handler(async ({ data }) => {
-    const { website, token, elapsed, form, ...lead } = data;
+    const {
+      website,
+      token,
+      elapsed,
+      form,
+      page,
+      referrer,
+      utm_source,
+      utm_medium,
+      utm_campaign,
+      ...lead
+    } = data;
     // A filled honeypot means a bot: pretend it worked, but never touch the CRM.
     if (website) {
       await recordBlock(form, "honeypot");
@@ -44,5 +63,16 @@ export const sendLead = createServerFn({ method: "POST" })
     });
     if (!guard.ok) return guard.silent ? { ok: true } : { ok: false, error: guard.reason };
     // Stored first, then sent to HighLevel: a CRM hiccup never loses the lead.
-    return acceptLead(lead, form, guard.verified);
+    const tags = leadTags({
+      form,
+      language: lead.language,
+      interest: lead.interest,
+      country: getRequest()?.headers.get("cf-ipcountry"),
+      page,
+      referrer,
+      utm_source,
+      utm_medium,
+      utm_campaign,
+    });
+    return acceptLead(lead, form, guard.verified, tags, page);
   });
