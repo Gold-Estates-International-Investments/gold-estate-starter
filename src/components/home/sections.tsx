@@ -135,13 +135,26 @@ export function Voice() {
 
 /* ---------- Team ---------- */
 
+/** Open Sans Light has no kerning for "Te"/"Ta"/"To": pull the T a little closer by hand. */
+function kernT(text: string) {
+  return text.split(/(T(?=[aeoy]))/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="kern-t">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 export function Team() {
   const { t } = useI18n();
   const ref = useReveal<HTMLUListElement>();
   return (
     <section className="team wrap" id="team" aria-labelledby="team-title">
       <div className="results-bar">
-        <h2 id="team-title">{t.team.title}</h2>
+        <h2 id="team-title">{kernT(t.team.title)}</h2>
         <p>{t.team.intro}</p>
       </div>
       <ul className="team-grid reveal" ref={ref}>
