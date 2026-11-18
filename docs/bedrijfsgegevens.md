@@ -44,7 +44,12 @@ Bron: biv-legale-informatie.gold-estates.com (gelezen 16-11-2026).
 - Huurcontract kantoor (Ejari): nr. 0120260909003573, geregistreerd 09-09-2026
   - looptijd 09-09-2026 tot **08-09-2027**, AED 10.000 per jaar
   - beheer: Riser Real Estate L.L.C (vergunning 1153715)
+- **RERA-examencertificaat** van de makelaar van E S T E Properties (Real Estate Regulatory
+  Agency, Dubai): jaarlijks examen vastgoedmakelaar 2026 gehaald (77 %), certificaat
+  **102484**, uitgegeven 24-09-2026, **geldig tot 24-09-2027** (elk jaar opnieuw). Dit is het
+  examen, nog niet de BRN-kaart. Origineel (met naam en Emirates ID): bij Gold Estates (Drive,
+  map ESTE Properties); niet in deze repository.
 - Nog te bezorgen: RERA/DLD-kantoorregistratie (ORN) en BRN van de makelaars; die moeten op
   Dubai-advertenties staan.
 
-_Bijgewerkt: 16-11-2026 (handelsvergunning, Ejari-huurcontract, BIV-pagina en colofon van de oude site)._
+_Bijgewerkt: 18-11-2026 (handelsvergunning, Ejari-huurcontract, BIV-pagina, colofon van de oude site, RERA-examencertificaat)._
