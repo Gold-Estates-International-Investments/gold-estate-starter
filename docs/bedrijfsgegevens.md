@@ -49,7 +49,8 @@ Bron: biv-legale-informatie.gold-estates.com (gelezen 16-11-2026).
   **102484**, uitgegeven 24-09-2026, **geldig tot 24-09-2027** (elk jaar opnieuw). Dit is het
   examen, nog niet de BRN-kaart. Origineel (met naam en Emirates ID): bij Gold Estates (Drive,
   map ESTE Properties); niet in deze repository.
-- Nog te bezorgen: RERA/DLD-kantoorregistratie (ORN) en BRN van de makelaars; die moeten op
+- **ORN** (RERA Office Registration Number, kantoor E S T E Properties): **29201**
+- Nog te bezorgen: BRN van de makelaars; die moet samen met het ORN op
   Dubai-advertenties staan.
 
-_Bijgewerkt: 18-11-2026 (handelsvergunning, Ejari-huurcontract, BIV-pagina, colofon van de oude site, RERA-examencertificaat)._
+_Bijgewerkt: 18-11-2026 (handelsvergunning, Ejari-huurcontract, BIV-pagina, colofon van de oude site, RERA-examencertificaat, ORN)._
