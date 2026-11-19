@@ -71,12 +71,39 @@ function useMenuLocales(current: LocaleInfo): readonly LocaleInfo[] {
     .map((l) => (l.code === "nl-be" ? getLocale(belgian) : l));
 }
 
-/** Language links point to the home page of each language (/, /nl, /nl-be, …). */
+/**
+ * Where each language link goes: the same page in that language when the page lists one
+ * (its hreflang links in <head>, e.g. a project or property with its own slug per language),
+ * otherwise the home page of that language. Read again each time a menu opens, so it always
+ * matches the page the visitor is on.
+ */
+function useLanguageHrefs(open: boolean): (l: LocaleInfo) => string {
+  const [byLang, setByLang] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (!open) return;
+    const found: Record<string, string> = {};
+    document.head
+      .querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]')
+      .forEach((link) => {
+        try {
+          const url = new URL(link.href);
+          found[link.hreflang.toLowerCase()] = url.pathname + url.search;
+        } catch {
+          // Not a usable address: that language falls back to its home page.
+        }
+      });
+    setByLang(found);
+  }, [open]);
+  return (l) => byLang[l.htmlLang.toLowerCase()] ?? localeHome(l.code);
+}
+
+/** Language links: the current page in the other language, else that language's home page. */
 function LanguageSwitcher({ current }: { current: LocaleInfo }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   const menuLocales = useMenuLocales(current);
+  const hrefFor = useLanguageHrefs(open);
 
   useEffect(() => {
     if (!open) return;
@@ -110,7 +137,7 @@ function LanguageSwitcher({ current }: { current: LocaleInfo }) {
           {menuLocales.map((l) => (
             <li key={l.code}>
               <a
-                href={localeHome(l.code)}
+                href={hrefFor(l)}
                 hrefLang={l.htmlLang}
                 lang={l.htmlLang}
                 title={l.label}
@@ -194,6 +221,7 @@ function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const phone = usePhone();
   const { t, locale } = useI18n();
   const menuLocales = useMenuLocales(locale);
+  const hrefFor = useLanguageHrefs(open);
   const home = localeHome(locale.code);
   const links = useMenuLinks();
   return (
@@ -242,7 +270,7 @@ function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
             {menuLocales.map((l) => (
               <a
                 key={l.code}
-                href={localeHome(l.code)}
+                href={hrefFor(l)}
                 hrefLang={l.htmlLang}
                 lang={l.htmlLang}
                 aria-current={l.code === locale.code ? "true" : undefined}
