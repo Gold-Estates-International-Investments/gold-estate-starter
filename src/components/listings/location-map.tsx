@@ -121,15 +121,17 @@ export function LocationMap({
 
   return (
     <figure className={`pd-map${failed ? " is-failed" : ""}`}>
-      <div
-        ref={box}
-        className="pd-map-canvas"
-        role="img"
-        aria-label={label}
-        // Inline, because MapLibre's own stylesheet sets position: relative on the map.
-        style={{ position: "absolute", inset: 0 }}
-      />
-      {failed && <span className="pd-map-pin pd-map-pin-static" aria-hidden="true" />}
+      <div className="pd-map-frame">
+        <div
+          ref={box}
+          className="pd-map-canvas"
+          role="img"
+          aria-label={label}
+          // Inline, because MapLibre's own stylesheet sets position: relative on the map.
+          style={{ position: "absolute", inset: 0 }}
+        />
+        {failed && <span className="pd-map-pin pd-map-pin-static" aria-hidden="true" />}
+      </div>
       <figcaption>
         {place && <span className="pd-map-place">{place}</span>}
         <a className="pd-map-open" href={google} target="_blank" rel="noopener">

@@ -1943,22 +1943,36 @@
   @media (max-width: 760px) {
     .header-row {
       height: 60px;
-      grid-template-columns: auto minmax(0, 1fr);
-    }
-    .logo img {
-      max-width: none;
+      grid-template-columns: minmax(0, 1fr) auto;
+      /* The menu button runs to the screen edge; its lines line up with the page content. */
+      padding-right: 0;
     }
     .logo {
       padding-right: 16px;
       border-right: 0;
     }
+    /* The logo takes whatever room the tools leave, so the bar is used edge to edge. */
     .logo img {
-      height: 28px;
+      width: 100%;
+      height: auto;
+      max-width: 190px;
+      /*
+       * Lower the logo so the top of the word GOLDESTATES lines up with the top of the heart
+       * and the MENU text (4px above the bar's centre line). The word starts at 14.1% of the
+       * logo's height, so the shift scales with the logo: 50% − 14.1% = 35.9%.
+       */
+      transform: translateY(calc(35.9% - 4px));
     }
     .header-tools .btn,
-    .lang-wrap,
     .header-note {
       display: none;
+    }
+    .tool.lang {
+      gap: 6px;
+      padding: 0 12px;
+    }
+    .header-tools .tool.menu-btn {
+      padding-right: var(--pad);
     }
     .site-menu {
       inset: 60px 0 0;
@@ -2651,10 +2665,13 @@
   .pd-map {
     position: relative;
     margin: 0;
-    aspect-ratio: 16 / 9;
     overflow: hidden;
     border: 1px solid var(--line);
     background: #f2f1ed;
+  }
+  .pd-map-frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
   }
   .pd-map-canvas {
     position: absolute;
@@ -2740,6 +2757,27 @@
   .pd-map-open .icon {
     width: 16px;
     height: 16px;
+  }
+  /* Phones: the caption would cover most of the small map, so it sits below it as a bar. */
+  @media (max-width: 640px) {
+    .pd-map-frame {
+      aspect-ratio: 4 / 3;
+    }
+    .pd-map figcaption {
+      position: static;
+      flex-direction: column;
+      gap: 0;
+      border-top: 1px solid var(--line);
+    }
+    .pd-map-place,
+    .pd-map-open {
+      min-height: 48px;
+      padding: 0 16px;
+    }
+    .pd-map-open {
+      margin-left: 0;
+      justify-content: space-between;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     .pd-map-pin::before {
@@ -3519,11 +3557,35 @@
   width: 36px;
   height: 36px;
 }
+/* Map credits (required by OpenStreetMap): kept visible, but as one small, low line. */
 .pd-map .maplibregl-ctrl-attrib {
-  font-size: 11px;
+  font-size: 9px;
+  line-height: 14px;
 }
-.pd-map .maplibregl-ctrl-bottom-right {
-  bottom: 64px;
+.pd-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  min-height: 18px;
+  margin: 0 6px 6px 0;
+  border-radius: 9px;
+}
+.pd-map .maplibregl-ctrl-attrib.maplibregl-compact-show {
+  padding: 2px 22px 2px 8px;
+}
+.pd-map .maplibregl-ctrl-attrib-inner {
+  white-space: nowrap;
+}
+.pd-map .maplibregl-ctrl-attrib-button {
+  width: 18px;
+  height: 18px;
+  background-size: 14px;
+  background-position: center;
+}
+.pd-map .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+@media (min-width: 641px) {
+  .pd-map .maplibregl-ctrl-bottom-right {
+    bottom: 64px;
+  }
 }
 .pd-map .maplibregl-cooperative-gesture-screen {
   font-family: var(--sans);
@@ -3635,9 +3697,6 @@
     .logo {
       padding-right: 10px;
     }
-    .logo img {
-      height: 24px;
-    }
     .tool {
       width: 48px;
     }
@@ -3651,6 +3710,18 @@
     .fav-badge {
       top: 12px;
       right: 6px;
+    }
+    /* Narrow phones: the language switch shows just the flag (the code is in its label). */
+    .tool.lang {
+      padding: 0 12px;
+    }
+    .tool.lang > span {
+      display: none;
+    }
+  }
+  @media (max-width: 380px) {
+    .tool {
+      width: 44px;
     }
   }
 }
