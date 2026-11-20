@@ -381,7 +381,11 @@ export function SiteHeader() {
             <span className="menu-btn-label" aria-hidden="true">
               {t.nav.menu}
             </span>
-            <Icon name={menuOpen ? "x" : "menu"} />
+            {/* "none": the lines stretch to the header's cap height on phones (see CSS). */}
+            <Icon
+              name={menuOpen ? "x" : "menu"}
+              preserveAspectRatio={menuOpen ? undefined : "none"}
+            />
           </button>
         </div>
       </div>
