@@ -200,6 +200,14 @@ export const es: Dict = {
       "Obra nueva y segunda mano en la Costa Blanca, Costa Cálida, Costa del Sol y Tenerife, además de una selección en Dubái. Busca con tus propias palabras.",
     loading: "Cargando…",
   },
+  notFound: {
+    title: "Esta página no existe (o ya no existe)",
+    text: "Puede que la dirección esté mal escrita o que la página se haya movido. Estos enlaces le ayudarán a seguir.",
+    home: "Inicio",
+    listings: "Todas las viviendas",
+    guides: "Guías",
+    contact: "Contacto",
+  },
   guides: {
     slug: "guias",
     title: "Guías",

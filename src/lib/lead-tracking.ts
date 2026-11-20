@@ -122,13 +122,23 @@ export interface LeadFormValues {
   language: string;
 }
 
-export function trackLeadSubmission(values: LeadFormValues) {
+/**
+ * One entry per website form in HighLevel → Form submissions. The ids are stable slugs (a
+ * workflow's Form filter uses them): "gold-estates-talk" is the original one, keep it.
+ */
+const FORMS = {
+  contact: { id: "gold-estates-talk", name: "Gold Estates — Let's talk" },
+  viewing: { id: "gold-estates-viewing", name: "Gold Estates — Viewing request" },
+  favorites: { id: "gold-estates-favorites", name: "Gold Estates — Favourites" },
+} as const;
+
+export function trackLeadSubmission(values: LeadFormValues, form: keyof typeof FORMS = "contact") {
   const trackingPayload = {
     type: "external_form_submission",
     timestamp: Date.now(),
     // Stable slug — do not change after publish (workflow Form filter uses it;
     // use formName for display renames).
-    formId: "gold-estates-talk",
+    formId: FORMS[form].id,
     formData: {
       // Standard CRM keys only.
       name: values.name,
@@ -154,7 +164,7 @@ export function trackLeadSubmission(values: LeadFormValues) {
       deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent) ? "mobile" : "desktop",
       source: "ai_studio",
       projectId: TRACKING_IDS.projectId,
-      formName: "Gold Estates — Let's talk",
+      formName: FORMS[form].name,
     },
   };
 

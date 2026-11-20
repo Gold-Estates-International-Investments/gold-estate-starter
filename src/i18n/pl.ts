@@ -200,6 +200,14 @@ export const pl: Dict = {
       "Nowe i używane domy na Costa Blanca, Costa Calida, Costa del Sol i Teneryfie oraz wybór w Dubaju. Szukaj własnymi słowami.",
     loading: "Ładowanie…",
   },
+  notFound: {
+    title: "Ta strona nie istnieje (już)",
+    text: "Adres mógł zostać błędnie wpisany lub strona została przeniesiona. Te linki pomogą Ci wrócić na właściwą drogę.",
+    home: "Strona główna",
+    listings: "Wszystkie nieruchomości",
+    guides: "Poradniki",
+    contact: "Kontakt",
+  },
   guides: {
     slug: "poradniki",
     title: "Poradniki",

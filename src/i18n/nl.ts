@@ -201,6 +201,14 @@ export const nl: Dict = {
       "Nieuwbouw en bestaande woningen aan de Costa Blanca, Costa Calida, Costa del Sol en op Tenerife, plus een selectie in Dubai. Zoek in je eigen woorden.",
     loading: "Laden…",
   },
+  notFound: {
+    title: "Deze pagina bestaat niet (meer)",
+    text: "Misschien is het adres verkeerd getypt, of is de pagina verhuisd. Met deze links vind je snel verder.",
+    home: "Home",
+    listings: "Alle woningen",
+    guides: "Gidsen",
+    contact: "Contacteer ons",
+  },
   guides: {
     slug: "gidsen",
     title: "Gidsen",

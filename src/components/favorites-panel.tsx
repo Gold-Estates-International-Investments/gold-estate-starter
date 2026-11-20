@@ -111,7 +111,7 @@ function SendForm({ list }: { list: Favorite[] }) {
         );
         return;
       }
-      trackLeadSubmission(lead);
+      trackLeadSubmission(lead, "favorites");
       setStatus("");
       setDone(true);
     } catch {
