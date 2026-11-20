@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { rememberLanguage } from "@/lib/language-choice";
+import { restoreLanguageHandoff, saveLanguageHandoff } from "@/lib/language-handoff";
 import { FavoritesPanel } from "@/components/favorites-panel";
 import { favoritesPanel, useFavorites } from "@/lib/favorites";
 import { Flag } from "@/components/flags";
@@ -142,8 +143,9 @@ function LanguageSwitcher({ current }: { current: LocaleInfo }) {
                 lang={l.htmlLang}
                 title={l.label}
                 aria-current={l.code === current.code ? "true" : undefined}
-                onClick={() => {
+                onClick={(e) => {
                   rememberLanguage(l.code);
+                  saveLanguageHandoff(e.currentTarget.href);
                   setOpen(false);
                 }}
               >
@@ -276,7 +278,10 @@ function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
                 aria-current={l.code === locale.code ? "true" : undefined}
                 aria-label={l.label}
                 title={l.label}
-                onClick={() => rememberLanguage(l.code)}
+                onClick={(e) => {
+                  rememberLanguage(l.code);
+                  saveLanguageHandoff(e.currentTarget.href);
+                }}
               >
                 <Flag code={l.flag} />
                 <span>{l.short}</span>
@@ -311,6 +316,9 @@ export function SiteHeader() {
   const home = localeHome(locale.code);
   const [menuOpen, setMenuOpen] = useState(false);
   const [nudge, setNudge] = useState(false);
+
+  // Coming from the language switch: back to the same place on the page.
+  useEffect(restoreLanguageHandoff, []);
 
   // Lock page scroll while the menu is open; close with Escape.
   useEffect(() => {

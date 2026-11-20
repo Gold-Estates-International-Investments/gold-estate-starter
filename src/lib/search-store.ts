@@ -40,7 +40,14 @@ export function useSearch<T>(select: (s: SearchState) => T): T {
   );
 }
 
+/** The current state outside React (e.g. to carry it over to the page in another language). */
+export const searchSnapshot = () => state;
+
 export const searchActions = {
+  /** Put back a search carried over from the same page in another language. */
+  restore(patch: Pick<SearchState, "scope" | "filters" | "query" | "message">) {
+    set({ ...patch, searchId: state.searchId + 1 });
+  },
   /** Run (or re-run) the search. Without text it reuses the last query. */
   run(text?: string) {
     const query = text ?? state.query;

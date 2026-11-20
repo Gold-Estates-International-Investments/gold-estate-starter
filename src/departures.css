@@ -2692,6 +2692,7 @@
   }
   /* Location map: vector map in our own colours, gold pin, our own caption bar */
   .pd-map {
+    container: pd-map / inline-size;
     position: relative;
     margin: 0;
     overflow: hidden;
@@ -2786,6 +2787,30 @@
   .pd-map-open .icon {
     width: 16px;
     height: 16px;
+  }
+  /*
+   * Narrower maps (tablets, portrait): place, credits and button no longer fit over the map
+   * without wrapping and overlapping, so the caption becomes one bar below the map.
+   */
+  @container pd-map (max-width: 820px) {
+    .pd-map figcaption {
+      position: static;
+      flex-wrap: nowrap;
+      gap: 0;
+      border-top: 1px solid var(--line);
+      background: var(--white);
+    }
+    .pd-map-place {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 52px;
+      padding: 0 18px;
+    }
+    .pd-map-open {
+      flex: none;
+      min-height: 52px;
+      padding: 0 18px;
+    }
   }
   /* Phones: the caption would cover most of the small map, so it sits below it as a bar. */
   @media (max-width: 640px) {
@@ -3611,7 +3636,8 @@
 .pd-map .maplibregl-ctrl-attrib a {
   color: inherit;
 }
-@media (min-width: 641px) {
+/* Wide maps: the caption floats over the bottom of the map, so the credits sit above it. */
+@container pd-map (min-width: 821px) {
   .pd-map .maplibregl-ctrl-bottom-right {
     bottom: 64px;
   }
