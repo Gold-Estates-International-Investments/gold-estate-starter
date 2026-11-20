@@ -115,8 +115,8 @@ function AskBar({ reduce, counts }: { reduce: boolean; counts: RegionCounts }) {
 
   const scopeButtons: Array<{ value: Scope; label: string }> = [
     { value: "es", label: t.countries.es },
-    { value: "both", label: t.hero.both },
     { value: "ae", label: t.countries.ae },
+    { value: "both", label: t.hero.both },
   ];
 
   return (
@@ -222,8 +222,8 @@ function FilterPanel({ counts, onDone }: { counts: RegionCounts; onDone: () => v
       : regionsFor(f.scope, counts);
   const scopes: Array<{ value: Scope; label: string }> = [
     { value: "es", label: t.countries.es },
-    { value: "both", label: t.hero.both },
     { value: "ae", label: t.countries.ae },
+    { value: "both", label: t.hero.both },
   ];
   const num = (v: string) => (v ? Number(v) : undefined);
 

@@ -124,8 +124,8 @@ export function ListingsView({ initial }: { initial: ListingResult }) {
 
   const scopes: Array<{ value: Scope; label: string }> = [
     { value: "es", label: t.countries.es },
-    { value: "both", label: t.hero.both },
     { value: "ae", label: t.countries.ae },
+    { value: "both", label: t.hero.both },
   ];
 
   return (
