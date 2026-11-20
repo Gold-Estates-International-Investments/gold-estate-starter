@@ -75,7 +75,7 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
         );
         return;
       }
-      trackLeadSubmission(lead);
+      trackLeadSubmission(lead, "viewing");
       setStatus("");
       setDone(true);
     } catch {

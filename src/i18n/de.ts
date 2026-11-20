@@ -202,6 +202,14 @@ export const de: Dict = {
       "Neubau und Bestand an der Costa Blanca, Costa Calida, Costa del Sol und auf Teneriffa sowie eine Auswahl in Dubai. Suchen Sie in Ihren eigenen Worten.",
     loading: "Wird geladen…",
   },
+  notFound: {
+    title: "Diese Seite gibt es nicht (mehr)",
+    text: "Vielleicht ist die Adresse falsch geschrieben oder die Seite wurde verschoben. Mit diesen Links geht es weiter.",
+    home: "Startseite",
+    listings: "Alle Immobilien",
+    guides: "Ratgeber",
+    contact: "Kontakt",
+  },
   guides: {
     slug: "ratgeber",
     title: "Ratgeber",

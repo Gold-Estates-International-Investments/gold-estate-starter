@@ -201,6 +201,14 @@ export const fr: Dict = {
       "Neuf et revente sur la Costa Blanca, la Costa Calida, la Costa del Sol et à Tenerife, ainsi qu'une sélection à Dubaï. Cherchez avec vos propres mots.",
     loading: "Chargement…",
   },
+  notFound: {
+    title: "Cette page n’existe pas (ou plus)",
+    text: "L’adresse est peut-être mal saisie, ou la page a été déplacée. Ces liens vous remettent sur la bonne voie.",
+    home: "Accueil",
+    listings: "Tous les biens",
+    guides: "Guides",
+    contact: "Nous contacter",
+  },
   guides: {
     slug: "guides",
     title: "Guides",

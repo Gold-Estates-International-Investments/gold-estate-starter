@@ -202,6 +202,14 @@ export const en = {
       "New-build and resale homes on the Costa Blanca, Costa Calida, Costa del Sol and in Tenerife, plus a selection in Dubai. Search in your own words.",
     loading: "Loading…",
   },
+  notFound: {
+    title: "This page does not exist (any more)",
+    text: "The address may be mistyped, or the page has moved. These links will get you back on track.",
+    home: "Home",
+    listings: "All homes",
+    guides: "Guides",
+    contact: "Contact us",
+  },
   guides: {
     slug: "guides",
     title: "Guides",

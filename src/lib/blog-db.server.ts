@@ -114,6 +114,11 @@ async function loadBlogIndex(): Promise<DbBlogPost[] | null> {
  * fallback when the resize service cannot be reached.
  */
 function withResizedPhotos(html: string) {
+  // Leftovers of the old site: "back to search results" links without an address.
+  html = html.replace(
+    /<a(?:\s+(?:href="#?"|[a-z-]+="[^"]*"))*\s*>(?:(?!<\/a>)[\s\S]){0,200}<\/a>/gi,
+    (tag) => (/href="[^"#][^"]*"/i.test(tag) ? tag : ""),
+  );
   return html.replace(
     /<img\b([^>]*?)\ssrc="(https?:\/\/[^"]+)"([^>]*)>/gi,
     (tag, before, src, after) => {
