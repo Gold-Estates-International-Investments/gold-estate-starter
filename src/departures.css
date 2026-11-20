@@ -1951,17 +1951,46 @@
       padding-right: 16px;
       border-right: 0;
     }
-    /* The logo takes whatever room the tools leave, so the bar is used edge to edge. */
+    /*
+     * One shared height for the bar on phones: --cap is the cap height of GOLDESTATES.
+     * The flag, the heart, the capitals of MENU and the two menu lines all span exactly
+     * that height, centred on the bar's middle, so their tops and bottoms line up with the
+     * top and the baseline of the wordmark. --cap grows with the screen to fill the bar.
+     */
+    .site-header {
+      --cap: clamp(10px, calc((100vw - 172px) / 17.6), 16px);
+    }
+    /* The wordmark's capitals run from 14.4% to 62.3% of the logo's height (47.9%). */
     .logo img {
-      width: 100%;
-      height: auto;
-      max-width: 190px;
-      /*
-       * Lower the logo so the top of the word GOLDESTATES lines up with the top of the heart
-       * and the MENU text (4px above the bar's centre line). The word starts at 14.1% of the
-       * logo's height, so the shift scales with the logo: 50% − 14.1% = 35.9%.
-       */
-      transform: translateY(calc(35.9% - 4px));
+      width: auto;
+      max-width: none;
+      height: calc(var(--cap) / 0.479);
+      /* Centre the capitals, not the whole logo: (50% − 38.3%) down. */
+      transform: translateY(11.7%);
+    }
+    .tool.lang .flag {
+      width: calc(var(--cap) * 1.5);
+      height: var(--cap);
+    }
+    /* The heart's outline fills 14.3 of the icon's 24 units, 1.6 units below its centre. */
+    .fav-tool .icon {
+      width: calc(var(--cap) * 24 / 14.3);
+      height: calc(var(--cap) * 24 / 14.3);
+      transform: translateY(calc(var(--cap) * -1.6 / 14.3));
+    }
+    /* Open Sans capitals are 0.714 of the font size. */
+    .menu-btn-label {
+      font-size: calc(var(--cap) / 0.714);
+      line-height: 1;
+      transform: translateY(calc(var(--cap) * -0.011));
+    }
+    /* Two lines whose outer edges (1.5px strokes) are exactly --cap apart. */
+    .menu-btn .icon {
+      width: 24px;
+      height: calc((var(--cap) - 1.5px) * 3);
+    }
+    .menu-btn .icon path {
+      vector-effect: non-scaling-stroke;
     }
     .header-tools .btn,
     .header-note {
