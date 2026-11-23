@@ -64,7 +64,11 @@ function SendForm({ list }: { list: Favorite[] }) {
     const form = e.currentTarget;
     const data = new FormData(form);
     const email = String(data.get("email") ?? "").trim();
+    const first = String(data.get("first") ?? "").trim();
+    const last = String(data.get("last") ?? "").trim();
     const consent = data.get("consent") === "on";
+    if (!first) return setStatus(t.talk.errFirstName);
+    if (!last) return setStatus(t.talk.errLastName);
     if (!/^\S+@\S+\.\S+$/.test(email)) return setStatus(t.talk.errEmail);
     if (!consent) return setStatus(t.talk.errConsent);
     const origin = typeof window !== "undefined" ? window.location.origin : "";
@@ -75,7 +79,9 @@ function SendForm({ list }: { list: Favorite[] }) {
         }`,
     );
     const lead = {
-      name: String(data.get("name") ?? "").trim() || email,
+      name: `${first} ${last}`,
+      firstName: first,
+      lastName: last,
       email,
       phone: String(data.get("phone") ?? "").trim(),
       interest:
@@ -137,8 +143,12 @@ function SendForm({ list }: { list: Favorite[] }) {
       </label>
       {guard.widget}
       <label>
-        <span>{t.talk.name}</span>
-        <input name="name" autoComplete="name" />
+        <span>{t.detail.firstName}*</span>
+        <input name="first" required autoComplete="given-name" />
+      </label>
+      <label>
+        <span>{t.detail.lastName}*</span>
+        <input name="last" required autoComplete="family-name" />
       </label>
       <label>
         <span>{t.talk.email}*</span>

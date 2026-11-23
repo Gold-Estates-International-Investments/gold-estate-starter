@@ -208,14 +208,21 @@ export function Talk() {
           ? t.talk.errConsent
           : missing.type === "email"
             ? t.talk.errEmail
-            : t.talk.errName,
+            : missing.name === "last"
+              ? t.talk.errLastName
+              : t.talk.errFirstName,
       );
       missing.focus();
       return;
     }
     const data = new FormData(form);
     const lead = {
-      name: String(data.get("name") ?? "").trim(),
+      name: [data.get("first"), data.get("last")]
+        .map((v) => String(v ?? "").trim())
+        .filter(Boolean)
+        .join(" "),
+      firstName: String(data.get("first") ?? "").trim(),
+      lastName: String(data.get("last") ?? "").trim(),
       email: String(data.get("email") ?? "").trim(),
       phone: String(data.get("phone") ?? "").trim(),
       interest: String(data.get("interest") ?? "both") as "es" | "ae" | "both",
@@ -320,11 +327,15 @@ export function Talk() {
             </div>
           </div>
           <label className="f">
-            <span>{t.talk.name}</span>
-            <input name="name" required autoComplete="name" />
+            <span>{t.detail.firstName}*</span>
+            <input name="first" required autoComplete="given-name" />
           </label>
           <label className="f">
-            <span>{t.talk.email}</span>
+            <span>{t.detail.lastName}*</span>
+            <input name="last" required autoComplete="family-name" />
+          </label>
+          <label className="f">
+            <span>{t.talk.email}*</span>
             <input name="email" type="email" required autoComplete="email" />
           </label>
           <label className="f">

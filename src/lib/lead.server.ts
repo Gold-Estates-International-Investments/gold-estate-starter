@@ -38,6 +38,8 @@ export interface LeadInput {
   message: string;
   /** Visitor language code from useI18n().locale.code. */
   language: string;
+  firstName?: string | undefined;
+  lastName?: string | undefined;
 }
 
 export interface LeadResult {
@@ -77,8 +79,8 @@ async function upsertContact(
     locationId: TRACKING_IDS.locationId,
     name: lead.name,
     // First and last name separately too: the contact list in HighLevel shows these.
-    firstName: lead.name.trim().split(/\s+/)[0] ?? lead.name,
-    lastName: lead.name.trim().split(/\s+/).slice(1).join(" ") || undefined,
+    firstName: lead.firstName || (lead.name.trim().split(/\s+/)[0] ?? lead.name),
+    lastName: lead.lastName || lead.name.trim().split(/\s+/).slice(1).join(" ") || undefined,
     email: lead.email,
     phone: lead.phone || undefined,
     tags: ["website-lead", ...extraTags],

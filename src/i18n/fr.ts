@@ -399,6 +399,8 @@ export const fr: Dict = {
     errConsent: "Cochez la case de consentement pour que nous puissions vous contacter.",
     errEmail: "Cette adresse e-mail semble incomplète.",
     errName: "Indiquez votre nom.",
+    errFirstName: "Veuillez indiquer votre prénom.",
+    errLastName: "Veuillez indiquer votre nom de famille.",
     thanks: "Merci. Un conseiller vous contactera sous un jour ouvrable.",
     again: "Envoyer une autre demande",
     errSend:

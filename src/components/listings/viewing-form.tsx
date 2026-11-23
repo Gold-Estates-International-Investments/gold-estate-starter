@@ -35,7 +35,9 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
           ? t.talk.errConsent
           : missing.type === "email"
             ? t.talk.errEmail
-            : t.talk.errName,
+            : missing.name === "last"
+              ? t.talk.errLastName
+              : t.talk.errFirstName,
       );
       missing.focus();
       return;
@@ -44,6 +46,8 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
     const text = (k: string) => String(data.get(k) ?? "").trim();
     const lead = {
       name: [text("first"), text("last")].filter(Boolean).join(" "),
+      firstName: text("first"),
+      lastName: text("last"),
       email: text("email"),
       phone: text("phone"),
       interest: "es" as const,
@@ -110,8 +114,8 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
             <input name="first" required autoComplete="given-name" />
           </label>
           <label>
-            <span>{t.detail.lastName}</span>
-            <input name="last" autoComplete="family-name" />
+            <span>{t.detail.lastName}*</span>
+            <input name="last" required autoComplete="family-name" />
           </label>
         </div>
         <label>

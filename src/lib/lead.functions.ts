@@ -14,6 +14,9 @@ import { acceptLead } from "./leads.server";
 
 const leadSchema = z.object({
   name: z.string().min(1).max(200),
+  /** First and last name as typed (HighLevel gets them separately). */
+  firstName: z.string().max(100).optional(),
+  lastName: z.string().max(100).optional(),
   email: z.string().email(),
   phone: z.string().max(50).optional().default(""),
   interest: z.enum(["es", "ae", "both"]),

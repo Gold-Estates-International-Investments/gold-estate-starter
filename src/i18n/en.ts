@@ -400,6 +400,8 @@ export const en = {
     errConsent: "Please tick the consent box so we may contact you.",
     errEmail: "That email address looks incomplete.",
     errName: "Please fill in your name.",
+    errFirstName: "Please fill in your first name.",
+    errLastName: "Please fill in your last name.",
     thanks: "Thank you. An advisor will contact you within one working day.",
     again: "Send another request",
     errSend: "Something went wrong sending your request. Please try again or call us.",
