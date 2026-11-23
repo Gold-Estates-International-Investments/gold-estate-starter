@@ -396,6 +396,7 @@ export const pl: Dict = {
     sending: "Wysyłanie…",
     errConsent: "Zaznacz pole zgody, abyśmy mogli się z Tobą skontaktować.",
     errEmail: "Ten adres e-mail wygląda na niepełny.",
+    errPhone: "Podaj numer telefonu komórkowego (co najmniej 8 cyfr).",
     errName: "Podaj swoje imię i nazwisko.",
     errFirstName: "Podaj swoje imię.",
     errLastName: "Podaj swoje nazwisko.",

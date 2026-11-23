@@ -401,6 +401,7 @@ export const de: Dict = {
     sending: "Wird gesendet…",
     errConsent: "Bitte setzen Sie das Häkchen, damit wir Sie kontaktieren dürfen.",
     errEmail: "Diese E-Mail-Adresse scheint unvollständig zu sein.",
+    errPhone: "Bitte geben Sie Ihre Handynummer ein (mindestens 8 Ziffern).",
     errName: "Bitte geben Sie Ihren Namen ein.",
     errFirstName: "Bitte geben Sie Ihren Vornamen ein.",
     errLastName: "Bitte geben Sie Ihren Nachnamen ein.",

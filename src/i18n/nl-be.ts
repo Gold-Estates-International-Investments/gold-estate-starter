@@ -32,6 +32,7 @@ export const nlBe: Dict = {
     titleB: "praten",
     lead: "Vertel ons wat je in gedachten hebt. Een raadgever die beide markten kent, neemt binnen één werkdag contact met je op, in het Nederlands, Frans of Engels.",
     phone: "Gsm",
+    errPhone: "Vul je gsm-nummer in (minstens 8 cijfers).",
     thanks: "Bedankt. Een raadgever neemt binnen één werkdag contact met je op.",
   },
 };

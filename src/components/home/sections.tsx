@@ -208,9 +208,11 @@ export function Talk() {
           ? t.talk.errConsent
           : missing.type === "email"
             ? t.talk.errEmail
-            : missing.name === "last"
-              ? t.talk.errLastName
-              : t.talk.errFirstName,
+            : missing.type === "tel"
+              ? t.talk.errPhone
+              : missing.name === "last"
+                ? t.talk.errLastName
+                : t.talk.errFirstName,
       );
       missing.focus();
       return;
@@ -326,21 +328,29 @@ export function Talk() {
               </label>
             </div>
           </div>
-          <label className="f">
-            <span>{t.detail.firstName}*</span>
-            <input name="first" required autoComplete="given-name" />
-          </label>
-          <label className="f">
-            <span>{t.detail.lastName}*</span>
-            <input name="last" required autoComplete="family-name" />
-          </label>
+          <div className="f-pair">
+            <label className="f">
+              <span>{t.detail.firstName}*</span>
+              <input name="first" required autoComplete="given-name" />
+            </label>
+            <label className="f">
+              <span>{t.detail.lastName}*</span>
+              <input name="last" required autoComplete="family-name" />
+            </label>
+          </div>
           <label className="f">
             <span>{t.talk.email}*</span>
             <input name="email" type="email" required autoComplete="email" />
           </label>
           <label className="f">
-            <span>{t.talk.phone}</span>
-            <input name="phone" type="tel" autoComplete="tel" />
+            <span>{t.talk.phone}*</span>
+            <input
+              name="phone"
+              type="tel"
+              required
+              pattern="[^0-9]*([0-9][^0-9]*){8,}"
+              autoComplete="tel"
+            />
           </label>
           <label className="f">
             <span>{t.talk.lookingFor}</span>

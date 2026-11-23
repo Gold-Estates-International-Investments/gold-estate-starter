@@ -395,6 +395,7 @@ export const es: Dict = {
     sending: "Enviando…",
     errConsent: "Marque la casilla de consentimiento para que podamos contactarle.",
     errEmail: "Esa dirección de correo parece incompleta.",
+    errPhone: "Indique su número de móvil (al menos 8 cifras).",
     errName: "Indique su nombre.",
     errFirstName: "Indique su nombre.",
     errLastName: "Indique sus apellidos.",

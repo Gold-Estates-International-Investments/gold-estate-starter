@@ -35,9 +35,11 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
           ? t.talk.errConsent
           : missing.type === "email"
             ? t.talk.errEmail
-            : missing.name === "last"
-              ? t.talk.errLastName
-              : t.talk.errFirstName,
+            : missing.type === "tel"
+              ? t.talk.errPhone
+              : missing.name === "last"
+                ? t.talk.errLastName
+                : t.talk.errFirstName,
       );
       missing.focus();
       return;
@@ -123,8 +125,14 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
           <input name="email" type="email" required autoComplete="email" />
         </label>
         <label>
-          <span>{t.talk.phone}</span>
-          <input name="phone" type="tel" autoComplete="tel" />
+          <span>{t.talk.phone}*</span>
+          <input
+            name="phone"
+            type="tel"
+            required
+            pattern="[^0-9]*([0-9][^0-9]*){8,}"
+            autoComplete="tel"
+          />
         </label>
         <label>
           <span>{t.detail.message}</span>

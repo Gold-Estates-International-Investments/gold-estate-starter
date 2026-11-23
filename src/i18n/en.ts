@@ -399,6 +399,7 @@ export const en = {
     sending: "Sending…",
     errConsent: "Please tick the consent box so we may contact you.",
     errEmail: "That email address looks incomplete.",
+    errPhone: "Please fill in your mobile number (at least 8 digits).",
     errName: "Please fill in your name.",
     errFirstName: "Please fill in your first name.",
     errLastName: "Please fill in your last name.",
