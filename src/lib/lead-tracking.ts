@@ -113,6 +113,10 @@ function getTrackingSessionId() {
   return crypto.randomUUID();
 }
 
+/** "Jan De Smet" → "Jan" / "De Smet" (one word: only a first name). */
+const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? "";
+const lastName = (name: string) => name.trim().split(/\s+/).slice(1).join(" ");
+
 export interface LeadFormValues {
   name: string;
   email: string;
@@ -141,13 +145,17 @@ export function trackLeadSubmission(values: LeadFormValues, form: keyof typeof F
     formId: FORMS[form].id,
     formData: {
       // Standard CRM keys only.
-      name: values.name,
+      first_name: firstName(values.name),
+      last_name: lastName(values.name),
+      full_name: values.name,
       email: values.email,
       phone: values.phone,
       calendar_notes: values.message,
     },
     formLabels: {
-      name: "Name",
+      first_name: "First name",
+      last_name: "Last name",
+      full_name: "Name",
       email: "Email",
       phone: "Phone",
       calendar_notes: "Looking for",

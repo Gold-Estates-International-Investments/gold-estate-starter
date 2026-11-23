@@ -62,7 +62,11 @@ async function mark(id: number, result: LeadResult, attempts: number) {
               attempts,
               sent_at: new Date().toISOString(),
             }
-          : { crm_status: "failed", crm_error: result.error ?? "unknown", attempts },
+          : {
+              crm_status: "failed",
+              crm_error: (result.detail ?? result.error ?? "unknown").slice(0, 500),
+              attempts,
+            },
       )
       .eq("id", id);
   } catch (err) {
@@ -87,7 +91,9 @@ export async function acceptLead(
     await mark(id, result, 1);
     if (!result.ok) return { ok: true };
   }
-  return result;
+  // The CRM's own error text stays on the server (PMS → Aanvragen), never to the visitor.
+  const { detail: _detail, ...visible } = result;
+  return visible;
 }
 
 /** Sends stored leads that did not reach HighLevel yet (up to 7 days old, 10 attempts). */

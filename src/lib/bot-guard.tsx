@@ -141,7 +141,12 @@ export function useBotGuard() {
 
   const reset = useCallback(() => {
     token.current = "";
-    if (widget.current) window.turnstile?.reset(widget.current);
+    // Never let a reset break a sent form (e.g. the widget was removed in the meantime).
+    try {
+      if (widget.current) window.turnstile?.reset(widget.current);
+    } catch {
+      widget.current = null;
+    }
   }, []);
 
   const widgetEl = <div ref={box} className="bot-guard" />;
