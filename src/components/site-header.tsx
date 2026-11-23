@@ -66,10 +66,9 @@ function useMenuLocales(current: LocaleInfo): readonly LocaleInfo[] {
     : current.code === "fr" || french
       ? "fr-be"
       : "nl-be";
-  // Always in the same place (after NL), whichever language is behind it.
-  return locales
-    .filter((l) => l.code !== "fr-be")
-    .map((l) => (l.code === "nl-be" ? getLocale(belgian) : l));
+  // Gold Estates is a Belgian company: the Belgian flag always comes first, whichever
+  // language (Flemish or Belgian French) is behind it; then the others in their fixed order.
+  return [getLocale(belgian), ...locales.filter((l) => l.code !== "nl-be" && l.code !== "fr-be")];
 }
 
 /**
