@@ -72,7 +72,8 @@ export function restoreLanguageHandoff() {
   if (!h || Date.now() - h.at > MAX_AGE || h.path !== location.pathname || location.hash) return;
 
   const { scope, filters, query, message } = h.search;
-  if (filters || message || scope !== "both") searchActions.restore({ scope, filters, query, message });
+  if (filters || message || scope !== "both")
+    searchActions.restore({ scope, filters, query, message });
   if (h.top || h.section < 0) return;
   const handoff = h;
 
@@ -88,7 +89,10 @@ export function restoreLanguageHandoff() {
     const el = (handoff.id && document.getElementById(handoff.id)) || list[handoff.section];
     if (!el) return;
     const r = el.getBoundingClientRect();
-    window.scrollTo({ top: r.top + window.scrollY + r.height * handoff.fraction, behavior: "instant" });
+    window.scrollTo({
+      top: r.top + window.scrollY + r.height * handoff.fraction,
+      behavior: "instant",
+    });
   };
 
   // Again after results, fonts and images have settled, as long as the visitor hasn't scrolled.
