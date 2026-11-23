@@ -402,6 +402,8 @@ export const de: Dict = {
     errConsent: "Bitte setzen Sie das Häkchen, damit wir Sie kontaktieren dürfen.",
     errEmail: "Diese E-Mail-Adresse scheint unvollständig zu sein.",
     errName: "Bitte geben Sie Ihren Namen ein.",
+    errFirstName: "Bitte geben Sie Ihren Vornamen ein.",
+    errLastName: "Bitte geben Sie Ihren Nachnamen ein.",
     thanks: "Vielen Dank. Ein Berater meldet sich innerhalb eines Werktages bei Ihnen.",
     again: "Weitere Anfrage senden",
     errSend:

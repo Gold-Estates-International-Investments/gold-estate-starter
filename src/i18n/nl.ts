@@ -398,6 +398,8 @@ export const nl: Dict = {
     errConsent: "Vink het toestemmingsvakje aan, zodat we contact met je mogen opnemen.",
     errEmail: "Dat e-mailadres lijkt onvolledig.",
     errName: "Vul je naam in.",
+    errFirstName: "Vul je voornaam in.",
+    errLastName: "Vul je achternaam in.",
     thanks: "Bedankt. Een adviseur neemt binnen één werkdag contact met je op.",
     again: "Nog een aanvraag versturen",
     errSend: "Er ging iets mis bij het versturen. Probeer het opnieuw of bel ons.",

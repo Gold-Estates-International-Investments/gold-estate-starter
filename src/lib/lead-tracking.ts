@@ -124,6 +124,8 @@ export interface LeadFormValues {
   interest: "es" | "ae" | "both";
   message: string;
   language: string;
+  firstName?: string;
+  lastName?: string;
 }
 
 /**
@@ -145,8 +147,8 @@ export function trackLeadSubmission(values: LeadFormValues, form: keyof typeof F
     formId: FORMS[form].id,
     formData: {
       // Standard CRM keys only.
-      first_name: firstName(values.name),
-      last_name: lastName(values.name),
+      first_name: values.firstName || firstName(values.name),
+      last_name: values.lastName || lastName(values.name),
       full_name: values.name,
       email: values.email,
       phone: values.phone,
