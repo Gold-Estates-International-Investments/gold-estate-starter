@@ -398,6 +398,7 @@ export const pl: Dict = {
     errEmail: "Ten adres e-mail wygląda na niepełny.",
     errName: "Podaj swoje imię i nazwisko.",
     thanks: "Dziękujemy. Doradca skontaktuje się z Tobą w ciągu jednego dnia roboczego.",
+    again: "Wyślij kolejne zapytanie",
     errSend: "Coś poszło nie tak przy wysyłaniu zapytania. Spróbuj ponownie lub zadzwoń do nas.",
   },
   journal: {

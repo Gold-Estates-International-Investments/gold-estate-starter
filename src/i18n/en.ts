@@ -401,6 +401,7 @@ export const en = {
     errEmail: "That email address looks incomplete.",
     errName: "Please fill in your name.",
     thanks: "Thank you. An advisor will contact you within one working day.",
+    again: "Send another request",
     errSend: "Something went wrong sending your request. Please try again or call us.",
   },
   /**

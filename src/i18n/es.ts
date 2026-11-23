@@ -397,6 +397,7 @@ export const es: Dict = {
     errEmail: "Esa dirección de correo parece incompleta.",
     errName: "Indique su nombre.",
     thanks: "Gracias. Un asesor se pondrá en contacto con usted en un día laborable.",
+    again: "Enviar otra solicitud",
     errSend: "Algo salió mal al enviar su solicitud. Inténtelo de nuevo o llámenos.",
   },
   journal: {

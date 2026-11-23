@@ -399,6 +399,7 @@ export const nl: Dict = {
     errEmail: "Dat e-mailadres lijkt onvolledig.",
     errName: "Vul je naam in.",
     thanks: "Bedankt. Een adviseur neemt binnen één werkdag contact met je op.",
+    again: "Nog een aanvraag versturen",
     errSend: "Er ging iets mis bij het versturen. Probeer het opnieuw of bel ons.",
   },
   journal: {

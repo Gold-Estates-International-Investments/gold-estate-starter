@@ -403,6 +403,7 @@ export const de: Dict = {
     errEmail: "Diese E-Mail-Adresse scheint unvollständig zu sein.",
     errName: "Bitte geben Sie Ihren Namen ein.",
     thanks: "Vielen Dank. Ein Berater meldet sich innerhalb eines Werktages bei Ihnen.",
+    again: "Weitere Anfrage senden",
     errSend:
       "Beim Senden Ihrer Anfrage ist etwas schiefgegangen. Bitte versuchen Sie es erneut oder rufen Sie uns an.",
   },
