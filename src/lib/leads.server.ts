@@ -4,6 +4,8 @@
  * by retryLeads() (nightly, through the import endpoint).
  */
 import { submitLead, type LeadInput, type LeadResult } from "./lead.server";
+import { getRequest } from "@tanstack/react-start/server";
+import { xms, describeVisitor } from "@/server/xms-messenger";
 
 async function db() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -90,6 +92,26 @@ export async function acceptLead(
   if (id != null) {
     await mark(id, result, 1);
     if (!result.ok) return { ok: true };
+  }
+  // XMS Messenger: notify staff on WhatsApp about the new lead. Never breaks the form.
+  try {
+    const visitor = await describeVisitor(getRequest(), {
+      onSiteTimezones: ["Atlantic/Canary"],
+    });
+    await xms.newLead({
+      name: lead.name,
+      phone: lead.phone,
+      email: lead.email,
+      source: "gold-estates-website",
+      data: {
+        interest: lead.interest,
+        message: lead.message,
+        language: lead.language,
+        current_location: visitor.label,
+      },
+    });
+  } catch (err) {
+    console.error("xms: could not register lead", err);
   }
   // The CRM's own error text stays on the server (PMS → Aanvragen), never to the visitor.
   const { detail: _detail, ...visible } = result;
