@@ -109,7 +109,6 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
           Website
           <input name="website" type="text" tabIndex={-1} autoComplete="off" />
         </label>
-        {guard.widget}
         <div className="pd-form-row">
           <label>
             <span>{t.detail.firstName}*</span>
@@ -141,6 +140,8 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
         <label className="pd-consent">
           <input type="checkbox" required /> <span>{t.talk.consent}</span>
         </label>
+        {/* Only shown when Cloudflare asks for a click: right above the send button. */}
+        {guard.widget}
         <p className="pd-form-status" role="status">
           {status}
         </p>

@@ -5,7 +5,7 @@
  * took to fill in the form are sent with the form and checked on the server
  * (src/lib/bot-guard.server.ts). Without VITE_TURNSTILE_SITE_KEY the widget is skipped.
  */
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n";
 
 const SITE_KEY = (import.meta.env["VITE_TURNSTILE_SITE_KEY"] as string | undefined) ?? "";
@@ -65,6 +65,8 @@ export function useBotGuard() {
   const waiters = useRef<Array<(t: string) => void>>([]);
   const openedAt = useRef<number>(0);
   const lastError = useRef<string>("");
+  // Raised after each sent form: a fresh, invisible check (a reset one is shown by Cloudflare).
+  const [generation, setGeneration] = useState(0);
 
   useEffect(() => {
     openedAt.current = Date.now();
@@ -80,6 +82,9 @@ export function useBotGuard() {
             appearance: "interaction-only",
             size: "flexible",
             language: LANG[locale.code] ?? "auto",
+            // Only visible while Cloudflare really asks the visitor for a click.
+            "before-interactive-callback": () => box.current?.classList.add("is-interactive"),
+            "after-interactive-callback": () => box.current?.classList.remove("is-interactive"),
             callback: (t: string) => {
               token.current = t;
               waiters.current.splice(0).forEach((w) => w(t));
@@ -111,10 +116,15 @@ export function useBotGuard() {
       cancelled = true;
       if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
       else window.clearTimeout(idle);
-      if (widget.current) window.turnstile?.remove(widget.current);
+      try {
+        if (widget.current) window.turnstile?.remove(widget.current);
+      } catch {
+        // Already gone.
+      }
       widget.current = null;
+      box.current?.classList.remove("is-interactive");
     };
-  }, [locale.code]);
+  }, [locale.code, generation]);
 
   /** Token (waits up to 4 s for Turnstile) and the time the visitor spent on the form. */
   const proof = useCallback(async () => {
@@ -139,14 +149,10 @@ export function useBotGuard() {
       : "";
   }, []);
 
+  /** After sending: a fresh check for a next form (a token works only once). */
   const reset = useCallback(() => {
     token.current = "";
-    // Never let a reset break a sent form (e.g. the widget was removed in the meantime).
-    try {
-      if (widget.current) window.turnstile?.reset(widget.current);
-    } catch {
-      widget.current = null;
-    }
+    setGeneration((g) => g + 1);
   }, []);
 
   const widgetEl = <div ref={box} className="bot-guard" />;
