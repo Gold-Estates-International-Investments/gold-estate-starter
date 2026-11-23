@@ -190,6 +190,8 @@ export function Talk() {
   const message = useSearch((s) => s.message);
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
+  // Sent: the form makes way for a large thank-you, with a button to send another one.
+  const [done, setDone] = useState(false);
   const sendLead = useServerFn(sendLeadFn);
   const guard = useBotGuard();
 
@@ -225,8 +227,9 @@ export function Talk() {
     if (lead.website) {
       // Counted on the server (PMS → Aanvragen & beveiliging); never reaches the CRM.
       void sendLead({ data: { ...lead, form: "contact", ...leadContext() } }).catch(() => {});
-      setStatus(t.talk.thanks);
+      setStatus("");
       form.reset();
+      setDone(true);
       return;
     }
     setSending(true);
@@ -248,9 +251,10 @@ export function Talk() {
         return;
       }
       trackLeadSubmission(lead);
-      setStatus(t.talk.thanks);
+      setStatus("");
       form.reset();
       searchActions.setMessage("");
+      setDone(true);
     } catch {
       setStatus(t.talk.errSend);
     } finally {
@@ -277,62 +281,71 @@ export function Talk() {
             </small>
           </div>
         </div>
-        <form className="talk-form" noValidate onSubmit={onSubmit} aria-busy={sending}>
-          <label className="hp-field" aria-hidden="true">
-            Website
-            <input name="website" type="text" tabIndex={-1} autoComplete="off" />
-          </label>
-          {guard.widget}
-          <div className="f">
-            <span>{t.talk.interest}</span>
-            <div className="f-interest" role="group" aria-label={t.talk.interest}>
-              <label>
-                <input type="radio" name="interest" value="es" />
-                <span>{t.countries.es}</span>
-              </label>
-              <label>
-                <input type="radio" name="interest" value="ae" />
-                <span>{t.countries.ae}</span>
-              </label>
-              <label>
-                <input type="radio" name="interest" value="both" defaultChecked />
-                <span>{t.hero.both}</span>
-              </label>
-            </div>
-          </div>
-          <label className="f">
-            <span>{t.talk.name}</span>
-            <input name="name" required autoComplete="name" />
-          </label>
-          <label className="f">
-            <span>{t.talk.email}</span>
-            <input name="email" type="email" required autoComplete="email" />
-          </label>
-          <label className="f">
-            <span>{t.talk.phone}</span>
-            <input name="phone" type="tel" autoComplete="tel" />
-          </label>
-          <label className="f">
-            <span>{t.talk.lookingFor}</span>
-            <textarea
-              name="msg"
-              placeholder={t.talk.placeholder}
-              value={message}
-              onChange={(e) => searchActions.setMessage(e.target.value)}
-            />
-          </label>
-          <label className="consent">
-            <input type="checkbox" required /> {t.talk.consent}
-          </label>
-          <div className="form-foot">
-            <p className="form-status" role="status">
-              {status}
-            </p>
-            <button className="btn btn-gold" type="submit" disabled={sending}>
-              {sending ? t.talk.sending : t.talk.send} <Icon name="arrow" />
+        {done ? (
+          <div className="form-done" role="status">
+            <p className="form-done-text">{t.talk.thanks}</p>
+            <button type="button" className="btn btn-line" onClick={() => setDone(false)}>
+              {t.talk.again} <Icon name="arrow" />
             </button>
           </div>
-        </form>
+        ) : (
+          <form className="talk-form" noValidate onSubmit={onSubmit} aria-busy={sending}>
+            <label className="hp-field" aria-hidden="true">
+              Website
+              <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+            </label>
+            {guard.widget}
+            <div className="f">
+              <span>{t.talk.interest}</span>
+              <div className="f-interest" role="group" aria-label={t.talk.interest}>
+                <label>
+                  <input type="radio" name="interest" value="es" />
+                  <span>{t.countries.es}</span>
+                </label>
+                <label>
+                  <input type="radio" name="interest" value="ae" />
+                  <span>{t.countries.ae}</span>
+                </label>
+                <label>
+                  <input type="radio" name="interest" value="both" defaultChecked />
+                  <span>{t.hero.both}</span>
+                </label>
+              </div>
+            </div>
+            <label className="f">
+              <span>{t.talk.name}</span>
+              <input name="name" required autoComplete="name" />
+            </label>
+            <label className="f">
+              <span>{t.talk.email}</span>
+              <input name="email" type="email" required autoComplete="email" />
+            </label>
+            <label className="f">
+              <span>{t.talk.phone}</span>
+              <input name="phone" type="tel" autoComplete="tel" />
+            </label>
+            <label className="f">
+              <span>{t.talk.lookingFor}</span>
+              <textarea
+                name="msg"
+                placeholder={t.talk.placeholder}
+                value={message}
+                onChange={(e) => searchActions.setMessage(e.target.value)}
+              />
+            </label>
+            <label className="consent">
+              <input type="checkbox" required /> {t.talk.consent}
+            </label>
+            <div className="form-foot">
+              <p className="form-status" role="status">
+                {status}
+              </p>
+              <button className="btn btn-gold" type="submit" disabled={sending}>
+                {sending ? t.talk.sending : t.talk.send} <Icon name="arrow" />
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </section>
   );

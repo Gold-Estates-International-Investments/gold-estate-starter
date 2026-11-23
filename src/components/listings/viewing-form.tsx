@@ -89,9 +89,12 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
     <div className="pd-form" id="viewing">
       <h2 className="label">{t.results.book}</h2>
       {done ? (
-        <p className="pd-form-done" role="status">
-          {t.talk.thanks}
-        </p>
+        <div className="form-done is-light" role="status">
+          <p className="form-done-text">{t.talk.thanks}</p>
+          <button type="button" className="btn btn-line" onClick={() => setDone(false)}>
+            {t.talk.again} <Icon name="arrow" />
+          </button>
+        </div>
       ) : (
         <form noValidate onSubmit={onSubmit} aria-busy={sending}>
           <label className="hp-field" aria-hidden="true">

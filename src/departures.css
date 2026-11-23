@@ -576,6 +576,39 @@
     text-underline-offset: 0.25em;
     cursor: pointer;
   }
+  /* A form that was sent: a large thank-you instead of the form, with a button to send another. */
+  .form-done {
+    display: grid;
+    gap: 28px;
+    justify-items: start;
+    align-content: center;
+    min-height: 320px;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 32px;
+  }
+  .form-done-text {
+    font-size: clamp(26px, 3vw, 38px);
+    font-weight: 300;
+    line-height: 1.25;
+    color: var(--gold);
+    max-width: 22ch;
+    margin: 0;
+  }
+  .form-done .btn-line {
+    color: var(--white);
+  }
+  .form-done.is-light {
+    min-height: 0;
+    border-top-color: rgba(0, 0, 0, 0.15);
+    gap: 20px;
+  }
+  .form-done.is-light .form-done-text {
+    color: var(--ink);
+    font-size: clamp(22px, 2.4vw, 28px);
+  }
+  .form-done.is-light .btn-line {
+    color: var(--ink);
+  }
   /* Page not found */
   .not-found {
     padding-top: clamp(120px, 16vw, 200px);

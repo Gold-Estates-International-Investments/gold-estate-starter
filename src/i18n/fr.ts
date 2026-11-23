@@ -400,6 +400,7 @@ export const fr: Dict = {
     errEmail: "Cette adresse e-mail semble incomplète.",
     errName: "Indiquez votre nom.",
     thanks: "Merci. Un conseiller vous contactera sous un jour ouvrable.",
+    again: "Envoyer une autre demande",
     errSend:
       "Une erreur s’est produite lors de l’envoi de votre demande. Veuillez réessayer ou nous appeler.",
   },
