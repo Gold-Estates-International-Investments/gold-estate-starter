@@ -77,6 +77,7 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
       }
       trackLeadSubmission(lead, "viewing");
       setStatus("");
+      form.reset();
       setDone(true);
     } catch {
       setStatus(t.talk.errSend);
@@ -88,53 +89,53 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
   return (
     <div className="pd-form" id="viewing">
       <h2 className="label">{t.results.book}</h2>
-      {done ? (
+      {done && (
         <div className="form-done is-light" role="status">
           <p className="form-done-text">{t.talk.thanks}</p>
           <button type="button" className="btn btn-line" onClick={() => setDone(false)}>
             {t.talk.again} <Icon name="arrow" />
           </button>
         </div>
-      ) : (
-        <form noValidate onSubmit={onSubmit} aria-busy={sending}>
-          <label className="hp-field" aria-hidden="true">
-            Website
-            <input name="website" type="text" tabIndex={-1} autoComplete="off" />
-          </label>
-          {guard.widget}
-          <div className="pd-form-row">
-            <label>
-              <span>{t.detail.firstName}*</span>
-              <input name="first" required autoComplete="given-name" />
-            </label>
-            <label>
-              <span>{t.detail.lastName}</span>
-              <input name="last" autoComplete="family-name" />
-            </label>
-          </div>
-          <label>
-            <span>{t.talk.email}*</span>
-            <input name="email" type="email" required autoComplete="email" />
-          </label>
-          <label>
-            <span>{t.talk.phone}</span>
-            <input name="phone" type="tel" autoComplete="tel" />
-          </label>
-          <label>
-            <span>{t.detail.message}</span>
-            <textarea name="msg" rows={4} defaultValue={t.detail.viewingMessage} />
-          </label>
-          <label className="pd-consent">
-            <input type="checkbox" required /> <span>{t.talk.consent}</span>
-          </label>
-          <p className="pd-form-status" role="status">
-            {status}
-          </p>
-          <button className="btn btn-ink" type="submit" disabled={sending}>
-            {sending ? t.talk.sending : t.results.book} <Icon name="arrow" />
-          </button>
-        </form>
       )}
+      {/* Hidden, not removed, after sending: the spam check (Turnstile) keeps working. */}
+      <form noValidate onSubmit={onSubmit} aria-busy={sending} hidden={done}>
+        <label className="hp-field" aria-hidden="true">
+          Website
+          <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+        </label>
+        {guard.widget}
+        <div className="pd-form-row">
+          <label>
+            <span>{t.detail.firstName}*</span>
+            <input name="first" required autoComplete="given-name" />
+          </label>
+          <label>
+            <span>{t.detail.lastName}</span>
+            <input name="last" autoComplete="family-name" />
+          </label>
+        </div>
+        <label>
+          <span>{t.talk.email}*</span>
+          <input name="email" type="email" required autoComplete="email" />
+        </label>
+        <label>
+          <span>{t.talk.phone}</span>
+          <input name="phone" type="tel" autoComplete="tel" />
+        </label>
+        <label>
+          <span>{t.detail.message}</span>
+          <textarea name="msg" rows={4} defaultValue={t.detail.viewingMessage} />
+        </label>
+        <label className="pd-consent">
+          <input type="checkbox" required /> <span>{t.talk.consent}</span>
+        </label>
+        <p className="pd-form-status" role="status">
+          {status}
+        </p>
+        <button className="btn btn-ink" type="submit" disabled={sending}>
+          {sending ? t.talk.sending : t.results.book} <Icon name="arrow" />
+        </button>
+      </form>
       <p className="pd-form-vip">
         <span>{t.contact.vipLabel}</span>
         <a className="num" href={phone.href}>

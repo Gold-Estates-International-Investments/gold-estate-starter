@@ -44,6 +44,8 @@ export interface LeadResult {
   ok: boolean;
   /** Set when ok === false — a short reason suitable for the UI. */
   error?: string;
+  /** Server only: the CRM's own error message (shown in PMS → Aanvragen). */
+  detail?: string;
   contactId?: string;
 }
 
@@ -74,6 +76,9 @@ async function upsertContact(
   const body = {
     locationId: TRACKING_IDS.locationId,
     name: lead.name,
+    // First and last name separately too: the contact list in HighLevel shows these.
+    firstName: lead.name.trim().split(/\s+/)[0] ?? lead.name,
+    lastName: lead.name.trim().split(/\s+/).slice(1).join(" ") || undefined,
     email: lead.email,
     phone: lead.phone || undefined,
     tags: ["website-lead", ...extraTags],
@@ -101,6 +106,35 @@ async function upsertContact(
   return id;
 }
 
+/**
+ * The visitor's message as a Note on the contact (HighLevel → contact → Notes), with the
+ * form, page, interest and language. A failed note never fails the lead.
+ */
+async function addNote(contactId: string, lead: LeadInput, tags: string[], apiKey: string) {
+  const pick = (prefix: string) =>
+    tags.find((t) => t.startsWith(prefix))?.slice(prefix.length) ?? "";
+  const head = [
+    `Website: ${pick("form-") || "contact"}${pick("page-") ? ` (${pick("page-")})` : ""}`,
+    `Interesse: ${INTEREST_LABEL[lead.interest]} · Taal: ${lead.language}`,
+    lead.phone ? `Telefoon: ${lead.phone}` : "",
+  ].filter(Boolean);
+  const body = `${head.join("\n")}\n\n${lead.message || "(geen bericht)"}`;
+  try {
+    const res = await crmFetch(
+      `/contacts/${contactId}/notes`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ body }),
+      },
+      apiKey,
+    );
+    if (!res.ok) console.error("addNote failed", res.status, await safeText(res));
+  } catch (err) {
+    console.error("addNote failed", err);
+  }
+}
+
 async function safeText(res: Response): Promise<string> {
   try {
     const t = await res.text();
@@ -122,9 +156,10 @@ export async function submitLead(lead: LeadInput, extraTags: string[] = []): Pro
 
   try {
     const contactId = await upsertContact(lead, apiKey, extraTags);
+    await addNote(contactId, lead, extraTags, apiKey);
     return { ok: true, contactId };
   } catch (err) {
     console.error("submitLead failed:", err);
-    return { ok: false, error: "server" };
+    return { ok: false, error: "server", detail: String(err).slice(0, 500) };
   }
 }
