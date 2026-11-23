@@ -143,7 +143,6 @@ function SendForm({ list }: { list: Favorite[] }) {
         Website
         <input name="website" type="text" tabIndex={-1} autoComplete="off" />
       </label>
-      {guard.widget}
       <div className="fav-row-pair">
         <label>
           <span>{t.detail.firstName}*</span>
@@ -171,6 +170,8 @@ function SendForm({ list }: { list: Favorite[] }) {
       <label className="fav-consent">
         <input name="consent" type="checkbox" required /> <span>{t.talk.consent}</span>
       </label>
+      {/* Only shown when Cloudflare asks for a click: right above the send button. */}
+      {guard.widget}
       <p className="fav-status" role="status">
         {status}
       </p>

@@ -3727,10 +3727,16 @@
 
 /* Cloudflare Turnstile: takes no room unless it needs to show a check. */
 @layer components {
-  .bot-guard:empty {
-    display: none;
+  /* Rendered but out of sight, unless Cloudflare asks for a click (class set by bot-guard.tsx). */
+  .bot-guard:not(.is-interactive) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
   }
-  .bot-guard {
+  .bot-guard.is-interactive {
     margin: 4px 0 8px;
   }
 }

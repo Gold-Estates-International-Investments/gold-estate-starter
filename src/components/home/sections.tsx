@@ -310,7 +310,6 @@ export function Talk() {
             Website
             <input name="website" type="text" tabIndex={-1} autoComplete="off" />
           </label>
-          {guard.widget}
           <div className="f">
             <span>{t.talk.interest}</span>
             <div className="f-interest" role="group" aria-label={t.talk.interest}>
@@ -364,6 +363,8 @@ export function Talk() {
           <label className="consent">
             <input type="checkbox" required /> {t.talk.consent}
           </label>
+          {/* Only shown when Cloudflare asks for a click: right above the send button. */}
+          {guard.widget}
           <div className="form-foot">
             <p className="form-status" role="status">
               {status}
