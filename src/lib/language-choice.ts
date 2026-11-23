@@ -3,6 +3,7 @@
  *
  * Order: 1. the language the visitor picked in the menu before (cookie ge_lang),
  * 2. the languages set on their device (Accept-Language), 3. their country (Cloudflare, by IP).
+ * Dutch or French speakers who are in Belgium always get the Belgian version.
  * Belgium: Dutch speakers get Belgian Dutch, French speakers Belgian French (Belgian flag). Search engines are
  * never redirected, so Google keeps indexing every language under its own address.
  */
@@ -62,10 +63,13 @@ export function chooseLocale(input: {
   if (saved && (SUPPORTED as string[]).includes(saved)) return saved as Locale;
 
   const country = (input.country ?? "").toUpperCase();
+  // Someone in Belgium gets the Belgian version, even when the device says "nl-NL" or
+  // "fr-FR" (a Mac set to "Nederlands" often sends nl-NL, also in Flanders).
+  const inBelgium = country === "BE";
   for (const { lang, region } of languages(input.acceptLanguage ?? "")) {
-    if (lang === "nl") return region === "be" || (!region && country === "BE") ? "nl-be" : "nl";
+    if (lang === "nl") return region === "be" || inBelgium ? "nl-be" : "nl";
     if (lang === "vls" || lang === "li") return "nl-be";
-    if (lang === "fr") return region === "be" || (!region && country === "BE") ? "fr-be" : "fr";
+    if (lang === "fr") return region === "be" || inBelgium ? "fr-be" : "fr";
     if (lang === "es" || lang === "pl" || lang === "de" || lang === "en") return lang;
     if (lang === "ca" || lang === "gl" || lang === "eu") return "es";
   }
