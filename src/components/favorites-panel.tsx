@@ -70,6 +70,8 @@ function SendForm({ list }: { list: Favorite[] }) {
     if (!first) return setStatus(t.talk.errFirstName);
     if (!last) return setStatus(t.talk.errLastName);
     if (!/^\S+@\S+\.\S+$/.test(email)) return setStatus(t.talk.errEmail);
+    if ((String(data.get("phone") ?? "").match(/[0-9]/g) ?? []).length < 8)
+      return setStatus(t.talk.errPhone);
     if (!consent) return setStatus(t.talk.errConsent);
     const origin = typeof window !== "undefined" ? window.location.origin : "";
     const lines = list.map(
@@ -142,21 +144,29 @@ function SendForm({ list }: { list: Favorite[] }) {
         <input name="website" type="text" tabIndex={-1} autoComplete="off" />
       </label>
       {guard.widget}
-      <label>
-        <span>{t.detail.firstName}*</span>
-        <input name="first" required autoComplete="given-name" />
-      </label>
-      <label>
-        <span>{t.detail.lastName}*</span>
-        <input name="last" required autoComplete="family-name" />
-      </label>
+      <div className="fav-row-pair">
+        <label>
+          <span>{t.detail.firstName}*</span>
+          <input name="first" required autoComplete="given-name" />
+        </label>
+        <label>
+          <span>{t.detail.lastName}*</span>
+          <input name="last" required autoComplete="family-name" />
+        </label>
+      </div>
       <label>
         <span>{t.talk.email}*</span>
         <input name="email" type="email" required autoComplete="email" />
       </label>
       <label>
-        <span>{t.talk.phone}</span>
-        <input name="phone" type="tel" autoComplete="tel" />
+        <span>{t.talk.phone}*</span>
+        <input
+          name="phone"
+          type="tel"
+          required
+          pattern="[^0-9]*([0-9][^0-9]*){8,}"
+          autoComplete="tel"
+        />
       </label>
       <label className="fav-consent">
         <input name="consent" type="checkbox" required /> <span>{t.talk.consent}</span>

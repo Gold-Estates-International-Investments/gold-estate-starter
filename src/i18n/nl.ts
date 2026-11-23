@@ -397,6 +397,7 @@ export const nl: Dict = {
     sending: "Bezig met versturen…",
     errConsent: "Vink het toestemmingsvakje aan, zodat we contact met je mogen opnemen.",
     errEmail: "Dat e-mailadres lijkt onvolledig.",
+    errPhone: "Vul je telefoonnummer in (minstens 8 cijfers).",
     errName: "Vul je naam in.",
     errFirstName: "Vul je voornaam in.",
     errLastName: "Vul je achternaam in.",

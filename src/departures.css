@@ -1572,6 +1572,26 @@
     border-bottom: 1px solid var(--line-dark);
     min-height: 64px;
   }
+  /* First and last name side by side. */
+  .f-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 32px;
+  }
+  .f-pair .f {
+    grid-template-columns: 120px 1fr;
+  }
+  .f-pair .f input {
+    min-width: 0;
+  }
+  .fav-row-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .fav-row-pair label {
+    min-width: 0;
+  }
   .f > span {
     font-size: 12px;
     font-weight: 700;
@@ -2238,6 +2258,12 @@
     .f {
       grid-template-columns: 1fr;
       padding: 12px 0 0;
+    }
+    .f-pair {
+      grid-template-columns: 1fr;
+    }
+    .f-pair .f {
+      grid-template-columns: 1fr;
     }
     .f input {
       height: 48px;
