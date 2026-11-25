@@ -182,7 +182,25 @@ const nearbySchema = z.object({
 export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
   z.object({ action: z.literal("leads_retry") }),
-  z.object({ action: z.literal("weekly_mail"), dryRun: z.boolean().optional() }),
+  z.object({
+    action: z.literal("weekly_mail"),
+    dryRun: z.boolean().optional(),
+    batch: z.number().int().min(1).max(100).optional(),
+  }),
+  z.object({
+    action: z.literal("weekly_report"),
+    results: z
+      .array(
+        z.object({
+          logId: z.number().int(),
+          messageId: z.string().max(300).optional(),
+          error: z.string().max(1000).optional(),
+        }),
+      )
+      .max(200),
+  }),
+  z.object({ action: z.literal("acumbamail_setup") }),
+  z.object({ action: z.literal("acumbamail_sync") }),
   z.object({ action: z.literal("sitemaps_refresh") }),
   z.object({ action: z.literal("images_to_copy"), limit: z.number().int().min(1).max(50) }),
   z.object({
@@ -445,7 +463,25 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "weekly_mail": {
       // Weekly property mails (src/lib/weekly-mail.server.ts), within the daily limit.
       const { runWeekly } = await import("@/lib/weekly-mail.server");
-      return runWeekly({ dryRun: req.dryRun ?? false });
+      return runWeekly({ dryRun: req.dryRun ?? false, ...(req.batch ? { batch: req.batch } : {}) });
+    }
+
+    case "weekly_report": {
+      // The GitHub Action delivered Acumbamail mails over SMTP.
+      const { reportQueued } = await import("@/lib/weekly-mail.server");
+      return reportQueued(req.results);
+    }
+
+    case "acumbamail_setup": {
+      // Token check, list "Woningmails", SMTP webhook to this site (src/lib/acumbamail.server.ts).
+      const { acumbaSetup } = await import("@/lib/acumbamail.server");
+      const { siteUrl } = await import("@/lib/site-url.server");
+      return acumbaSetup(siteUrl());
+    }
+
+    case "acumbamail_sync": {
+      const { syncList } = await import("@/lib/acumbamail.server");
+      return syncList(100);
     }
 
     case "leads_retry": {

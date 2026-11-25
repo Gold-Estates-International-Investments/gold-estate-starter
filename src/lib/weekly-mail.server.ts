@@ -248,22 +248,31 @@ export async function logMail(row: {
   subscriberId?: number | null;
   refs?: string[];
   trackKey?: string;
-}) {
+  provider?: "resend" | "acumbamail";
+  queued?: boolean;
+}): Promise<number | null> {
   try {
     const client = await db();
-    await client.from("mail_log").insert({
-      kind: row.kind,
-      to_email: row.to,
-      subject: row.subject,
-      resend_id: row.resendId ?? null,
-      status: row.resendId ? "sent" : "failed",
-      error: row.error ?? null,
-      subscriber_id: row.subscriberId ?? null,
-      property_refs: row.refs ?? [],
-      ...(row.trackKey ? { track_key: row.trackKey } : {}),
-    });
+    const ins = await client
+      .from("mail_log")
+      .insert({
+        ...(row.provider && row.provider !== "resend" ? { provider: row.provider } : {}),
+        kind: row.kind,
+        to_email: row.to,
+        subject: row.subject,
+        resend_id: row.resendId ?? null,
+        status: row.queued ? "queued" : row.resendId ? "sent" : "failed",
+        error: row.error ?? null,
+        subscriber_id: row.subscriberId ?? null,
+        property_refs: row.refs ?? [],
+        ...(row.trackKey ? { track_key: row.trackKey } : {}),
+      })
+      .select("id")
+      .single();
+    return (ins.data as { id: number } | null)?.id ?? null;
   } catch (err) {
     console.error("mail log failed", err);
+    return null;
   }
 }
 
@@ -574,13 +583,21 @@ export async function mailCounts() {
   }).format(now);
   const today = new Date(`${parts}T00:00:00+01:00`).toISOString();
   const month = new Date(`${parts.slice(0, 8)}01T00:00:00+01:00`).toISOString();
+  // Resend's limits count only what Resend sent (Acumbamail has its own, src/lib/acumbamail.server.ts).
   const count = async (since: string) => {
     const r = await client
       .from("mail_log")
       .select("id", { count: "exact", head: true })
       .gte("sent_at", since)
+      .neq("status", "failed")
+      .eq("provider", "resend");
+    if (!r.error) return r.count ?? 0;
+    const all = await client
+      .from("mail_log")
+      .select("id", { count: "exact", head: true })
+      .gte("sent_at", since)
       .neq("status", "failed");
-    return r.count ?? 0;
+    return all.count ?? 0; // before db/pms/050
   };
   return {
     today: await count(today),
@@ -591,19 +608,55 @@ export async function mailCounts() {
 }
 
 /** Sends the weekly mails that are due today, within the limits. */
-export async function runWeekly(opts: { dryRun?: boolean } = {}) {
+/** A weekly mail prepared for Acumbamail; the GitHub Action delivers it over SMTP. */
+export interface QueuedMail {
+  logId: number;
+  to: string;
+  from: string;
+  replyTo: string;
+  subject: string;
+  html: string;
+  text: string;
+  headers: Record<string, string>;
+}
+
+/**
+ * Sends the weekly mails that are due, in batches of `batch` (the GitHub Action calls again
+ * while `more` is true). Acumbamail first, within its ramp-up allowance (prepared here, sent by
+ * the Action over SMTP: `queued`); the rest through Resend within Resend's limits.
+ */
+export async function runWeekly(opts: { dryRun?: boolean; batch?: number } = {}) {
   const client = await db();
   const counts = await mailCounts();
-  const room = Math.max(0, Math.min(counts.daily - counts.today, counts.monthly - counts.month));
+  const resendRoom = Math.max(
+    0,
+    Math.min(counts.daily - counts.today, counts.monthly - counts.month),
+  );
+  const { acumbaRoom, acumbaEnabled } = await import("./acumbamail.server");
+  const acumba = acumbaEnabled() ? await acumbaRoom() : { cap: 0, today: 0, room: 0 };
+  const room = resendRoom + acumba.room;
+  const batch = Math.max(1, Math.min(opts.batch ?? 40, 100));
   const due = await client
     .from("mail_subscribers")
     .select("id, email, first_name, locale, token, visitor_id, profile, prefs")
     .is("unsubscribed_at", null)
     .lte("next_send_at", new Date().toISOString())
     .order("next_send_at")
-    .limit(room);
+    .limit(Math.min(room, batch));
   if (due.error) throw new Error(due.error.message);
-  const out = { due: due.data?.length ?? 0, room, sent: 0, failed: 0, skipped: 0 };
+  const out = {
+    due: due.data?.length ?? 0,
+    resendRoom,
+    acumbamail: acumba,
+    sent: 0,
+    failed: 0,
+    skipped: 0,
+    queued: [] as QueuedMail[],
+    more: false,
+  };
+  let acumbaLeft = acumba.room;
+  const from = process.env["MAIL_FROM"] ?? "";
+  const replyTo = process.env["MAIL_REPLY_TO"] || (from.match(/<([^>]+)>/)?.[1] ?? from.trim());
   for (const s of (due.data ?? []) as Array<{
     id: number;
     email: string;
@@ -644,20 +697,57 @@ export async function runWeekly(opts: { dryRun?: boolean } = {}) {
       prefsUrl: prefsUrl(s.token),
       prefsText: m.prefsLink,
     });
+    const headers = {
+      "List-Unsubscribe": `<${unsubscribeUrl}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    };
+    const viaAcumba = acumbaLeft > 0 && !!from;
     if (opts.dryRun) {
+      if (viaAcumba) acumbaLeft--;
       out.sent++;
       continue;
     }
     const trackKey = crypto.randomUUID();
+    if (viaAcumba) {
+      acumbaLeft--;
+      const { trackedHtml } = await import("./mail.server");
+      const logId = await logMail({
+        trackKey,
+        kind: "weekly",
+        to: s.email,
+        subject: mail.subject,
+        subscriberId: s.id,
+        refs: homes.map((h) => h.id),
+        provider: "acumbamail",
+        queued: true,
+      });
+      if (!logId) {
+        out.failed++;
+        continue;
+      }
+      out.queued.push({
+        logId,
+        to: s.email,
+        from,
+        replyTo,
+        subject: mail.subject,
+        html: trackedHtml(mail.html, { key: trackKey, site: SITE() }),
+        text: mail.text,
+        headers,
+      });
+      // Reserved until the Action reports back (reportQueued), so no batch picks it twice.
+      await client
+        .from("mail_subscribers")
+        .update({ next_send_at: days(0.25) })
+        .eq("id", s.id);
+      continue;
+    }
     const r = await sendMail({
       track: { key: trackKey, site: SITE() },
       to: s.email,
       ...mail,
       bcc: false,
-      headers: {
-        "List-Unsubscribe": `<${unsubscribeUrl}>`,
-        "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-      },
+      headers,
     });
     await logMail({
       trackKey,
@@ -671,18 +761,81 @@ export async function runWeekly(opts: { dryRun?: boolean } = {}) {
     });
     if (r.sent) {
       out.sent++;
-      await client
-        .from("mail_sent_properties")
-        .upsert(homes.map((h) => ({ subscriber_id: s.id, reference: h.id })));
-      await client
-        .from("mail_subscribers")
-        .update({ last_sent_at: new Date().toISOString(), next_send_at: nextDate() })
-        .eq("id", s.id);
+      await markSent(
+        s.id,
+        homes.map((h) => h.id),
+      );
     } else {
       out.failed++;
     }
   }
+  out.more = !opts.dryRun && out.due >= batch && room > out.due;
   return out;
+}
+
+async function markSent(subscriberId: number, refs: string[]) {
+  const client = await db();
+  if (refs.length)
+    await client
+      .from("mail_sent_properties")
+      .upsert(refs.map((reference) => ({ subscriber_id: subscriberId, reference })));
+  await client
+    .from("mail_subscribers")
+    .update({ last_sent_at: new Date().toISOString(), next_send_at: nextDate() })
+    .eq("id", subscriberId);
+}
+
+/** The GitHub Action reports what it delivered over SMTP (Acumbamail). */
+export async function reportQueued(
+  results: Array<{ logId: number; messageId?: string | undefined; error?: string | undefined }>,
+) {
+  const client = await db();
+  let sent = 0;
+  let failed = 0;
+  for (const r of results) {
+    const row = (
+      await client
+        .from("mail_log")
+        .select("id, subscriber_id, property_refs, status")
+        .eq("id", r.logId)
+        .maybeSingle()
+    ).data as {
+      id: number;
+      subscriber_id: number | null;
+      property_refs: string[];
+      status: string;
+    } | null;
+    if (!row || row.status !== "queued") continue;
+    if (r.error) {
+      failed++;
+      await client
+        .from("mail_log")
+        .update({
+          status: "failed",
+          error: r.error.slice(0, 300),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", row.id);
+      if (row.subscriber_id)
+        await client
+          .from("mail_subscribers")
+          .update({ next_send_at: days(1) })
+          .eq("id", row.subscriber_id);
+    } else {
+      sent++;
+      await client
+        .from("mail_log")
+        .update({
+          status: "sent",
+          provider_id: r.messageId ?? null,
+          sent_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", row.id);
+      if (row.subscriber_id) await markSent(row.subscriber_id, row.property_refs ?? []);
+    }
+  }
+  return { sent, failed };
 }
 
 /** One-click unsubscribe (link in every weekly mail). Returns the language for the page. */

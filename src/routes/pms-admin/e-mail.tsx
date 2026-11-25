@@ -23,6 +23,7 @@ interface MailRow {
   error: string | null;
   property_refs: string[];
   events: Array<{ type: string; at: string; path?: string }>;
+  provider?: string;
   sent_at: string;
 }
 interface Subscriber {
@@ -40,6 +41,7 @@ interface Subscriber {
 }
 
 const STATUS: Record<string, { label: string; cls: string }> = {
+  queued: { label: "In wachtrij", cls: "bg-paper text-muted-foreground" },
   sent: { label: "Verzonden", cls: "bg-paper text-ink" },
   delivered: { label: "Afgeleverd", cls: "bg-emerald-50 text-emerald-800" },
   opened: { label: "Geopend", cls: "bg-emerald-50 text-emerald-800" },
@@ -50,6 +52,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   complained: { label: "Gemeld als spam", cls: "bg-red-100 text-red-900" },
   failed: { label: "Niet verstuurd", cls: "bg-red-50 text-red-800" },
 };
+const PROVIDER: Record<string, string> = { resend: "Resend", acumbamail: "Acumbamail" };
 const KIND: Record<string, string> = {
   weekly: "Wekelijkse woningen",
   favorites: "Favorieten",
@@ -85,15 +88,37 @@ function MailPage() {
     queryFn: async () => {
       const today = new Date(`${brusselsDay()}T00:00:00+01:00`).toISOString();
       const month = new Date(`${brusselsDay().slice(0, 8)}01T00:00:00+01:00`).toISOString();
-      const count = async (since: string) => {
+      // Per sending service (db/pms/050); before 050 everything counts as Resend.
+      const count = async (since: string, provider: "resend" | "acumbamail") => {
         const r = await db
           .from("mail_log")
           .select("id", { count: "exact", head: true })
           .gte("sent_at", since)
+          .neq("status", "failed")
+          .eq("provider", provider);
+        if (!r.error) return r.count ?? 0;
+        if (provider === "acumbamail") return 0;
+        const all = await db
+          .from("mail_log")
+          .select("id", { count: "exact", head: true })
+          .gte("sent_at", since)
           .neq("status", "failed");
-        if (r.error) throw r.error;
-        return r.count ?? 0;
+        if (all.error) throw all.error;
+        return all.count ?? 0;
       };
+      // Acumbamail ramp-up: 200 a day in the first week, doubling every week.
+      const first = await db
+        .from("mail_log")
+        .select("sent_at")
+        .eq("provider", "acumbamail")
+        .order("sent_at")
+        .limit(1)
+        .maybeSingle();
+      const start = first.data
+        ? Date.parse((first.data as { sent_at: string }).sent_at)
+        : Date.now();
+      const weeks = Math.max(0, Math.floor((Date.now() - start) / (7 * 864e5)));
+      const acumbaCap = Math.min(15000, 200 * 2 ** Math.min(weeks, 10));
       const subs = await db.from("mail_subscribers").select("unsubscribed_at, unsubscribe_reason");
       if (subs.error) throw subs.error;
       const list = (subs.data ?? []) as Array<{
@@ -101,8 +126,12 @@ function MailPage() {
         unsubscribe_reason: string | null;
       }>;
       return {
-        today: await count(today),
-        month: await count(month),
+        today: await count(today, "resend"),
+        month: await count(month, "resend"),
+        acumbaToday: await count(today, "acumbamail"),
+        acumbaMonth: await count(month, "acumbamail"),
+        acumbaCap,
+        acumbaWeek: weeks + 1,
         active: list.filter((s) => !s.unsubscribed_at).length,
         unsubscribed: list.filter((s) => s.unsubscribed_at).length,
         bad: list.filter(
@@ -120,13 +149,24 @@ function MailPage() {
       const to = new Date(new Date(from).getTime() + 864e5).toISOString();
       const r = await db
         .from("mail_log")
+        .select(
+          "id, kind, to_email, subject, status, error, property_refs, events, sent_at, provider",
+        )
+        .gte("sent_at", from)
+        .lt("sent_at", to)
+        .order("sent_at", { ascending: false })
+        .limit(500);
+      if (!r.error) return (r.data ?? []) as MailRow[];
+      // Before db/pms/050 (no provider column).
+      const old = await db
+        .from("mail_log")
         .select("id, kind, to_email, subject, status, error, property_refs, events, sent_at")
         .gte("sent_at", from)
         .lt("sent_at", to)
         .order("sent_at", { ascending: false })
         .limit(500);
-      if (r.error) throw r.error;
-      return (r.data ?? []) as MailRow[];
+      if (old.error) throw old.error;
+      return (old.data ?? []) as MailRow[];
     },
   });
 
@@ -159,6 +199,12 @@ function MailPage() {
   const err = stats.error ?? mails.error ?? subs.error;
   const s = stats.data;
   const dayRows = mails.data ?? [];
+  const byProvider = dayRows.reduce<Record<string, Record<string, number>>>((a, m) => {
+    const p = m.provider ?? "resend";
+    a[p] ??= {};
+    a[p][m.status] = (a[p][m.status] ?? 0) + 1;
+    return a;
+  }, {});
   const byStatus = dayRows.reduce<Record<string, number>>(
     (a, m) => ((a[m.status] = (a[m.status] ?? 0) + 1), a),
     {},
@@ -170,21 +216,28 @@ function MailPage() {
       <p className="label text-gold-ink">Website</p>
       <h1 className="text-4xl font-light">E-mail</h1>
       <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
-        Alle mails die de website verstuurt (favorietenlijsten, wekelijkse woningmails), via Resend
-        vanaf contact.gold-estates.com. Status: afgeleverd, bounce (adres bestaat niet), gemeld als
-        spam, aangeklikt. Wie een bounce of spammelding geeft, krijgt automatisch niets meer.
-        Antwoorden van klanten komen in de gewone inbox (info@gold-estates.com).
+        Alle mails die de website verstuurt, vanaf contact.gold-estates.com. Formulieren en
+        favorieten via Resend; wekelijkse woningmails eerst via Acumbamail (opbouw: 200 per dag,
+        elke week het dubbele), de rest via Resend. Status: afgeleverd, bounce (adres bestaat niet),
+        gemeld als spam, aangeklikt. Wie een bounce of spammelding geeft, krijgt automatisch niets
+        meer. Antwoorden van klanten komen in de gewone inbox (info@gold-estates.com).
       </p>
       {err && <SchemaHint error={err} />}
 
       <div className="mt-6 grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-4">
         {[
           [
-            "Vandaag",
+            "Resend vandaag",
             s ? `${s.today} / ${DAILY}` : "…",
-            s && s.today >= DAILY ? "Daglimiet bereikt" : "daglimiet",
+            s
+              ? `${s.month} / ${MONTHLY} deze maand${s.today >= DAILY ? " · daglimiet bereikt" : ""}`
+              : "",
           ],
-          ["Deze maand", s ? `${s.month} / ${MONTHLY}` : "…", "maandlimiet"],
+          [
+            "Acumbamail vandaag",
+            s ? `${s.acumbaToday} / ${s.acumbaCap}` : "…",
+            s ? `${s.acumbaMonth} deze maand · opbouw week ${s.acumbaWeek}` : "",
+          ],
           ["Actieve abonnees", s ? String(s.active) : "…", "wekelijkse woningmail"],
           [
             "Uitgeschreven",
@@ -220,12 +273,30 @@ function MailPage() {
             .map(([k, n]) => `${n} ${STATUS[k]?.label.toLowerCase() ?? k}`)
             .join(" · ") || "geen"}
         </p>
+        {Object.keys(byProvider).length > 1 || byProvider["acumbamail"] ? (
+          <ul className="mt-1 text-sm text-muted-foreground">
+            {Object.entries(byProvider).map(([p, st]) => {
+              const n = Object.values(st).reduce((a, b) => a + b, 0);
+              const bad = (st["bounced"] ?? 0) + (st["complained"] ?? 0);
+              return (
+                <li key={p}>
+                  <strong className="text-ink">{PROVIDER[p] ?? p}</strong>: {n} mails ·{" "}
+                  {Object.entries(st)
+                    .map(([k, c]) => `${c} ${STATUS[k]?.label.toLowerCase() ?? k}`)
+                    .join(" · ")}
+                  {n ? ` · ${Math.round((bad / n) * 1000) / 10}% bounce/spam` : ""}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="text-left text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="px-3 py-2">Tijd</th>
                 <th className="px-3 py-2">Soort</th>
+                <th className="px-3 py-2">Via</th>
                 <th className="px-3 py-2">Ontvanger</th>
                 <th className="px-3 py-2">Onderwerp</th>
                 <th className="px-3 py-2">Woningen</th>
@@ -237,6 +308,9 @@ function MailPage() {
                 <tr key={m.id} className="border-t border-line align-top">
                   <td className="px-3 py-2 whitespace-nowrap">{fmt(m.sent_at)}</td>
                   <td className="px-3 py-2">{KIND[m.kind] ?? m.kind}</td>
+                  <td className="px-3 py-2 text-xs">
+                    {PROVIDER[m.provider ?? "resend"] ?? m.provider}
+                  </td>
                   <td className="px-3 py-2">{m.to_email}</td>
                   <td className="px-3 py-2">{m.subject}</td>
                   <td className="px-3 py-2 text-xs">{m.property_refs.join(", ") || "—"}</td>
@@ -259,7 +333,7 @@ function MailPage() {
               ))}
               {!dayRows.length && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-6 text-center text-muted-foreground">
+                  <td colSpan={7} className="px-3 py-6 text-center text-muted-foreground">
                     Geen mails op deze dag.
                   </td>
                 </tr>
