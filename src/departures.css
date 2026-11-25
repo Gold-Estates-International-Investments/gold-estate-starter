@@ -727,6 +727,146 @@
       justify-content: center;
     }
   }
+  /* Certification badges (BIV, API RAICV, RERA): src/components/legal/legal-page.tsx */
+  .certs {
+    list-style: none;
+    margin: 0;
+    padding: 28px 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .site-footer .certs {
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    margin-top: 40px;
+  }
+  .cert {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 14px;
+    border: 1px solid rgba(201, 169, 106, 0.55);
+    background: linear-gradient(135deg, #17181b, #0b0c0d);
+    color: var(--white);
+    text-decoration: none;
+    transition: border-color 0.25s var(--ease);
+  }
+  .cert:hover {
+    border-color: var(--gold);
+  }
+  .cert-seal {
+    flex: none;
+    width: 84px;
+    height: 84px;
+    border: 1px solid var(--gold);
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+  .cert-mark {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--white);
+  }
+  .cert-mark.is-api {
+    font-size: 30px;
+    letter-spacing: -0.02em;
+    text-transform: lowercase;
+  }
+  .cert-num {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.82);
+    white-space: nowrap;
+  }
+  .cert-text {
+    display: grid;
+    gap: 4px;
+  }
+  .cert-label {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--gold-hi, var(--gold));
+  }
+  .cert-country {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .certs-light {
+    padding: 0 0 32px;
+  }
+  @media (max-width: 900px) {
+    .certs {
+      grid-template-columns: 1fr;
+    }
+  }
+  /* Legal information page */
+  .legal-page {
+    padding-top: clamp(110px, 14vw, 170px);
+    padding-bottom: 96px;
+  }
+  .legal-head h1 {
+    font-size: clamp(38px, 5vw, 60px);
+    font-weight: 300;
+    margin: 0 0 12px;
+  }
+  .legal-head {
+    margin-bottom: 32px;
+  }
+  .legal-block {
+    max-width: 900px;
+    padding: 28px 0;
+    border-top: 1px solid var(--line);
+  }
+  .legal-block h2 {
+    font-size: 22px;
+    font-weight: 600;
+    margin: 0 0 16px;
+  }
+  .legal-block dl {
+    margin: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .legal-row {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 16px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .legal-row dt {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    padding-top: 3px;
+  }
+  .legal-row dd {
+    margin: 0;
+  }
+  .legal-block a {
+    color: var(--gold-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .legal-block p {
+    max-width: 70ch;
+    line-height: 1.6;
+  }
+  @media (max-width: 700px) {
+    .legal-row {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+  }
   /* Page not found */
   .not-found {
     padding-top: clamp(120px, 16vw, 200px);

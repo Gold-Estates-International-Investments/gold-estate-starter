@@ -11,6 +11,7 @@ import {
   projectsPath,
   guidePath,
   guidesPath,
+  legalPath,
   locales,
   localeHome,
   propertyPath,
@@ -87,6 +88,7 @@ export async function sitemapFile(name: string): Promise<Response | null> {
         { loc: blogPath(l.code) },
         { loc: projectsPath(l.code) },
         { loc: guidesPath(l.code) },
+        { loc: legalPath(l.code) },
       ]),
     );
   }

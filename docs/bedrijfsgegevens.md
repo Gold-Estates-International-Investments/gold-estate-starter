@@ -1,5 +1,8 @@
 # Bedrijfsgegevens Gold Estates
 
+**Handelsnaam:** Gold Estates International Investments (vroeger "Gold Estates, Sun Investments Spain";
+die oude naam niet meer gebruiken). Publieke pagina: /nl/wettelijke-informatie (src/components/legal/legal-page.tsx).
+
 Vaste zakelijke gegevens, voor de website en voor AI-assistenten die aan dit project werken.
 Geen persoonsgegevens hier (namen van eigenaars, privé-telefoons, e-mails): de originele
 documenten bewaart Gold Estates zelf (Google Drive).
@@ -9,7 +12,10 @@ documenten bewaart Gold Estates zelf (Google Drive).
 - Kantoor: Calle Valentia 7, 03570 La Vila Joiosa (Alicante), Spanje
 - Telefoon website: +32 460 25 68 49 (België, ook voor alle andere landen) · +31 970 102 87 895 (Nederland) — beide naar de voicemail (Vlaams en Nederlands); src/lib/phone.ts · info@gold-estates.com
 
-## België – Company 13 bv (BIV-erkenning)
+## België – BIV-erkenning
+
+Op de website staat **geen Belgisch adres** en geen Belgische vennootschap meer (er is geen Belgische
+vennootschap meer verbonden aan Gold Estates); wel het BIV-nummer, KBO/btw, toezicht en verzekering.
 
 Bron: biv-legale-informatie.gold-estates.com (gelezen 16-11-2026).
 
@@ -26,7 +32,7 @@ Bron: biv-legale-informatie.gold-estates.com (gelezen 16-11-2026).
 - Handelsnaam Gold Estates · CIF **B-42544759**
 - Op de oude site nog met het oude adres (Torres Quevedo 10, Alicante); kantoor nu Calle Valentia 7,
   La Vila Joiosa. Bevoegde rechtbank volgens de oude colofon: Elche, Spaans recht.
-- RAICV-nummer: **nog te bezorgen** (stond niet op de oude site).
+- **API-certificering, RAICV 3400** (Registro de Agentes de Intermediación Inmobiliaria de la Comunitat Valenciana).
 
 ## Dubai – E S T E Properties L.L.C
 

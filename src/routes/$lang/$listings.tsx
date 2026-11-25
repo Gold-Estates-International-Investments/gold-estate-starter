@@ -6,10 +6,12 @@ import {
   searchSchema,
 } from "@/components/listings/listings-page";
 import { guidesHead, GuidesView } from "@/components/guides/guides-page";
+import { legalHead, LegalView } from "@/components/legal/legal-page";
 import { projectsHead, ProjectsView } from "@/components/projects/projects-page";
 import {
   contentLocale,
   localeForGuides,
+  localeForLegal,
   localeForListings,
   localeForProjects,
   type Locale,
@@ -22,6 +24,7 @@ import { getProjects } from "@/lib/projects.functions";
  * - listings: /nl/aanbod, /fr/biens, /de/immobilien, …
  * - projects: /nl-be/projecten, /fr-be/projets, /es/proyectos, …
  * - guides:   /nl/gidsen, /es/guias, /de/ratgeber, …
+ * - legal:    /nl/wettelijke-informatie, /fr/informations-legales, …
  */
 export const Route = createFileRoute("/$lang/$listings")({
   validateSearch: searchSchema,
@@ -30,12 +33,14 @@ export const Route = createFileRoute("/$lang/$listings")({
       !params.lang ||
       (!localeForListings(params.lang, params.listings) &&
         !localeForProjects(params.lang, params.listings) &&
-        !localeForGuides(params.lang, params.listings))
+        !localeForGuides(params.lang, params.listings) &&
+        !localeForLegal(params.lang, params.listings))
     )
       throw notFound();
   },
   loaderDeps: ({ search }) => search,
   loader: async ({ params, deps }) => {
+    if (localeForLegal(params.lang, params.listings)) return { kind: "legal" as const };
     if (localeForGuides(params.lang, params.listings))
       return { kind: "guides" as const, guides: await getGuides() };
     const projects = localeForProjects(params.lang, params.listings);
@@ -53,6 +58,8 @@ export const Route = createFileRoute("/$lang/$listings")({
     };
   },
   head: ({ params, match }) => {
+    const legal = localeForLegal(params.lang, params.listings);
+    if (legal) return legalHead(legal);
     const guides = localeForGuides(params.lang, params.listings);
     if (guides) return guidesHead(guides);
     const projects = localeForProjects(params.lang, params.listings);
@@ -65,6 +72,7 @@ export const Route = createFileRoute("/$lang/$listings")({
 function Page() {
   const data = Route.useLoaderData();
   if (data.kind === "guides") return <GuidesView guides={data.guides} />;
+  if (data.kind === "legal") return <LegalView />;
   return data.kind === "projects" ? (
     <ProjectsView projects={data.projects} />
   ) : (
