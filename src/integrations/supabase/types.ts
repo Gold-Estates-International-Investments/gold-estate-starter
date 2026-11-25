@@ -513,6 +513,154 @@ export type Database = {
           },
         ]
       }
+      mail_log: {
+        Row: {
+          error: string | null
+          events: Json
+          id: number
+          kind: string
+          property_refs: string[]
+          resend_id: string | null
+          sent_at: string
+          status: string
+          subject: string | null
+          subscriber_id: number | null
+          to_email: string
+          updated_at: string
+        }
+        Insert: {
+          error?: string | null
+          events?: Json
+          id?: never
+          kind: string
+          property_refs?: string[]
+          resend_id?: string | null
+          sent_at?: string
+          status?: string
+          subject?: string | null
+          subscriber_id?: number | null
+          to_email: string
+          updated_at?: string
+        }
+        Update: {
+          error?: string | null
+          events?: Json
+          id?: never
+          kind?: string
+          property_refs?: string[]
+          resend_id?: string | null
+          sent_at?: string
+          status?: string
+          subject?: string | null
+          subscriber_id?: number | null
+          to_email?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_log_subscriber_id_fkey"
+            columns: ["subscriber_id"]
+            isOneToOne: false
+            referencedRelation: "mail_subscribers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mail_sent_properties: {
+        Row: {
+          reference: string
+          sent_at: string
+          subscriber_id: number
+        }
+        Insert: {
+          reference: string
+          sent_at?: string
+          subscriber_id: number
+        }
+        Update: {
+          reference?: string
+          sent_at?: string
+          subscriber_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mail_sent_properties_subscriber_id_fkey"
+            columns: ["subscriber_id"]
+            isOneToOne: false
+            referencedRelation: "mail_subscribers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mail_subscribers: {
+        Row: {
+          consent_at: string
+          consent_source: string | null
+          created_at: string
+          email: string
+          first_name: string | null
+          id: number
+          last_name: string | null
+          last_sent_at: string | null
+          locale: string
+          next_send_at: string
+          phone: string | null
+          prefs: Json
+          profile: Json
+          token: string
+          unsubscribe_reason: string | null
+          unsubscribed_at: string | null
+          updated_at: string
+          visitor_id: string
+          welcome_sent_at: string | null
+          whatsapp: boolean
+        }
+        Insert: {
+          consent_at?: string
+          consent_source?: string | null
+          created_at?: string
+          email: string
+          first_name?: string | null
+          id?: never
+          last_name?: string | null
+          last_sent_at?: string | null
+          locale?: string
+          next_send_at?: string
+          phone?: string | null
+          prefs?: Json
+          profile?: Json
+          token?: string
+          unsubscribe_reason?: string | null
+          unsubscribed_at?: string | null
+          updated_at?: string
+          visitor_id?: string
+          welcome_sent_at?: string | null
+          whatsapp?: boolean
+        }
+        Update: {
+          consent_at?: string
+          consent_source?: string | null
+          created_at?: string
+          email?: string
+          first_name?: string | null
+          id?: never
+          last_name?: string | null
+          last_sent_at?: string | null
+          locale?: string
+          next_send_at?: string
+          phone?: string | null
+          prefs?: Json
+          profile?: Json
+          token?: string
+          unsubscribe_reason?: string | null
+          unsubscribed_at?: string | null
+          updated_at?: string
+          visitor_id?: string
+          welcome_sent_at?: string | null
+          whatsapp?: boolean
+        }
+        Relationships: []
+      }
       not_found_log: {
         Row: {
           first_seen: string
