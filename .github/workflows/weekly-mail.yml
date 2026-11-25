@@ -27,8 +27,15 @@ jobs:
           DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
           PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
         run: |
-          target="${DEFAULT_TARGET:-dev}"
+          target="$DEFAULT_TARGET"
+          # Not chosen: gold-estates.com as soon as it runs the new site (it then answers on
+          # /api/mail/me), else the preview address. Nothing to switch at go-live.
+          if [ -z "$target" ]; then
+            target=dev
+            if [ -n "$PROD" ] && curl -fsS --max-time 20 "${PROD%/}/api/mail/me?v=probe" | grep -q '"favorites"'; then target=prod; fi
+          fi
           if [ "$target" = "prod" ]; then url="$PROD"; else url="$DEV"; fi
+          echo "Weekly mails on $target: $url"
           if [ -z "$url" ]; then echo "::error::No URL configured for target '$target'"; exit 1; fi
           echo "url=${url%/}" >> "$GITHUB_OUTPUT"
       - name: Send today's weekly mails

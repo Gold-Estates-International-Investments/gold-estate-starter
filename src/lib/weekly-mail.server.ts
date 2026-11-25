@@ -20,8 +20,7 @@ import type { Listing, PropertyType } from "@/data/gold-estates";
 import { renderListMail, renderNoticeMail, sendMail, type MailItem } from "./mail.server";
 import { searchListings } from "./listings.server";
 
-const SITE = () =>
-  (process.env["PUBLIC_SITE_URL"] ?? "https://gold-estates.com").replace(/\/$/, "");
+import { siteUrl as SITE } from "./site-url.server";
 const DAILY = () => Number(process.env["MAIL_DAILY_LIMIT"] ?? 90) || 90;
 const MONTHLY = () => Number(process.env["MAIL_MONTHLY_LIMIT"] ?? 2900) || 2900;
 
