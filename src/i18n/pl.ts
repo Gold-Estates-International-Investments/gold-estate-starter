@@ -297,6 +297,27 @@ export const pl: Dict = {
     prefsSaved: "Twoje preferencje zostały zapisane",
     prefsSavedText: "Dziękujemy! Następny e-mail uwzględni Twoje wybory.",
     prefsInvalid: "Ten link jest nieważny.",
+    contactSubject: "Otrzymaliśmy Twoją wiadomość",
+    viewingSubject: "Twoja prośba o oglądanie: {title}",
+    contactText:
+      "Dziękujemy za wiadomość. Doradca Gold Estates osobiście zapozna się z Twoim pytaniem i skontaktuje się w ciągu jednego dnia roboczego.",
+    contactTextEs:
+      "Dziękujemy za zainteresowanie Hiszpanią. Doradca Gold Estates osobiście zapozna się z Twoim pytaniem i skontaktuje się w ciągu jednego dnia roboczego.",
+    contactTextAe:
+      "Dziękujemy za zainteresowanie Dubajem. Doradca Gold Estates osobiście zapozna się z Twoim pytaniem i skontaktuje się w ciągu jednego dnia roboczego.",
+    viewingText:
+      "Dziękujemy za zainteresowanie {title}. Sprawdzimy dostępność i w ciągu jednego dnia roboczego zaproponujemy terminy oglądania, na miejscu lub przez wideo.",
+    nextTitle: "Nie chcesz czekać?",
+    ctaBook: "Umów rozmowę z doradcą",
+    ctaProfile: "Uzupełnij swój profil wyszukiwania",
+    ctaProfileText:
+      "Powiedz nam, czego szukasz: region, typ, budżet. Wtedy wyślemy Ci tylko naprawdę pasujące nieruchomości.",
+    ctaWhatsapp: "Napisz do nas na WhatsApp",
+    ctaHome: "Zobacz nieruchomość ponownie",
+    ctaMatches: "Zobacz pasujące nieruchomości",
+    ctaFavorites: "Otwórz swoje ulubione na stronie",
+    ctaFavoritesText:
+      "Tym przyciskiem znajdziesz swoje ulubione na każdym urządzeniu, także w telefonie.",
     subject: "Twoje ulubione nieruchomości w Gold Estates",
     hello: "Dzień dobry, {name}!",
     intro:

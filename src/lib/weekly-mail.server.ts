@@ -280,13 +280,13 @@ export async function subscribe(input: {
   locale: string;
   source: string;
   snapshot: InterestSnapshot;
-}) {
+}): Promise<{ token: string; visitorId: string } | null> {
   try {
     const client = await db();
     const email = input.email.trim().toLowerCase();
     const found = await client
       .from("mail_subscribers")
-      .select("id, profile, unsubscribed_at, welcome_sent_at, token")
+      .select("id, profile, unsubscribed_at, welcome_sent_at, token, visitor_id")
       .eq("email", email)
       .maybeSingle();
     const old = found.data as {
@@ -295,6 +295,7 @@ export async function subscribe(input: {
       unsubscribed_at: string | null;
       welcome_sent_at: string | null;
       token: string;
+      visitor_id: string;
     } | null;
     const profile = mergeProfile(old?.profile ?? null, input.snapshot);
     const now = new Date().toISOString();
@@ -334,17 +335,24 @@ export async function subscribe(input: {
         if (r.sent)
           await client.from("mail_subscribers").update({ welcome_sent_at: now }).eq("id", old.id);
       }
-      return;
+      return { token: old.token, visitorId: old.visitor_id };
     }
     const row = { ...contact, email, consent_at: now, consent_source: input.source };
-    if (old) await client.from("mail_subscribers").update(row).eq("id", old.id);
+    if (old) {
+      await client.from("mail_subscribers").update(row).eq("id", old.id);
+      return { token: old.token, visitorId: old.visitor_id };
+    }
     // First mail within one or two days, then every 6–8 days.
-    else
-      await client
-        .from("mail_subscribers")
-        .insert({ ...row, next_send_at: days(1 + Math.random()) });
+    const made = await client
+      .from("mail_subscribers")
+      .insert({ ...row, next_send_at: days(1 + Math.random()) })
+      .select("token, visitor_id")
+      .single();
+    const n = made.data as { token: string; visitor_id: string } | null;
+    return n ? { token: n.token, visitorId: n.visitor_id } : null;
   } catch (err) {
     console.error("weekly subscribe failed", err);
+    return null;
   }
 }
 
@@ -464,7 +472,11 @@ async function applyReply(from: string, at: string) {
  * A visitor came back through a link in the weekly mail: what they look at and search for on
  * the site updates their profile, so the next mail follows their search. Never throws.
  */
-export async function trackVisit(visitorId: string, snap: InterestSnapshot) {
+export async function trackVisit(
+  visitorId: string,
+  snap: InterestSnapshot,
+  favorites?: unknown[] | undefined,
+) {
   try {
     const client = await db();
     const found = await client
@@ -477,6 +489,7 @@ export async function trackVisit(visitorId: string, snap: InterestSnapshot) {
       .from("mail_subscribers")
       .update({
         profile: mergeProfile((found.data.profile as Profile | null) ?? null, snap),
+        ...(favorites ? { favorites: favorites.slice(0, 100) } : {}),
         updated_at: new Date().toISOString(),
       })
       .eq("id", found.data.id);
@@ -484,6 +497,25 @@ export async function trackVisit(visitorId: string, snap: InterestSnapshot) {
     console.error("weekly track failed", err);
   }
 }
+
+/** For a browser that arrives through a mail link: the saved favourites (nothing personal). */
+export async function visitorData(visitorId: string): Promise<{ favorites: unknown[] } | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(visitorId)) return null;
+  try {
+    const client = await db();
+    const r = await client
+      .from("mail_subscribers")
+      .select("favorites")
+      .eq("visitor_id", visitorId)
+      .maybeSingle();
+    const d = r.data as { favorites: unknown[] | null } | null;
+    return d ? { favorites: d.favorites ?? [] } : null;
+  } catch {
+    return null;
+  }
+}
+
+export { prefsUrl };
 
 /** Mails sent since midnight (Brussels) and since the 1st of the month: for the limits. */
 export async function mailCounts() {
@@ -631,11 +663,14 @@ const RANK: Record<string, number> = {
 };
 
 /** A Resend webhook event (email.delivered, email.bounced, email.complained, …). */
-export async function applyResendEvent(event: {
-  type?: string;
-  created_at?: string;
-  data?: { email_id?: string; to?: string[]; from?: string; bounce?: { type?: string } };
-}) {
+export async function applyResendEvent(
+  event: {
+    type?: string;
+    created_at?: string;
+    data?: { email_id?: string; to?: string[]; from?: string; bounce?: { type?: string } };
+  },
+  eventId?: string,
+) {
   if (event.type === "email.received" && event.data?.from)
     return applyReply(event.data.from, event.created_at ?? new Date().toISOString());
   const id = event.data?.email_id;
@@ -655,6 +690,9 @@ export async function applyResendEvent(event: {
     events: unknown[];
     subscriber_id: number | null;
   };
+  // The same event through a second webhook (preview + live address): counted once.
+  if (eventId && (row.events ?? []).some((e) => (e as { id?: string })?.id === eventId))
+    return { ok: true, duplicate: true };
   const better = (RANK[status] ?? 0) >= (RANK[row.status] ?? 0);
   await client
     .from("mail_log")
@@ -662,7 +700,11 @@ export async function applyResendEvent(event: {
       ...(better ? { status } : {}),
       events: [
         ...(row.events ?? []),
-        { type: status, at: event.created_at ?? new Date().toISOString() },
+        {
+          type: status,
+          at: event.created_at ?? new Date().toISOString(),
+          ...(eventId ? { id: eventId } : {}),
+        },
       ].slice(-20),
       updated_at: new Date().toISOString(),
     })

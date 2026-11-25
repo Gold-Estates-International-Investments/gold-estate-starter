@@ -299,6 +299,26 @@ export const nl: Dict = {
     prefsSaved: "Je voorkeuren zijn bewaard",
     prefsSavedText: "Bedankt! Je volgende mail houdt rekening met je keuzes.",
     prefsInvalid: "Deze link is niet (meer) geldig.",
+    contactSubject: "We hebben je bericht goed ontvangen",
+    viewingSubject: "Je aanvraag voor een bezichtiging: {title}",
+    contactText:
+      "Bedankt voor je bericht. Een adviseur van Gold Estates bekijkt je vraag persoonlijk en neemt binnen één werkdag contact met je op.",
+    contactTextEs:
+      "Bedankt voor je interesse in Spanje. Een adviseur van Gold Estates bekijkt je vraag persoonlijk en neemt binnen één werkdag contact met je op.",
+    contactTextAe:
+      "Bedankt voor je interesse in Dubai. Een adviseur van Gold Estates bekijkt je vraag persoonlijk en neemt binnen één werkdag contact met je op.",
+    viewingText:
+      "Bedankt voor je interesse in {title}. We checken de beschikbaarheid en stellen je binnen één werkdag enkele momenten voor om de woning te bezichtigen, ter plaatse of via video.",
+    nextTitle: "Wil je niet wachten?",
+    ctaBook: "Plan een gesprek met een adviseur",
+    ctaProfile: "Vul je zoekprofiel aan",
+    ctaProfileText:
+      "Vertel ons wat je zoekt: regio, type, budget. Dan sturen we je enkel woningen die echt passen.",
+    ctaWhatsapp: "Stuur ons een WhatsApp",
+    ctaHome: "Bekijk de woning opnieuw",
+    ctaMatches: "Bekijk woningen die bij je passen",
+    ctaFavorites: "Open je favorieten op de website",
+    ctaFavoritesText: "Via deze knop vind je je favorieten op elk toestel terug, ook op je gsm.",
     subject: "Je favoriete woningen bij Gold Estates",
     hello: "Hallo {name},",
     intro:

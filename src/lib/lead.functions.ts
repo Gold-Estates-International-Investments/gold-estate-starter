@@ -37,6 +37,7 @@ const leadSchema = z.object({
     .max(30)
     .optional(),
   /** "Send me new homes every week" ticked, with what the visitor looked at (src/lib/interest.ts). */
+  property: z.object({ title: z.string().max(300), ref: z.string().max(80) }).optional(),
   behaviour: z
     .object({
       views: z
@@ -85,6 +86,7 @@ export const sendLead = createServerFn({ method: "POST" })
       utm_medium,
       utm_campaign,
       behaviour,
+      property,
       ...lead
     } = data;
     // A filled honeypot means a bot: pretend it worked, but never touch the CRM.
@@ -114,9 +116,10 @@ export const sendLead = createServerFn({ method: "POST" })
     const result = await acceptLead(lead, form, guard.verified, tags, page);
     // Weekly matching homes for everyone who sent a form (agreed to the policies; one-click
     // unsubscribe in every mail). Profile from what they looked at, searched and saved.
+    let ids: { token: string; visitorId: string } | null = null;
     {
       const { subscribe } = await import("./weekly-mail.server");
-      await subscribe({
+      ids = await subscribe({
         email: lead.email,
         firstName: lead.firstName,
         lastName: lead.lastName,
@@ -132,5 +135,23 @@ export const sendLead = createServerFn({ method: "POST" })
         },
       });
     }
-    return result;
+    // Confirmation to the visitor (contact, viewing) or their favourites list, with next steps.
+    if (result.ok)
+      try {
+        const { sendConfirmation } = await import("./confirm-mail.server");
+        await sendConfirmation({
+          form,
+          email: lead.email,
+          firstName: lead.firstName ?? lead.name.split(" ")[0] ?? "",
+          locale: lead.language,
+          interest: lead.interest,
+          page,
+          property,
+          items: lead.items,
+          ids,
+        });
+      } catch (err) {
+        console.error("confirmation mail failed", err);
+      }
+    return ids ? { ...result, visitor: ids.visitorId } : result;
   });

@@ -24,9 +24,52 @@ function visitor(): string | null {
   }
 }
 
+/** After a form: the server's visitor id, so this browser keeps the profile up to date. */
+export function rememberVisitor(id: unknown) {
+  try {
+    if (typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id)) localStorage.setItem(VISITOR, id);
+  } catch {
+    // Storage blocked.
+  }
+}
+
+/**
+ * On every page load: arrived through a mail link (?gv=…)? Then the favourites saved for this
+ * person come back in this browser (any device, no login), and ?fav=1 opens the panel.
+ */
+export async function initVisitor() {
+  if (typeof window === "undefined") return;
+  const url = new URL(location.href);
+  const fromLink = url.searchParams.get("gv");
+  const openFav = url.searchParams.get("fav") === "1";
+  if (openFav) {
+    url.searchParams.delete("fav");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+  }
+  const v = visitor();
+  if (!v || !fromLink) return;
+  try {
+    const res = await fetch(`/api/mail/me?v=${encodeURIComponent(v)}`);
+    const data = (await res.json()) as { favorites?: unknown[] };
+    const fav = await import("./favorites");
+    if (data.favorites?.length) fav.restoreFavorites(data.favorites);
+    if (openFav) fav.favoritesPanel.open();
+  } catch {
+    // Offline: nothing restored.
+  }
+}
+
 let pending: Store = { views: [], searches: [] };
+let pendingFavorites: unknown[] | undefined;
 let timer: ReturnType<typeof setTimeout> | undefined;
 /** Sends what was looked at to the profile of a weekly-mail visitor (bundled, a few seconds later). */
+/** The favourites changed: saved for this person too (when known), for their other devices. */
+export function syncFavorites(list: unknown[]) {
+  if (typeof window === "undefined" || !visitor()) return;
+  pendingFavorites = list;
+  sync({});
+}
+
 function sync(add: Partial<Store>) {
   const v = visitor();
   if (!v) return;
@@ -39,8 +82,10 @@ function sync(add: Partial<Store>) {
       v,
       views: pending.views.slice(-30).map(strip),
       searches: pending.searches.slice(-10).map(strip),
+      ...(pendingFavorites ? { favorites: pendingFavorites.slice(0, 100) } : {}),
     });
     pending = { views: [], searches: [] };
+    pendingFavorites = undefined;
     try {
       navigator.sendBeacon("/api/mail/track", new Blob([body], { type: "application/json" }));
     } catch {

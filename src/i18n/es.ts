@@ -299,6 +299,27 @@ export const es: Dict = {
     prefsSaved: "Sus preferencias se han guardado",
     prefsSavedText: "¡Gracias! Su próximo correo tendrá en cuenta sus elecciones.",
     prefsInvalid: "Este enlace no es (o ya no es) válido.",
+    contactSubject: "Hemos recibido su mensaje",
+    viewingSubject: "Su solicitud de visita: {title}",
+    contactText:
+      "Gracias por su mensaje. Un asesor de Gold Estates revisará su consulta personalmente y se pondrá en contacto con usted en un día laborable.",
+    contactTextEs:
+      "Gracias por su interés en España. Un asesor de Gold Estates revisará su consulta personalmente y se pondrá en contacto con usted en un día laborable.",
+    contactTextAe:
+      "Gracias por su interés en Dubái. Un asesor de Gold Estates revisará su consulta personalmente y se pondrá en contacto con usted en un día laborable.",
+    viewingText:
+      "Gracias por su interés en {title}. Comprobamos la disponibilidad y en un día laborable le proponemos algunos momentos para visitar la vivienda, in situ o por vídeo.",
+    nextTitle: "¿No quiere esperar?",
+    ctaBook: "Reservar una llamada con un asesor",
+    ctaProfile: "Completar su perfil de búsqueda",
+    ctaProfileText:
+      "Díganos qué busca: región, tipo, presupuesto. Así solo le enviamos viviendas que realmente encajan.",
+    ctaWhatsapp: "Envíenos un WhatsApp",
+    ctaHome: "Ver la vivienda de nuevo",
+    ctaMatches: "Ver viviendas que encajan con usted",
+    ctaFavorites: "Abrir sus favoritos en el sitio web",
+    ctaFavoritesText:
+      "Con este botón encontrará sus favoritos en cualquier dispositivo, también en su móvil.",
     subject: "Sus viviendas favoritas en Gold Estates",
     hello: "Hola {name}:",
     intro:

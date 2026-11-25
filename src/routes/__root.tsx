@@ -14,6 +14,7 @@ import { reportVibeError } from "../lib/vibe-error-reporting";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import { ConsentBanner } from "../components/consent-banner";
+import { initVisitor } from "../lib/interest";
 import { guidesPath, listingsPath, localeHome, useI18n, useLocale } from "../i18n";
 
 /**
@@ -166,6 +167,12 @@ function RootComponent() {
   const isPms = useRouterState({
     select: (s) => s.location.pathname.startsWith("/pms-admin"),
   });
+  // Arrived through a mail link: favourites and search profile come back (src/lib/interest.ts).
+  useEffect(() => {
+    if (!isPms) void initVisitor();
+    // Once per page load.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
