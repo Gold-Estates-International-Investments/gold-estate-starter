@@ -472,7 +472,7 @@ export const pl: Dict = {
     text: "Dwadzieścia pięć lat doświadczenia w budownictwie i dwadzieścia lat w deweloperce. Dlatego wiemy, co kryje się za ścianami, a nie tylko to, co widać na zdjęciach.",
     roles: [
       { title: "Deweloperka", text: "Nasze własne projekty mieszkaniowe" },
-      { title: "Generalne wykonawstwo", text: "Wille na zamówienie, od Benissy po Estepona" },
+      { title: "Doświadczenie budowlane", text: "25 lat doświadczenia, od fundamentów po dach" },
       { title: "Nieruchomości", text: "Rynek pierwotny i wtórny, Hiszpania i Dubaj" },
     ],
   },

@@ -477,7 +477,7 @@ export const de: Dict = {
     text: "Fünfundzwanzig Jahre Bauerfahrung und zwanzig Jahre Projektentwicklung. Deshalb wissen wir, was hinter den Wänden steckt, nicht nur, was auf den Fotos zu sehen ist.",
     roles: [
       { title: "Projektentwicklung", text: "Unsere eigenen Wohnprojekte" },
-      { title: "Generalunternehmer", text: "Villen nach Maß, von Benissa bis Estepona" },
+      { title: "Bau-Expertise", text: "25 Jahre Erfahrung, vom Fundament bis zum Dach" },
       { title: "Immobilien", text: "Neubau und Bestand, Spanien und Dubai" },
     ],
   },
