@@ -106,7 +106,8 @@ export async function acceptLead(
       name: lead.name,
       phone: lead.phone,
       email: lead.email,
-      source: info.id,
+      // Unchanged source: XMS Messenger's rules (tags, GOAT) may key on it. The form is in data.
+      source: "gold-estates-website",
       ...(id != null ? { externalRef: `lead-${id}` } : {}),
       data: {
         form: form,
