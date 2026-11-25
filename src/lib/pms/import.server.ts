@@ -201,6 +201,23 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("acumbamail_setup") }),
   z.object({ action: z.literal("acumbamail_sync") }),
+  z.object({ action: z.literal("gsc_sync"), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+  z.object({ action: z.literal("seo_summary") }),
+  z.object({
+    action: z.literal("seo_ideas_save"),
+    items: z
+      .array(
+        z.object({
+          title: z.string().max(300),
+          format: z.string().max(40),
+          keyword: z.string().max(200),
+          language: z.string().max(20),
+          why: z.string().max(1000).optional(),
+        }),
+      )
+      .min(1)
+      .max(10),
+  }),
   z.object({ action: z.literal("sitemaps_refresh") }),
   z.object({ action: z.literal("images_to_copy"), limit: z.number().int().min(1).max(50) }),
   z.object({
@@ -477,6 +494,22 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       const { acumbaSetup } = await import("@/lib/acumbamail.server");
       const { siteUrl } = await import("@/lib/site-url.server");
       return acumbaSetup(siteUrl());
+    }
+
+    case "gsc_sync": {
+      // One day of Search Console figures (src/lib/gsc.server.ts).
+      const { gscSyncDay } = await import("@/lib/gsc.server");
+      return gscSyncDay(req.date);
+    }
+
+    case "seo_summary": {
+      const { seoSummary } = await import("@/lib/gsc.server");
+      return seoSummary();
+    }
+
+    case "seo_ideas_save": {
+      const { saveIdeas } = await import("@/lib/gsc.server");
+      return saveIdeas(req.items);
     }
 
     case "acumbamail_sync": {
