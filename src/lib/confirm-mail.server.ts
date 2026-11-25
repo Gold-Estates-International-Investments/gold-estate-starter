@@ -14,8 +14,7 @@ import { dictionaries, listingsPath, localeHome, type Locale } from "@/i18n";
 import { renderConfirmMail, sendMail, type MailItem } from "./mail.server";
 import { logMail, prefsUrl } from "./weekly-mail.server";
 
-const SITE = () =>
-  (process.env["PUBLIC_SITE_URL"] ?? "https://gold-estates.com").replace(/\/$/, "");
+import { siteUrl as SITE } from "./site-url.server";
 
 const withVisitor = (url: string, visitor: string | undefined, extra = "") => {
   if (!visitor) return url;
