@@ -230,7 +230,13 @@ export async function subscribe(input: {
       unsubscribe_reason: null,
       updated_at: new Date().toISOString(),
     };
-    if (found.data) await client.from("mail_subscribers").update(row).eq("id", found.data.id);
+    // Unsubscribed (link, bounce, spam): stays unsubscribed; only the profile is kept up to date.
+    if (found.data?.unsubscribed_at)
+      await client
+        .from("mail_subscribers")
+        .update({ profile, updated_at: row.updated_at })
+        .eq("id", found.data.id);
+    else if (found.data) await client.from("mail_subscribers").update(row).eq("id", found.data.id);
     // First mail within one or two days, then every 6–8 days.
     else
       await client

@@ -1,5 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
-import { weeklyFields } from "@/lib/interest";
+import { behaviourFields } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { thumbPhoto } from "@/lib/photo";
 import { useEffect, useState, type FormEvent } from "react";
@@ -122,7 +122,7 @@ function SendForm({ list }: { list: Favorite[] }) {
     try {
       const proof = await guard.proof();
       const result = await sendLead({
-        data: { ...lead, ...proof, form: "favorites", ...leadContext(), ...weeklyFields(form) },
+        data: { ...lead, ...proof, form: "favorites", ...leadContext(), ...behaviourFields() },
       });
       guard.reset();
       if (!result.ok) {
@@ -185,9 +185,6 @@ function SendForm({ list }: { list: Favorite[] }) {
       </label>
       <label className="fav-consent">
         <input name="consent" type="checkbox" required /> <span>{t.talk.consent}</span>
-      </label>
-      <label className="fav-consent weekly-optin">
-        <input name="weekly" type="checkbox" /> <span>{t.talk.weekly}</span>
       </label>
       {/* Only shown when Cloudflare asks for a click: right above the send button. */}
       {guard.widget}

@@ -31,7 +31,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Waarvoor we je gegevens gebruiken",
-        html: "<ul><li>Je vraag beantwoorden, een bezichtiging plannen of je favorieten doorsturen.</li><li>Je als klant opvolgen en begeleiden bij een aankoop in Spanje of Dubai, per e-mail, telefoon of WhatsApp.</li><li>Onze website en ons aanbod verbeteren (statistieken, alleen met toestemming).</li><li>Relevante advertenties tonen (marketing, alleen met toestemming).</li><li>De website beveiligen tegen spam en misbruik.</li><li>Als je het vakje aanvinkt: wekelijks (op wisselende dagen) een e-mail met 3 tot 6 woningen die passen bij wat je op de site bekeek en zocht. Daarvoor bewaren we welke woningen en zoekopdrachten je bekeek (regio, type, prijs, slaapkamers). Uitschrijven kan met één klik onderaan elke mail.</li></ul><p>We verkopen je gegevens nooit aan derden.</p>",
+        html: "<ul><li>Je vraag beantwoorden, een bezichtiging plannen of je favorieten doorsturen.</li><li>Je als klant opvolgen en begeleiden bij een aankoop in Spanje of Dubai, per e-mail, telefoon of WhatsApp.</li><li>Onze website en ons aanbod verbeteren (statistieken, alleen met toestemming).</li><li>Relevante advertenties tonen (marketing, alleen met toestemming).</li><li>De website beveiligen tegen spam en misbruik.</li><li>Nadat je een formulier verstuurde: wekelijks (op wisselende dagen) een e-mail met 3 tot 6 woningen die passen bij wat je op de site bekeek en zocht. Daarvoor bewaren we welke woningen en zoekopdrachten je bekeek (regio, type, prijs, slaapkamers). Uitschrijven kan met één klik onderaan elke mail.</li></ul><p>We verkopen je gegevens nooit aan derden.</p>",
       },
       {
         h: "4. Rechtsgrond",
@@ -133,7 +133,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Why we use your data",
-        html: "<ul><li>To answer your question, plan a viewing or send you your favourites.</li><li>To follow up and assist you with a purchase in Spain or Dubai, by email, phone or WhatsApp.</li><li>To improve our website and offer (statistics, only with consent).</li><li>To show relevant advertising (marketing, only with consent).</li><li>To protect the website against spam and abuse.</li><li>If you tick the box: a weekly email (on varying days) with 3 to 6 homes that match what you viewed and searched for on the site. For this we store which homes and searches you viewed (region, type, price, bedrooms). You can unsubscribe with one click at the bottom of every mail.</li></ul><p>We never sell your data to third parties.</p>",
+        html: "<ul><li>To answer your question, plan a viewing or send you your favourites.</li><li>To follow up and assist you with a purchase in Spain or Dubai, by email, phone or WhatsApp.</li><li>To improve our website and offer (statistics, only with consent).</li><li>To show relevant advertising (marketing, only with consent).</li><li>To protect the website against spam and abuse.</li><li>After you send a form: a weekly email (on varying days) with 3 to 6 homes that match what you viewed and searched for on the site. For this we store which homes and searches you viewed (region, type, price, bedrooms). You can unsubscribe with one click at the bottom of every mail.</li></ul><p>We never sell your data to third parties.</p>",
       },
       {
         h: "4. Legal basis",
@@ -235,7 +235,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Pourquoi nous utilisons vos données",
-        html: "<ul><li>Répondre à votre question, organiser une visite ou vous envoyer vos favoris.</li><li>Vous suivre et vous accompagner lors d'un achat en Espagne ou à Dubaï, par e-mail, téléphone ou WhatsApp.</li><li>Améliorer notre site et notre offre (statistiques, uniquement avec accord).</li><li>Afficher des publicités pertinentes (marketing, uniquement avec accord).</li><li>Protéger le site contre le spam et les abus.</li><li>Si vous cochez la case : un e-mail hebdomadaire (à des jours variables) avec 3 à 6 biens correspondant à ce que vous avez consulté et recherché sur le site. Pour cela, nous conservons les biens et recherches consultés (région, type, prix, chambres). Désinscription en un clic en bas de chaque e-mail.</li></ul><p>Nous ne vendons jamais vos données à des tiers.</p>",
+        html: "<ul><li>Répondre à votre question, organiser une visite ou vous envoyer vos favoris.</li><li>Vous suivre et vous accompagner lors d'un achat en Espagne ou à Dubaï, par e-mail, téléphone ou WhatsApp.</li><li>Améliorer notre site et notre offre (statistiques, uniquement avec accord).</li><li>Afficher des publicités pertinentes (marketing, uniquement avec accord).</li><li>Protéger le site contre le spam et les abus.</li><li>Après l’envoi d’un formulaire : un e-mail hebdomadaire (à des jours variables) avec 3 à 6 biens correspondant à ce que vous avez consulté et recherché sur le site. Pour cela, nous conservons les biens et recherches consultés (région, type, prix, chambres). Désinscription en un clic en bas de chaque e-mail.</li></ul><p>Nous ne vendons jamais vos données à des tiers.</p>",
       },
       {
         h: "4. Base juridique",
@@ -337,7 +337,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Para qué usamos sus datos",
-        html: "<ul><li>Responder a su consulta, organizar una visita o enviarle sus favoritos.</li><li>Hacer el seguimiento y acompañarle en una compra en España o Dubái, por correo electrónico, teléfono o WhatsApp.</li><li>Mejorar nuestro sitio web y nuestra oferta (estadísticas, solo con consentimiento).</li><li>Mostrar publicidad relevante (marketing, solo con consentimiento).</li><li>Proteger el sitio web contra el spam y el abuso.</li><li>Si marca la casilla: un correo semanal (en días variables) con 3 a 6 viviendas que encajan con lo que vio y buscó en el sitio. Para ello guardamos qué viviendas y búsquedas consultó (región, tipo, precio, dormitorios). Puede darse de baja con un clic al pie de cada correo.</li></ul><p>Nunca vendemos sus datos a terceros.</p>",
+        html: "<ul><li>Responder a su consulta, organizar una visita o enviarle sus favoritos.</li><li>Hacer el seguimiento y acompañarle en una compra en España o Dubái, por correo electrónico, teléfono o WhatsApp.</li><li>Mejorar nuestro sitio web y nuestra oferta (estadísticas, solo con consentimiento).</li><li>Mostrar publicidad relevante (marketing, solo con consentimiento).</li><li>Proteger el sitio web contra el spam y el abuso.</li><li>Tras enviar un formulario: un correo semanal (en días variables) con 3 a 6 viviendas que encajan con lo que vio y buscó en el sitio. Para ello guardamos qué viviendas y búsquedas consultó (región, tipo, precio, dormitorios). Puede darse de baja con un clic al pie de cada correo.</li></ul><p>Nunca vendemos sus datos a terceros.</p>",
       },
       {
         h: "4. Base jurídica",
@@ -433,7 +433,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Wofür wir Ihre Daten verwenden",
-        html: "<ul><li>Ihre Frage beantworten, eine Besichtigung planen oder Ihnen Ihre Favoriten senden.</li><li>Sie als Kunde betreuen und beim Kauf in Spanien oder Dubai begleiten, per E-Mail, Telefon oder WhatsApp.</li><li>Unsere Website und unser Angebot verbessern (Statistik, nur mit Einwilligung).</li><li>Relevante Werbung zeigen (Marketing, nur mit Einwilligung).</li><li>Die Website vor Spam und Missbrauch schützen.</li><li>Wenn Sie das Kästchen ankreuzen: wöchentlich (an wechselnden Tagen) eine E-Mail mit 3 bis 6 Immobilien, die zu dem passen, was Sie auf der Website angesehen und gesucht haben. Dafür speichern wir, welche Immobilien und Suchen Sie angesehen haben (Region, Typ, Preis, Schlafzimmer). Abmelden mit einem Klick unten in jeder E-Mail.</li></ul><p>Wir verkaufen Ihre Daten niemals an Dritte.</p>",
+        html: "<ul><li>Ihre Frage beantworten, eine Besichtigung planen oder Ihnen Ihre Favoriten senden.</li><li>Sie als Kunde betreuen und beim Kauf in Spanien oder Dubai begleiten, per E-Mail, Telefon oder WhatsApp.</li><li>Unsere Website und unser Angebot verbessern (Statistik, nur mit Einwilligung).</li><li>Relevante Werbung zeigen (Marketing, nur mit Einwilligung).</li><li>Die Website vor Spam und Missbrauch schützen.</li><li>Nachdem Sie ein Formular gesendet haben: wöchentlich (an wechselnden Tagen) eine E-Mail mit 3 bis 6 Immobilien, die zu dem passen, was Sie auf der Website angesehen und gesucht haben. Dafür speichern wir, welche Immobilien und Suchen Sie angesehen haben (Region, Typ, Preis, Schlafzimmer). Abmelden mit einem Klick unten in jeder E-Mail.</li></ul><p>Wir verkaufen Ihre Daten niemals an Dritte.</p>",
       },
       {
         h: "4. Rechtsgrundlage",
@@ -535,7 +535,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. W jakim celu używamy danych",
-        html: "<ul><li>Aby odpowiedzieć na pytanie, umówić oglądanie lub wysłać Twoje ulubione.</li><li>Aby wspierać Cię przy zakupie w Hiszpanii lub Dubaju — e-mailem, telefonicznie lub przez WhatsApp.</li><li>Aby ulepszać stronę i ofertę (statystyki, tylko za zgodą).</li><li>Aby wyświetlać trafne reklamy (marketing, tylko za zgodą).</li><li>Aby chronić stronę przed spamem i nadużyciami.</li><li>Jeśli zaznaczysz pole: cotygodniowy e-mail (w różne dni) z 3–6 nieruchomościami pasującymi do tego, co oglądałeś i wyszukiwałeś na stronie. W tym celu zapisujemy oglądane nieruchomości i wyszukiwania (region, typ, cena, sypialnie). Wypisać się można jednym kliknięciem na dole każdego e-maila.</li></ul><p>Nigdy nie sprzedajemy Twoich danych osobom trzecim.</p>",
+        html: "<ul><li>Aby odpowiedzieć na pytanie, umówić oglądanie lub wysłać Twoje ulubione.</li><li>Aby wspierać Cię przy zakupie w Hiszpanii lub Dubaju — e-mailem, telefonicznie lub przez WhatsApp.</li><li>Aby ulepszać stronę i ofertę (statystyki, tylko za zgodą).</li><li>Aby wyświetlać trafne reklamy (marketing, tylko za zgodą).</li><li>Aby chronić stronę przed spamem i nadużyciami.</li><li>Po wysłaniu formularza: cotygodniowy e-mail (w różne dni) z 3–6 nieruchomościami pasującymi do tego, co oglądałeś i wyszukiwałeś na stronie. W tym celu zapisujemy oglądane nieruchomości i wyszukiwania (region, typ, cena, sypialnie). Wypisać się można jednym kliknięciem na dole każdego e-maila.</li></ul><p>Nigdy nie sprzedajemy Twoich danych osobom trzecim.</p>",
       },
       {
         h: "4. Podstawa prawna",

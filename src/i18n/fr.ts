@@ -268,10 +268,12 @@ export const fr: Dict = {
   },
   mail: {
     weeklySubject: "De nouveaux biens pour vous cette semaine",
-    weeklyIntro: "Sur la base de ce que vous avez consulté sur notre site, nous avons sélectionné ces biens pour vous. Les nouveautés d’abord, sinon des biens similaires.",
+    weeklyIntro:
+      "Sur la base de ce que vous avez consulté sur notre site, nous avons sélectionné ces biens pour vous. Les nouveautés d’abord, sinon des biens similaires.",
     unsubscribe: "Se désinscrire de ces e-mails hebdomadaires",
     unsubscribedTitle: "Vous êtes désinscrit",
-    unsubscribedText: "Vous ne recevrez plus nos e-mails immobiliers hebdomadaires. Vous changez d’avis ? Cochez à nouveau la case lors de votre prochain contact.",
+    unsubscribedText:
+      "Vous ne recevrez plus nos e-mails immobiliers hebdomadaires. Vous changez d’avis ? Envoyez-nous simplement un message.",
     backHome: "Retour au site",
     subject: "Vos biens favoris chez Gold Estates",
     hello: "Bonjour {name},",
@@ -460,7 +462,6 @@ export const fr: Dict = {
     },
   },
   talk: {
-    weekly: "Envoyez-moi chaque semaine de nouveaux biens correspondant à ma recherche (désinscription possible à tout moment).",
     errBot:
       "Nous n'avons pas pu confirmer que vous n'êtes pas un robot. Veuillez réessayer dans un instant.",
     errRate:
