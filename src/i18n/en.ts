@@ -268,6 +268,12 @@ export const en = {
     professionalTitle: "Professional title",
   },
   mail: {
+    weeklySubject: "New homes for you this week",
+    weeklyIntro: "Based on what you looked at on our website, we selected these homes for you. New ones first, otherwise similar homes.",
+    unsubscribe: "Unsubscribe from these weekly mails",
+    unsubscribedTitle: "You are unsubscribed",
+    unsubscribedText: "You will no longer receive our weekly property mails. Changed your mind? Tick the box again the next time you contact us.",
+    backHome: "Back to the website",
     subject: "Your favourite homes at Gold Estates",
     hello: "Hello {name},",
     intro:
@@ -456,6 +462,7 @@ export const en = {
     },
   },
   talk: {
+    weekly: "Send me new homes that match my search every week (you can unsubscribe at any time).",
     errBot: "We could not confirm you are not a robot. Please try again in a moment.",
     errRate:
       "You have already sent several requests. We will get back to you soon; for anything urgent, please call us.",

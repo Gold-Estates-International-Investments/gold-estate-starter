@@ -36,6 +36,20 @@ const leadSchema = z.object({
     )
     .max(30)
     .optional(),
+  /** "Send me new homes every week" ticked, with what the visitor looked at (src/lib/interest.ts). */
+  weekly: z.boolean().optional(),
+  behaviour: z
+    .object({
+      views: z
+        .array(z.record(z.string(), z.union([z.string().max(200), z.number()])))
+        .max(40)
+        .optional(),
+      searches: z
+        .array(z.record(z.string(), z.union([z.string().max(200), z.number()])))
+        .max(20)
+        .optional(),
+    })
+    .optional(),
   /** Browser time zone of the visitor, for the XMS Messenger notification. */
   timezone: z.string().max(60).optional(),
   /** Honeypot field: always empty for real visitors. */
@@ -71,6 +85,8 @@ export const sendLead = createServerFn({ method: "POST" })
       utm_source,
       utm_medium,
       utm_campaign,
+      weekly,
+      behaviour,
       ...lead
     } = data;
     // A filled honeypot means a bot: pretend it worked, but never touch the CRM.
@@ -97,5 +113,25 @@ export const sendLead = createServerFn({ method: "POST" })
       utm_medium,
       utm_campaign,
     });
-    return acceptLead(lead, form, guard.verified, tags, page);
+    if (weekly) tags.push("weekly-mail");
+    const result = await acceptLead(lead, form, guard.verified, tags, page);
+    // "Send me new homes every week": profile from what they looked at, searched and saved.
+    if (weekly) {
+      const { subscribe } = await import("./weekly-mail.server");
+      await subscribe({
+        email: lead.email,
+        firstName: lead.firstName,
+        lastName: lead.lastName,
+        locale: lead.language,
+        source: form,
+        snapshot: {
+          views: [
+            ...((behaviour?.views ?? []) as never[]),
+            ...(lead.items ?? []).map((i) => ({ region: i.place.split(" · ").pop() ?? "" })),
+          ],
+          searches: (behaviour?.searches ?? []) as never[],
+        },
+      });
+    }
+    return result;
   });

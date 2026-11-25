@@ -138,6 +138,14 @@ export async function acceptLead(
       });
       const r = await sendMail({ to: lead.email, ...mail });
       if (!r.sent) console.error("favourites mail not sent:", r.error);
+      const { logMail } = await import("./weekly-mail.server");
+      await logMail({
+        kind: "favorites",
+        to: lead.email,
+        subject: mail.subject,
+        resendId: r.id,
+        error: r.error,
+      });
     } catch (err) {
       console.error("favourites mail failed", err);
     }

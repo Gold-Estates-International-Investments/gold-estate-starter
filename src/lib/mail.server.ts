@@ -33,7 +33,11 @@ export async function sendMail(input: {
   subject: string;
   html: string;
   text: string;
-}): Promise<{ sent: boolean; error?: string }> {
+  /** Extra headers, e.g. List-Unsubscribe for the weekly mails. */
+  headers?: Record<string, string>;
+  /** false: no BCC copy (weekly mails would flood the inbox). */
+  bcc?: boolean;
+}): Promise<{ sent: boolean; id?: string; error?: string }> {
   const key = process.env["RESEND_API_KEY"];
   const from = process.env["MAIL_FROM"];
   if (!key || !from) return { sent: false, error: "not configured (RESEND_API_KEY / MAIL_FROM)" };
@@ -46,7 +50,8 @@ export async function sendMail(input: {
       body: JSON.stringify({
         from,
         to: [input.to],
-        ...(bcc && bcc !== input.to ? { bcc: [bcc] } : {}),
+        ...(input.bcc !== false && bcc && bcc !== input.to ? { bcc: [bcc] } : {}),
+        ...(input.headers ? { headers: input.headers } : {}),
         reply_to: replyTo,
         subject: input.subject,
         html: input.html,
@@ -54,18 +59,24 @@ export async function sendMail(input: {
       }),
     });
     if (!res.ok) return { sent: false, error: `${res.status} ${(await res.text()).slice(0, 200)}` };
-    return { sent: true };
+    const body = (await res.json().catch(() => ({}))) as { id?: string };
+    return { sent: true, ...(body.id ? { id: body.id } : {}) };
   } catch (err) {
     return { sent: false, error: String(err).slice(0, 200) };
   }
 }
 
-/** The favourites list, in the visitor's language. */
-export function favoritesMail(input: { locale: string; firstName: string; items: MailItem[] }): {
+/** A mail with a list of homes (favourites, weekly selection), in the visitor's language. */
+export function renderListMail(input: {
+  locale: string;
+  firstName: string;
   subject: string;
-  html: string;
-  text: string;
-} {
+  intro: string;
+  items: MailItem[];
+  /** Weekly mails: a visible unsubscribe link at the bottom. */
+  unsubscribeUrl?: string;
+  unsubscribeText?: string;
+}): { subject: string; html: string; text: string } {
   const code = (input.locale in dictionaries ? input.locale : "en") as Locale;
   const m = dictionaries[code].mail;
   const hello = m.hello.replace("{name}", input.firstName || "");
@@ -93,16 +104,20 @@ export function favoritesMail(input: { locale: string; firstName: string; items:
 <tr><td style="padding:28px 28px 8px;font-family:Arial,sans-serif;color:#0e0f11">
 <div style="font-size:20px;letter-spacing:.04em"><strong style="color:#b8a26c">GOLD</strong>ESTATES</div>
 <p style="font-size:15px;margin:22px 0 6px">${esc(hello)}</p>
-<p style="font-size:15px;line-height:1.55;margin:0 0 10px">${esc(m.intro)}</p></td></tr>
+<p style="font-size:15px;line-height:1.55;margin:0 0 10px">${esc(input.intro)}</p></td></tr>
 <tr><td style="padding:0 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr>
 <tr><td style="padding:20px 28px 28px;font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#0e0f11">
 <p style="margin:0 0 14px">${esc(m.outro)}</p><p style="margin:0">${esc(m.regards)}<br>${esc(m.team)}</p>
-<p style="margin:18px 0 0;color:#6b6b6b;font-size:12px">Gold Estates International Investments · info@gold-estates.com · gold-estates.com</p>
+<p style="margin:18px 0 0;color:#6b6b6b;font-size:12px">Gold Estates International Investments · info@gold-estates.com · gold-estates.com</p>${
+    input.unsubscribeUrl
+      ? `<p style="margin:10px 0 0;color:#6b6b6b;font-size:12px"><a href="${esc(input.unsubscribeUrl)}" style="color:#6b6b6b">${esc(input.unsubscribeText ?? "Unsubscribe")}</a></p>`
+      : ""
+  }
 </td></tr></table></td></tr></table></body></html>`;
   const text = [
     hello,
     "",
-    m.intro,
+    input.intro,
     "",
     ...input.items.map(
       (i) =>
@@ -113,6 +128,16 @@ export function favoritesMail(input: { locale: string; firstName: string; items:
     "",
     m.regards,
     m.team,
+    ...(input.unsubscribeUrl
+      ? ["", `${input.unsubscribeText ?? "Unsubscribe"}: ${input.unsubscribeUrl}`]
+      : []),
   ].join("\n");
-  return { subject: m.subject, html, text };
+  return { subject: input.subject, html, text };
+}
+
+/** The favourites list, in the visitor's language. */
+export function favoritesMail(input: { locale: string; firstName: string; items: MailItem[] }) {
+  const code = (input.locale in dictionaries ? input.locale : "en") as Locale;
+  const m = dictionaries[code].mail;
+  return renderListMail({ ...input, subject: m.subject, intro: m.intro });
 }

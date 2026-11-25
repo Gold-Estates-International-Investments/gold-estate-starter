@@ -31,7 +31,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Waarvoor we je gegevens gebruiken",
-        html: "<ul><li>Je vraag beantwoorden, een bezichtiging plannen of je favorieten doorsturen.</li><li>Je als klant opvolgen en begeleiden bij een aankoop in Spanje of Dubai, per e-mail, telefoon of WhatsApp.</li><li>Onze website en ons aanbod verbeteren (statistieken, alleen met toestemming).</li><li>Relevante advertenties tonen (marketing, alleen met toestemming).</li><li>De website beveiligen tegen spam en misbruik.</li></ul><p>We verkopen je gegevens nooit aan derden.</p>",
+        html: "<ul><li>Je vraag beantwoorden, een bezichtiging plannen of je favorieten doorsturen.</li><li>Je als klant opvolgen en begeleiden bij een aankoop in Spanje of Dubai, per e-mail, telefoon of WhatsApp.</li><li>Onze website en ons aanbod verbeteren (statistieken, alleen met toestemming).</li><li>Relevante advertenties tonen (marketing, alleen met toestemming).</li><li>De website beveiligen tegen spam en misbruik.</li><li>Als je het vakje aanvinkt: wekelijks (op wisselende dagen) een e-mail met 3 tot 6 woningen die passen bij wat je op de site bekeek en zocht. Daarvoor bewaren we welke woningen en zoekopdrachten je bekeek (regio, type, prijs, slaapkamers). Uitschrijven kan met één klik onderaan elke mail.</li></ul><p>We verkopen je gegevens nooit aan derden.</p>",
       },
       {
         h: "4. Rechtsgrond",
@@ -39,7 +39,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "5. Met wie we gegevens delen",
-        html: "<p>We werken met zorgvuldig gekozen dienstverleners die je gegevens alleen in onze opdracht verwerken:</p><ul><li><strong>HighLevel (LeadConnector)</strong>: ons klantenbeheersysteem (CRM) en de hosting van de website.</li><li><strong>XMS Messenger en WhatsApp (Meta)</strong>: interne melding van nieuwe aanvragen en opvolging via WhatsApp.</li><li><strong>Supabase</strong>: de database van ons vastgoedsysteem.</li><li><strong>Cloudflare</strong>: beveiliging (Turnstile) en snelle levering van de website.</li><li>Met je toestemming: <strong>Google</strong> (Tag Manager, Analytics, Ads), <strong>Meta</strong> (Facebook-pixel), <strong>Salespanel</strong> en de <strong>XMS datahub</strong> (zie punt 8).</li><li>Bij een aankoop: de notaris, advocaat, bank of projectontwikkelaar die nodig is voor je dossier, en overheden wanneer de wet dat vereist.</li></ul><p>Sommige van deze diensten zijn gevestigd buiten de Europese Economische Ruimte (onder meer in de Verenigde Staten). Die doorgifte gebeurt alleen met passende waarborgen, zoals het EU-VS Data Privacy Framework of de standaardcontractbepalingen van de Europese Commissie.</p>",
+        html: "<p>We werken met zorgvuldig gekozen dienstverleners die je gegevens alleen in onze opdracht verwerken:</p><ul><li><strong>HighLevel (LeadConnector)</strong>: ons klantenbeheersysteem (CRM) en de hosting van de website.</li><li><strong>XMS Messenger en WhatsApp (Meta)</strong>: interne melding van nieuwe aanvragen en opvolging via WhatsApp.</li><li><strong>Supabase</strong>: de database van ons vastgoedsysteem.</li><li><strong>Resend</strong>: het versturen van onze e-mails (favorieten, wekelijkse woningen), met de afleverstatus.</li><li><strong>Cloudflare</strong>: beveiliging (Turnstile) en snelle levering van de website.</li><li>Met je toestemming: <strong>Google</strong> (Tag Manager, Analytics, Ads), <strong>Meta</strong> (Facebook-pixel), <strong>Salespanel</strong> en de <strong>XMS datahub</strong> (zie punt 8).</li><li>Bij een aankoop: de notaris, advocaat, bank of projectontwikkelaar die nodig is voor je dossier, en overheden wanneer de wet dat vereist.</li></ul><p>Sommige van deze diensten zijn gevestigd buiten de Europese Economische Ruimte (onder meer in de Verenigde Staten). Die doorgifte gebeurt alleen met passende waarborgen, zoals het EU-VS Data Privacy Framework of de standaardcontractbepalingen van de Europese Commissie.</p>",
       },
       {
         h: "6. Hoe lang we je gegevens bewaren",
@@ -66,6 +66,13 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
         "ge.favorites.v1",
         "Gold Estates",
         "Je favoriete woningen (alleen in je browser)",
+        "Tot je ze wist",
+        "Noodzakelijk",
+      ],
+      [
+        "ge.interest.v1",
+        "Gold Estates",
+        "Welke woningen en zoekopdrachten je bekeek, voor passende voorstellen; alleen meegestuurd met een formulier",
         "Tot je ze wist",
         "Noodzakelijk",
       ],
@@ -126,7 +133,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Why we use your data",
-        html: "<ul><li>To answer your question, plan a viewing or send you your favourites.</li><li>To follow up and assist you with a purchase in Spain or Dubai, by email, phone or WhatsApp.</li><li>To improve our website and offer (statistics, only with consent).</li><li>To show relevant advertising (marketing, only with consent).</li><li>To protect the website against spam and abuse.</li></ul><p>We never sell your data to third parties.</p>",
+        html: "<ul><li>To answer your question, plan a viewing or send you your favourites.</li><li>To follow up and assist you with a purchase in Spain or Dubai, by email, phone or WhatsApp.</li><li>To improve our website and offer (statistics, only with consent).</li><li>To show relevant advertising (marketing, only with consent).</li><li>To protect the website against spam and abuse.</li><li>If you tick the box: a weekly email (on varying days) with 3 to 6 homes that match what you viewed and searched for on the site. For this we store which homes and searches you viewed (region, type, price, bedrooms). You can unsubscribe with one click at the bottom of every mail.</li></ul><p>We never sell your data to third parties.</p>",
       },
       {
         h: "4. Legal basis",
@@ -134,7 +141,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "5. Who we share data with",
-        html: "<p>We work with carefully selected service providers that process your data only on our instructions:</p><ul><li><strong>HighLevel (LeadConnector)</strong>: our customer management system (CRM) and website hosting.</li><li><strong>XMS Messenger and WhatsApp (Meta)</strong>: internal notification of new enquiries and follow-up via WhatsApp.</li><li><strong>Supabase</strong>: the database of our property system.</li><li><strong>Cloudflare</strong>: security (Turnstile) and fast delivery of the website.</li><li>With your consent: <strong>Google</strong> (Tag Manager, Analytics, Ads), <strong>Meta</strong> (Facebook pixel), <strong>Salespanel</strong> and the <strong>XMS datahub</strong> (see section 8).</li><li>When you buy: the notary, lawyer, bank or developer needed for your file, and public authorities where the law requires it.</li></ul><p>Some of these providers are located outside the European Economic Area (including the United States). Such transfers only take place with appropriate safeguards, such as the EU-US Data Privacy Framework or the European Commission's standard contractual clauses.</p>",
+        html: "<p>We work with carefully selected service providers that process your data only on our instructions:</p><ul><li><strong>HighLevel (LeadConnector)</strong>: our customer management system (CRM) and website hosting.</li><li><strong>XMS Messenger and WhatsApp (Meta)</strong>: internal notification of new enquiries and follow-up via WhatsApp.</li><li><strong>Supabase</strong>: the database of our property system.</li><li><strong>Resend</strong>: sending our emails (favourites, weekly homes), with the delivery status.</li><li><strong>Cloudflare</strong>: security (Turnstile) and fast delivery of the website.</li><li>With your consent: <strong>Google</strong> (Tag Manager, Analytics, Ads), <strong>Meta</strong> (Facebook pixel), <strong>Salespanel</strong> and the <strong>XMS datahub</strong> (see section 8).</li><li>When you buy: the notary, lawyer, bank or developer needed for your file, and public authorities where the law requires it.</li></ul><p>Some of these providers are located outside the European Economic Area (including the United States). Such transfers only take place with appropriate safeguards, such as the EU-US Data Privacy Framework or the European Commission's standard contractual clauses.</p>",
       },
       {
         h: "6. How long we keep your data",
@@ -162,6 +169,13 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
         "Gold Estates",
         "Your favourite homes (only in your browser)",
         "Until you delete them",
+        "Necessary",
+      ],
+      [
+        "ge.interest.v1",
+        "Gold Estates",
+        "Which homes and searches you viewed, for matching suggestions; only sent along with a form",
+        "Until you delete it",
         "Necessary",
       ],
       [
@@ -221,7 +235,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Pourquoi nous utilisons vos données",
-        html: "<ul><li>Répondre à votre question, organiser une visite ou vous envoyer vos favoris.</li><li>Vous suivre et vous accompagner lors d'un achat en Espagne ou à Dubaï, par e-mail, téléphone ou WhatsApp.</li><li>Améliorer notre site et notre offre (statistiques, uniquement avec accord).</li><li>Afficher des publicités pertinentes (marketing, uniquement avec accord).</li><li>Protéger le site contre le spam et les abus.</li></ul><p>Nous ne vendons jamais vos données à des tiers.</p>",
+        html: "<ul><li>Répondre à votre question, organiser une visite ou vous envoyer vos favoris.</li><li>Vous suivre et vous accompagner lors d'un achat en Espagne ou à Dubaï, par e-mail, téléphone ou WhatsApp.</li><li>Améliorer notre site et notre offre (statistiques, uniquement avec accord).</li><li>Afficher des publicités pertinentes (marketing, uniquement avec accord).</li><li>Protéger le site contre le spam et les abus.</li><li>Si vous cochez la case : un e-mail hebdomadaire (à des jours variables) avec 3 à 6 biens correspondant à ce que vous avez consulté et recherché sur le site. Pour cela, nous conservons les biens et recherches consultés (région, type, prix, chambres). Désinscription en un clic en bas de chaque e-mail.</li></ul><p>Nous ne vendons jamais vos données à des tiers.</p>",
       },
       {
         h: "4. Base juridique",
@@ -229,7 +243,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "5. Avec qui nous partageons vos données",
-        html: "<p>Nous travaillons avec des prestataires soigneusement choisis, qui ne traitent vos données que sur nos instructions :</p><ul><li><strong>HighLevel (LeadConnector)</strong> : notre système de gestion clients (CRM) et l'hébergement du site.</li><li><strong>XMS Messenger et WhatsApp (Meta)</strong> : notification interne des nouvelles demandes et suivi via WhatsApp.</li><li><strong>Supabase</strong> : la base de données de notre système immobilier.</li><li><strong>Cloudflare</strong> : sécurité (Turnstile) et diffusion rapide du site.</li><li>Avec votre accord : <strong>Google</strong> (Tag Manager, Analytics, Ads), <strong>Meta</strong> (pixel Facebook), <strong>Salespanel</strong> et le <strong>datahub XMS</strong> (voir point 8).</li><li>Lors d'un achat : le notaire, l'avocat, la banque ou le promoteur nécessaires à votre dossier, et les autorités lorsque la loi l'exige.</li></ul><p>Certains de ces prestataires sont établis hors de l'Espace économique européen (notamment aux États-Unis). Ces transferts n'ont lieu qu'avec des garanties appropriées, comme le cadre de protection des données UE-États-Unis ou les clauses contractuelles types de la Commission européenne.</p>",
+        html: "<p>Nous travaillons avec des prestataires soigneusement choisis, qui ne traitent vos données que sur nos instructions :</p><ul><li><strong>HighLevel (LeadConnector)</strong> : notre système de gestion clients (CRM) et l'hébergement du site.</li><li><strong>XMS Messenger et WhatsApp (Meta)</strong> : notification interne des nouvelles demandes et suivi via WhatsApp.</li><li><strong>Supabase</strong> : la base de données de notre système immobilier.</li><li><strong>Resend</strong> : l'envoi de nos e-mails (favoris, biens hebdomadaires), avec le statut de livraison.</li><li><strong>Cloudflare</strong> : sécurité (Turnstile) et diffusion rapide du site.</li><li>Avec votre accord : <strong>Google</strong> (Tag Manager, Analytics, Ads), <strong>Meta</strong> (pixel Facebook), <strong>Salespanel</strong> et le <strong>datahub XMS</strong> (voir point 8).</li><li>Lors d'un achat : le notaire, l'avocat, la banque ou le promoteur nécessaires à votre dossier, et les autorités lorsque la loi l'exige.</li></ul><p>Certains de ces prestataires sont établis hors de l'Espace économique européen (notamment aux États-Unis). Ces transferts n'ont lieu qu'avec des garanties appropriées, comme le cadre de protection des données UE-États-Unis ou les clauses contractuelles types de la Commission européenne.</p>",
       },
       {
         h: "6. Durée de conservation",
@@ -256,6 +270,13 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
         "ge.favorites.v1",
         "Gold Estates",
         "Vos biens favoris (uniquement dans votre navigateur)",
+        "Jusqu'à suppression",
+        "Nécessaire",
+      ],
+      [
+        "ge.interest.v1",
+        "Gold Estates",
+        "Les biens et recherches consultés, pour des suggestions adaptées ; envoyé uniquement avec un formulaire",
         "Jusqu'à suppression",
         "Nécessaire",
       ],
@@ -316,7 +337,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Para qué usamos sus datos",
-        html: "<ul><li>Responder a su consulta, organizar una visita o enviarle sus favoritos.</li><li>Hacer el seguimiento y acompañarle en una compra en España o Dubái, por correo electrónico, teléfono o WhatsApp.</li><li>Mejorar nuestro sitio web y nuestra oferta (estadísticas, solo con consentimiento).</li><li>Mostrar publicidad relevante (marketing, solo con consentimiento).</li><li>Proteger el sitio web contra el spam y el abuso.</li></ul><p>Nunca vendemos sus datos a terceros.</p>",
+        html: "<ul><li>Responder a su consulta, organizar una visita o enviarle sus favoritos.</li><li>Hacer el seguimiento y acompañarle en una compra en España o Dubái, por correo electrónico, teléfono o WhatsApp.</li><li>Mejorar nuestro sitio web y nuestra oferta (estadísticas, solo con consentimiento).</li><li>Mostrar publicidad relevante (marketing, solo con consentimiento).</li><li>Proteger el sitio web contra el spam y el abuso.</li><li>Si marca la casilla: un correo semanal (en días variables) con 3 a 6 viviendas que encajan con lo que vio y buscó en el sitio. Para ello guardamos qué viviendas y búsquedas consultó (región, tipo, precio, dormitorios). Puede darse de baja con un clic al pie de cada correo.</li></ul><p>Nunca vendemos sus datos a terceros.</p>",
       },
       {
         h: "4. Base jurídica",
@@ -324,7 +345,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "5. Con quién compartimos sus datos",
-        html: "<p>Trabajamos con proveedores cuidadosamente seleccionados que solo tratan sus datos siguiendo nuestras instrucciones:</p><ul><li><strong>HighLevel (LeadConnector)</strong>: nuestro sistema de gestión de clientes (CRM) y el alojamiento del sitio web.</li><li><strong>XMS Messenger y WhatsApp (Meta)</strong>: aviso interno de nuevas consultas y seguimiento por WhatsApp.</li><li><strong>Supabase</strong>: la base de datos de nuestro sistema inmobiliario.</li><li><strong>Cloudflare</strong>: seguridad (Turnstile) y entrega rápida del sitio web.</li><li>Con su consentimiento: <strong>Google</strong> (Tag Manager, Analytics, Ads), <strong>Meta</strong> (píxel de Facebook), <strong>Salespanel</strong> y el <strong>datahub de XMS</strong> (véase el punto 8).</li><li>En una compra: el notario, abogado, banco o promotor necesarios para su expediente, y las autoridades cuando la ley lo exija.</li></ul><p>Algunos de estos proveedores están establecidos fuera del Espacio Económico Europeo (entre otros, en Estados Unidos). Estas transferencias solo se realizan con garantías adecuadas, como el Marco de Privacidad de Datos UE-EE. UU. o las cláusulas contractuales tipo de la Comisión Europea.</p>",
+        html: "<p>Trabajamos con proveedores cuidadosamente seleccionados que solo tratan sus datos siguiendo nuestras instrucciones:</p><ul><li><strong>HighLevel (LeadConnector)</strong>: nuestro sistema de gestión de clientes (CRM) y el alojamiento del sitio web.</li><li><strong>XMS Messenger y WhatsApp (Meta)</strong>: aviso interno de nuevas consultas y seguimiento por WhatsApp.</li><li><strong>Supabase</strong>: la base de datos de nuestro sistema inmobiliario.</li><li><strong>Resend</strong>: el envío de nuestros correos (favoritos, viviendas semanales), con el estado de entrega.</li><li><strong>Cloudflare</strong>: seguridad (Turnstile) y entrega rápida del sitio web.</li><li>Con su consentimiento: <strong>Google</strong> (Tag Manager, Analytics, Ads), <strong>Meta</strong> (píxel de Facebook), <strong>Salespanel</strong> y el <strong>datahub de XMS</strong> (véase el punto 8).</li><li>En una compra: el notario, abogado, banco o promotor necesarios para su expediente, y las autoridades cuando la ley lo exija.</li></ul><p>Algunos de estos proveedores están establecidos fuera del Espacio Económico Europeo (entre otros, en Estados Unidos). Estas transferencias solo se realizan con garantías adecuadas, como el Marco de Privacidad de Datos UE-EE. UU. o las cláusulas contractuales tipo de la Comisión Europea.</p>",
       },
       {
         h: "6. Cuánto tiempo conservamos sus datos",
@@ -352,6 +373,13 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
         "Gold Estates",
         "Sus viviendas favoritas (solo en su navegador)",
         "Hasta que las borre",
+        "Necesaria",
+      ],
+      [
+        "ge.interest.v1",
+        "Gold Estates",
+        "Qué viviendas y búsquedas consultó, para propuestas adecuadas; solo se envía con un formulario",
+        "Hasta que lo borre",
         "Necesaria",
       ],
       [
@@ -405,7 +433,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Wofür wir Ihre Daten verwenden",
-        html: "<ul><li>Ihre Frage beantworten, eine Besichtigung planen oder Ihnen Ihre Favoriten senden.</li><li>Sie als Kunde betreuen und beim Kauf in Spanien oder Dubai begleiten, per E-Mail, Telefon oder WhatsApp.</li><li>Unsere Website und unser Angebot verbessern (Statistik, nur mit Einwilligung).</li><li>Relevante Werbung zeigen (Marketing, nur mit Einwilligung).</li><li>Die Website vor Spam und Missbrauch schützen.</li></ul><p>Wir verkaufen Ihre Daten niemals an Dritte.</p>",
+        html: "<ul><li>Ihre Frage beantworten, eine Besichtigung planen oder Ihnen Ihre Favoriten senden.</li><li>Sie als Kunde betreuen und beim Kauf in Spanien oder Dubai begleiten, per E-Mail, Telefon oder WhatsApp.</li><li>Unsere Website und unser Angebot verbessern (Statistik, nur mit Einwilligung).</li><li>Relevante Werbung zeigen (Marketing, nur mit Einwilligung).</li><li>Die Website vor Spam und Missbrauch schützen.</li><li>Wenn Sie das Kästchen ankreuzen: wöchentlich (an wechselnden Tagen) eine E-Mail mit 3 bis 6 Immobilien, die zu dem passen, was Sie auf der Website angesehen und gesucht haben. Dafür speichern wir, welche Immobilien und Suchen Sie angesehen haben (Region, Typ, Preis, Schlafzimmer). Abmelden mit einem Klick unten in jeder E-Mail.</li></ul><p>Wir verkaufen Ihre Daten niemals an Dritte.</p>",
       },
       {
         h: "4. Rechtsgrundlage",
@@ -413,7 +441,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "5. Mit wem wir Daten teilen",
-        html: "<p>Wir arbeiten mit sorgfältig ausgewählten Dienstleistern, die Ihre Daten nur in unserem Auftrag verarbeiten:</p><ul><li><strong>HighLevel (LeadConnector)</strong>: unser Kundenverwaltungssystem (CRM) und das Hosting der Website.</li><li><strong>XMS Messenger und WhatsApp (Meta)</strong>: interne Benachrichtigung über neue Anfragen und Betreuung per WhatsApp.</li><li><strong>Supabase</strong>: die Datenbank unseres Immobiliensystems.</li><li><strong>Cloudflare</strong>: Sicherheit (Turnstile) und schnelle Auslieferung der Website.</li><li>Mit Ihrer Einwilligung: <strong>Google</strong> (Tag Manager, Analytics, Ads), <strong>Meta</strong> (Facebook-Pixel), <strong>Salespanel</strong> und der <strong>XMS-Datahub</strong> (siehe Punkt 8).</li><li>Beim Kauf: Notar, Anwalt, Bank oder Bauträger, die für Ihre Akte nötig sind, sowie Behörden, wenn das Gesetz es verlangt.</li></ul><p>Einige dieser Dienstleister sitzen außerhalb des Europäischen Wirtschaftsraums (u. a. in den USA). Solche Übermittlungen erfolgen nur mit geeigneten Garantien, etwa dem EU-US Data Privacy Framework oder den Standardvertragsklauseln der Europäischen Kommission.</p>",
+        html: "<p>Wir arbeiten mit sorgfältig ausgewählten Dienstleistern, die Ihre Daten nur in unserem Auftrag verarbeiten:</p><ul><li><strong>HighLevel (LeadConnector)</strong>: unser Kundenverwaltungssystem (CRM) und das Hosting der Website.</li><li><strong>XMS Messenger und WhatsApp (Meta)</strong>: interne Benachrichtigung über neue Anfragen und Betreuung per WhatsApp.</li><li><strong>Supabase</strong>: die Datenbank unseres Immobiliensystems.</li><li><strong>Resend</strong>: der Versand unserer E-Mails (Favoriten, wöchentliche Immobilien), mit dem Zustellstatus.</li><li><strong>Cloudflare</strong>: Sicherheit (Turnstile) und schnelle Auslieferung der Website.</li><li>Mit Ihrer Einwilligung: <strong>Google</strong> (Tag Manager, Analytics, Ads), <strong>Meta</strong> (Facebook-Pixel), <strong>Salespanel</strong> und der <strong>XMS-Datahub</strong> (siehe Punkt 8).</li><li>Beim Kauf: Notar, Anwalt, Bank oder Bauträger, die für Ihre Akte nötig sind, sowie Behörden, wenn das Gesetz es verlangt.</li></ul><p>Einige dieser Dienstleister sitzen außerhalb des Europäischen Wirtschaftsraums (u. a. in den USA). Solche Übermittlungen erfolgen nur mit geeigneten Garantien, etwa dem EU-US Data Privacy Framework oder den Standardvertragsklauseln der Europäischen Kommission.</p>",
       },
       {
         h: "6. Speicherdauer",
@@ -441,6 +469,13 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
         "Gold Estates",
         "Ihre Favoriten (nur in Ihrem Browser)",
         "Bis Sie sie löschen",
+        "Notwendig",
+      ],
+      [
+        "ge.interest.v1",
+        "Gold Estates",
+        "Welche Immobilien und Suchen Sie angesehen haben, für passende Vorschläge; nur mit einem Formular übermittelt",
+        "Bis Sie es löschen",
         "Notwendig",
       ],
       [
@@ -500,7 +535,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. W jakim celu używamy danych",
-        html: "<ul><li>Aby odpowiedzieć na pytanie, umówić oglądanie lub wysłać Twoje ulubione.</li><li>Aby wspierać Cię przy zakupie w Hiszpanii lub Dubaju — e-mailem, telefonicznie lub przez WhatsApp.</li><li>Aby ulepszać stronę i ofertę (statystyki, tylko za zgodą).</li><li>Aby wyświetlać trafne reklamy (marketing, tylko za zgodą).</li><li>Aby chronić stronę przed spamem i nadużyciami.</li></ul><p>Nigdy nie sprzedajemy Twoich danych osobom trzecim.</p>",
+        html: "<ul><li>Aby odpowiedzieć na pytanie, umówić oglądanie lub wysłać Twoje ulubione.</li><li>Aby wspierać Cię przy zakupie w Hiszpanii lub Dubaju — e-mailem, telefonicznie lub przez WhatsApp.</li><li>Aby ulepszać stronę i ofertę (statystyki, tylko za zgodą).</li><li>Aby wyświetlać trafne reklamy (marketing, tylko za zgodą).</li><li>Aby chronić stronę przed spamem i nadużyciami.</li><li>Jeśli zaznaczysz pole: cotygodniowy e-mail (w różne dni) z 3–6 nieruchomościami pasującymi do tego, co oglądałeś i wyszukiwałeś na stronie. W tym celu zapisujemy oglądane nieruchomości i wyszukiwania (region, typ, cena, sypialnie). Wypisać się można jednym kliknięciem na dole każdego e-maila.</li></ul><p>Nigdy nie sprzedajemy Twoich danych osobom trzecim.</p>",
       },
       {
         h: "4. Podstawa prawna",
@@ -508,7 +543,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "5. Komu udostępniamy dane",
-        html: "<p>Współpracujemy ze starannie wybranymi dostawcami, którzy przetwarzają dane wyłącznie na nasze polecenie:</p><ul><li><strong>HighLevel (LeadConnector)</strong>: nasz system CRM i hosting strony.</li><li><strong>XMS Messenger i WhatsApp (Meta)</strong>: wewnętrzne powiadomienia o nowych zapytaniach i kontakt przez WhatsApp.</li><li><strong>Supabase</strong>: baza danych naszego systemu nieruchomości.</li><li><strong>Cloudflare</strong>: bezpieczeństwo (Turnstile) i szybkie dostarczanie strony.</li><li>Za Twoją zgodą: <strong>Google</strong> (Tag Manager, Analytics, Ads), <strong>Meta</strong> (piksel Facebooka), <strong>Salespanel</strong> i <strong>datahub XMS</strong> (zob. pkt 8).</li><li>Przy zakupie: notariusz, prawnik, bank lub deweloper potrzebni do sprawy oraz organy publiczne, gdy wymaga tego prawo.</li></ul><p>Niektórzy z tych dostawców mają siedzibę poza Europejskim Obszarem Gospodarczym (m.in. w USA). Takie przekazanie odbywa się wyłącznie z odpowiednimi zabezpieczeniami, np. w ramach EU-US Data Privacy Framework lub standardowych klauzul umownych Komisji Europejskiej.</p>",
+        html: "<p>Współpracujemy ze starannie wybranymi dostawcami, którzy przetwarzają dane wyłącznie na nasze polecenie:</p><ul><li><strong>HighLevel (LeadConnector)</strong>: nasz system CRM i hosting strony.</li><li><strong>XMS Messenger i WhatsApp (Meta)</strong>: wewnętrzne powiadomienia o nowych zapytaniach i kontakt przez WhatsApp.</li><li><strong>Supabase</strong>: baza danych naszego systemu nieruchomości.</li><li><strong>Resend</strong>: wysyłka naszych e-maili (ulubione, cotygodniowe nieruchomości) wraz ze statusem doręczenia.</li><li><strong>Cloudflare</strong>: bezpieczeństwo (Turnstile) i szybkie dostarczanie strony.</li><li>Za Twoją zgodą: <strong>Google</strong> (Tag Manager, Analytics, Ads), <strong>Meta</strong> (piksel Facebooka), <strong>Salespanel</strong> i <strong>datahub XMS</strong> (zob. pkt 8).</li><li>Przy zakupie: notariusz, prawnik, bank lub deweloper potrzebni do sprawy oraz organy publiczne, gdy wymaga tego prawo.</li></ul><p>Niektórzy z tych dostawców mają siedzibę poza Europejskim Obszarem Gospodarczym (m.in. w USA). Takie przekazanie odbywa się wyłącznie z odpowiednimi zabezpieczeniami, np. w ramach EU-US Data Privacy Framework lub standardowych klauzul umownych Komisji Europejskiej.</p>",
       },
       {
         h: "6. Jak długo przechowujemy dane",
@@ -541,6 +576,13 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
         "ge.favorites.v1",
         "Gold Estates",
         "Twoje ulubione nieruchomości (tylko w przeglądarce)",
+        "Do usunięcia",
+        "Niezbędne",
+      ],
+      [
+        "ge.interest.v1",
+        "Gold Estates",
+        "Oglądane nieruchomości i wyszukiwania, do dopasowanych propozycji; wysyłane tylko z formularzem",
         "Do usunięcia",
         "Niezbędne",
       ],
