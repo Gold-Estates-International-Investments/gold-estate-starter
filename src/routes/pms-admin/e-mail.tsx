@@ -253,6 +253,8 @@ function MailPage() {
         ))}
       </div>
 
+      <AcumbaSection isAdmin={auth.isAdmin} />
+
       <section className="mt-10 bg-white p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="label text-gold-ink">Verzonden mails</h2>
@@ -412,6 +414,212 @@ function MailPage() {
           </table>
         </div>
       </section>
+      <InboundSection />
     </div>
+  );
+}
+
+interface AcumbaStatus {
+  ok: boolean;
+  error?: string;
+  list?: number;
+  credits?: unknown;
+  webhook?: unknown;
+  dkimDns: boolean;
+  confirmed: boolean;
+  sender: string;
+  checked_at: string;
+}
+
+/**
+ * Acumbamail (second service, weekly mails): what the last weekly run found, and the safety
+ * switch. Nothing goes to Acumbamail until the token works, the DKIM record is in DNS and an
+ * admin confirms that Acumbamail shows DKIM as "Configured" (its API cannot tell us).
+ */
+function AcumbaSection({ isAdmin }: { isAdmin: boolean }) {
+  const qc = useQueryClient();
+  const st = useQuery({
+    queryKey: ["pms", "mail", "acumba"],
+    queryFn: async () => {
+      const r = await db
+        .from("pms_settings")
+        .select("key, value")
+        .in("key", ["acumbamail_status", "acumbamail_dkim_confirmed"]);
+      if (r.error) throw r.error;
+      const rows = (r.data ?? []) as Array<{ key: string; value: unknown }>;
+      return {
+        status: (rows.find((x) => x.key === "acumbamail_status")?.value ??
+          null) as AcumbaStatus | null,
+        confirmed: rows.find((x) => x.key === "acumbamail_dkim_confirmed")?.value === true,
+      };
+    },
+  });
+  const confirm = useMutation({
+    mutationFn: async (value: boolean) => {
+      const r = await db
+        .from("pms_settings")
+        .upsert({ key: "acumbamail_dkim_confirmed", value, updated_at: new Date().toISOString() });
+      if (r.error) throw r.error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["pms", "mail"] }),
+  });
+  const s = st.data?.status;
+  const confirmed = st.data?.confirmed ?? false;
+  const ready = !!s?.ok && !!s?.dkimDns && confirmed;
+  const row = (label: string, ok: boolean | null, text: string) => (
+    <li className="flex gap-2">
+      <span
+        className={ok == null ? "text-muted-foreground" : ok ? "text-emerald-700" : "text-red-700"}
+      >
+        {ok == null ? "•" : ok ? "✓" : "✗"}
+      </span>
+      <span>
+        <strong>{label}</strong> {text}
+      </span>
+    </li>
+  );
+  return (
+    <section className="mt-10 bg-white p-5">
+      <h2 className="label text-gold-ink">Acumbamail (wekelijkse woningmails)</h2>
+      <p className="mt-2 text-sm">
+        {ready ? (
+          <span className="font-semibold text-emerald-800">
+            Actief: wekelijkse mails gaan eerst via Acumbamail.
+          </span>
+        ) : (
+          <span className="font-semibold text-amber-800">
+            Nog niet actief: alles gaat via Resend tot alle punten hieronder in orde zijn.
+          </span>
+        )}
+      </p>
+      <ul className="mt-3 space-y-1 text-sm">
+        {row(
+          "Token:",
+          s ? s.ok : null,
+          s
+            ? s.ok
+              ? "werkt"
+              : (s.error ?? "fout")
+            : "nog niet gecontroleerd (gebeurt bij de volgende dagelijkse run)",
+        )}
+        {row("Afzender:", null, s?.sender ?? "Gold Estates <woningen@contact.gold-estates.com>")}
+        {row(
+          "DKIM in DNS:",
+          s ? s.dkimDns : null,
+          s?.dkimDns
+            ? "acumbamail._domainkey gevonden"
+            : "record acumbamail._domainkey niet gevonden",
+        )}
+        {row(
+          "DKIM in Acumbamail:",
+          confirmed,
+          confirmed ? "bevestigd als Configured" : "nog niet bevestigd",
+        )}
+        {s?.ok
+          ? row("Lijst Woningmails:", true, `#${s.list} · ${String(s.credits ?? "?")} SMTP-credits`)
+          : null}
+        {s?.ok
+          ? row(
+              "Webhook:",
+              typeof s.webhook === "string" && s.webhook.startsWith("failed") ? false : true,
+              typeof s.webhook === "string" && s.webhook.startsWith("failed")
+                ? s.webhook
+                : "bounces en spamklachten komen binnen",
+            )
+          : null}
+      </ul>
+      {s?.checked_at && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          Laatst gecontroleerd: {fmt(s.checked_at)}
+        </p>
+      )}
+      {isAdmin && (
+        <label className="mt-4 flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={confirmed}
+            onChange={(e) => confirm.mutate(e.target.checked)}
+            className="mt-1"
+          />
+          <span>
+            In Acumbamail (Configuración → Dominios) staat DKIM voor contact.gold-estates.com op
+            &quot;Configured&quot; en het afzenderadres is geverifieerd.
+          </span>
+        </label>
+      )}
+    </section>
+  );
+}
+
+interface Inbound {
+  id: number;
+  from_email: string | null;
+  to_email: string | null;
+  subject: string | null;
+  text: string | null;
+  links: string[];
+  received_at: string;
+}
+
+/** Mails received on contact.gold-estates.com (Resend inbound), e.g. sender verifications. */
+function InboundSection() {
+  const [open, setOpen] = useState<number | null>(null);
+  const list = useQuery({
+    queryKey: ["pms", "mail", "inbound"],
+    queryFn: async () => {
+      const r = await db
+        .from("mail_inbound")
+        .select("id, from_email, to_email, subject, text, links, received_at")
+        .order("received_at", { ascending: false })
+        .limit(30);
+      if (r.error) throw r.error;
+      return (r.data ?? []) as Inbound[];
+    },
+  });
+  return (
+    <section className="mt-10 bg-white p-5">
+      <h2 className="label text-gold-ink">Ontvangen op contact.gold-estates.com</h2>
+      <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
+        Mails aan een adres op contact.gold-estates.com (bv. de bevestigingsmail van Acumbamail voor
+        woningen@contact.gold-estates.com, of antwoorden van klanten). Klik open voor de tekst en de
+        links.
+      </p>
+      {list.error && <SchemaHint error={list.error} />}
+      <ul className="mt-3 divide-y divide-line text-sm">
+        {(list.data ?? []).map((m) => (
+          <li key={m.id} className="py-2">
+            <button
+              type="button"
+              className="w-full text-left"
+              onClick={() => setOpen(open === m.id ? null : m.id)}
+            >
+              <span className="text-muted-foreground">{fmt(m.received_at)}</span> ·{" "}
+              <strong>{m.subject || "(geen onderwerp)"}</strong> · {m.from_email} → {m.to_email}
+            </button>
+            {open === m.id && (
+              <div className="mt-2 space-y-2">
+                {m.links.length > 0 && (
+                  <ul className="space-y-1">
+                    {m.links.map((l) => (
+                      <li key={l} className="truncate">
+                        <a href={l} target="_blank" rel="noreferrer noopener" className="underline">
+                          {l}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <pre className="max-h-80 overflow-auto whitespace-pre-wrap bg-paper p-3 text-xs">
+                  {m.text}
+                </pre>
+              </div>
+            )}
+          </li>
+        ))}
+        {!list.data?.length && !list.error && (
+          <li className="py-4 text-muted-foreground">Nog niets ontvangen.</li>
+        )}
+      </ul>
+    </section>
   );
 }

@@ -40,11 +40,21 @@ const smtp =
       })
     : null;
 
-// Acumbamail setup (token check, list "Woningmails", webhook) and list sync: every run.
+// Acumbamail check (token, list "Woningmails", webhook, DKIM): every run. A bad token stops
+// Acumbamail with a clear error; the Resend share still goes out.
+let acumbaBroken = false;
 try {
-  console.log("Acumbamail:", JSON.stringify(await api({ action: "acumbamail_setup" })));
+  const st = await api({ action: "acumbamail_setup" });
+  if (st.enabled === false) console.log("Acumbamail: no token on the site (only Resend).");
+  else if (!st.ok) {
+    acumbaBroken = true;
+    console.error(`::error::Acumbamail: ${st.error}`);
+  } else
+    console.log(
+      `Acumbamail: list #${st.list}, credits ${st.credits}, DKIM in DNS ${st.dkimDns ? "yes" : "NO"}, confirmed in PMS ${st.confirmed ? "yes" : "NO"}`,
+    );
 } catch (err) {
-  console.warn("Acumbamail setup:", err.message);
+  console.warn("Acumbamail check:", err.message);
 }
 
 if (smtp && !DRY) {
@@ -103,4 +113,4 @@ try {
   console.warn("List sync:", err.message);
 }
 smtp?.close();
-if (total.acumbaFailed && !total.acumbamail) process.exitCode = 1;
+if (acumbaBroken || (total.acumbaFailed && !total.acumbamail)) process.exitCode = 1;
