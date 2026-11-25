@@ -43,13 +43,11 @@ function useMenuLinks() {
   ];
 }
 
-const isBelgian = (code: string) => code === "nl-be" || code === "fr-be";
-
 /**
  * The languages in the menu, with one Belgian flag ("BE"): Belgian Dutch or Belgian French,
  * whichever fits the visitor (the current page, else the device language).
  */
-function useMenuLocales(current: LocaleInfo): readonly LocaleInfo[] {
+function useMenuLocales(_current: LocaleInfo): readonly LocaleInfo[] {
   const [french, setFrench] = useState(false);
   useEffect(() => {
     try {
@@ -61,11 +59,9 @@ function useMenuLocales(current: LocaleInfo): readonly LocaleInfo[] {
       // No language info: Belgian Dutch.
     }
   }, []);
-  const belgian: LocaleInfo["code"] = isBelgian(current.code)
-    ? current.code
-    : current.code === "fr" || french
-      ? "fr-be"
-      : "nl-be";
+  // The Belgian flag follows the language of the visitor's device (French → Belgian French,
+  // otherwise Flemish), whatever page they come from: the French flag is plain French.
+  const belgian: LocaleInfo["code"] = french ? "fr-be" : "nl-be";
   // Gold Estates is a Belgian company: the Belgian flag always comes first, whichever
   // language (Flemish or Belgian French) is behind it; then the others in their fixed order.
   return [getLocale(belgian), ...locales.filter((l) => l.code !== "nl-be" && l.code !== "fr-be")];
