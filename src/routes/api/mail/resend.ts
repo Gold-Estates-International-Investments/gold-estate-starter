@@ -8,8 +8,13 @@ import { applyResendEvent } from "@/lib/weekly-mail.server";
  * Two webhooks (e.g. the preview address and gold-estates.com)? Put both secrets in
  * RESEND_WEBHOOK_SECRET, separated by a comma. The same event arriving twice is counted once.
  */
+const webhookSecrets = () =>
+  (process.env["RESEND_WEBHOOK_SECRET"] ?? "")
+    .split(/[\s,]+/)
+    .filter((x) => x.startsWith("whsec_"));
+
 async function verified(request: Request, body: string): Promise<boolean> {
-  const secrets = (process.env["RESEND_WEBHOOK_SECRET"] ?? "").split(/[\s,]+/).filter(Boolean);
+  const secrets = webhookSecrets();
   if (!secrets.length) return false;
   const id = request.headers.get("svix-id");
   const ts = request.headers.get("svix-timestamp");
@@ -46,7 +51,14 @@ export const Route = createFileRoute("/api/mail/resend")({
     handlers: {
       POST: async ({ request }) => {
         const body = await request.text();
-        if (!(await verified(request, body))) return new Response("Unauthorized", { status: 401 });
+        if (!(await verified(request, body)))
+          // Says how many secrets are set (never which), so the setup can be checked.
+          return new Response(
+            webhookSecrets().length
+              ? `Unauthorized (${webhookSecrets().length} webhook secret(s) configured)`
+              : "Unauthorized (RESEND_WEBHOOK_SECRET not set)",
+            { status: 401 },
+          );
         try {
           return Response.json(
             await applyResendEvent(JSON.parse(body), request.headers.get("svix-id") ?? undefined),
