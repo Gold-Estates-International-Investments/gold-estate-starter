@@ -49,9 +49,9 @@ export const searchActions = {
     set({ ...patch, searchId: state.searchId + 1 });
   },
   /** Run (or re-run) the search. Without text it reuses the last query. */
-  run(text?: string) {
+  run(text?: string, lockScope = false) {
     const query = text ?? state.query;
-    const filters = query ? parseQuery(query, state.scope) : { scope: state.scope };
+    const filters = query ? parseQuery(query, state.scope, lockScope) : { scope: state.scope };
     set({ query, filters, scope: filters.scope, searchId: state.searchId + 1 });
   },
   /** Search with filters chosen by hand (the filter panel under the AI search bar). */
@@ -61,7 +61,8 @@ export const searchActions = {
   /** Change destination; re-runs an active search so results follow. */
   setScope(scope: Scope) {
     set({ scope });
-    if (state.filters) searchActions.run();
+    // A clicked country wins over the country the search words point to.
+    if (state.filters) searchActions.run(undefined, true);
   },
   /** Show the homes of one region (departure board), whatever words the search knows. */
   region(c: Scope, region: string) {
