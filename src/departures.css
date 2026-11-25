@@ -1894,6 +1894,12 @@
   .fav-row-pair label {
     min-width: 0;
   }
+  /* Inputs fill their column (side by side they overflowed the panel). */
+  .fav-send input:not([type="checkbox"]) {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
   .f > span {
     font-size: 12px;
     font-weight: 700;
