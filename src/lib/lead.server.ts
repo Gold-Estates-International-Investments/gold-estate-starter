@@ -38,6 +38,8 @@ export interface LeadInput {
   message: string;
   /** Visitor language code from useI18n().locale.code. */
   language: string;
+  /** Browser time zone of the visitor, for the XMS Messenger notification. */
+  timezone?: string | undefined;
   firstName?: string | undefined;
   lastName?: string | undefined;
 }

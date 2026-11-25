@@ -22,6 +22,8 @@ const leadSchema = z.object({
   interest: z.enum(["es", "ae", "both"]),
   message: z.string().max(5000).optional().default(""),
   language: z.string().max(20),
+  /** Browser time zone of the visitor, for the XMS Messenger notification. */
+  timezone: z.string().max(60).optional(),
   /** Honeypot field: always empty for real visitors. */
   website: z.string().max(500).optional().default(""),
   /** Cloudflare Turnstile token from the form. */

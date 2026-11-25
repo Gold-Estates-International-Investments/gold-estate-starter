@@ -96,6 +96,7 @@ export async function acceptLead(
   // XMS Messenger: notify staff on WhatsApp about the new lead. Never breaks the form.
   try {
     const visitor = await describeVisitor(getRequest(), {
+      timezone: lead.timezone,
       onSiteTimezones: ["Atlantic/Canary"],
     });
     await xms.newLead({

@@ -1,11 +1,68 @@
-// XMS Messenger client — SERVER-SIDE ONLY: it reads the project key from the
-// environment. Never import it from browser code.
+// XMS Messenger client — copy this file into a project's server code (e.g. src/server/xms-messenger.ts).
+// SERVER-SIDE ONLY: it reads the project key from the environment. Never import it from browser code.
 //
-// Required secrets in the project:
+// Leads go through the POSTBUS (the hub's database) when this site was installed with an install
+// code: the site's token sits in its own database table xms_settings (key 'postbus_token') and is
+// read with the project's own SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY. No XMS Secrets needed.
+// This works on any address, also *.vibepreview.app, where the site cannot call the hub directly.
+//
+// Older installs use Secrets instead (still supported):
 //   XMS_HUB_URL      e.g. https://xms-messenger.example.com   (no trailing slash)
 //   XMS_PROJECT_KEY  the project's API key from XMS Messenger (starts with "xms_")
 // Optional:
 //   XMS_FORWARD_SECRET  to verify events the hub forwards to this app
+
+// The hub's database. Both values are public by design (a publishable key only reaches the two
+// postbus functions; the site token is what proves who sends).
+const POSTBUS_URL = "https://onyiwudvyhzaddfowdms.supabase.co";
+const POSTBUS_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ueWl3dWR2eWh6YWRkZm93ZG1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDE1NzAsImV4cCI6MjExMDUxNzU3MH0.1M4HKc5ymubCdU1Zm6Kyj6jFlCEWhGypZmbD-XzxtXY";
+
+let tokenCache: { value: string | null; at: number } | null = null;
+
+/** This site's postbus token from its own database, or null when the site uses Secrets. */
+async function postbusToken(): Promise<string | null> {
+  if (tokenCache && Date.now() - tokenCache.at < 5 * 60_000) return tokenCache.value;
+  const url = (process.env["SUPABASE_URL"] ?? process.env["VITE_SUPABASE_URL"])?.replace(
+    /\/+$/,
+    "",
+  );
+  const key = process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? process.env["SUPABASE_SERVICE_KEY"];
+  let value: string | null = null;
+  if (url && key && !POSTBUS_URL.startsWith("__")) {
+    try {
+      const r = await fetch(`${url}/rest/v1/xms_settings?key=eq.postbus_token&select=value`, {
+        headers: { apikey: key, Authorization: `Bearer ${key}` },
+      });
+      if (r.ok) value = ((await r.json()) as Array<{ value: string }>)[0]?.value ?? null;
+    } catch {
+      value = null;
+    }
+  }
+  tokenCache = { value, at: Date.now() };
+  return value;
+}
+
+/** Drops an item in the hub's postbus. The hub picks it up within seconds. */
+async function postbus(kind: "lead", payload: unknown): Promise<number> {
+  const token = await postbusToken();
+  if (!token)
+    throw new XmsError("Deze site is nog niet gekoppeld aan XMS Messenger.", 500, "not_configured");
+  const r = await fetch(`${POSTBUS_URL}/rest/v1/rpc/xms_postbus_submit`, {
+    method: "POST",
+    headers: { apikey: POSTBUS_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_token: token, p_kind: kind, p_payload: payload }),
+  });
+  const body = (await r.json().catch(() => null)) as number | { message?: string } | null;
+  if (!r.ok) {
+    const message = body && typeof body === "object" ? body.message : undefined;
+    throw new XmsError(
+      message ?? `XMS Messenger antwoordde met ${r.status}.`,
+      r.status,
+      "postbus_error",
+    );
+  }
+  return Number(body);
+}
 
 export interface XmsContact {
   id: string;
@@ -117,7 +174,7 @@ export const xms = {
    * Register a new lead. The hub stores it and notifies the project's staff on WhatsApp.
    * Set sendWelcome to also send the project's welcome template to the lead.
    */
-  newLead: (lead: {
+  newLead: async (lead: {
     name?: string;
     phone: string;
     email?: string;
@@ -126,13 +183,20 @@ export const xms = {
     data?: Record<string, unknown>;
     notifyStaff?: boolean;
     sendWelcome?: boolean;
-  }) =>
-    call<{
-      lead: XmsLead;
-      contact: XmsContact;
-      notifications: Array<{ staffId: string; name: string; status: string; error?: string }>;
-      welcome: XmsMessage | null;
-    }>("/leads", { method: "POST", body: JSON.stringify(lead) }),
+  }): Promise<
+    | { queued: true; postbusId: number }
+    | {
+        queued?: false;
+        lead: XmsLead;
+        contact: XmsContact;
+        notifications: Array<{ staffId: string; name: string; status: string; error?: string }>;
+        welcome: XmsMessage | null;
+      }
+  > => {
+    // Installed with an install code: hand the lead to the postbus (works on every address).
+    if (await postbusToken()) return { queued: true, postbusId: await postbus("lead", lead) };
+    return call("/leads", { method: "POST", body: JSON.stringify(lead) });
+  },
 
   /** Free-form text. Only allowed within 24h after the contact's last message (409 window_closed otherwise). */
   sendText: (to: string, text: string, opts: { name?: string; sentBy?: string } = {}) =>
