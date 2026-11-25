@@ -808,6 +808,27 @@ export type Database = {
         }
         Relationships: []
       }
+      photo_main: {
+        Row: {
+          bytes: number | null
+          created_at: string
+          file: string
+          src: string
+        }
+        Insert: {
+          bytes?: number | null
+          created_at?: string
+          file: string
+          src: string
+        }
+        Update: {
+          bytes?: number | null
+          created_at?: string
+          file?: string
+          src?: string
+        }
+        Relationships: []
+      }
       pms_bootstrap_admins: {
         Row: {
           email: string
@@ -1672,6 +1693,14 @@ export type Database = {
       log_not_found: {
         Args: { _path: string; _referrer?: string }
         Returns: undefined
+      }
+      photo_main_sources: {
+        Args: never
+        Returns: {
+          property_id: number
+          source_url: string
+          storage_path: string
+        }[]
       }
       property_detail: {
         Args: { _locale?: string; _reference: string }
