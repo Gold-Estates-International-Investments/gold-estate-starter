@@ -526,6 +526,7 @@ export type Database = {
           subject: string | null
           subscriber_id: number | null
           to_email: string
+          track_key: string | null
           updated_at: string
         }
         Insert: {
@@ -540,6 +541,7 @@ export type Database = {
           subject?: string | null
           subscriber_id?: number | null
           to_email: string
+          track_key?: string | null
           updated_at?: string
         }
         Update: {
@@ -554,6 +556,7 @@ export type Database = {
           subject?: string | null
           subscriber_id?: number | null
           to_email?: string
+          track_key?: string | null
           updated_at?: string
         }
         Relationships: [
