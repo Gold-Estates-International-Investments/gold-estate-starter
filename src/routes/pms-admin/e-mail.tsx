@@ -35,6 +35,8 @@ interface Subscriber {
   unsubscribed_at: string | null;
   unsubscribe_reason: string | null;
   created_at: string;
+  whatsapp?: boolean;
+  prefs?: Record<string, unknown> | null;
 }
 
 const STATUS: Record<string, { label: string; cls: string }> = {
@@ -42,12 +44,17 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   delivered: { label: "Afgeleverd", cls: "bg-emerald-50 text-emerald-800" },
   opened: { label: "Geopend", cls: "bg-emerald-50 text-emerald-800" },
   clicked: { label: "Aangeklikt", cls: "bg-emerald-100 text-emerald-900" },
+  replied: { label: "Beantwoord", cls: "bg-emerald-200 text-emerald-950" },
   delivery_delayed: { label: "Vertraagd", cls: "bg-amber-50 text-amber-800" },
   bounced: { label: "Bounce", cls: "bg-red-50 text-red-800" },
   complained: { label: "Gemeld als spam", cls: "bg-red-100 text-red-900" },
   failed: { label: "Niet verstuurd", cls: "bg-red-50 text-red-800" },
 };
-const KIND: Record<string, string> = { weekly: "Wekelijkse woningen", favorites: "Favorieten" };
+const KIND: Record<string, string> = {
+  weekly: "Wekelijkse woningen",
+  favorites: "Favorieten",
+  "welcome-back": "Welkom terug (keuze)",
+};
 
 const brusselsDay = (d = new Date()) =>
   new Intl.DateTimeFormat("en-CA", {
@@ -129,7 +136,7 @@ function MailPage() {
       const r = await db
         .from("mail_subscribers")
         .select(
-          "id, email, first_name, locale, next_send_at, last_sent_at, unsubscribed_at, unsubscribe_reason, created_at",
+          "id, email, first_name, locale, next_send_at, last_sent_at, unsubscribed_at, unsubscribe_reason, created_at, whatsapp, prefs",
         )
         .order("created_at", { ascending: false })
         .limit(500);
@@ -273,6 +280,7 @@ function MailPage() {
               <tr>
                 <th className="px-3 py-2">E-mail</th>
                 <th className="px-3 py-2">Taal</th>
+                <th className="px-3 py-2">Voorkeuren</th>
                 <th className="px-3 py-2">Ingeschreven</th>
                 <th className="px-3 py-2">Laatste mail</th>
                 <th className="px-3 py-2">Volgende mail</th>
@@ -289,6 +297,14 @@ function MailPage() {
                     ) : null}
                   </td>
                   <td className="px-3 py-2">{x.locale}</td>
+                  <td className="px-3 py-2 text-xs">
+                    {[
+                      x.whatsapp ? "WhatsApp" : "",
+                      x.prefs && Object.keys(x.prefs).length ? "ingevuld" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ") || "—"}
+                  </td>
                   <td className="px-3 py-2">{fmt(x.created_at)}</td>
                   <td className="px-3 py-2">{fmt(x.last_sent_at)}</td>
                   <td className="px-3 py-2">

@@ -89,3 +89,16 @@ alter table public.mail_subscribers
   add column if not exists visitor_id uuid not null default gen_random_uuid();
 create unique index if not exists mail_subscribers_visitor_idx
   on public.mail_subscribers (visitor_id);
+
+-- Preferences page (/api/mail/preferences): channels and what the visitor says they look for.
+-- Combined with their browsing behaviour (profile) when the weekly homes are picked.
+alter table public.mail_subscribers add column if not exists prefs jsonb not null default '{}'::jsonb;
+alter table public.mail_subscribers add column if not exists whatsapp boolean not null default false;
+alter table public.mail_subscribers add column if not exists phone text;
+-- Unsubscribed people who send a new form get one "welcome back, choose what you receive" mail.
+alter table public.mail_subscribers add column if not exists welcome_sent_at timestamptz;
+
+-- Replies (Resend inbound, email.received) are logged as status "replied".
+alter table public.mail_log drop constraint if exists mail_log_status_check;
+alter table public.mail_log add constraint mail_log_status_check
+  check (status in ('sent', 'delivered', 'delivery_delayed', 'bounced', 'complained', 'opened', 'clicked', 'replied', 'failed'));

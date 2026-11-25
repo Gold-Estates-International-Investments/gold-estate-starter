@@ -9,6 +9,9 @@
  *   MAIL_REPLY_TO    optional: where replies go, e.g. info@gold-estates.com (default: MAIL_FROM).
  *                    Needed when MAIL_FROM is on a sending subdomain (info@contact.gold-estates.com).
  *   MAIL_BCC         optional: a copy of every mail (default: MAIL_REPLY_TO, else MAIL_FROM)
+ *   MAIL_INBOUND     optional: a Resend inbound address (e.g. reply@contact.gold-estates.com).
+ *                    Added to reply-to, so a reply reaches both the inbox and Resend, which
+ *                    reports it (PMS → E-mail shows "replied").
  * Without RESEND_API_KEY or MAIL_FROM nothing is sent (and nothing breaks).
  * Replies go to MAIL_REPLY_TO (or MAIL_FROM), so the visitor can simply answer.
  */
@@ -52,7 +55,7 @@ export async function sendMail(input: {
         to: [input.to],
         ...(input.bcc !== false && bcc && bcc !== input.to ? { bcc: [bcc] } : {}),
         ...(input.headers ? { headers: input.headers } : {}),
-        reply_to: replyTo,
+        reply_to: process.env["MAIL_INBOUND"] ? [replyTo, process.env["MAIL_INBOUND"]] : replyTo,
         subject: input.subject,
         html: input.html,
         text: input.text,
@@ -76,10 +79,16 @@ export function renderListMail(input: {
   /** Weekly mails: a visible unsubscribe link at the bottom. */
   unsubscribeUrl?: string;
   unsubscribeText?: string;
+  /** Weekly mails: a link to the preferences page. */
+  prefsUrl?: string;
+  prefsText?: string;
 }): { subject: string; html: string; text: string } {
   const code = (input.locale in dictionaries ? input.locale : "en") as Locale;
   const m = dictionaries[code].mail;
   const hello = m.hello.replace("{name}", input.firstName || "");
+  const prefs = input.prefsUrl
+    ? `<p style="margin:0 0 14px"><a href="${esc(input.prefsUrl)}" style="color:#8a6d2f;font-weight:600">${esc(input.prefsText ?? "Preferences")} →</a></p>`
+    : "";
   const rows = input.items
     .map((i) => {
       const img = i.image
@@ -107,7 +116,7 @@ export function renderListMail(input: {
 <p style="font-size:15px;line-height:1.55;margin:0 0 10px">${esc(input.intro)}</p></td></tr>
 <tr><td style="padding:0 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr>
 <tr><td style="padding:20px 28px 28px;font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#0e0f11">
-<p style="margin:0 0 14px">${esc(m.outro)}</p><p style="margin:0">${esc(m.regards)}<br>${esc(m.team)}</p>
+${prefs}<p style="margin:0 0 14px">${esc(m.outro)}</p><p style="margin:0">${esc(m.regards)}<br>${esc(m.team)}</p>
 <p style="margin:18px 0 0;color:#6b6b6b;font-size:12px">Gold Estates International Investments · info@gold-estates.com · gold-estates.com</p>${
     input.unsubscribeUrl
       ? `<p style="margin:10px 0 0;color:#6b6b6b;font-size:12px"><a href="${esc(input.unsubscribeUrl)}" style="color:#6b6b6b">${esc(input.unsubscribeText ?? "Unsubscribe")}</a></p>`
@@ -124,6 +133,7 @@ export function renderListMail(input: {
         `- ${i.title} (${[i.place, i.price, i.facts].filter(Boolean).join(" · ")})${i.url ? `\n  ${i.url}` : ""}`,
     ),
     "",
+    ...(input.prefsUrl ? [`${input.prefsText ?? "Preferences"}: ${input.prefsUrl}`, ""] : []),
     m.outro,
     "",
     m.regards,
@@ -140,4 +150,39 @@ export function favoritesMail(input: { locale: string; firstName: string; items:
   const code = (input.locale in dictionaries ? input.locale : "en") as Locale;
   const m = dictionaries[code].mail;
   return renderListMail({ ...input, subject: m.subject, intro: m.intro });
+}
+
+/** A short mail with one button (e.g. "welcome back, choose what you receive"). */
+export function renderNoticeMail(input: {
+  locale: string;
+  firstName: string;
+  subject: string;
+  text: string;
+  button: { url: string; text: string };
+}): { subject: string; html: string; text: string } {
+  const code = (input.locale in dictionaries ? input.locale : "en") as Locale;
+  const m = dictionaries[code].mail;
+  const hello = m.hello.replace("{name}", input.firstName || "");
+  const html = `<!doctype html><html><body style="margin:0;background:#f5f3ee">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f3ee"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-top:4px solid #b8a26c">
+<tr><td style="padding:28px;font-family:Arial,sans-serif;color:#0e0f11;font-size:15px;line-height:1.55">
+<div style="font-size:20px;letter-spacing:.04em"><strong style="color:#b8a26c">GOLD</strong>ESTATES</div>
+<p style="margin:22px 0 6px">${esc(hello)}</p>
+<p style="margin:0 0 22px">${esc(input.text)}</p>
+<p style="margin:0 0 22px"><a href="${esc(input.button.url)}" style="display:inline-block;background:#0e0f11;color:#ffffff;padding:12px 22px;text-decoration:none;font-weight:600">${esc(input.button.text)}</a></p>
+<p style="margin:0">${esc(m.regards)}<br>${esc(m.team)}</p>
+<p style="margin:18px 0 0;color:#6b6b6b;font-size:12px">Gold Estates International Investments · info@gold-estates.com · gold-estates.com</p>
+</td></tr></table></td></tr></table></body></html>`;
+  const text = [
+    hello,
+    "",
+    input.text,
+    "",
+    `${input.button.text}: ${input.button.url}`,
+    "",
+    m.regards,
+    m.team,
+  ].join("\n");
+  return { subject: input.subject, html, text };
 }

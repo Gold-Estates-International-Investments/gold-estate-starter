@@ -120,6 +120,7 @@ export const sendLead = createServerFn({ method: "POST" })
         email: lead.email,
         firstName: lead.firstName,
         lastName: lead.lastName,
+        phone: lead.phone,
         locale: lead.language,
         source: form,
         snapshot: {
