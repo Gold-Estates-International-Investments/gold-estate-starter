@@ -60,3 +60,14 @@ Bron: biv-legale-informatie.gold-estates.com (gelezen 16-11-2026).
   Dubai-advertenties staan.
 
 _Bijgewerkt: 18-11-2026 (handelsvergunning, Ejari-huurcontract, BIV-pagina, colofon van de oude site, RERA-examencertificaat, ORN)._
+
+## E-mail vanuit de website (sinds 25-11-2026)
+
+- Verzending via **Resend** (resend.com), domein **contact.gold-estates.com** (regio Ireland, eu-west-1),
+  DNS-regels op het subdomein `contact` (DKIM `resend._domainkey.contact`, CNAME `rsend.contact`,
+  `send.contact`). De gewone mail van info@gold-estates.com (MX) is daar los van.
+- Secrets in AI Studio: `RESEND_API_KEY`, `MAIL_FROM` = `Gold Estates <info@contact.gold-estates.com>`,
+  `MAIL_REPLY_TO` = `info@gold-estates.com` (antwoorden en BCC-kopie gaan daarheen).
+- Code: `src/lib/mail.server.ts`. Nu in gebruik: de favorietenmail (lijst met foto, prijs en link).
+- Wekelijkse/marketingmails later op een apart subdomein (bv. nieuws.gold-estates.com), met eigen
+  toestemming en uitschrijflink.
