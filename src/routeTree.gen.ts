@@ -16,7 +16,6 @@ import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as PropertiesRouteImport } from './routes/properties'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as WhatsappRouteImport } from './routes/whatsapp'
-import { Route as XmsSetupRouteImport } from './routes/xms-setup'
 import { Route as LangListingsRouteImport } from './routes/$lang/$listings'
 import { Route as LangBlogRouteImport } from './routes/$lang/blog'
 import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
@@ -78,11 +77,6 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const WhatsappRoute = WhatsappRouteImport.update({
   id: '/whatsapp',
   path: '/whatsapp',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const XmsSetupRoute = XmsSetupRouteImport.update({
-  id: '/xms-setup',
-  path: '/xms-setup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LangListingsRoute = LangListingsRouteImport.update({
@@ -231,7 +225,6 @@ export interface FileRoutesByFullPath {
   '/properties': typeof PropertiesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/whatsapp': typeof WhatsappRoute
-  '/xms-setup': typeof XmsSetupRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -267,7 +260,6 @@ export interface FileRoutesByTo {
   '/properties': typeof PropertiesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/whatsapp': typeof WhatsappRoute
-  '/xms-setup': typeof XmsSetupRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
   '/blog/$slug': typeof BlogSlugRoute
@@ -305,7 +297,6 @@ export interface FileRoutesById {
   '/properties': typeof PropertiesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/whatsapp': typeof WhatsappRoute
-  '/xms-setup': typeof XmsSetupRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
   '/blog_/$slug': typeof BlogSlugRoute
@@ -344,7 +335,6 @@ export interface FileRouteTypes {
     | '/properties'
     | '/sitemap.xml'
     | '/whatsapp'
-    | '/xms-setup'
     | '/$lang/$listings'
     | '/$lang/blog'
     | '/blog/$slug'
@@ -380,7 +370,6 @@ export interface FileRouteTypes {
     | '/properties'
     | '/sitemap.xml'
     | '/whatsapp'
-    | '/xms-setup'
     | '/$lang/$listings'
     | '/$lang/blog'
     | '/blog/$slug'
@@ -417,7 +406,6 @@ export interface FileRouteTypes {
     | '/properties'
     | '/sitemap.xml'
     | '/whatsapp'
-    | '/xms-setup'
     | '/$lang/$listings'
     | '/$lang/blog'
     | '/blog_/$slug'
@@ -455,7 +443,6 @@ export interface RootRouteChildren {
   PropertiesRoute: typeof PropertiesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   WhatsappRoute: typeof WhatsappRoute
-  XmsSetupRoute: typeof XmsSetupRoute
   LangListingsRoute: typeof LangListingsRoute
   LangBlogRoute: typeof LangBlogRoute
   BlogSlugRoute: typeof BlogSlugRoute
@@ -518,13 +505,6 @@ declare module '@tanstack/react-router' {
       path: '/whatsapp'
       fullPath: '/whatsapp'
       preLoaderRoute: typeof WhatsappRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/xms-setup': {
-      id: '/xms-setup'
-      path: '/xms-setup'
-      fullPath: '/xms-setup'
-      preLoaderRoute: typeof XmsSetupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$lang/$listings': {
@@ -769,7 +749,6 @@ const rootRouteChildren: RootRouteChildren = {
   PropertiesRoute: PropertiesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   WhatsappRoute: WhatsappRoute,
-  XmsSetupRoute: XmsSetupRoute,
   LangListingsRoute: LangListingsRoute,
   LangBlogRoute: LangBlogRoute,
   BlogSlugRoute: BlogSlugRoute,

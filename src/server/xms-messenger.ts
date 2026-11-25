@@ -17,6 +17,8 @@
 const POSTBUS_URL = "https://onyiwudvyhzaddfowdms.supabase.co";
 const POSTBUS_KEY =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ueWl3dWR2eWh6YWRkZm93ZG1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDE1NzAsImV4cCI6MjExMDUxNzU3MH0.1M4HKc5ymubCdU1Zm6Kyj6jFlCEWhGypZmbD-XzxtXY";
+// The hub itself, for the inbox iframe (opened by the visitor's browser, never by this server).
+const HUB_URL = "https://xms-messenger.vibepreview.app";
 
 let tokenCache: { value: string | null; at: number } | null = null;
 
@@ -158,7 +160,35 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   return json;
 }
 
+/**
+ * A link to this project's WhatsApp inbox, for an iframe on the site (postbus installs).
+ * The link holds a one-time code (15 minutes); the inbox asks the XMS Messenger password itself.
+ */
+async function inboxLink(): Promise<string> {
+  const token = await postbusToken();
+  if (!token)
+    throw new XmsError("Deze site is nog niet gekoppeld aan XMS Messenger.", 500, "not_configured");
+  const r = await fetch(`${POSTBUS_URL}/rest/v1/rpc/xms_inbox_open`, {
+    method: "POST",
+    headers: { apikey: POSTBUS_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_token: token }),
+  });
+  const body = (await r.json().catch(() => null)) as string | { message?: string } | null;
+  if (!r.ok || typeof body !== "string") {
+    const message = body && typeof body === "object" ? body.message : undefined;
+    throw new XmsError(
+      message ?? `XMS Messenger antwoordde met ${r.status}.`,
+      r.status,
+      "postbus_error",
+    );
+  }
+  return `${HUB_URL}/embed?g=${encodeURIComponent(body)}`;
+}
+
 export const xms = {
+  /** Link for the WhatsApp inbox iframe (postbus installs). */
+  inboxLink,
+
   /** Connection test: which project this key belongs to. */
   project: () =>
     call<{
