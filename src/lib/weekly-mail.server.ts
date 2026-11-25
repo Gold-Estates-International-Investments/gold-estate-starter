@@ -287,6 +287,7 @@ export async function subscribe(input: {
   firstName?: string | undefined;
   lastName?: string | undefined;
   phone?: string | undefined;
+  country?: string | undefined;
   locale: string;
   source: string;
   snapshot: InterestSnapshot;
@@ -313,6 +314,7 @@ export async function subscribe(input: {
       first_name: input.firstName ?? null,
       last_name: input.lastName ?? null,
       ...(input.phone ? { phone: input.phone } : {}),
+      ...(input.country && /^[A-Z]{2}$/.test(input.country) ? { country: input.country } : {}),
       locale: input.locale,
       profile,
       updated_at: now,
@@ -455,6 +457,63 @@ export async function savePrefs(
     })
     .eq("id", d.id);
   return d.locale;
+}
+
+/**
+ * Every mail received on contact.gold-estates.com (Resend inbound) is kept for PMS → E-mail,
+ * with its links: e.g. Acumbamail's "verify this sender address" mail. The webhook carries no
+ * body, so it is fetched from Resend (GET /emails/receiving/<id>). Never throws.
+ */
+async function storeInbound(data: {
+  email_id?: string;
+  from?: string;
+  to?: string[];
+  subject?: string;
+}) {
+  try {
+    let text = "";
+    let html = "";
+    const key = process.env["RESEND_API_KEY"];
+    if (key && data.email_id) {
+      const res = await fetch(`https://api.resend.com/emails/receiving/${data.email_id}`, {
+        headers: { Authorization: `Bearer ${key}` },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (res.ok) {
+        const body = (await res.json()) as { text?: string | null; html?: string | null };
+        text = body.text ?? "";
+        html = body.html ?? "";
+      }
+    }
+    const links = [
+      ...new Set(
+        [...`${html} ${text}`.matchAll(/https?:\/\/[^\s"'<>)]+/g)].map((m) =>
+          m[0].replace(/&amp;/g, "&"),
+        ),
+      ),
+    ].slice(0, 40);
+    const plain =
+      text ||
+      html
+        .replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    const client = await db();
+    await client.from("mail_inbound").upsert(
+      {
+        resend_id: data.email_id ?? null,
+        from_email: data.from ?? null,
+        to_email: (data.to ?? []).join(", "),
+        subject: data.subject ?? null,
+        text: plain.slice(0, 20_000),
+        links,
+      },
+      { onConflict: "resend_id" },
+    );
+  } catch (err) {
+    console.error("inbound store failed", err);
+  }
 }
 
 /**
@@ -632,7 +691,7 @@ export async function runWeekly(opts: { dryRun?: boolean; batch?: number } = {})
     0,
     Math.min(counts.daily - counts.today, counts.monthly - counts.month),
   );
-  const { acumbaRoom, acumbaEnabled } = await import("./acumbamail.server");
+  const { acumbaRoom, acumbaEnabled, acumbaFrom } = await import("./acumbamail.server");
   const acumba = acumbaEnabled() ? await acumbaRoom() : { cap: 0, today: 0, room: 0 };
   const room = resendRoom + acumba.room;
   const batch = Math.max(1, Math.min(opts.batch ?? 40, 100));
@@ -655,8 +714,11 @@ export async function runWeekly(opts: { dryRun?: boolean; batch?: number } = {})
     more: false,
   };
   let acumbaLeft = acumba.room;
-  const from = process.env["MAIL_FROM"] ?? "";
-  const replyTo = process.env["MAIL_REPLY_TO"] || (from.match(/<([^>]+)>/)?.[1] ?? from.trim());
+  // Acumbamail sends from its own verified address on contact.gold-estates.com.
+  const from = acumbaFrom();
+  const mainFrom = process.env["MAIL_FROM"] ?? "";
+  const replyTo =
+    process.env["MAIL_REPLY_TO"] || (mainFrom.match(/<([^>]+)>/)?.[1] ?? mainFrom.trim());
   for (const s of (due.data ?? []) as Array<{
     id: number;
     email: string;
@@ -868,12 +930,20 @@ export async function applyResendEvent(
   event: {
     type?: string;
     created_at?: string;
-    data?: { email_id?: string; to?: string[]; from?: string; bounce?: { type?: string } };
+    data?: {
+      email_id?: string;
+      to?: string[];
+      from?: string;
+      subject?: string;
+      bounce?: { type?: string };
+    };
   },
   eventId?: string,
 ) {
-  if (event.type === "email.received" && event.data?.from)
+  if (event.type === "email.received" && event.data?.from) {
+    await storeInbound(event.data);
     return applyReply(event.data.from, event.created_at ?? new Date().toISOString());
+  }
   const id = event.data?.email_id;
   const status = event.type?.replace(/^email\./, "").replace(/-/g, "_");
   if (!id || !status || !(status in RANK) || status === "replied")

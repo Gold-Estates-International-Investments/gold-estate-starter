@@ -124,6 +124,7 @@ export const sendLead = createServerFn({ method: "POST" })
         firstName: lead.firstName,
         lastName: lead.lastName,
         phone: lead.phone,
+        country: getRequest()?.headers.get("cf-ipcountry") ?? undefined,
         locale: lead.language,
         source: form,
         snapshot: {

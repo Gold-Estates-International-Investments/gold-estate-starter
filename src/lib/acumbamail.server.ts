@@ -9,14 +9,58 @@
  *   default: the first Acumbamail mail), at most ACUMBAMAIL_DAILY_MAX (default 15000).
  * - Webhook /api/mail/acumbamail?k=…: bounces and complaints → same unsubscribe logic as Resend.
  * - Subscribers are kept in the Acumbamail list "Woningmails" for later newsletters.
- * Secrets: ACUMBAMAIL_AUTH_TOKEN (API + SMTP password), ACUMBAMAIL_SMTP_USER (login e-mail of
- * the Acumbamail account; used by the GitHub Action).
+ * - Safety: nothing goes to Acumbamail unless the token works, the DKIM record
+ *   acumbamail._domainkey.<sender domain> is in DNS, and an admin confirmed in PMS → E-mail that
+ *   Acumbamail shows DKIM as "Configured" (its API cannot report that itself).
+ * Secrets: ACUMBAMAIL_AUTH_TOKEN (API + SMTP password; GitHub too), ACUMBAMAIL_SMTP_USER (GitHub:
+ * login e-mail), ACUMBAMAIL_FROM (default "Gold Estates <woningen@contact.gold-estates.com>").
+ * Only contact.gold-estates.com is used for bulk mail, never gold-estates.com itself.
  */
 const API = "https://acumbamail.com/api/1";
 const LIST_NAME = "Woningmails";
 
 export const acumbaToken = () => process.env["ACUMBAMAIL_AUTH_TOKEN"] ?? "";
 export const acumbaEnabled = () => acumbaToken().length > 10;
+export const acumbaFrom = () =>
+  process.env["ACUMBAMAIL_FROM"] || "Gold Estates <woningen@contact.gold-estates.com>";
+const senderDomain = () => (acumbaFrom().match(/@([^>\s]+)/)?.[1] ?? "").toLowerCase();
+
+export interface AcumbaStatus {
+  ok: boolean;
+  error?: string;
+  list?: number;
+  credits?: unknown;
+  webhook?: unknown;
+  dkimDns: boolean;
+  confirmed: boolean;
+  sender: string;
+  checked_at: string;
+}
+
+async function setting<T>(key: string): Promise<T | null> {
+  const client = await db();
+  const r = await client.from("pms_settings").select("value").eq("key", key).maybeSingle();
+  return ((r.data as { value: T } | null)?.value ?? null) as T | null;
+}
+async function saveSetting(key: string, value: unknown) {
+  const client = await db();
+  await client.from("pms_settings").upsert({ key, value, updated_at: new Date().toISOString() });
+}
+
+/** Is the DKIM key for Acumbamail published in DNS (acumbamail._domainkey.<domain>)? */
+export async function dkimInDns(domain = senderDomain()): Promise<boolean> {
+  if (!domain || domain === "gold-estates.com") return false;
+  try {
+    const res = await fetch(
+      `https://cloudflare-dns.com/dns-query?name=acumbamail._domainkey.${domain}&type=TXT`,
+      { headers: { accept: "application/dns-json" }, signal: AbortSignal.timeout(8000) },
+    );
+    const data = (await res.json()) as { Answer?: Array<{ data?: string }> };
+    return (data.Answer ?? []).some((a) => /p=/.test(a.data ?? ""));
+  } catch {
+    return false;
+  }
+}
 
 async function db() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -41,6 +85,8 @@ export async function acumba<T = unknown>(
     signal: AbortSignal.timeout(20_000),
   });
   const text = await res.text();
+  if (res.status === 401)
+    throw new Error("Acumbamail-token ongeldig (401): controleer ACUMBAMAIL_AUTH_TOKEN");
   if (!res.ok) throw new Error(`acumbamail ${fn} ${res.status}: ${text.slice(0, 200)}`);
   try {
     return JSON.parse(text) as T;
@@ -62,7 +108,7 @@ export async function listId(): Promise<number> {
   for (const [id, l] of Object.entries(lists ?? {})) if (l?.name === LIST_NAME) return Number(id);
   const from = process.env["MAIL_FROM"] ?? "";
   const sender = from.match(/<([^>]+)>/)?.[1] ?? from;
-  const id = await acumba<number | string>("createList", {
+  const made = await acumba<number | string>("createList", {
     name: LIST_NAME,
     sender_email: sender || "info@gold-estates.com",
     company: "Gold Estates International Investments",
@@ -71,43 +117,84 @@ export async function listId(): Promise<number> {
     address: "",
     phone: "",
   });
-  return Number(id);
+  return Number(made);
 }
 
-/** Check + one-time setup: token works, list exists, SMTP webhook points to this site. */
-export async function acumbaSetup(site: string) {
+/** The list's extra fields: taal (language) and land (country). */
+async function ensureFields(list: number) {
+  const fields = await acumba<Record<string, unknown> | string[]>("getMergeFields", {
+    list_id: list,
+  }).catch(() => ({}));
+  const have = JSON.stringify(fields ?? {}).toLowerCase();
+  for (const name of ["taal", "land"])
+    if (!have.includes(`"${name}"`))
+      await acumba("addMergeTag", { list_id: list, field_name: name, field_type: "text" }).catch(
+        () => null,
+      );
+}
+
+/**
+ * Check + setup (every weekly run): token (stops with a clear error on 401), list "Woningmails"
+ * with its fields, SMTP webhook to this site, DKIM in DNS. Saved for PMS → E-mail and for the
+ * safety check in acumbaRoom.
+ */
+export async function acumbaSetup(site: string): Promise<AcumbaStatus | { enabled: false }> {
   if (!acumbaEnabled()) return { enabled: false };
-  const lists = await acumba<Record<string, { name?: string }>>("getLists");
-  const list = await listId();
-  const credits = await acumba<{ Creditos?: number } | number>("getCreditsSMTP").catch(() => null);
-  const callback = `${site.replace(/\/$/, "")}/api/mail/acumbamail?k=${await webhookKey()}`;
-  let webhook: unknown = null;
-  try {
-    webhook = await acumba("configSMTPWebhook", {
-      callback_url: callback,
-      delivered: 1,
-      hard_bounce: 1,
-      soft_bounce: 1,
-      complain: 1,
-      opens: 0,
-      click: 0,
-      active: 1,
-    });
-  } catch (err) {
-    webhook = `failed: ${String(err).slice(0, 160)}`;
-  }
-  return {
-    enabled: true,
-    lists: Object.keys(lists ?? {}).length,
-    list,
-    credits: typeof credits === "object" && credits ? credits.Creditos : credits,
-    webhook,
+  const confirmed = (await setting<boolean>("acumbamail_dkim_confirmed")) === true;
+  const base = {
+    dkimDns: await dkimInDns(),
+    confirmed,
+    sender: acumbaFrom(),
+    checked_at: new Date().toISOString(),
   };
+  let status: AcumbaStatus;
+  try {
+    await acumba("getLists");
+    const list = await listId();
+    await ensureFields(list);
+    const credits = await acumba<{ Creditos?: number }>("getCreditsSMTP").catch(() => null);
+    const callback = `${site.replace(/\/$/, "")}/api/mail/acumbamail?k=${await webhookKey()}`;
+    let webhook: unknown;
+    try {
+      webhook = await acumba("configSMTPWebhook", {
+        callback_url: callback,
+        delivered: 1,
+        hard_bounce: 1,
+        soft_bounce: 1,
+        complain: 1,
+        opens: 0,
+        click: 0,
+        active: 1,
+      });
+    } catch (err) {
+      webhook = `failed: ${String(err).slice(0, 160)}`;
+    }
+    status = { ok: true, list, credits: credits?.Creditos ?? credits, webhook, ...base };
+  } catch (err) {
+    status = { ok: false, error: String((err as Error).message ?? err).slice(0, 300), ...base };
+  }
+  await saveSetting("acumbamail_status", status);
+  return status;
 }
 
 /** Today's Acumbamail allowance (ramp-up: 200, doubling every week). */
-export async function acumbaRoom(): Promise<{ cap: number; today: number; room: number }> {
-  if (!acumbaEnabled()) return { cap: 0, today: 0, room: 0 };
+export async function acumbaRoom(): Promise<{
+  cap: number;
+  today: number;
+  room: number;
+  blocked?: string;
+}> {
+  if (!acumbaEnabled()) return { cap: 0, today: 0, room: 0, blocked: "geen token" };
+  // Safety: only with a working token, DKIM in DNS and DKIM confirmed in Acumbamail.
+  const st = await setting<AcumbaStatus>("acumbamail_status");
+  const blocked = !st?.ok
+    ? (st?.error ?? "nog niet gecontroleerd")
+    : !st.dkimDns
+      ? "DKIM-record niet gevonden in DNS"
+      : !st.confirmed
+        ? "DKIM nog niet bevestigd in PMS → E-mail"
+        : undefined;
+  if (blocked) return { cap: 0, today: 0, room: 0, blocked };
   const client = await db();
   const max = Number(process.env["ACUMBAMAIL_DAILY_MAX"] ?? 15000) || 15000;
   let start = process.env["ACUMBAMAIL_START"] ? Date.parse(process.env["ACUMBAMAIL_START"]) : NaN;
@@ -146,7 +233,7 @@ export async function syncList(limit = 100) {
   const id = await listId();
   const rows = await client
     .from("mail_subscribers")
-    .select("id, email, first_name, last_name, locale, unsubscribed_at, acumba_state")
+    .select("id, email, first_name, last_name, locale, country, unsubscribed_at, acumba_state")
     .or(
       "and(unsubscribed_at.is.null,acumba_state.is.null),and(unsubscribed_at.is.null,acumba_state.eq.unsub),and(unsubscribed_at.not.is.null,acumba_state.eq.active)",
     )
@@ -156,6 +243,8 @@ export async function syncList(limit = 100) {
   for (const s of (rows.data ?? []) as Array<{
     id: number;
     email: string;
+    locale: string | null;
+    country: string | null;
     unsubscribed_at: string | null;
   }>) {
     try {
@@ -165,7 +254,7 @@ export async function syncList(limit = 100) {
       } else {
         await acumba("addSubscriber", {
           list_id: id,
-          merge_fields: { email: s.email },
+          merge_fields: { email: s.email, taal: s.locale ?? "", land: s.country ?? "" },
           double_optin: 0,
           update_subscriber: 1,
         });
