@@ -98,7 +98,9 @@ function queriesFor(p: Profile) {
   const region = top(p.regions);
   const type = top(p.types);
   const beds = p.beds.length ? Math.max(1, Math.min(...p.beds)) : undefined;
-  const max = p.prices.length ? Math.round(Math.max(...p.prices) * 1.25) : undefined;
+  // The latest prices count: what someone looks at now says more than what they looked at months ago.
+  const recent = p.prices.slice(-15);
+  const max = recent.length ? Math.round(Math.max(...recent) * 1.25) : undefined;
   const strict = {
     country: scope,
     region: region && region[1] >= 2 ? region[0] : undefined,
@@ -118,40 +120,57 @@ function queriesFor(p: Profile) {
       beds: undefined,
       max: max ? Math.round(max * 1.3) : undefined,
     },
+    // Last resort within their country: anything.
+    { country: scope, region: undefined, type: undefined, beds: undefined, max: undefined },
   ];
 }
 
-/** 3–6 homes (random), new for this person, best matches first with a little variety. */
+/**
+ * 3–6 homes (random), best matches first with a little variety. There is always a mail:
+ * first only homes new to this person, then (all new ones used up) also homes mailed or viewed
+ * before, and as the very last step homes from the other country.
+ */
 async function pickHomes(p: Profile, locale: Locale, alreadySent: Set<string>): Promise<Listing[]> {
   const want = 3 + Math.floor(Math.random() * 4);
   const chosen: Listing[] = [];
-  const seen = new Set([...alreadySent, ...p.refs]);
-  for (const q of queriesFor(p)) {
-    const page = await searchListings({
-      locale,
-      ...(q.country ? { country: q.country } : {}),
-      region: q.region,
-      type: q.type,
-      beds: "beds" in q ? q.beds : undefined,
-      max: q.max,
-      sort: "match",
-      page: 1,
-      pageSize: 40,
-    } as Parameters<typeof searchListings>[0]);
-    const fresh = page.items.filter((l) => l.pid && !seen.has(l.id) && l.price > 0);
-    // Shuffle the best twelve a little, so two weeks never look the same.
-    const head = fresh.slice(0, 12).sort(() => Math.random() - 0.5);
-    for (const l of [...head, ...fresh.slice(12)]) {
-      if (chosen.length >= want) break;
-      chosen.push(l);
-      seen.add(l.id);
+  const taken = new Set<string>();
+  const fill = async (queries: ReturnType<typeof queriesFor>, skip: Set<string>) => {
+    for (const q of queries) {
+      if (chosen.length >= want) return;
+      const page = await searchListings({
+        locale,
+        ...(q.country ? { country: q.country } : {}),
+        region: q.region,
+        type: q.type,
+        beds: q.beds,
+        max: q.max,
+        sort: "match",
+        page: 1,
+        pageSize: 40,
+      } as Parameters<typeof searchListings>[0]);
+      const fresh = page.items.filter(
+        (l) => l.pid && l.price > 0 && !skip.has(l.id) && !taken.has(l.id),
+      );
+      // Shuffle the best twelve a little, so two weeks never look the same.
+      const head = fresh.slice(0, 12).sort(() => Math.random() - 0.5);
+      for (const l of [...head, ...fresh.slice(12)]) {
+        if (chosen.length >= want) return;
+        chosen.push(l);
+        taken.add(l.id);
+      }
     }
-    if (chosen.length >= want) break;
-  }
+  };
+  const queries = queriesFor(p);
+  await fill(queries, new Set([...alreadySent, ...p.refs]));
+  await fill(queries, new Set());
+  await fill(
+    [{ country: undefined, region: undefined, type: undefined, beds: undefined, max: undefined }],
+    new Set(),
+  );
   return chosen;
 }
 
-function mailItems(list: Listing[], locale: Locale): MailItem[] {
+function mailItems(list: Listing[], locale: Locale, visitor: string): MailItem[] {
   const t = dictionaries[locale];
   const money = new Intl.NumberFormat(getLocale(locale).intl, {
     style: "currency",
@@ -160,7 +179,7 @@ function mailItems(list: Listing[], locale: Locale): MailItem[] {
   });
   return list.map((l) => ({
     title: l.title,
-    url: `${SITE()}${propertyPath(locale, l.id, l.title)}?utm_source=weekly-mail&utm_medium=email&utm_campaign=weekly`,
+    url: `${SITE()}${propertyPath(locale, l.id, l.title)}?utm_source=weekly-mail&utm_medium=email&utm_campaign=weekly&gv=${visitor}`,
     image: /^https?:\/\//.test(l.img) ? l.img : l.img ? `${SITE()}${l.img}` : "",
     price: l.price ? money.format(l.price) : "",
     place: [l.town, l.region].filter(Boolean).join(" · "),
@@ -247,6 +266,31 @@ export async function subscribe(input: {
   }
 }
 
+/**
+ * A visitor came back through a link in the weekly mail: what they look at and search for on
+ * the site updates their profile, so the next mail follows their search. Never throws.
+ */
+export async function trackVisit(visitorId: string, snap: InterestSnapshot) {
+  try {
+    const client = await db();
+    const found = await client
+      .from("mail_subscribers")
+      .select("id, profile")
+      .eq("visitor_id", visitorId)
+      .maybeSingle();
+    if (!found.data) return;
+    await client
+      .from("mail_subscribers")
+      .update({
+        profile: mergeProfile((found.data.profile as Profile | null) ?? null, snap),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", found.data.id);
+  } catch (err) {
+    console.error("weekly track failed", err);
+  }
+}
+
 /** Mails sent since midnight (Brussels) and since the 1st of the month: for the limits. */
 export async function mailCounts() {
   const client = await db();
@@ -282,7 +326,7 @@ export async function runWeekly(opts: { dryRun?: boolean } = {}) {
   const room = Math.max(0, Math.min(counts.daily - counts.today, counts.monthly - counts.month));
   const due = await client
     .from("mail_subscribers")
-    .select("id, email, first_name, locale, token, profile")
+    .select("id, email, first_name, locale, token, visitor_id, profile")
     .is("unsubscribed_at", null)
     .lte("next_send_at", new Date().toISOString())
     .order("next_send_at")
@@ -295,6 +339,7 @@ export async function runWeekly(opts: { dryRun?: boolean } = {}) {
     first_name: string | null;
     locale: string;
     token: string;
+    visitor_id: string;
     profile: Profile;
   }>) {
     const locale = (s.locale in dictionaries ? s.locale : "en") as Locale;
@@ -304,13 +349,13 @@ export async function runWeekly(opts: { dryRun?: boolean } = {}) {
       .eq("subscriber_id", s.id);
     const already = new Set((sentRefs.data ?? []).map((r: { reference: string }) => r.reference));
     const homes = await pickHomes(s.profile ?? empty(), locale, already);
-    if (homes.length < 3) {
-      // Not enough new homes for this person: try again in a few days.
+    if (!homes.length) {
+      // Only when there are no homes on the site at all (e.g. import running): try tomorrow.
       out.skipped++;
       if (!opts.dryRun)
         await client
           .from("mail_subscribers")
-          .update({ next_send_at: days(3) })
+          .update({ next_send_at: days(1) })
           .eq("id", s.id);
       continue;
     }
@@ -321,7 +366,7 @@ export async function runWeekly(opts: { dryRun?: boolean } = {}) {
       firstName: s.first_name ?? "",
       subject: m.weeklySubject,
       intro: m.weeklyIntro,
-      items: mailItems(homes, locale),
+      items: mailItems(homes, locale, s.visitor_id),
       unsubscribeUrl,
       unsubscribeText: m.unsubscribe,
     });
