@@ -4,6 +4,7 @@
  * contact form stay in sync without prop drilling.
  */
 import { useSyncExternalStore } from "react";
+import { recordSearch } from "./interest";
 import type { Scope } from "@/data/gold-estates";
 import { parseQuery, type FilterKey, type Filters } from "./property-search";
 
@@ -24,6 +25,11 @@ const listeners = new Set<() => void>();
 
 const set = (patch: Partial<SearchState>) => {
   state = { ...state, ...patch };
+  // Remembered for the weekly mail (src/lib/interest.ts).
+  if (patch.filters) {
+    const f = patch.filters;
+    recordSearch({ scope: f.scope, region: f.region, type: f.type, beds: f.beds, max: f.max });
+  }
   listeners.forEach((l) => l());
 };
 

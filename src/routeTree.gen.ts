@@ -25,6 +25,7 @@ import { Route as GuidesSlugRouteImport } from './routes/guides_.$slug'
 import { Route as PmsAdminIndexRouteImport } from './routes/pms-admin/index'
 import { Route as PmsAdminAanvragenRouteImport } from './routes/pms-admin/aanvragen'
 import { Route as PmsAdminAccountRouteImport } from './routes/pms-admin/account'
+import { Route as PmsAdminEMailRouteImport } from './routes/pms-admin/e-mail'
 import { Route as PmsAdminFeedsRouteImport } from './routes/pms-admin/feeds'
 import { Route as PmsAdminGebruikersRouteImport } from './routes/pms-admin/gebruikers'
 import { Route as PmsAdminLoginRouteImport } from './routes/pms-admin/login'
@@ -35,6 +36,8 @@ import { Route as SitemapsFileRouteImport } from './routes/sitemaps.$file'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/index'
 import { Route as LangListingsSlugRouteImport } from './routes/$lang/$listings_.$slug'
 import { Route as LangBlogSlugRouteImport } from './routes/$lang/blog_.$slug'
+import { Route as ApiMailResendRouteImport } from './routes/api/mail/resend'
+import { Route as ApiMailUnsubscribeRouteImport } from './routes/api/mail/unsubscribe'
 import { Route as ApiPmsImportRouteImport } from './routes/api/pms/import'
 import { Route as PmsAdminBlogIndexRouteImport } from './routes/pms-admin/blog/index'
 import { Route as PmsAdminBlogPostIdRouteImport } from './routes/pms-admin/blog/$postId'
@@ -126,6 +129,11 @@ const PmsAdminAccountRoute = PmsAdminAccountRouteImport.update({
   path: '/account',
   getParentRoute: () => PmsAdminRouteRoute,
 } as any)
+const PmsAdminEMailRoute = PmsAdminEMailRouteImport.update({
+  id: '/e-mail',
+  path: '/e-mail',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
 const PmsAdminFeedsRoute = PmsAdminFeedsRouteImport.update({
   id: '/feeds',
   path: '/feeds',
@@ -174,6 +182,16 @@ const LangListingsSlugRoute = LangListingsSlugRouteImport.update({
 const LangBlogSlugRoute = LangBlogSlugRouteImport.update({
   id: '/$lang/blog_/$slug',
   path: '/$lang/blog/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMailResendRoute = ApiMailResendRouteImport.update({
+  id: '/api/mail/resend',
+  path: '/api/mail/resend',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMailUnsubscribeRoute = ApiMailUnsubscribeRouteImport.update({
+  id: '/api/mail/unsubscribe',
+  path: '/api/mail/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPmsImportRoute = ApiPmsImportRouteImport.update({
@@ -245,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/guides/$slug': typeof GuidesSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
+  '/pms-admin/e-mail': typeof PmsAdminEMailRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
@@ -256,6 +275,8 @@ export interface FileRoutesByFullPath {
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
   '/$lang/blog/$slug': typeof LangBlogSlugRoute
+  '/api/mail/resend': typeof ApiMailResendRoute
+  '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
@@ -282,6 +303,7 @@ export interface FileRoutesByTo {
   '/guides/$slug': typeof GuidesSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
+  '/pms-admin/e-mail': typeof PmsAdminEMailRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
@@ -293,6 +315,8 @@ export interface FileRoutesByTo {
   '/{-$lang}': typeof Char123LangChar125IndexRoute
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
   '/$lang/blog/$slug': typeof LangBlogSlugRoute
+  '/api/mail/resend': typeof ApiMailResendRoute
+  '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
@@ -321,6 +345,7 @@ export interface FileRoutesById {
   '/guides_/$slug': typeof GuidesSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
+  '/pms-admin/e-mail': typeof PmsAdminEMailRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
@@ -332,6 +357,8 @@ export interface FileRoutesById {
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/$lang/$listings_/$slug': typeof LangListingsSlugRoute
   '/$lang/blog_/$slug': typeof LangBlogSlugRoute
+  '/api/mail/resend': typeof ApiMailResendRoute
+  '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
@@ -361,6 +388,7 @@ export interface FileRouteTypes {
     | '/guides/$slug'
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
+    | '/pms-admin/e-mail'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
@@ -372,6 +400,8 @@ export interface FileRouteTypes {
     | '/{-$lang}/'
     | '/$lang/$listings/$slug'
     | '/$lang/blog/$slug'
+    | '/api/mail/resend'
+    | '/api/mail/unsubscribe'
     | '/api/pms/import'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
@@ -398,6 +428,7 @@ export interface FileRouteTypes {
     | '/guides/$slug'
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
+    | '/pms-admin/e-mail'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
@@ -409,6 +440,8 @@ export interface FileRouteTypes {
     | '/{-$lang}'
     | '/$lang/$listings/$slug'
     | '/$lang/blog/$slug'
+    | '/api/mail/resend'
+    | '/api/mail/unsubscribe'
     | '/api/pms/import'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
@@ -436,6 +469,7 @@ export interface FileRouteTypes {
     | '/guides_/$slug'
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
+    | '/pms-admin/e-mail'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
@@ -447,6 +481,8 @@ export interface FileRouteTypes {
     | '/{-$lang}/'
     | '/$lang/$listings_/$slug'
     | '/$lang/blog_/$slug'
+    | '/api/mail/resend'
+    | '/api/mail/unsubscribe'
     | '/api/pms/import'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
@@ -479,6 +515,8 @@ export interface RootRouteChildren {
   Char123LangChar125IndexRoute: typeof Char123LangChar125IndexRoute
   LangListingsSlugRoute: typeof LangListingsSlugRoute
   LangBlogSlugRoute: typeof LangBlogSlugRoute
+  ApiMailResendRoute: typeof ApiMailResendRoute
+  ApiMailUnsubscribeRoute: typeof ApiMailUnsubscribeRoute
   ApiPmsImportRoute: typeof ApiPmsImportRoute
 }
 
@@ -596,6 +634,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PmsAdminAccountRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
+    '/pms-admin/e-mail': {
+      id: '/pms-admin/e-mail'
+      path: '/e-mail'
+      fullPath: '/pms-admin/e-mail'
+      preLoaderRoute: typeof PmsAdminEMailRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
     '/pms-admin/feeds': {
       id: '/pms-admin/feeds'
       path: '/feeds'
@@ -664,6 +709,20 @@ declare module '@tanstack/react-router' {
       path: '/$lang/blog/$slug'
       fullPath: '/$lang/blog/$slug'
       preLoaderRoute: typeof LangBlogSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mail/resend': {
+      id: '/api/mail/resend'
+      path: '/api/mail/resend'
+      fullPath: '/api/mail/resend'
+      preLoaderRoute: typeof ApiMailResendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mail/unsubscribe': {
+      id: '/api/mail/unsubscribe'
+      path: '/api/mail/unsubscribe'
+      fullPath: '/api/mail/unsubscribe'
+      preLoaderRoute: typeof ApiMailUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/pms/import': {
@@ -742,6 +801,7 @@ declare module '@tanstack/react-router' {
 interface PmsAdminRouteRouteChildren {
   PmsAdminAanvragenRoute: typeof PmsAdminAanvragenRoute
   PmsAdminAccountRoute: typeof PmsAdminAccountRoute
+  PmsAdminEMailRoute: typeof PmsAdminEMailRoute
   PmsAdminFeedsRoute: typeof PmsAdminFeedsRoute
   PmsAdminGebruikersRoute: typeof PmsAdminGebruikersRoute
   PmsAdminLoginRoute: typeof PmsAdminLoginRoute
@@ -761,6 +821,7 @@ interface PmsAdminRouteRouteChildren {
 const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
   PmsAdminAanvragenRoute: PmsAdminAanvragenRoute,
   PmsAdminAccountRoute: PmsAdminAccountRoute,
+  PmsAdminEMailRoute: PmsAdminEMailRoute,
   PmsAdminFeedsRoute: PmsAdminFeedsRoute,
   PmsAdminGebruikersRoute: PmsAdminGebruikersRoute,
   PmsAdminLoginRoute: PmsAdminLoginRoute,
@@ -801,6 +862,8 @@ const rootRouteChildren: RootRouteChildren = {
   Char123LangChar125IndexRoute: Char123LangChar125IndexRoute,
   LangListingsSlugRoute: LangListingsSlugRoute,
   LangBlogSlugRoute: LangBlogSlugRoute,
+  ApiMailResendRoute: ApiMailResendRoute,
+  ApiMailUnsubscribeRoute: ApiMailUnsubscribeRoute,
   ApiPmsImportRoute: ApiPmsImportRoute,
 }
 export const routeTree = rootRouteImport

@@ -3,6 +3,7 @@ import {
   Newspaper,
   Landmark,
   LayoutDashboard,
+  Mail,
   Rss,
   ShieldCheck,
   Sparkles,
@@ -69,6 +70,13 @@ export const PMS_NAV: PmsNavItem[] = [
     to: "/pms-admin/aanvragen",
     label: "Aanvragen",
     icon: ShieldCheck,
+    motion: "pulse",
+  },
+  {
+    key: "mail",
+    to: "/pms-admin/e-mail",
+    label: "E-mail",
+    icon: Mail,
     motion: "pulse",
   },
   {

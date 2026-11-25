@@ -182,6 +182,7 @@ const nearbySchema = z.object({
 export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
   z.object({ action: z.literal("leads_retry") }),
+  z.object({ action: z.literal("weekly_mail"), dryRun: z.boolean().optional() }),
   z.object({ action: z.literal("images_to_copy"), limit: z.number().int().min(1).max(50) }),
   z.object({
     action: z.literal("guide_upsert"),
@@ -433,6 +434,12 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
 
     case "guide_upsert":
       return guideUpsert(db, req);
+
+    case "weekly_mail": {
+      // Weekly property mails (src/lib/weekly-mail.server.ts), within the daily limit.
+      const { runWeekly } = await import("@/lib/weekly-mail.server");
+      return runWeekly({ dryRun: req.dryRun ?? false });
+    }
 
     case "leads_retry": {
       // Website leads that did not reach HighLevel yet (db/pms/018_leads.sql).

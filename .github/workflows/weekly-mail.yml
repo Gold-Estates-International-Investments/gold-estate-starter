@@ -1,0 +1,42 @@
+# Weekly property mails (src/lib/weekly-mail.server.ts): every morning the site sends the mails
+# that are due today, within the daily limit (MAIL_DAILY_LIMIT, default 90). Each subscriber gets
+# one every 6–8 days, on a day that moves through the week.
+# Secrets/variables: the same as "PMS import" (IMPORT_TOKEN, SITE_URL_DEV / SITE_URL_PROD, IMPORT_TARGET).
+name: Weekly property mails
+
+on:
+  schedule:
+    # 08:13 UTC = 09:13 Brussels (winter), 10:13 (summer).
+    - cron: "13 8 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only count (send nothing)"
+        type: boolean
+        default: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Choose site
+        id: site
+        env:
+          DEFAULT_TARGET: ${{ vars.IMPORT_TARGET || secrets.IMPORT_TARGET }}
+          DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
+        run: |
+          target="${DEFAULT_TARGET:-dev}"
+          if [ "$target" = "prod" ]; then url="$PROD"; else url="$DEV"; fi
+          if [ -z "$url" ]; then echo "::error::No URL configured for target '$target'"; exit 1; fi
+          echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+      - name: Send today's weekly mails
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          curl -sS --fail-with-body -X POST "$SITE_URL/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "Content-Type: application/json" \
+            -d "{\"action\":\"weekly_mail\",\"dryRun\":$DRY_RUN}"

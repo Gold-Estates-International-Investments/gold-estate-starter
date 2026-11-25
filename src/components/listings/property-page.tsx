@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import { recordView } from "@/lib/interest";
 import { Bath, BedDouble, House, LandPlot, Sun, Waves, type LucideIcon } from "lucide-react";
 import { PaymentPlan } from "@/components/listings/offer";
 import { Icon } from "@/components/icons";
@@ -147,6 +149,23 @@ export function PropertyView({
 }) {
   const { t, locale, formatPrice } = useI18n();
   const back = listingsPath(locale.code);
+  // Remembered in the browser for the weekly mail (src/lib/interest.ts).
+  useEffect(() => {
+    if (!p || p.gone) return;
+    const code = (p.type_code ?? "").toLowerCase();
+    recordView({
+      ref: p.reference,
+      c: p.reference.startsWith("DXB-") ? "ae" : "es",
+      ...(p.region ? { region: p.region } : {}),
+      type: /villa|house|chalet|detached/.test(code)
+        ? "villa"
+        : /pent/.test(code)
+          ? "penthouse"
+          : "apartment",
+      ...(p.price ? { price: p.price } : {}),
+      ...(p.bedrooms ? { beds: p.bedrooms } : {}),
+    });
+  }, [p]);
 
   if (!p) {
     return (

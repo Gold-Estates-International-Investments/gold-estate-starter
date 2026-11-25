@@ -1,4 +1,5 @@
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { recordSearch } from "@/lib/interest";
 import { languageLinks, shareMeta } from "@/lib/seo";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
@@ -85,6 +86,18 @@ export function ListingsView({ initial }: { initial: ListingResult }) {
   const search = useSearch({ strict: false }) as Search;
   const navigate = useNavigate();
   const filters = filtersFor(search);
+  // Remembered for the weekly mail (src/lib/interest.ts).
+  useEffect(() => {
+    if (filters)
+      recordSearch({
+        scope: filters.scope,
+        region: filters.region,
+        type: filters.type,
+        beds: filters.beds,
+        max: filters.max,
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(filters)]);
   const scope: Scope = filters?.scope ?? search.scope ?? "both";
   const sort: Sort = search.sort ?? "match";
   const page = search.page ?? 1;
