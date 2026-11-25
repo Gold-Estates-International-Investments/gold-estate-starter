@@ -19,7 +19,12 @@
 const API = "https://acumbamail.com/api/1";
 const LIST_NAME = "Woningmails";
 
-export const acumbaToken = () => process.env["ACUMBAMAIL_AUTH_TOKEN"] ?? "";
+/** The token, without spaces, line breaks or quotes that may come along when pasting it. */
+export const acumbaToken = () =>
+  (process.env["ACUMBAMAIL_AUTH_TOKEN"] ?? "")
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .trim();
 export const acumbaEnabled = () => acumbaToken().length > 10;
 export const acumbaFrom = () =>
   process.env["ACUMBAMAIL_FROM"] || "Gold Estates <woningen@contact.gold-estates.com>";
@@ -78,15 +83,24 @@ export async function acumba<T = unknown>(
       for (const [mk, mv] of Object.entries(v)) body.set(`${k}[${mk}]`, mv);
     else body.set(k, String(v));
   }
-  const res = await fetch(`${API}/${fn}/`, {
+  let res = await fetch(`${API}/${fn}/`, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body,
     signal: AbortSignal.timeout(20_000),
   });
+  // Some Acumbamail functions only read the token from the address (GET).
+  if (res.status === 401 || res.status === 405)
+    res = await fetch(`${API}/${fn}/?${body.toString()}`, { signal: AbortSignal.timeout(20_000) });
   const text = await res.text();
-  if (res.status === 401)
-    throw new Error("Acumbamail-token ongeldig (401): controleer ACUMBAMAIL_AUTH_TOKEN");
+  if (res.status === 401) {
+    const t = process.env["ACUMBAMAIL_AUTH_TOKEN"] ?? "";
+    const hint =
+      t !== t.trim()
+        ? " (het secret bevat spaties of een regeleinde)"
+        : ` (lengte ${acumbaToken().length} tekens)`;
+    throw new Error(`Acumbamail-token ongeldig (401): controleer ACUMBAMAIL_AUTH_TOKEN${hint}`);
+  }
   if (!res.ok) throw new Error(`acumbamail ${fn} ${res.status}: ${text.slice(0, 200)}`);
   try {
     return JSON.parse(text) as T;
