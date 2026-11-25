@@ -245,13 +245,23 @@ export async function syncList(limit = 100) {
   if (!acumbaEnabled()) return { synced: 0 };
   const client = await db();
   const id = await listId();
-  const rows = await client
+  // New or re-subscribed people (not yet "active" in the list), and people who left.
+  const cols = "id, email, locale, country, unsubscribed_at, acumba_state";
+  const add = await client
     .from("mail_subscribers")
-    .select("id, email, first_name, last_name, locale, country, unsubscribed_at, acumba_state")
-    .or(
-      "and(unsubscribed_at.is.null,acumba_state.is.null),and(unsubscribed_at.is.null,acumba_state.eq.unsub),and(unsubscribed_at.not.is.null,acumba_state.eq.active)",
-    )
+    .select(cols)
+    .is("unsubscribed_at", null)
+    .or("acumba_state.is.null,acumba_state.neq.active")
     .limit(limit);
+  const remove = await client
+    .from("mail_subscribers")
+    .select(cols)
+    .not("unsubscribed_at", "is", null)
+    .eq("acumba_state", "active")
+    .limit(limit);
+  if (add.error || remove.error)
+    throw new Error(`subscribers: ${(add.error ?? remove.error)?.message}`);
+  const rows = { data: [...(add.data ?? []), ...(remove.data ?? [])] };
   let synced = 0;
   const errors: string[] = [];
   for (const s of (rows.data ?? []) as Array<{
