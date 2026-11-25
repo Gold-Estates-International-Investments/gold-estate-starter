@@ -183,6 +183,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
   z.object({ action: z.literal("leads_retry") }),
   z.object({ action: z.literal("weekly_mail"), dryRun: z.boolean().optional() }),
+  z.object({ action: z.literal("sitemaps_refresh") }),
   z.object({ action: z.literal("images_to_copy"), limit: z.number().int().min(1).max(50) }),
   z.object({
     action: z.literal("guide_upsert"),
@@ -434,6 +435,12 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
 
     case "guide_upsert":
       return guideUpsert(db, req);
+
+    case "sitemaps_refresh": {
+      // Stored sitemaps (db/pms/049), so Google always gets them at once.
+      const { refreshSitemaps } = await import("@/lib/sitemap.server");
+      return refreshSitemaps();
+    }
 
     case "weekly_mail": {
       // Weekly property mails (src/lib/weekly-mail.server.ts), within the daily limit.

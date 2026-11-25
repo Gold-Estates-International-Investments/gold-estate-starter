@@ -145,6 +145,16 @@ jobs:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
         run: node import-projects.mjs
+      - name: Sitemaps (rebuild the stored copies Google reads)
+        if: ${{ inputs.mode != 'blog' && inputs.mode != 'images' && inputs.mode != 'guides' }}
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+        run: |
+          curl -sS --max-time 300 -X POST "$SITE_URL/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" \
+            -d '{"action":"sitemaps_refresh"}' || echo "Sitemap refresh skipped"
+          echo
       # Collects finished rewrites; sends new ones only if the PMS allows it (Teksten page),
       # or always in mode "rewrite" started by hand in GitHub.
       - name: Unique texts (collect finished batches, submit new ones)
