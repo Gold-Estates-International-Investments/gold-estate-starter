@@ -598,6 +598,7 @@ export type Database = {
           consent_source: string | null
           created_at: string
           email: string
+          favorites: Json
           first_name: string | null
           id: number
           last_name: string | null
@@ -620,6 +621,7 @@ export type Database = {
           consent_source?: string | null
           created_at?: string
           email: string
+          favorites?: Json
           first_name?: string | null
           id?: never
           last_name?: string | null
@@ -642,6 +644,7 @@ export type Database = {
           consent_source?: string | null
           created_at?: string
           email?: string
+          favorites?: Json
           first_name?: string | null
           id?: never
           last_name?: string | null
