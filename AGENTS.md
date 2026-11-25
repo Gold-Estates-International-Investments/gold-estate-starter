@@ -13,3 +13,7 @@
 
 Company facts (offices, Dubai licence and office address, renewal dates) are in
 `docs/bedrijfsgegevens.md`. Use them instead of asking again; keep personal data out of it.
+
+## GOAT API
+
+The GOAT (n8n) endpoints are in `docs/goat-api.md`. The key is the secret `GOAT_API_KEY`; never write it in the repo.

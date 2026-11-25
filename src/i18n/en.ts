@@ -316,6 +316,7 @@ export const en = {
     ctaProfileText:
       "Tell us what you are looking for: region, type, budget. Then we only send you homes that really fit.",
     ctaWhatsapp: "Send us a WhatsApp",
+    ctaReply: "Ask your question by email",
     ctaHome: "View the home again",
     ctaMatches: "See homes that match you",
     ctaFavorites: "Open your favourites on the website",
