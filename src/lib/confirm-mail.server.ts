@@ -5,8 +5,8 @@
  * - contact:   "we received your message" (Spain / Dubai when known)
  * - viewing:   "your viewing request for <home>", with the home
  * - favorites: the saved homes (the promised favourites list)
- * Buttons for the next step: book a call (MAIL_BOOKING_URL, e.g. the HighLevel calendar link),
- * complete the search profile, WhatsApp (MAIL_WHATSAPP, number in international format),
+ * Buttons for the next step: book a call (MAIL_BOOKING_URL), complete the search profile,
+ * WhatsApp (MAIL_WHATSAPP, international format; without it: "ask your question by email"),
  * and a way back to the home, the favourites or matching homes. Links carry the visitor id,
  * so the browser on any device gets the favourites and search profile back (no login).
  */
@@ -70,12 +70,21 @@ export async function sendConfirmation(input: {
     });
   if (input.ids)
     buttons.push({ url: prefsUrl(input.ids.token), text: m.ctaProfile, hint: m.ctaProfileText });
+  // WhatsApp later (MAIL_WHATSAPP); until then the visitor answers by mail.
   const wa = (process.env["MAIL_WHATSAPP"] ?? "").replace(/[^\d]/g, "");
+  const about = title ? `${title} (${input.property?.ref})` : "Gold Estates";
   if (wa)
     buttons.push({
-      url: `https://wa.me/${wa}?text=${encodeURIComponent(title ? `${title} (${input.property?.ref})` : "Gold Estates")}`,
+      url: `https://wa.me/${wa}?text=${encodeURIComponent(about)}`,
       text: m.ctaWhatsapp,
     });
+  else {
+    const to = process.env["MAIL_REPLY_TO"] || "info@gold-estates.com";
+    buttons.push({
+      url: `mailto:${to}?subject=${encodeURIComponent(`Re: ${subject}`)}`,
+      text: m.ctaReply,
+    });
+  }
   if (kind === "viewing" && input.page?.startsWith("http"))
     buttons.push({ url: withVisitor(input.page, v), text: m.ctaHome });
   if (kind === "contact")

@@ -315,6 +315,7 @@ export const es: Dict = {
     ctaProfileText:
       "Díganos qué busca: región, tipo, presupuesto. Así solo le enviamos viviendas que realmente encajan.",
     ctaWhatsapp: "Envíenos un WhatsApp",
+    ctaReply: "Haga su pregunta por correo",
     ctaHome: "Ver la vivienda de nuevo",
     ctaMatches: "Ver viviendas que encajan con usted",
     ctaFavorites: "Abrir sus favoritos en el sitio web",

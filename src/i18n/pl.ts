@@ -313,6 +313,7 @@ export const pl: Dict = {
     ctaProfileText:
       "Powiedz nam, czego szukasz: region, typ, budżet. Wtedy wyślemy Ci tylko naprawdę pasujące nieruchomości.",
     ctaWhatsapp: "Napisz do nas na WhatsApp",
+    ctaReply: "Zadaj pytanie e-mailem",
     ctaHome: "Zobacz nieruchomość ponownie",
     ctaMatches: "Zobacz pasujące nieruchomości",
     ctaFavorites: "Otwórz swoje ulubione na stronie",

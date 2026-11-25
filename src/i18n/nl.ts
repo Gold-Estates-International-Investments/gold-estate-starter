@@ -315,6 +315,7 @@ export const nl: Dict = {
     ctaProfileText:
       "Vertel ons wat je zoekt: regio, type, budget. Dan sturen we je enkel woningen die echt passen.",
     ctaWhatsapp: "Stuur ons een WhatsApp",
+    ctaReply: "Stel je vraag per mail",
     ctaHome: "Bekijk de woning opnieuw",
     ctaMatches: "Bekijk woningen die bij je passen",
     ctaFavorites: "Open je favorieten op de website",
