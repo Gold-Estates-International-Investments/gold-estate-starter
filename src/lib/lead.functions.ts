@@ -22,6 +22,20 @@ const leadSchema = z.object({
   interest: z.enum(["es", "ae", "both"]),
   message: z.string().max(5000).optional().default(""),
   language: z.string().max(20),
+  /** Favourites form: the homes, for the e-mail with the list. */
+  items: z
+    .array(
+      z.object({
+        title: z.string().max(300),
+        url: z.string().max(600),
+        image: z.string().max(1000),
+        price: z.string().max(60),
+        place: z.string().max(200),
+        facts: z.string().max(200),
+      }),
+    )
+    .max(30)
+    .optional(),
   /** Browser time zone of the visitor, for the XMS Messenger notification. */
   timezone: z.string().max(60).optional(),
   /** Honeypot field: always empty for real visitors. */

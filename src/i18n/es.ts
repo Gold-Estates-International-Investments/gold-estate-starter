@@ -266,6 +266,16 @@ export const es: Dict = {
     badgeRera: "Agente autorizado",
     professionalTitle: "Título profesional",
   },
+  mail: {
+    subject: "Sus viviendas favoritas en Gold Estates",
+    hello: "Hola {name}:",
+    intro:
+      "Gracias por su interés. Estas son las viviendas que guardó en nuestra web. Un asesor comprobará su disponibilidad y viviendas similares, y se pondrá en contacto con usted en un día laborable.",
+    view: "Ver esta vivienda",
+    outro: "¿Preguntas? Responda a este correo o llámenos.",
+    regards: "Un cordial saludo,",
+    team: "El equipo de Gold Estates",
+  },
   notFound: {
     title: "Esta página no existe (o ya no existe)",
     text: "Puede que la dirección esté mal escrita o que la página se haya movido. Estos enlaces le ayudarán a seguir.",

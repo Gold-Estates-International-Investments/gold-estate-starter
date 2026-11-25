@@ -94,6 +94,20 @@ function SendForm({ list }: { list: Favorite[] }) {
             ? ("ae" as const)
             : ("es" as const),
       message: `${t.favorites.leadIntro(list.length)}\n\n${lines.join("\n")}`,
+      // For the e-mail with the list (src/lib/mail.server.ts).
+      items: list.slice(0, 30).map((f) => ({
+        title: f.title,
+        url: f.pid ? `${origin}${propertyPath(locale.code, f.id, f.title)}` : "",
+        image: f.img && /^https?:\/\//.test(f.img) ? f.img : f.img ? `${origin}${f.img}` : "",
+        price: f.price ? formatPrice(f.price) : "",
+        place: [f.town, f.region].filter(Boolean).join(" · "),
+        facts: [
+          f.beds ? `${f.beds} ${t.detail.bedrooms.toLowerCase()}` : "",
+          f.m2 ? `${f.m2} m²` : "",
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      })),
       language: locale.code,
       website: String(data.get("website") ?? ""),
     };
