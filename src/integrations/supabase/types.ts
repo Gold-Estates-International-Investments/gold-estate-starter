@@ -339,6 +339,72 @@ export type Database = {
         }
         Relationships: []
       }
+      gsc_days: {
+        Row: {
+          clicks: number
+          date: string
+          fetched_at: string
+          impressions: number
+          position: number | null
+          rows: number
+          truncated: boolean
+        }
+        Insert: {
+          clicks?: number
+          date: string
+          fetched_at?: string
+          impressions?: number
+          position?: number | null
+          rows?: number
+          truncated?: boolean
+        }
+        Update: {
+          clicks?: number
+          date?: string
+          fetched_at?: string
+          impressions?: number
+          position?: number | null
+          rows?: number
+          truncated?: boolean
+        }
+        Relationships: []
+      }
+      gsc_rows: {
+        Row: {
+          clicks: number
+          country: string
+          ctr: number
+          date: string
+          device: string
+          impressions: number
+          page: string
+          position: number
+          query: string
+        }
+        Insert: {
+          clicks?: number
+          country: string
+          ctr?: number
+          date: string
+          device: string
+          impressions?: number
+          page: string
+          position?: number
+          query: string
+        }
+        Update: {
+          clicks?: number
+          country?: string
+          ctr?: number
+          date?: string
+          device?: string
+          impressions?: number
+          page?: string
+          position?: number
+          query?: string
+        }
+        Relationships: []
+      }
       import_runs: {
         Row: {
           created_count: number
@@ -403,8 +469,10 @@ export type Database = {
           language: string | null
           message: string | null
           name: string
+          page: string | null
           phone: string | null
           sent_at: string | null
+          tags: string[]
           verified: boolean | null
         }
         Insert: {
@@ -420,8 +488,10 @@ export type Database = {
           language?: string | null
           message?: string | null
           name: string
+          page?: string | null
           phone?: string | null
           sent_at?: string | null
+          tags?: string[]
           verified?: boolean | null
         }
         Update: {
@@ -437,8 +507,10 @@ export type Database = {
           language?: string | null
           message?: string | null
           name?: string
+          page?: string | null
           phone?: string | null
           sent_at?: string | null
+          tags?: string[]
           verified?: boolean | null
         }
         Relationships: []
@@ -1492,6 +1564,27 @@ export type Database = {
         }
         Relationships: []
       }
+      seo_ideas: {
+        Row: {
+          created_at: string
+          id: number
+          items: Json
+          week: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          items: Json
+          week: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          items?: Json
+          week?: string
+        }
+        Relationships: []
+      }
       sitemap_files: {
         Row: {
           built_at: string
@@ -1642,6 +1735,66 @@ export type Database = {
           total: number
           town: string
           type_code: string
+        }[]
+      }
+      seo_daily: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          avg_position: number
+          clicks: number
+          ctr: number
+          date: string
+          impressions: number
+          rows: number
+          truncated: boolean
+        }[]
+      }
+      seo_group: {
+        Args: {
+          _by: string
+          _from: string
+          _kind?: string
+          _limit?: number
+          _max_pos?: number
+          _min_pos?: number
+          _questions?: boolean
+          _to: string
+        }
+        Returns: {
+          avg_position: number
+          clicks: number
+          ctr: number
+          impressions: number
+          key: string
+        }[]
+      }
+      seo_group_admin: {
+        Args: {
+          _by: string
+          _from: string
+          _kind?: string
+          _limit?: number
+          _max_pos?: number
+          _min_pos?: number
+          _questions?: boolean
+          _to: string
+        }
+        Returns: {
+          avg_position: number
+          clicks: number
+          ctr: number
+          impressions: number
+          key: string
+        }[]
+      }
+      seo_lead_pages: {
+        Args: { _from: string; _limit?: number; _to: string }
+        Returns: {
+          clicks: number
+          impressions: number
+          leads: number
+          page: string
+          top_queries: string[]
         }[]
       }
       site_project: { Args: { _locale?: string; _slug: string }; Returns: Json }
