@@ -247,6 +247,7 @@ export async function logMail(row: {
   error?: string | undefined;
   subscriberId?: number | null;
   refs?: string[];
+  trackKey?: string;
 }) {
   try {
     const client = await db();
@@ -259,6 +260,7 @@ export async function logMail(row: {
       error: row.error ?? null,
       subscriber_id: row.subscriberId ?? null,
       property_refs: row.refs ?? [],
+      ...(row.trackKey ? { track_key: row.trackKey } : {}),
     });
   } catch (err) {
     console.error("mail log failed", err);
@@ -322,8 +324,15 @@ export async function subscribe(input: {
           text: m.welcomeText,
           button: { url: prefsUrl(old.token), text: m.welcomeButton },
         });
-        const r = await sendMail({ to: email, ...mail, bcc: false });
+        const trackKey = crypto.randomUUID();
+        const r = await sendMail({
+          to: email,
+          ...mail,
+          bcc: false,
+          track: { key: trackKey, site: SITE() },
+        });
         await logMail({
+          trackKey,
           kind: "welcome-back",
           to: email,
           subject: mail.subject,
@@ -497,6 +506,43 @@ export async function trackVisit(
   }
 }
 
+/**
+ * Own measuring (db/pms/047): "opened" (the invisible image) or "clicked" (the visitor arrived on
+ * the site through a link in the mail; `path` = which page, e.g. which home). Never downgrades
+ * a status (a reply or a bounce stays). Never throws.
+ */
+export async function markMailEvent(key: string, type: "opened" | "clicked", path?: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(key)) return;
+  try {
+    const client = await db();
+    const cur = await client
+      .from("mail_log")
+      .select("id, status, events")
+      .eq("track_key", key)
+      .maybeSingle();
+    const row = cur.data as { id: number; status: string; events: unknown[] } | null;
+    if (!row) return;
+    const events = (row.events ?? []) as Array<{ type?: string; path?: string }>;
+    // Mail clients load the image more than once: one "opened" is enough.
+    if (type === "opened" && events.some((e) => e.type === "opened")) return;
+    if (type === "clicked" && events.some((e) => e.type === "clicked" && e.path === path)) return;
+    const better = (RANK[type] ?? 0) > (RANK[row.status] ?? 0);
+    await client
+      .from("mail_log")
+      .update({
+        ...(better ? { status: type } : {}),
+        events: [
+          ...events,
+          { type, at: new Date().toISOString(), ...(path ? { path: path.slice(0, 300) } : {}) },
+        ].slice(-30),
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", row.id);
+  } catch (err) {
+    console.error("mail event failed", err);
+  }
+}
+
 /** For a browser that arrives through a mail link: the saved favourites (nothing personal). */
 export async function visitorData(visitorId: string): Promise<{ favorites: unknown[] } | null> {
   if (!/^[0-9a-f-]{36}$/i.test(visitorId)) return null;
@@ -602,7 +648,9 @@ export async function runWeekly(opts: { dryRun?: boolean } = {}) {
       out.sent++;
       continue;
     }
+    const trackKey = crypto.randomUUID();
     const r = await sendMail({
+      track: { key: trackKey, site: SITE() },
       to: s.email,
       ...mail,
       bcc: false,
@@ -612,6 +660,7 @@ export async function runWeekly(opts: { dryRun?: boolean } = {}) {
       },
     });
     await logMail({
+      trackKey,
       kind: "weekly",
       to: s.email,
       subject: mail.subject,

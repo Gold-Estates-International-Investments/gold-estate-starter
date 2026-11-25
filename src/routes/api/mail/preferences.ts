@@ -30,7 +30,7 @@ input[type=checkbox],input[type=radio]{margin-top:3px;accent-color:#8a6d2f}
 button{margin-top:26px;font:inherit;font-weight:700;background:#0e0f11;color:#fff;border:0;padding:13px 26px;cursor:pointer}
 a{color:#8a6d2f}
 </style></head>
-<body><main><div style="font-size:20px;letter-spacing:.04em"><strong style="color:#b8a26c">GOLD</strong>ESTATES</div>${body}</main></body></html>`,
+<body><script>(function(){try{var k=new URLSearchParams(location.search).get("gm");if(k)navigator.sendBeacon("/api/mail/event",new Blob([JSON.stringify({m:k,path:"/preferences"})],{type:"application/json"}))}catch(e){}})()</script><main><div style="font-size:20px;letter-spacing:.04em"><strong style="color:#b8a26c">GOLD</strong>ESTATES</div>${body}</main></body></html>`,
     {
       headers: {
         "content-type": "text/html; charset=utf-8",

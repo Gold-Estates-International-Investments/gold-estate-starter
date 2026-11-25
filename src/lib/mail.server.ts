@@ -31,6 +31,27 @@ const esc = (s: string) =>
 
 const addressOf = (from: string) => from.match(/<([^>]+)>/)?.[1] ?? from.trim();
 
+/**
+ * Adds ?gm=<key> to every link to our own site (not the unsubscribe link) and an invisible
+ * image that counts the opening (src/routes/api/mail/open.$key.ts).
+ */
+function trackHtml(html: string, t: { key: string; site: string }) {
+  const site = t.site.replace(/\/$/, "");
+  const out = html.replace(/href="([^"]+)"/g, (all, raw: string) => {
+    const url = raw.replace(/&amp;/g, "&");
+    if (!url.startsWith(site) || url.includes("/api/mail/unsubscribe")) return all;
+    const sep = url.includes("?") ? "&" : "?";
+    const hash = url.indexOf("#");
+    const withKey =
+      hash >= 0
+        ? `${url.slice(0, hash)}${sep}gm=${t.key}${url.slice(hash)}`
+        : `${url}${sep}gm=${t.key}`;
+    return `href="${withKey.replace(/&/g, "&amp;")}"`;
+  });
+  const pixel = `<img src="${site}/api/mail/open/${t.key}.gif" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0">`;
+  return out.includes("</body>") ? out.replace("</body>", `${pixel}</body>`) : out + pixel;
+}
+
 export async function sendMail(input: {
   to: string;
   subject: string;
@@ -40,6 +61,8 @@ export async function sendMail(input: {
   headers?: Record<string, string>;
   /** false: no BCC copy (weekly mails would flood the inbox). */
   bcc?: boolean;
+  /** Own open/click measuring (db/pms/047): links to `site` get ?gm=<key>, plus an open image. */
+  track?: { key: string; site: string };
 }): Promise<{ sent: boolean; id?: string; error?: string }> {
   const key = process.env["RESEND_API_KEY"];
   const from = process.env["MAIL_FROM"];
@@ -57,7 +80,7 @@ export async function sendMail(input: {
         ...(input.headers ? { headers: input.headers } : {}),
         reply_to: process.env["MAIL_INBOUND"] ? [replyTo, process.env["MAIL_INBOUND"]] : replyTo,
         subject: input.subject,
-        html: input.html,
+        html: input.track ? trackHtml(input.html, input.track) : input.html,
         text: input.text,
       }),
     });

@@ -22,7 +22,7 @@ interface MailRow {
   status: string;
   error: string | null;
   property_refs: string[];
-  events: Array<{ type: string; at: string }>;
+  events: Array<{ type: string; at: string; path?: string }>;
   sent_at: string;
 }
 interface Subscriber {
@@ -243,7 +243,12 @@ function MailPage() {
                   <td className="px-3 py-2">
                     <span
                       className={`inline-block px-2 py-0.5 text-xs font-semibold ${STATUS[m.status]?.cls ?? ""}`}
-                      title={[m.error, ...(m.events ?? []).map((e) => `${e.type} ${fmt(e.at)}`)]
+                      title={[
+                        m.error,
+                        ...(m.events ?? []).map(
+                          (e) => `${e.type} ${fmt(e.at)}${e.path ? ` ${e.path}` : ""}`,
+                        ),
+                      ]
                         .filter(Boolean)
                         .join("\n")}
                     >

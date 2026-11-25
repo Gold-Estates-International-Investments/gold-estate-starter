@@ -101,9 +101,11 @@ export async function sendConfirmation(input: {
     nextTitle: m.nextTitle,
     buttons,
   });
-  const r = await sendMail({ to: input.email, ...mail });
+  const trackKey = crypto.randomUUID();
+  const r = await sendMail({ to: input.email, ...mail, track: { key: trackKey, site: SITE() } });
   if (!r.sent) console.error(`${kind} confirmation not sent:`, r.error);
   await logMail({
+    trackKey,
     kind: kind === "favorites" ? "favorites" : `confirm-${kind}`,
     to: input.email,
     subject: mail.subject,

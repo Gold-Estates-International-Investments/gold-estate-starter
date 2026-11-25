@@ -59,8 +59,22 @@ export async function initVisitor() {
   const url = new URL(location.href);
   const fromLink = url.searchParams.get("gv");
   const openFav = url.searchParams.get("fav") === "1";
-  if (openFav) {
+  // Came through a link in one of our mails: that mail counts as "clicked" (PMS → E-mail).
+  const mailKey = url.searchParams.get("gm");
+  if (mailKey && /^[0-9a-f-]{36}$/i.test(mailKey))
+    try {
+      navigator.sendBeacon(
+        "/api/mail/event",
+        new Blob([JSON.stringify({ m: mailKey, path: url.pathname })], {
+          type: "application/json",
+        }),
+      );
+    } catch {
+      // Blocked: not counted.
+    }
+  if (openFav || mailKey) {
     url.searchParams.delete("fav");
+    url.searchParams.delete("gm");
     history.replaceState(history.state, "", url.pathname + url.search + url.hash);
   }
   const v = visitor();
