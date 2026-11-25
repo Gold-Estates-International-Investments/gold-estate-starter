@@ -89,11 +89,10 @@ export async function acceptLead(
 ): Promise<LeadResult> {
   const id = await store(lead, form, verified, tags, page);
   const result = await submitLead(lead, [...tags, ...(verified === false ? [TAG_UNVERIFIED] : [])]);
-  if (id != null) {
-    await mark(id, result, 1);
-    if (!result.ok) return { ok: true };
-  }
+  if (id != null) await mark(id, result, 1);
   // XMS Messenger: notify staff on WhatsApp about the new lead. Never breaks the form.
+  // Runs regardless of whether the CRM accepted the lead — it is an independent notification
+  // channel, so a CRM outage (or a rejected API key) must not silence the WhatsApp alert.
   try {
     const visitor = await describeVisitor(getRequest(), {
       timezone: lead.timezone,
@@ -114,7 +113,9 @@ export async function acceptLead(
   } catch (err) {
     console.error("xms: could not register lead", err);
   }
-  // The CRM's own error text stays on the server (PMS → Aanvragen), never to the visitor.
+  // The visitor gets "ok" as soon as the lead is safely stored, even if the CRM failed
+  // (the nightly retry takes over). The CRM's own error text stays on the server only.
+  if (id != null && !result.ok) return { ok: true };
   const { detail: _detail, ...visible } = result;
   return visible;
 }

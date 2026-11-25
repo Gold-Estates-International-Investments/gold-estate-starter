@@ -15,7 +15,8 @@
 // The hub's database. Both values are public by design (a publishable key only reaches the two
 // postbus functions; the site token is what proves who sends).
 const POSTBUS_URL = "https://onyiwudvyhzaddfowdms.supabase.co";
-const POSTBUS_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ueWl3dWR2eWh6YWRkZm93ZG1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDE1NzAsImV4cCI6MjExMDUxNzU3MH0.1M4HKc5ymubCdU1Zm6Kyj6jFlCEWhGypZmbD-XzxtXY";
+const POSTBUS_KEY =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ueWl3dWR2eWh6YWRkZm93ZG1zIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ5NDE1NzAsImV4cCI6MjExMDUxNzU3MH0.1M4HKc5ymubCdU1Zm6Kyj6jFlCEWhGypZmbD-XzxtXY";
 
 let tokenCache: { value: string | null; at: number } | null = null;
 
