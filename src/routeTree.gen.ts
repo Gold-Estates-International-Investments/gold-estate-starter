@@ -36,6 +36,7 @@ import { Route as SitemapsFileRouteImport } from './routes/sitemaps.$file'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/index'
 import { Route as LangListingsSlugRouteImport } from './routes/$lang/$listings_.$slug'
 import { Route as LangBlogSlugRouteImport } from './routes/$lang/blog_.$slug'
+import { Route as ApiMailPreferencesRouteImport } from './routes/api/mail/preferences'
 import { Route as ApiMailResendRouteImport } from './routes/api/mail/resend'
 import { Route as ApiMailTrackRouteImport } from './routes/api/mail/track'
 import { Route as ApiMailUnsubscribeRouteImport } from './routes/api/mail/unsubscribe'
@@ -185,6 +186,11 @@ const LangBlogSlugRoute = LangBlogSlugRouteImport.update({
   path: '/$lang/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMailPreferencesRoute = ApiMailPreferencesRouteImport.update({
+  id: '/api/mail/preferences',
+  path: '/api/mail/preferences',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMailResendRoute = ApiMailResendRouteImport.update({
   id: '/api/mail/resend',
   path: '/api/mail/resend',
@@ -281,6 +287,7 @@ export interface FileRoutesByFullPath {
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
   '/$lang/blog/$slug': typeof LangBlogSlugRoute
+  '/api/mail/preferences': typeof ApiMailPreferencesRoute
   '/api/mail/resend': typeof ApiMailResendRoute
   '/api/mail/track': typeof ApiMailTrackRoute
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
@@ -322,6 +329,7 @@ export interface FileRoutesByTo {
   '/{-$lang}': typeof Char123LangChar125IndexRoute
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
   '/$lang/blog/$slug': typeof LangBlogSlugRoute
+  '/api/mail/preferences': typeof ApiMailPreferencesRoute
   '/api/mail/resend': typeof ApiMailResendRoute
   '/api/mail/track': typeof ApiMailTrackRoute
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
@@ -365,6 +373,7 @@ export interface FileRoutesById {
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/$lang/$listings_/$slug': typeof LangListingsSlugRoute
   '/$lang/blog_/$slug': typeof LangBlogSlugRoute
+  '/api/mail/preferences': typeof ApiMailPreferencesRoute
   '/api/mail/resend': typeof ApiMailResendRoute
   '/api/mail/track': typeof ApiMailTrackRoute
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
@@ -409,6 +418,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/'
     | '/$lang/$listings/$slug'
     | '/$lang/blog/$slug'
+    | '/api/mail/preferences'
     | '/api/mail/resend'
     | '/api/mail/track'
     | '/api/mail/unsubscribe'
@@ -450,6 +460,7 @@ export interface FileRouteTypes {
     | '/{-$lang}'
     | '/$lang/$listings/$slug'
     | '/$lang/blog/$slug'
+    | '/api/mail/preferences'
     | '/api/mail/resend'
     | '/api/mail/track'
     | '/api/mail/unsubscribe'
@@ -492,6 +503,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/'
     | '/$lang/$listings_/$slug'
     | '/$lang/blog_/$slug'
+    | '/api/mail/preferences'
     | '/api/mail/resend'
     | '/api/mail/track'
     | '/api/mail/unsubscribe'
@@ -527,6 +539,7 @@ export interface RootRouteChildren {
   Char123LangChar125IndexRoute: typeof Char123LangChar125IndexRoute
   LangListingsSlugRoute: typeof LangListingsSlugRoute
   LangBlogSlugRoute: typeof LangBlogSlugRoute
+  ApiMailPreferencesRoute: typeof ApiMailPreferencesRoute
   ApiMailResendRoute: typeof ApiMailResendRoute
   ApiMailTrackRoute: typeof ApiMailTrackRoute
   ApiMailUnsubscribeRoute: typeof ApiMailUnsubscribeRoute
@@ -724,6 +737,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangBlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mail/preferences': {
+      id: '/api/mail/preferences'
+      path: '/api/mail/preferences'
+      fullPath: '/api/mail/preferences'
+      preLoaderRoute: typeof ApiMailPreferencesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mail/resend': {
       id: '/api/mail/resend'
       path: '/api/mail/resend'
@@ -882,6 +902,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char123LangChar125IndexRoute: Char123LangChar125IndexRoute,
   LangListingsSlugRoute: LangListingsSlugRoute,
   LangBlogSlugRoute: LangBlogSlugRoute,
+  ApiMailPreferencesRoute: ApiMailPreferencesRoute,
   ApiMailResendRoute: ApiMailResendRoute,
   ApiMailTrackRoute: ApiMailTrackRoute,
   ApiMailUnsubscribeRoute: ApiMailUnsubscribeRoute,

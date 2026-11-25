@@ -1,8 +1,11 @@
 /**
  * Weekly property mails (db/pms/046_mail.sql) and the mail log.
  *
- * - subscribe(): someone ticked "send me new homes every week" on a form. Their interests
- *   (homes looked at, searches, favourites: src/lib/interest.ts) form a profile.
+ * - subscribe(): everyone who sends a form. Their interests (homes looked at, searches,
+ *   favourites: src/lib/interest.ts) form a profile. Someone who unsubscribed before gets one
+ *   "welcome back" mail with a link to the preferences page instead (at most once a month).
+ * - Preferences page (/api/mail/preferences): email / WhatsApp, country, regions, types,
+ *   budget, bedrooms. Stated preferences come first when homes are picked, behaviour second.
  * - runWeekly(): once a day (GitHub Action "Weekly property mails"). Sends to subscribers whose
  *   next_send_at has passed, oldest first, up to the daily limit; then sets the next date 6–8
  *   days later at random, so the day moves through the week. 3–6 homes per mail (random), new
@@ -14,7 +17,7 @@
  */
 import { dictionaries, getLocale, propertyPath, type Locale } from "@/i18n";
 import type { Listing, PropertyType } from "@/data/gold-estates";
-import { renderListMail, sendMail, type MailItem } from "./mail.server";
+import { renderListMail, renderNoticeMail, sendMail, type MailItem } from "./mail.server";
 import { searchListings } from "./listings.server";
 
 const SITE = () =>
@@ -39,6 +42,18 @@ export interface InterestSnapshot {
   }>;
   searches?: Array<{ scope?: string; region?: string; type?: string; beds?: number; max?: number }>;
 }
+
+/** What the visitor told us on the preferences page. */
+export interface Prefs {
+  country?: "es" | "ae";
+  regions?: string[];
+  types?: PropertyType[];
+  max?: number;
+  beds?: number;
+}
+
+const pickOne = <T>(a: T[] | undefined) =>
+  a?.length ? a[Math.floor(Math.random() * a.length)] : undefined;
 
 interface Profile {
   countries: Record<string, number>;
@@ -91,7 +106,7 @@ const top = (o: Record<string, number>) =>
 const total = (o: Record<string, number>) => Object.values(o).reduce((a, b) => a + b, 0);
 
 /** The search for this profile, from strict to broad. */
-function queriesFor(p: Profile) {
+function behaviourQueries(p: Profile) {
   const country = top(p.countries);
   const both = (p.countries["es"] ?? 0) > 0 && (p.countries["ae"] ?? 0) > 0;
   const scope = both ? undefined : (country?.[0] as "es" | "ae" | undefined);
@@ -126,11 +141,46 @@ function queriesFor(p: Profile) {
 }
 
 /**
+ * Stated preferences first (one of their regions and types at random, so the weeks vary),
+ * then their behaviour on the site.
+ */
+function queriesFor(p: Profile, prefs: Prefs = {}) {
+  const behaviour = behaviourQueries(p);
+  const has =
+    prefs.country || prefs.regions?.length || prefs.types?.length || prefs.max || prefs.beds;
+  if (!has) return behaviour;
+  const base = behaviour[0]!;
+  const stated = {
+    country: prefs.country ?? base.country,
+    region: pickOne(prefs.regions) ?? base.region,
+    type: pickOne(prefs.types) ?? base.type,
+    beds: prefs.beds ?? base.beds,
+    max: prefs.max ?? base.max,
+  };
+  return [
+    stated,
+    { ...stated, region: prefs.regions?.length ? pickOne(prefs.regions) : undefined },
+    { ...stated, type: undefined },
+    // Within the stated country and budget, whatever the behaviour says.
+    ...behaviour.map((q) => ({
+      ...q,
+      country: prefs.country ?? q.country,
+      max: prefs.max ?? q.max,
+    })),
+  ];
+}
+
+/**
  * 3–6 homes (random), best matches first with a little variety. There is always a mail:
  * first only homes new to this person, then (all new ones used up) also homes mailed or viewed
  * before, and as the very last step homes from the other country.
  */
-async function pickHomes(p: Profile, locale: Locale, alreadySent: Set<string>): Promise<Listing[]> {
+async function pickHomes(
+  p: Profile,
+  locale: Locale,
+  alreadySent: Set<string>,
+  prefs: Prefs = {},
+): Promise<Listing[]> {
   const want = 3 + Math.floor(Math.random() * 4);
   const chosen: Listing[] = [];
   const taken = new Set<string>();
@@ -160,7 +210,7 @@ async function pickHomes(p: Profile, locale: Locale, alreadySent: Set<string>): 
       }
     }
   };
-  const queries = queriesFor(p);
+  const queries = queriesFor(p, prefs);
   await fill(queries, new Set([...alreadySent, ...p.refs]));
   await fill(queries, new Set());
   await fill(
@@ -219,11 +269,14 @@ export async function logMail(row: {
 const days = (n: number) => new Date(Date.now() + n * 864e5).toISOString();
 const nextDate = () => days(6 + Math.random() * 2);
 
-/** Someone ticked the weekly box: add them (or update their profile and language). */
+const prefsUrl = (token: string) => `${SITE()}/api/mail/preferences?t=${token}`;
+
+/** Everyone who sends a form: add them (or update their profile and language). */
 export async function subscribe(input: {
   email: string;
   firstName?: string | undefined;
   lastName?: string | undefined;
+  phone?: string | undefined;
   locale: string;
   source: string;
   snapshot: InterestSnapshot;
@@ -233,29 +286,58 @@ export async function subscribe(input: {
     const email = input.email.trim().toLowerCase();
     const found = await client
       .from("mail_subscribers")
-      .select("id, profile, unsubscribed_at")
+      .select("id, profile, unsubscribed_at, welcome_sent_at, token")
       .eq("email", email)
       .maybeSingle();
-    const profile = mergeProfile((found.data?.profile as Profile | null) ?? null, input.snapshot);
-    const row = {
-      email,
+    const old = found.data as {
+      id: number;
+      profile: Profile | null;
+      unsubscribed_at: string | null;
+      welcome_sent_at: string | null;
+      token: string;
+    } | null;
+    const profile = mergeProfile(old?.profile ?? null, input.snapshot);
+    const now = new Date().toISOString();
+    const contact = {
       first_name: input.firstName ?? null,
       last_name: input.lastName ?? null,
+      ...(input.phone ? { phone: input.phone } : {}),
       locale: input.locale,
       profile,
-      consent_at: new Date().toISOString(),
-      consent_source: input.source,
-      unsubscribed_at: null,
-      unsubscribe_reason: null,
-      updated_at: new Date().toISOString(),
+      updated_at: now,
     };
-    // Unsubscribed (link, bounce, spam): stays unsubscribed; only the profile is kept up to date.
-    if (found.data?.unsubscribed_at)
-      await client
-        .from("mail_subscribers")
-        .update({ profile, updated_at: row.updated_at })
-        .eq("id", found.data.id);
-    else if (found.data) await client.from("mail_subscribers").update(row).eq("id", found.data.id);
+    if (old?.unsubscribed_at) {
+      // Unsubscribed before, now a new request: one mail that lets them choose again (email,
+      // WhatsApp, what they look for). At most once a month; nothing else until they choose.
+      const recent =
+        old.welcome_sent_at && Date.now() - Date.parse(old.welcome_sent_at) < 30 * 864e5;
+      await client.from("mail_subscribers").update(contact).eq("id", old.id);
+      if (!recent) {
+        const code = (input.locale in dictionaries ? input.locale : "en") as Locale;
+        const m = dictionaries[code].mail;
+        const mail = renderNoticeMail({
+          locale: code,
+          firstName: input.firstName ?? "",
+          subject: m.welcomeSubject,
+          text: m.welcomeText,
+          button: { url: prefsUrl(old.token), text: m.welcomeButton },
+        });
+        const r = await sendMail({ to: email, ...mail, bcc: false });
+        await logMail({
+          kind: "welcome-back",
+          to: email,
+          subject: mail.subject,
+          resendId: r.id,
+          error: r.error,
+          subscriberId: old.id,
+        });
+        if (r.sent)
+          await client.from("mail_subscribers").update({ welcome_sent_at: now }).eq("id", old.id);
+      }
+      return;
+    }
+    const row = { ...contact, email, consent_at: now, consent_source: input.source };
+    if (old) await client.from("mail_subscribers").update(row).eq("id", old.id);
     // First mail within one or two days, then every 6–8 days.
     else
       await client
@@ -264,6 +346,118 @@ export async function subscribe(input: {
   } catch (err) {
     console.error("weekly subscribe failed", err);
   }
+}
+
+export interface PrefsView {
+  locale: string;
+  firstName: string;
+  email: boolean;
+  whatsapp: boolean;
+  prefs: Prefs;
+  /** From their behaviour, to pre-fill an empty form. */
+  guess: Prefs;
+}
+
+/** The preferences page: what is stored for this link (null: unknown link). */
+export async function getPrefs(token: string): Promise<PrefsView | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(token)) return null;
+  const client = await db();
+  const r = await client
+    .from("mail_subscribers")
+    .select("locale, first_name, unsubscribed_at, whatsapp, prefs, profile")
+    .eq("token", token)
+    .maybeSingle();
+  const d = r.data as {
+    locale: string;
+    first_name: string | null;
+    unsubscribed_at: string | null;
+    whatsapp: boolean;
+    prefs: Prefs | null;
+    profile: Profile | null;
+  } | null;
+  if (!d) return null;
+  const q = behaviourQueries({ ...empty(), ...(d.profile ?? {}) } as Profile)[0]!;
+  return {
+    locale: d.locale,
+    firstName: d.first_name ?? "",
+    email: !d.unsubscribed_at,
+    whatsapp: d.whatsapp,
+    prefs: d.prefs ?? {},
+    guess: {
+      ...(q.country ? { country: q.country } : {}),
+      ...(q.region ? { regions: [q.region] } : {}),
+      ...(q.type ? { types: [q.type] } : {}),
+      ...(q.max ? { max: Math.round(q.max / 1.25 / 10000) * 10000 } : {}),
+      ...(q.beds ? { beds: q.beds } : {}),
+    },
+  };
+}
+
+/** Saves the preferences page. Email on again: the next mail comes within a day. */
+export async function savePrefs(
+  token: string,
+  input: { email: boolean; whatsapp: boolean; prefs: Prefs },
+): Promise<string | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(token)) return null;
+  const client = await db();
+  const cur = await client
+    .from("mail_subscribers")
+    .select("id, locale, unsubscribed_at")
+    .eq("token", token)
+    .maybeSingle();
+  const d = cur.data as { id: number; locale: string; unsubscribed_at: string | null } | null;
+  if (!d) return null;
+  const now = new Date().toISOString();
+  await client
+    .from("mail_subscribers")
+    .update({
+      prefs: input.prefs,
+      whatsapp: input.whatsapp,
+      updated_at: now,
+      ...(input.email
+        ? d.unsubscribed_at
+          ? {
+              unsubscribed_at: null,
+              unsubscribe_reason: null,
+              consent_at: now,
+              consent_source: "preferences",
+              next_send_at: days(0.5 + Math.random() * 0.5),
+            }
+          : {}
+        : d.unsubscribed_at
+          ? {}
+          : { unsubscribed_at: now, unsubscribe_reason: "preferences" }),
+    })
+    .eq("id", d.id);
+  return d.locale;
+}
+
+/**
+ * A reply to one of our mails (Resend inbound, email.received; the reply-to of our mails
+ * includes the inbound address). Marks their latest mail as "replied".
+ */
+async function applyReply(from: string, at: string) {
+  const email = (from.match(/<([^>]+)>/)?.[1] ?? from).trim().toLowerCase();
+  if (!email.includes("@")) return { ok: true, ignored: true };
+  const client = await db();
+  const last = await client
+    .from("mail_log")
+    .select("id, events")
+    .eq("to_email", email)
+    .order("sent_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const row = last.data as { id: number; events: unknown[] } | null;
+  if (!row) return { ok: true, unknown: true };
+  await client
+    .from("mail_log")
+    .update({
+      status: "replied",
+      events: [...(row.events ?? []), { type: "replied", at }].slice(-20),
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", row.id);
+  return { ok: true };
 }
 
 /**
@@ -326,7 +520,7 @@ export async function runWeekly(opts: { dryRun?: boolean } = {}) {
   const room = Math.max(0, Math.min(counts.daily - counts.today, counts.monthly - counts.month));
   const due = await client
     .from("mail_subscribers")
-    .select("id, email, first_name, locale, token, visitor_id, profile")
+    .select("id, email, first_name, locale, token, visitor_id, profile, prefs")
     .is("unsubscribed_at", null)
     .lte("next_send_at", new Date().toISOString())
     .order("next_send_at")
@@ -341,6 +535,7 @@ export async function runWeekly(opts: { dryRun?: boolean } = {}) {
     token: string;
     visitor_id: string;
     profile: Profile;
+    prefs: Prefs | null;
   }>) {
     const locale = (s.locale in dictionaries ? s.locale : "en") as Locale;
     const sentRefs = await client
@@ -348,7 +543,7 @@ export async function runWeekly(opts: { dryRun?: boolean } = {}) {
       .select("reference")
       .eq("subscriber_id", s.id);
     const already = new Set((sentRefs.data ?? []).map((r: { reference: string }) => r.reference));
-    const homes = await pickHomes(s.profile ?? empty(), locale, already);
+    const homes = await pickHomes(s.profile ?? empty(), locale, already, s.prefs ?? {});
     if (!homes.length) {
       // Only when there are no homes on the site at all (e.g. import running): try tomorrow.
       out.skipped++;
@@ -369,6 +564,8 @@ export async function runWeekly(opts: { dryRun?: boolean } = {}) {
       items: mailItems(homes, locale, s.visitor_id),
       unsubscribeUrl,
       unsubscribeText: m.unsubscribe,
+      prefsUrl: prefsUrl(s.token),
+      prefsText: m.prefsLink,
     });
     if (opts.dryRun) {
       out.sent++;
@@ -428,19 +625,23 @@ const RANK: Record<string, number> = {
   delivered: 3,
   opened: 4,
   clicked: 5,
-  bounced: 6,
-  complained: 7,
+  replied: 6,
+  bounced: 7,
+  complained: 8,
 };
 
 /** A Resend webhook event (email.delivered, email.bounced, email.complained, …). */
 export async function applyResendEvent(event: {
   type?: string;
   created_at?: string;
-  data?: { email_id?: string; to?: string[]; bounce?: { type?: string } };
+  data?: { email_id?: string; to?: string[]; from?: string; bounce?: { type?: string } };
 }) {
+  if (event.type === "email.received" && event.data?.from)
+    return applyReply(event.data.from, event.created_at ?? new Date().toISOString());
   const id = event.data?.email_id;
   const status = event.type?.replace(/^email\./, "").replace(/-/g, "_");
-  if (!id || !status || !(status in RANK)) return { ok: true, ignored: true };
+  if (!id || !status || !(status in RANK) || status === "replied")
+    return { ok: true, ignored: true };
   const client = await db();
   const cur = await client
     .from("mail_log")
