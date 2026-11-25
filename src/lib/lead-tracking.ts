@@ -1,3 +1,4 @@
+import { FORMS, type FormKey } from "./forms";
 /**
  * Form-tracking helper for the Gold Estates "Let's talk" lead form.
  *
@@ -128,28 +129,15 @@ export interface LeadFormValues {
   lastName?: string;
 }
 
-/**
- * HighLevel → Form submissions. Form ID and form name stay exactly as they were for every form:
- * the GHL workflow (tags, WhatsApp, GOAT webhook) is triggered by them. Giving each form its own
- * ID/name (20-11-2026) silently stopped that workflow for the favourites form. Which form a lead
- * came from is shown at the start of the message ("Looking for") instead.
- */
-const FORM_ID = "gold-estates-talk";
-const FORM_NAME = "Gold Estates — Let's talk";
-const FORM_LABEL = {
-  contact: "",
-  viewing: "[Bezichtiging / Viewing] ",
-  favorites: "[Favorieten / Favourites] ",
-} as const;
-type FormKind = keyof typeof FORM_LABEL;
+/** HighLevel → Form submissions: each form with its own ID and name (src/lib/forms.ts). */
 
-export function trackLeadSubmission(values: LeadFormValues, form: FormKind = "contact") {
+export function trackLeadSubmission(values: LeadFormValues, form: FormKey = "contact") {
   const trackingPayload = {
     type: "external_form_submission",
     timestamp: Date.now(),
     // Stable slug — do not change after publish (workflow Form filter uses it;
     // use formName for display renames).
-    formId: FORM_ID,
+    formId: FORMS[form].id,
     formData: {
       // Standard CRM keys only.
       first_name: values.firstName || firstName(values.name),
@@ -157,7 +145,7 @@ export function trackLeadSubmission(values: LeadFormValues, form: FormKind = "co
       full_name: values.name,
       email: values.email,
       phone: values.phone,
-      calendar_notes: FORM_LABEL[form] + values.message,
+      calendar_notes: values.message,
     },
     formLabels: {
       first_name: "First name",
@@ -179,7 +167,7 @@ export function trackLeadSubmission(values: LeadFormValues, form: FormKind = "co
       deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent) ? "mobile" : "desktop",
       source: "ai_studio",
       projectId: TRACKING_IDS.projectId,
-      formName: FORM_NAME,
+      formName: FORMS[form].name,
     },
   };
 
@@ -190,7 +178,7 @@ export function trackLeadSubmission(values: LeadFormValues, form: FormKind = "co
         label: "Interest",
       },
       [CUSTOM_FIELD_IDS.lookingFor]: {
-        value: FORM_LABEL[form] + values.message,
+        value: values.message,
         label: "Looking for",
       },
       [CUSTOM_FIELD_IDS.language]: {
