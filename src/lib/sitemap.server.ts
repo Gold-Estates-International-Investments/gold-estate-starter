@@ -192,7 +192,7 @@ async function cached(name: string): Promise<{ xml: string; built_at: string } |
       `${url}/rest/v1/sitemap_files?select=xml,built_at&name=eq.${encodeURIComponent(name)}`,
       {
         headers: { apikey: key, Authorization: `Bearer ${key}` },
-        signal: AbortSignal.timeout(4000),
+        signal: AbortSignal.timeout(10_000),
       },
     );
     if (!res.ok) return null; // before db/pms/049
