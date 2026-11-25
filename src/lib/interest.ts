@@ -27,9 +27,26 @@ function visitor(): string | null {
 /** After a form: the server's visitor id, so this browser keeps the profile up to date. */
 export function rememberVisitor(id: unknown) {
   try {
-    if (typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id)) localStorage.setItem(VISITOR, id);
+    if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return;
+    const known = localStorage.getItem(VISITOR) === id;
+    localStorage.setItem(VISITOR, id);
+    // A browser that did not know this person yet (new device, history wiped): the
+    // favourites saved earlier come back right after the form.
+    if (!known) void restoreFromServer(id, false);
   } catch {
     // Storage blocked.
+  }
+}
+
+async function restoreFromServer(v: string, openPanel: boolean) {
+  try {
+    const res = await fetch(`/api/mail/me?v=${encodeURIComponent(v)}`);
+    const data = (await res.json()) as { favorites?: unknown[] };
+    const fav = await import("./favorites");
+    if (data.favorites?.length) fav.restoreFavorites(data.favorites);
+    if (openPanel) fav.favoritesPanel.open();
+  } catch {
+    // Offline: nothing restored.
   }
 }
 
@@ -48,15 +65,7 @@ export async function initVisitor() {
   }
   const v = visitor();
   if (!v || !fromLink) return;
-  try {
-    const res = await fetch(`/api/mail/me?v=${encodeURIComponent(v)}`);
-    const data = (await res.json()) as { favorites?: unknown[] };
-    const fav = await import("./favorites");
-    if (data.favorites?.length) fav.restoreFavorites(data.favorites);
-    if (openFav) fav.favoritesPanel.open();
-  } catch {
-    // Offline: nothing restored.
-  }
+  await restoreFromServer(v, openFav);
 }
 
 let pending: Store = { views: [], searches: [] };
