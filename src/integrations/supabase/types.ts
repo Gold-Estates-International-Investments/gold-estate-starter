@@ -513,6 +513,39 @@ export type Database = {
           },
         ]
       }
+      mail_inbound: {
+        Row: {
+          from_email: string | null
+          id: number
+          links: string[]
+          received_at: string
+          resend_id: string | null
+          subject: string | null
+          text: string | null
+          to_email: string | null
+        }
+        Insert: {
+          from_email?: string | null
+          id?: never
+          links?: string[]
+          received_at?: string
+          resend_id?: string | null
+          subject?: string | null
+          text?: string | null
+          to_email?: string | null
+        }
+        Update: {
+          from_email?: string | null
+          id?: never
+          links?: string[]
+          received_at?: string
+          resend_id?: string | null
+          subject?: string | null
+          text?: string | null
+          to_email?: string | null
+        }
+        Relationships: []
+      }
       mail_log: {
         Row: {
           error: string | null
@@ -520,6 +553,8 @@ export type Database = {
           id: number
           kind: string
           property_refs: string[]
+          provider: string
+          provider_id: string | null
           resend_id: string | null
           sent_at: string
           status: string
@@ -535,6 +570,8 @@ export type Database = {
           id?: never
           kind: string
           property_refs?: string[]
+          provider?: string
+          provider_id?: string | null
           resend_id?: string | null
           sent_at?: string
           status?: string
@@ -550,6 +587,8 @@ export type Database = {
           id?: never
           kind?: string
           property_refs?: string[]
+          provider?: string
+          provider_id?: string | null
           resend_id?: string | null
           sent_at?: string
           status?: string
@@ -597,8 +636,10 @@ export type Database = {
       }
       mail_subscribers: {
         Row: {
+          acumba_state: string | null
           consent_at: string
           consent_source: string | null
+          country: string | null
           created_at: string
           email: string
           favorites: Json
@@ -620,8 +661,10 @@ export type Database = {
           whatsapp: boolean
         }
         Insert: {
+          acumba_state?: string | null
           consent_at?: string
           consent_source?: string | null
+          country?: string | null
           created_at?: string
           email: string
           favorites?: Json
@@ -643,8 +686,10 @@ export type Database = {
           whatsapp?: boolean
         }
         Update: {
+          acumba_state?: string | null
           consent_at?: string
           consent_source?: string | null
+          country?: string | null
           created_at?: string
           email?: string
           favorites?: Json
@@ -1444,6 +1489,27 @@ export type Database = {
           id?: number
           name_i18n?: Json
           sort_order?: number
+        }
+        Relationships: []
+      }
+      sitemap_files: {
+        Row: {
+          built_at: string
+          name: string
+          urls: number
+          xml: string
+        }
+        Insert: {
+          built_at?: string
+          name: string
+          urls?: number
+          xml: string
+        }
+        Update: {
+          built_at?: string
+          name?: string
+          urls?: number
+          xml?: string
         }
         Relationships: []
       }
