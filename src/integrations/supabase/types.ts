@@ -1588,6 +1588,15 @@ export type Database = {
           updated_at: string
         }[]
       }
+      sitemap_properties_after: {
+        Args: { _after_id?: number; _limit?: number }
+        Returns: {
+          id: number
+          reference: string
+          titles: Json
+          updated_at: string
+        }[]
+      }
     }
     Enums: {
       app_role: "admin" | "employee" | "agent"
