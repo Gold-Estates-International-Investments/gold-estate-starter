@@ -50,6 +50,7 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
       name: [text("first"), text("last")].filter(Boolean).join(" "),
       firstName: text("first"),
       lastName: text("last"),
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       email: text("email"),
       phone: text("phone"),
       interest: "es" as const,
