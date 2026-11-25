@@ -225,6 +225,19 @@ async function store(name: string, text: string) {
  */
 export async function sitemapFile(name: string): Promise<Response | null> {
   if (!NAMES().includes(name)) return null;
+  // Pages, projects, guides and blog are small and quick: always current (a newly published
+  // guide shows at once). Only the large homes sitemaps come from the stored copy.
+  if (!name.startsWith("homes-")) {
+    try {
+      const text = await buildSitemap(name);
+      if (text == null) return null;
+      return respond(text);
+    } catch (err) {
+      const old = await cached(name);
+      if (old) return respond(old.xml, { "x-sitemap-built": old.built_at });
+      throw err;
+    }
+  }
   const copy = await cached(name);
   const fresh = copy && Date.now() - Date.parse(copy.built_at) < 26 * 3600_000;
   if (copy && fresh) return respond(copy.xml, { "x-sitemap-built": copy.built_at });
