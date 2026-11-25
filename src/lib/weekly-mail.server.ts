@@ -21,6 +21,7 @@ import { renderListMail, renderNoticeMail, sendMail, type MailItem } from "./mai
 import { searchListings } from "./listings.server";
 
 import { siteUrl as SITE } from "./site-url.server";
+import { originalPhoto } from "./photo";
 const DAILY = () => Number(process.env["MAIL_DAILY_LIMIT"] ?? 90) || 90;
 const MONTHLY = () => Number(process.env["MAIL_MONTHLY_LIMIT"] ?? 2900) || 2900;
 
@@ -229,7 +230,8 @@ function mailItems(list: Listing[], locale: Locale, visitor: string): MailItem[]
   return list.map((l) => ({
     title: l.title,
     url: `${SITE()}${propertyPath(locale, l.id, l.title)}?utm_source=weekly-mail&utm_medium=email&utm_campaign=weekly&gv=${visitor}`,
-    image: /^https?:\/\//.test(l.img) ? l.img : l.img ? `${SITE()}${l.img}` : "",
+    // Mail programs (Outlook) do not all show WebP: the original photo, not the ready-made one.
+    image: /^https?:\/\//.test(l.img) ? originalPhoto(l.img) : l.img ? `${SITE()}${l.img}` : "",
     price: l.price ? money.format(l.price) : "",
     place: [l.town, l.region].filter(Boolean).join(" · "),
     facts: [l.beds ? `${l.beds} ${t.detail.bedrooms.toLowerCase()}` : "", l.m2 ? `${l.m2} m²` : ""]

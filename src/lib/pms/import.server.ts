@@ -208,6 +208,15 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("seo_summary") }),
   z.object({
+    action: z.literal("photo_main_todo"),
+    limit: z.number().int().min(1).max(500).optional(),
+  }),
+  z.object({
+    action: z.literal("photo_main_save"),
+    src: z.string().url().max(2000),
+    webp: z.string().max(1_500_000),
+  }),
+  z.object({
     action: z.literal("seo_ideas_save"),
     items: z
       .array(
@@ -504,6 +513,17 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       // One day of Search Console figures (src/lib/gsc.server.ts).
       const { gscSyncDay } = await import("@/lib/gsc.server");
       return gscSyncDay(req.date, req.compact ?? false);
+    }
+
+    case "photo_main_todo": {
+      // Main photos still to be made (src/lib/photo-main.server.ts).
+      const { photoMainTodo } = await import("@/lib/photo-main.server");
+      return photoMainTodo(req.limit ?? 200);
+    }
+
+    case "photo_main_save": {
+      const { photoMainSave } = await import("@/lib/photo-main.server");
+      return photoMainSave(req.src, req.webp);
     }
 
     case "seo_summary": {
