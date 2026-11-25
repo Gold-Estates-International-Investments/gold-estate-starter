@@ -6,6 +6,7 @@
  * when the choice changes. Withdrawn consent: Google and Meta are told to stop; scripts that
  * already loaded stay until the next page load.
  */
+import { airportShown } from "./airport";
 import type { Consent } from "./consent";
 
 export const TRACKING = {
@@ -120,6 +121,14 @@ export function trackPageView(path: string, c: Consent | null) {
   if (!c) return;
   const win = w();
   if ((c.analytics || c.marketing) && win.dataLayer)
-    win.dataLayer.push({ event: "virtual_pageview", page_path: path, page_title: document.title });
-  if (c.marketing && win.fbq) win.fbq("track", "PageView");
+    win.dataLayer.push({
+      event: "virtual_pageview",
+      page_path: path,
+      page_title: document.title,
+      // Departure airport shown to the visitor (src/lib/airport.ts), for segments.
+      departure_airport: airportShown()?.code,
+      departure_airport_chosen: airportShown()?.chosen,
+    });
+  if (c.marketing && win.fbq)
+    win.fbq("track", "PageView", { departure_airport: airportShown()?.code });
 }

@@ -4,6 +4,10 @@ import type { RegionCounts } from "@/lib/listings.server";
 import { scrollToId, timeIn, useNow, useReducedMotion, useReveal } from "@/hooks/use-departures";
 import { useI18n } from "@/i18n";
 import { searchActions } from "@/lib/search-store";
+import { AirportPicker } from "@/components/home/airport-picker";
+import type { FlightTable } from "@/data/airports";
+import { settleAirport, useAirport } from "@/lib/airport";
+import { useEffect } from "react";
 
 /** Regions with fewer homes than this stay off the board (they are still searchable). */
 const MIN_HOMES = 10;
@@ -46,9 +50,31 @@ function boardRows(counts: RegionCounts): Array<BoardRow & { homes?: number }> {
 }
 
 /** "Departures from Brussels": the region navigation, styled as a departure board. */
-export function DepartureBoard({ counts = { es: {}, ae: {} } }: { counts?: RegionCounts }) {
+export function DepartureBoard({
+  counts = { es: {}, ae: {} },
+  flights = {},
+}: {
+  counts?: RegionCounts;
+  flights?: FlightTable;
+}) {
   const { t, locale } = useI18n();
   const rows = boardRows(counts);
+  // Departure airport: largest of the country first, then in turn per visit, or the
+  // visitor's own choice (src/lib/airport.ts).
+  const airport = useAirport(locale.code);
+  useEffect(() => settleAirport(locale.code, flights), [locale.code, flights]);
+  const hasTable = Object.keys(flights).length > 0;
+  /** "2 h 20 · ALC" from the chosen airport, or "with a connection". */
+  const flightFor = (fixed: string) => {
+    const to = fixed.match(/([A-Z]{3})\s*$/)?.[1];
+    if (!to || !hasTable) return fixed ? `≈ ${fixed}` : "";
+    const r = flights[airport.code]?.[to as keyof FlightTable[string]];
+    if (!r) return fixed ? `≈ ${fixed}` : "";
+    if (!r.direct || !r.minutes) return `${t.board.connection} · ${to}`;
+    const h = Math.floor(r.minutes / 60);
+    const m = String(r.minutes % 60).padStart(2, "0");
+    return `≈ ${h} ${t.board.hourUnit} ${m} · ${to}`;
+  };
   const now = useNow(30000);
   const reduce = useReducedMotion();
   const headRef = useReveal<HTMLDivElement>();
@@ -65,7 +91,9 @@ export function DepartureBoard({ counts = { es: {}, ae: {} } }: { counts?: Regio
     <section className="board" id="board">
       <div className="wrap">
         <div className="board-head reveal" ref={headRef}>
-          <h2>{t.board.title}</h2>
+          <h2>
+            <AirportPicker code={airport.code} />
+          </h2>
           <p>{t.board.intro}</p>
         </div>
         <table className="departures reveal" ref={tableRef}>
@@ -115,7 +143,7 @@ export function DepartureBoard({ counts = { es: {}, ae: {} } }: { counts?: Regio
                   <span className="muted">{t.board.known[r.region] ?? r.known}</span>
                 </td>
                 <td className="hide-sm">
-                  <span className="muted num">{r.flight ? `≈ ${r.flight}` : ""}</span>
+                  <span className="muted num">{flightFor(r.flight)}</span>
                 </td>
                 <td className="hide-sm board-homes">
                   <span className="num">

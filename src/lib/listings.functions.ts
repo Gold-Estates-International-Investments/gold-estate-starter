@@ -35,6 +35,12 @@ export const getListings = createServerFn({ method: "GET" })
     return page;
   });
 
+/** Flight routes for the departure board (db/pms/054). */
+export const getFlightTable = createServerFn({ method: "GET" }).handler(async () => {
+  const { flightTable } = await import("./flights.server");
+  return flightTable();
+});
+
 export const getRegionCounts = createServerFn({ method: "GET" }).handler(async () => {
   const counts = await regionCounts();
   setResponseHeaders(new Headers({ "cache-control": CACHE }));
