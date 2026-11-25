@@ -1,5 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
-import { behaviourFields } from "@/lib/interest";
+import { behaviourFields, rememberVisitor } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
@@ -70,9 +70,17 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
     try {
       const proof = await guard.proof();
       const result = await sendLead({
-        data: { ...lead, ...proof, form: "viewing", ...leadContext(), ...behaviourFields() },
+        data: {
+          ...lead,
+          ...proof,
+          form: "viewing",
+          ...leadContext(),
+          ...behaviourFields(),
+          property: { title, ref: reference },
+        },
       });
       guard.reset();
+      if (result.ok) rememberVisitor((result as { visitor?: string }).visitor);
       if (!result.ok) {
         setStatus(
           result.error === "rate"

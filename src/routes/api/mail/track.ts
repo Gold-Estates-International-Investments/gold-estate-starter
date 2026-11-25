@@ -12,6 +12,10 @@ const body = z.object({
   v: z.string().uuid(),
   views: z.array(entry).max(30).optional(),
   searches: z.array(entry).max(10).optional(),
+  favorites: z
+    .array(z.record(z.string(), z.union([z.string().max(500), z.number(), z.null()])))
+    .max(100)
+    .optional(),
 });
 
 export const Route = createFileRoute("/api/mail/track")({
@@ -19,14 +23,20 @@ export const Route = createFileRoute("/api/mail/track")({
     handlers: {
       POST: async ({ request }) => {
         const text = await request.text();
-        if (text.length < 20_000) {
+        if (text.length < 100_000) {
           try {
             const parsed = body.safeParse(JSON.parse(text));
             if (parsed.success)
-              await trackVisit(parsed.data.v, {
-                views: (parsed.data.views ?? []) as NonNullable<InterestSnapshot["views"]>,
-                searches: (parsed.data.searches ?? []) as NonNullable<InterestSnapshot["searches"]>,
-              });
+              await trackVisit(
+                parsed.data.v,
+                {
+                  views: (parsed.data.views ?? []) as NonNullable<InterestSnapshot["views"]>,
+                  searches: (parsed.data.searches ?? []) as NonNullable<
+                    InterestSnapshot["searches"]
+                  >,
+                },
+                parsed.data.favorites,
+              );
           } catch {
             // Not JSON: ignored.
           }

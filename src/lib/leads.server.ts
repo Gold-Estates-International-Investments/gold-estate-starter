@@ -127,29 +127,7 @@ export async function acceptLead(
   } catch (err) {
     console.error("xms: could not register lead", err);
   }
-  // Favourites: the promised e-mail with the list, from our own address (src/lib/mail.server.ts).
-  if (form === "favorites" && lead.items?.length) {
-    try {
-      const { favoritesMail, sendMail } = await import("./mail.server");
-      const mail = favoritesMail({
-        locale: lead.language,
-        firstName: lead.firstName ?? lead.name.split(" ")[0] ?? "",
-        items: lead.items,
-      });
-      const r = await sendMail({ to: lead.email, ...mail });
-      if (!r.sent) console.error("favourites mail not sent:", r.error);
-      const { logMail } = await import("./weekly-mail.server");
-      await logMail({
-        kind: "favorites",
-        to: lead.email,
-        subject: mail.subject,
-        resendId: r.id,
-        error: r.error,
-      });
-    } catch (err) {
-      console.error("favourites mail failed", err);
-    }
-  }
+  // The confirmation / favourites mail is sent in lead.functions.ts (src/lib/confirm-mail.server.ts).
   // The visitor gets "ok" as soon as the lead is safely stored, even if the CRM failed
   // (the nightly retry takes over). The CRM's own error text stays on the server only.
   if (id != null && !result.ok) return { ok: true };

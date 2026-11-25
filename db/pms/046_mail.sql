@@ -102,3 +102,7 @@ alter table public.mail_subscribers add column if not exists welcome_sent_at tim
 alter table public.mail_log drop constraint if exists mail_log_status_check;
 alter table public.mail_log add constraint mail_log_status_check
   check (status in ('sent', 'delivered', 'delivery_delayed', 'bounced', 'complained', 'opened', 'clicked', 'replied', 'failed'));
+
+-- Favourites saved on the site, so they come back on any device through a mail link
+-- (no login needed: the link in the mail is the key).
+alter table public.mail_subscribers add column if not exists favorites jsonb not null default '[]'::jsonb;

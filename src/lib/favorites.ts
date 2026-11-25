@@ -5,6 +5,7 @@
  */
 import { useSyncExternalStore } from "react";
 import type { Listing } from "@/data/gold-estates";
+import { syncFavorites } from "./interest";
 
 export interface Favorite {
   /** Reference, e.g. GE_APP_ALICA_I7474 (or the sample id). */
@@ -38,8 +39,9 @@ function read(): Favorite[] {
   return cache;
 }
 
-function write(list: Favorite[]) {
+function write(list: Favorite[], share = true) {
   cache = list.slice(0, MAX);
+  if (share) syncFavorites(cache);
   try {
     localStorage.setItem(KEY, JSON.stringify(cache));
   } catch {
@@ -106,6 +108,21 @@ export const favoriteActions = {
     write([]);
   },
 };
+
+/** Favourites saved for this person on the server (mail link): merged with this browser's. */
+export function restoreFavorites(list: unknown[]) {
+  const mine = read();
+  const have = new Set(mine.map((f) => f.id));
+  const extra = (list as Favorite[]).filter(
+    (f) => f && typeof f.id === "string" && typeof f.title === "string" && !have.has(f.id),
+  );
+  const merged = [...mine, ...extra];
+  // Shared back when this browser had some the server did not know yet.
+  write(
+    merged,
+    mine.some((f) => !(list as Favorite[]).some((x) => x?.id === f.id)),
+  );
+}
 
 /** Open / close the favourites panel from anywhere (header heart, cards). */
 const panelListeners = new Set<() => void>();

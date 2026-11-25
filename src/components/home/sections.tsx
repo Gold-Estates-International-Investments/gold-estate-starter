@@ -1,5 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
-import { behaviourFields } from "@/lib/interest";
+import { behaviourFields, rememberVisitor } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { useEffect, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
@@ -252,6 +252,7 @@ export function Talk() {
         data: { ...lead, ...proof, form: "contact", ...leadContext(), ...behaviourFields() },
       });
       guard.reset();
+      if (result.ok) rememberVisitor((result as { visitor?: string }).visitor);
       if (!result.ok) {
         setStatus(
           result.error === "rate"

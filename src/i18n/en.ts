@@ -300,6 +300,27 @@ export const en = {
     prefsSaved: "Your preferences are saved",
     prefsSavedText: "Thank you! Your next mail takes your choices into account.",
     prefsInvalid: "This link is not valid (any more).",
+    contactSubject: "We have received your message",
+    viewingSubject: "Your viewing request: {title}",
+    contactText:
+      "Thank you for your message. A Gold Estates adviser will look at your question personally and contact you within one working day.",
+    contactTextEs:
+      "Thank you for your interest in Spain. A Gold Estates adviser will look at your question personally and contact you within one working day.",
+    contactTextAe:
+      "Thank you for your interest in Dubai. A Gold Estates adviser will look at your question personally and contact you within one working day.",
+    viewingText:
+      "Thank you for your interest in {title}. We will check availability and suggest a few moments to view the home within one working day, on site or by video.",
+    nextTitle: "Don't want to wait?",
+    ctaBook: "Book a call with an adviser",
+    ctaProfile: "Complete your search profile",
+    ctaProfileText:
+      "Tell us what you are looking for: region, type, budget. Then we only send you homes that really fit.",
+    ctaWhatsapp: "Send us a WhatsApp",
+    ctaHome: "View the home again",
+    ctaMatches: "See homes that match you",
+    ctaFavorites: "Open your favourites on the website",
+    ctaFavoritesText:
+      "With this button you find your favourites on any device, including your phone.",
     subject: "Your favourite homes at Gold Estates",
     hello: "Hello {name},",
     intro:
