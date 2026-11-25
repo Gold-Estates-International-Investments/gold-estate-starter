@@ -4851,3 +4851,107 @@
     padding-right: 22px;
   }
 }
+
+/* Departure airport in the board title (src/components/home/airport-picker.tsx). */
+.airport-pick {
+  position: relative;
+}
+/* The title (with its menu) above the table, whose rows have their own layers. */
+.board-head:has(.airport-menu) {
+  position: relative;
+  z-index: 40;
+}
+.airport-pick-btn {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.35);
+  transition: border-color 0.2s ease;
+}
+.airport-pick-btn:hover,
+.airport-pick-btn:focus-visible {
+  border-bottom-color: var(--gold, #b8a26c);
+  outline: none;
+}
+.airport-pick-caret {
+  font-size: 0.45em;
+  vertical-align: 0.35em;
+  margin-left: 0.25em;
+  color: var(--gold, #b8a26c);
+}
+.airport-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 10px);
+  left: 0;
+  min-width: 260px;
+  max-width: min(340px, calc(100vw - 32px));
+  max-height: 60vh;
+  overflow-y: auto;
+  background: #fff;
+  color: #0e0f11;
+  border-top: 3px solid var(--gold, #b8a26c);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+  padding: 8px 0;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-align: left;
+}
+.airport-menu-head {
+  padding: 8px 18px 6px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b6b6b;
+}
+.airport-menu button {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 11px 18px;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.airport-menu button:hover,
+.airport-menu button:focus-visible {
+  background: #f5f3ee;
+  outline: none;
+}
+.airport-menu button[aria-checked="true"] {
+  font-weight: 700;
+}
+.airport-menu button[aria-checked="true"]::after {
+  content: "✓";
+  color: var(--gold, #b8a26c);
+}
+.airport-code {
+  color: #6b6b6b;
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+.airport-menu-other {
+  border-top: 1px solid #e8e2d6 !important;
+  margin-top: 6px;
+  color: #8a6d2f !important;
+}
+@media (max-width: 640px) {
+  .airport-menu {
+    left: 0;
+    width: calc(100vw - 32px);
+    max-width: none;
+    max-height: 60vh;
+  }
+  .airport-menu button {
+    padding: 14px 18px;
+  }
+}

@@ -106,6 +106,14 @@ export const nl: Dict = {
   },
   board: {
     title: "Vertrek vanuit Brussel",
+    /** Departure airport (src/lib/airport.ts): "Vertrek vanuit Eindhoven ▾". */
+    fromWord: "Vertrek vanuit",
+    chooseAirport: "Kies je vertrekluchthaven",
+    otherCountry: "Ander land…",
+    backToAirports: "Terug",
+    connection: "met overstap",
+    hourUnit: "u",
+    airportCountries: {"BE": "België", "NL": "Nederland", "FR": "Frankrijk", "DE": "Duitsland", "PL": "Polen", "GB": "Verenigd Koninkrijk", "ES": "Spanje"} as Record<string, string>,
     intro:
       "Alle regio’s waar we actief zijn, in één oogopslag. Kies een regel en zie de woningen die we daar aanbieden.",
     destination: "Bestemming",

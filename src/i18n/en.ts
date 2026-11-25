@@ -109,6 +109,14 @@ export const en = {
   },
   board: {
     title: "Departures from Brussels",
+    /** Departure airport (src/lib/airport.ts): "Vertrek vanuit Eindhoven ▾". */
+    fromWord: "Flying from",
+    chooseAirport: "Choose your departure airport",
+    otherCountry: "Another country…",
+    backToAirports: "Back",
+    connection: "with a connection",
+    hourUnit: "h",
+    airportCountries: {"BE": "Belgium", "NL": "Netherlands", "FR": "France", "DE": "Germany", "PL": "Poland", "GB": "United Kingdom", "ES": "Spain"} as Record<string, string>,
     intro: "Every region we work in, at a glance. Choose a line to see the homes we offer there.",
     destination: "Destination",
     region: "Region",

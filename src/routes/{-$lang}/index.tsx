@@ -8,7 +8,7 @@ import { Results } from "@/components/home/results";
 import { Builder, Jobs, MobileCta, Talk, Team, Voice } from "@/components/home/sections";
 import { dictionaries, localeFromSegment, localeHome, locales } from "@/i18n";
 import { getBlogIndex } from "@/lib/blog.functions";
-import { getRegionCounts } from "@/lib/listings.functions";
+import { getFlightTable, getRegionCounts } from "@/lib/listings.functions";
 import { loadListings } from "@/lib/use-listings";
 
 /**
@@ -35,13 +35,15 @@ export const Route = createFileRoute("/{-$lang}/")({
       // Homes per region for the departure board (empty when the database is unavailable).
       getRegionCounts().catch(() => ({ es: {}, ae: {} })),
       getBlogIndex().catch(() => []),
-    ]).then(([selection, counts, blog]) => {
+      // Direct flights per departure airport for the board (db/pms/054).
+      getFlightTable().catch(() => ({})),
+    ]).then(([selection, counts, blog, flights]) => {
       // Homepage articles in the visitor's language: those marked "featured" in the PMS
       // first, then the newest. Only these three go to the browser.
       const mine = postsForLocale(blog, code);
       const featured = mine.filter((p) => "featured" in p && p.featured);
       const journal = [...new Map([...featured, ...mine].map((p) => [p.id, p])).values()];
-      return { selection, counts, journal: journal.slice(0, 3) };
+      return { selection, counts, flights, journal: journal.slice(0, 3) };
     });
     return data;
   },
@@ -69,12 +71,12 @@ export const Route = createFileRoute("/{-$lang}/")({
 });
 
 function Home() {
-  const { selection, counts, journal } = Route.useLoaderData();
+  const { selection, counts, flights, journal } = Route.useLoaderData();
   return (
     <>
       <main id="top">
         <Hero counts={counts} />
-        <DepartureBoard counts={counts} />
+        <DepartureBoard counts={counts} flights={flights} />
         <Results initial={selection} />
         <Jobs />
         <Builder />
