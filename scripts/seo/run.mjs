@@ -26,10 +26,12 @@ const day = (offset) => new Date(Date.now() - offset * 864e5).toISOString().slic
 
 async function syncDays(dates) {
   let failed = 0;
+  // Days older than 4 months: without the device split (much less room in the database).
+  const compactBefore = day(120);
   for (const date of dates) {
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
-        const r = await api({ action: "gsc_sync", date });
+        const r = await api({ action: "gsc_sync", date, compact: date < compactBefore });
         console.log(
           `${date}: ${r.rows} rows, ${Math.round(r.clicks)} clicks${r.truncated ? "  ⚠ 50,000-row limit reached" : ""}`,
         );

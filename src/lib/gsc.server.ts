@@ -94,7 +94,11 @@ async function query(body: Record<string, unknown>): Promise<ApiRow[]> {
 }
 
 /** Stores one day (YYYY-MM-DD): replaces what was there. Returns the counts. */
-export async function gscSyncDay(date: string) {
+/**
+ * `compact`: without the device split (stored as "ALL"), for days older than 4 months, so the
+ * 16 months of history take far less room in the database.
+ */
+export async function gscSyncDay(date: string, compact = false) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error("date must be YYYY-MM-DD");
   const common = { startDate: date, endDate: date, type: "web", dataState: "all" };
   const totals = await query({ ...common, dimensions: ["date"] });
@@ -102,7 +106,7 @@ export async function gscSyncDay(date: string) {
   for (let start = 0; start < DAY_LIMIT; start += ROW_LIMIT) {
     const page = await query({
       ...common,
-      dimensions: ["query", "page", "country", "device"],
+      dimensions: compact ? ["query", "page", "country"] : ["query", "page", "country", "device"],
       rowLimit: ROW_LIMIT,
       startRow: start,
     });
@@ -118,7 +122,7 @@ export async function gscSyncDay(date: string) {
       query: r.keys?.[0] ?? "",
       page: r.keys?.[1] ?? "",
       country: r.keys?.[2] ?? "",
-      device: r.keys?.[3] ?? "",
+      device: compact ? "ALL" : (r.keys?.[3] ?? ""),
       clicks: Math.round(r.clicks),
       impressions: Math.round(r.impressions),
       ctr: r.ctr,

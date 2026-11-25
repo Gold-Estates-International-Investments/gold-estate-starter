@@ -201,7 +201,11 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("acumbamail_setup") }),
   z.object({ action: z.literal("acumbamail_sync") }),
-  z.object({ action: z.literal("gsc_sync"), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
+  z.object({
+    action: z.literal("gsc_sync"),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    compact: z.boolean().optional(),
+  }),
   z.object({ action: z.literal("seo_summary") }),
   z.object({
     action: z.literal("seo_ideas_save"),
@@ -499,7 +503,7 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "gsc_sync": {
       // One day of Search Console figures (src/lib/gsc.server.ts).
       const { gscSyncDay } = await import("@/lib/gsc.server");
-      return gscSyncDay(req.date);
+      return gscSyncDay(req.date, req.compact ?? false);
     }
 
     case "seo_summary": {
