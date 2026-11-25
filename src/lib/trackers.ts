@@ -1,0 +1,125 @@
+/**
+ * The tracking of the previous website, loaded only after consent (src/lib/consent.ts):
+ *   statistics: Google Tag Manager GTM-5V2WVJ9K (GA4 and other tags live inside the container)
+ *   marketing:  Meta pixel 1020831939830394, Salespanel, XMS datahub (and Google Ads via GTM)
+ * Google Consent Mode v2: Google tags get the visitor's choice before GTM loads, and an update
+ * when the choice changes. Withdrawn consent: Google and Meta are told to stop; scripts that
+ * already loaded stay until the next page load.
+ */
+import type { Consent } from "./consent";
+
+export const TRACKING = {
+  gtm: "GTM-5V2WVJ9K",
+  metaPixel: "1020831939830394",
+  salespanel: "df44a2a3-fc66-4f86-af73-a00bd28c39c4",
+  xmsDatahub: "f34adf26-65df-43a8-b4a8-d6da06d0fcc5",
+} as const;
+
+type AnyFn = (...args: unknown[]) => void;
+interface TrackingWindow {
+  dataLayer?: unknown[];
+  gtag?: AnyFn;
+  fbq?: AnyFn & {
+    callMethod?: AnyFn;
+    queue?: unknown[];
+    loaded?: boolean;
+    version?: string;
+    push?: AnyFn;
+  };
+  _fbq?: unknown;
+  $salespanel?: unknown[];
+  __sp?: string;
+}
+const w = () => window as unknown as TrackingWindow;
+const loaded = new Set<string>();
+
+function addScript(id: string, src: string) {
+  if (loaded.has(id) || document.getElementById(id)) return;
+  loaded.add(id);
+  const s = document.createElement("script");
+  s.id = id;
+  s.async = true;
+  s.src = src;
+  document.head.appendChild(s);
+}
+
+function gtag(...args: unknown[]) {
+  const win = w();
+  win.dataLayer = win.dataLayer || [];
+  // gtag() must push the arguments object itself.
+  // eslint-disable-next-line prefer-rest-params
+  win.dataLayer.push(arguments);
+}
+
+let defaultsSet = false;
+function consentState(c: Consent | null) {
+  const a = c?.analytics ? "granted" : "denied";
+  const m = c?.marketing ? "granted" : "denied";
+  return { analytics_storage: a, ad_storage: m, ad_user_data: m, ad_personalization: m };
+}
+
+function loadGtm() {
+  const win = w();
+  win.dataLayer = win.dataLayer || [];
+  win.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  addScript("ge-gtm", `https://www.googletagmanager.com/gtm.js?id=${TRACKING.gtm}`);
+}
+
+function loadMeta() {
+  const win = w();
+  if (!win.fbq) {
+    const n = function (...args: unknown[]) {
+      if (n.callMethod) n.callMethod(...args);
+      else n.queue!.push(args);
+    } as NonNullable<TrackingWindow["fbq"]>;
+    n.push = n;
+    n.loaded = true;
+    n.version = "2.0";
+    n.queue = [];
+    win.fbq = n;
+    if (!win._fbq) win._fbq = n;
+    addScript("ge-meta", "https://connect.facebook.net/en_US/fbevents.js");
+    n("init", TRACKING.metaPixel);
+  }
+  win.fbq!("consent", "grant");
+  win.fbq!("track", "PageView");
+}
+
+function loadSalespanel() {
+  const win = w();
+  win.$salespanel = win.$salespanel || [];
+  win.__sp = TRACKING.salespanel;
+  addScript("ge-salespanel", `https://salespanel.io/src/js/${TRACKING.salespanel}/sp.js`);
+}
+
+function loadXmsDatahub() {
+  addScript("ge-xms-datahub", `https://datahub.xms-marketing.com/c/${TRACKING.xmsDatahub}.js`);
+}
+
+/** Applies the visitor's choice: sets Consent Mode and loads what is allowed. */
+export function applyConsent(c: Consent | null) {
+  if (typeof window === "undefined") return;
+  if (!defaultsSet) {
+    defaultsSet = true;
+    gtag("consent", "default", { ...consentState(null), wait_for_update: 500 });
+  }
+  if (!c) return;
+  gtag("consent", "update", consentState(c));
+  if (c.analytics || c.marketing) loadGtm();
+  if (c.marketing) {
+    loadMeta();
+    loadSalespanel();
+    loadXmsDatahub();
+  } else if (w().fbq) {
+    w().fbq!("consent", "revoke");
+  }
+}
+
+/** Page view after an in-site navigation (the site does not reload between pages). */
+export function trackPageView(path: string, c: Consent | null) {
+  if (!c) return;
+  const win = w();
+  if ((c.analytics || c.marketing) && win.dataLayer)
+    win.dataLayer.push({ event: "virtual_pageview", page_path: path, page_title: document.title });
+  if (c.marketing && win.fbq) win.fbq("track", "PageView");
+}

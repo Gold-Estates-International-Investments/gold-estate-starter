@@ -1,3 +1,4 @@
+import { openConsentSettings } from "@/lib/consent";
 import { GuideLinks } from "@/components/guides/guides-page";
 import { useI18n } from "@/i18n";
 
@@ -40,7 +41,10 @@ export function SiteFooter() {
         </div>
         <div className="foot-base">
           <span>
-            © {new Date().getFullYear()} Gold Estates · {t.footer.legal}
+            © {new Date().getFullYear()} Gold Estates · {t.footer.legal} ·{" "}
+            <button type="button" className="foot-consent" onClick={openConsentSettings}>
+              {t.consent.link}
+            </button>
           </span>
           <span>{t.footer.design}</span>
         </div>
