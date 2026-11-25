@@ -2,7 +2,7 @@
  * Legal information (replaces the old biv-legale-informatie.gold-estates.com) and the
  * certification badges (BIV, API RAICV, RERA). Company facts: docs/bedrijfsgegevens.md.
  */
-import { dictionaries, legalPath, localeHome, useI18n, type Locale } from "@/i18n";
+import { dictionaries, legalPath, localeHome, privacyPath, useI18n, type Locale } from "@/i18n";
 import { openConsentSettings } from "@/lib/consent";
 import { usePhone } from "@/lib/phone";
 import { languageLinks, shareMeta } from "@/lib/seo";
@@ -19,8 +19,6 @@ export const LEGAL = {
   },
   belgium: {
     biv: "509647",
-    kbo: "0839.481.946",
-    vat: "BE0839.481.946",
     supervisor: [
       "Beroepsinstituut van Vastgoedmakelaars (BIV)",
       "Luxemburgstraat 16 B, 1000 Brussel",
@@ -146,8 +144,6 @@ export function LegalView() {
             <strong>{LEGAL.belgium.biv}</strong>
           </Row>
           <Row k={l.country}>{t.countries.belgium}</Row>
-          <Row k={l.kbo}>{LEGAL.belgium.kbo}</Row>
-          <Row k={l.vat}>{LEGAL.belgium.vat}</Row>
           <Row k={l.supervisor}>
             {LEGAL.belgium.supervisor.join(", ")} · {LEGAL.belgium.supervisorContact}
           </Row>
@@ -182,7 +178,9 @@ export function LegalView() {
 
       <section className="legal-block" aria-labelledby="legal-privacy">
         <h2 id="legal-privacy">{l.privacy}</h2>
-        <p>{l.privacyText}</p>
+        <p>
+          {l.privacyText} <a href={privacyPath(locale.code)}>{l.privacy} →</a>
+        </p>
         <button type="button" className="btn btn-line" onClick={openConsentSettings}>
           {l.cookieButton}
         </button>
