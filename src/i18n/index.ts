@@ -66,6 +66,15 @@ export const localeForProjects = (lang: string | undefined, slug: string): Local
 /** Project page: /nl-be/projecten/pure-sea-… (the project's own slug in that language). */
 export const projectPath = (code: Locale, slug: string) => `${projectsPath(code)}/${slug}`;
 
+/** Legal information: "/legal-information", "/nl/wettelijke-informatie", … */
+export const legalPath = (code: Locale) => `${localePrefix(code)}/${dictionaries[code].legal.slug}`;
+
+/** Language whose legal-information word matches. */
+export const localeForLegal = (lang: string | undefined, slug: string): Locale | undefined => {
+  const code = localeFromSegment(lang);
+  return code && dictionaries[code].legal.slug === slug ? code : undefined;
+};
+
 /** URL of the guides overview: "/guides", "/nl/gidsen", "/es/guias", "/de/ratgeber", … */
 export const guidesPath = (code: Locale) =>
   `${localePrefix(code)}/${dictionaries[code].guides.slug}`;

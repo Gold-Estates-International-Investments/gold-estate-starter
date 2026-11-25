@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as GuidesRouteImport } from './routes/guides'
+import { Route as LegalInformationRouteImport } from './routes/legal-information'
 import { Route as PmsAdminRouteRouteImport } from './routes/pms-admin/route'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as PropertiesRouteImport } from './routes/properties'
@@ -52,6 +53,11 @@ const BlogRoute = BlogRouteImport.update({
 const GuidesRoute = GuidesRouteImport.update({
   id: '/guides',
   path: '/guides',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LegalInformationRoute = LegalInformationRouteImport.update({
+  id: '/legal-information',
+  path: '/legal-information',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PmsAdminRouteRoute = PmsAdminRouteRouteImport.update({
@@ -221,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/pms-admin': typeof PmsAdminRouteRouteWithChildren
   '/blog': typeof BlogRoute
   '/guides': typeof GuidesRoute
+  '/legal-information': typeof LegalInformationRoute
   '/projects': typeof ProjectsRoute
   '/properties': typeof PropertiesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -256,6 +263,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/blog': typeof BlogRoute
   '/guides': typeof GuidesRoute
+  '/legal-information': typeof LegalInformationRoute
   '/projects': typeof ProjectsRoute
   '/properties': typeof PropertiesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -293,6 +301,7 @@ export interface FileRoutesById {
   '/pms-admin': typeof PmsAdminRouteRouteWithChildren
   '/blog': typeof BlogRoute
   '/guides': typeof GuidesRoute
+  '/legal-information': typeof LegalInformationRoute
   '/projects': typeof ProjectsRoute
   '/properties': typeof PropertiesRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -331,6 +340,7 @@ export interface FileRouteTypes {
     | '/pms-admin'
     | '/blog'
     | '/guides'
+    | '/legal-information'
     | '/projects'
     | '/properties'
     | '/sitemap.xml'
@@ -366,6 +376,7 @@ export interface FileRouteTypes {
   to:
     | '/blog'
     | '/guides'
+    | '/legal-information'
     | '/projects'
     | '/properties'
     | '/sitemap.xml'
@@ -402,6 +413,7 @@ export interface FileRouteTypes {
     | '/pms-admin'
     | '/blog'
     | '/guides'
+    | '/legal-information'
     | '/projects'
     | '/properties'
     | '/sitemap.xml'
@@ -439,6 +451,7 @@ export interface RootRouteChildren {
   PmsAdminRouteRoute: typeof PmsAdminRouteRouteWithChildren
   BlogRoute: typeof BlogRoute
   GuidesRoute: typeof GuidesRoute
+  LegalInformationRoute: typeof LegalInformationRoute
   ProjectsRoute: typeof ProjectsRoute
   PropertiesRoute: typeof PropertiesRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -470,6 +483,13 @@ declare module '@tanstack/react-router' {
       path: '/guides'
       fullPath: '/guides'
       preLoaderRoute: typeof GuidesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/legal-information': {
+      id: '/legal-information'
+      path: '/legal-information'
+      fullPath: '/legal-information'
+      preLoaderRoute: typeof LegalInformationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pms-admin': {
@@ -745,6 +765,7 @@ const rootRouteChildren: RootRouteChildren = {
   PmsAdminRouteRoute: PmsAdminRouteRouteWithChildren,
   BlogRoute: BlogRoute,
   GuidesRoute: GuidesRoute,
+  LegalInformationRoute: LegalInformationRoute,
   ProjectsRoute: ProjectsRoute,
   PropertiesRoute: PropertiesRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

@@ -1,9 +1,10 @@
+import { legalPath, useI18n } from "@/i18n";
 import { openConsentSettings } from "@/lib/consent";
+import { Certifications } from "@/components/legal/legal-page";
 import { GuideLinks } from "@/components/guides/guides-page";
-import { useI18n } from "@/i18n";
 
 export function SiteFooter() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <footer className="site-footer">
       <div className="wrap">
@@ -39,9 +40,12 @@ export function SiteFooter() {
             <GuideLinks />
           </div>
         </div>
+        <Certifications />
         <div className="foot-base">
           <span>
-            © {new Date().getFullYear()} Gold Estates · {t.footer.legal} ·{" "}
+            © {new Date().getFullYear()} Gold Estates International Investments ·{" "}
+            <a href={legalPath(locale.code)}>{t.legal.nav}</a> ·{" "}
+            <a href={`${legalPath(locale.code)}#legal-privacy`}>{t.legal.privacy}</a> ·{" "}
             <button type="button" className="foot-consent" onClick={openConsentSettings}>
               {t.consent.link}
             </button>
