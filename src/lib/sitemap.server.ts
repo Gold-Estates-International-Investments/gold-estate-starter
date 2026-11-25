@@ -20,6 +20,7 @@ import {
 } from "@/i18n";
 import { blogIndex } from "./blog-db.server";
 import { siteProjects } from "./projects.server";
+import { memo } from "./memo.server";
 import { abs } from "./seo";
 
 const xml = (body: string) =>
@@ -63,19 +64,51 @@ function dbConfig() {
 
 type HomeRow = { reference: string; updated_at: string | null; titles: Record<string, string> };
 
-async function allHomes(): Promise<HomeRow[]> {
+async function rpc<T>(
+  name: string,
+  body: unknown,
+): Promise<{ ok: boolean; status: number; rows: T[] }> {
   const { url, key } = dbConfig();
+  const res = await fetch(`${url}/rest/v1/rpc/${name}`, {
+    method: "POST",
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) return { ok: false, status: res.status, rows: [] };
+  return { ok: true, status: res.status, rows: (await res.json()) as T[] };
+}
+
+/**
+ * Every published home, 1000 per request, paged by id (db/pms/048_sitemap_fast.sql). Kept in
+ * memory for an hour, so the seven language sitemaps share one read. Before 048 the old
+ * function is used.
+ */
+function allHomes(): Promise<HomeRow[]> {
+  return memo("sitemapHomes", 60 * 60_000, async () => {
+    const out: HomeRow[] = [];
+    let after = 0;
+    for (let i = 0; i < 60; i++) {
+      const r = await rpc<HomeRow & { id: number }>("sitemap_properties_after", {
+        _after_id: after,
+        _limit: 1000,
+      });
+      if (!r.ok && r.status === 404 && i === 0) return oldAllHomes();
+      if (!r.ok) throw new Error(`sitemap_properties_after ${r.status}`);
+      out.push(...r.rows);
+      if (r.rows.length < 1000) break;
+      after = r.rows[r.rows.length - 1]!.id;
+    }
+    return out;
+  });
+}
+
+async function oldAllHomes(): Promise<HomeRow[]> {
   const out: HomeRow[] = [];
   for (let offset = 0; offset < 50_000; offset += 1000) {
-    const res = await fetch(`${url}/rest/v1/rpc/sitemap_properties`, {
-      method: "POST",
-      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ _offset: offset, _limit: 1000 }),
-    });
-    if (!res.ok) throw new Error(`sitemap_properties ${res.status}`);
-    const rows = (await res.json()) as HomeRow[];
-    out.push(...rows);
-    if (rows.length < 1000) break;
+    const r = await rpc<HomeRow>("sitemap_properties", { _offset: offset, _limit: 1000 });
+    if (!r.ok) throw new Error(`sitemap_properties ${r.status}`);
+    out.push(...r.rows);
+    if (r.rows.length < 1000) break;
   }
   return out;
 }
