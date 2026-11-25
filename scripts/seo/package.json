@@ -1,0 +1,9 @@
+{
+  "name": "gold-estates-seo",
+  "private": true,
+  "type": "module",
+  "description": "Search Console figures into the PMS and the weekly 'Wat maken we?' list (Claude).",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0"
+  }
+}
