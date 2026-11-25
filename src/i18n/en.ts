@@ -267,6 +267,16 @@ export const en = {
     badgeRera: "Licensed broker",
     professionalTitle: "Professional title",
   },
+  mail: {
+    subject: "Your favourite homes at Gold Estates",
+    hello: "Hello {name},",
+    intro:
+      "Thank you for your interest. Here are the homes you saved on our website. An advisor will check their availability and similar homes, and will contact you within one working day.",
+    view: "View this home",
+    outro: "Questions? Simply reply to this email or call us.",
+    regards: "Kind regards,",
+    team: "The Gold Estates team",
+  },
   notFound: {
     title: "This page does not exist (any more)",
     text: "The address may be mistyped, or the page has moved. These links will get you back on track.",

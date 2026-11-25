@@ -264,6 +264,16 @@ export const pl: Dict = {
     badgeRera: "Licencjonowany pośrednik",
     professionalTitle: "Tytuł zawodowy",
   },
+  mail: {
+    subject: "Twoje ulubione nieruchomości w Gold Estates",
+    hello: "Dzień dobry, {name}!",
+    intro:
+      "Dziękujemy za zainteresowanie. Oto nieruchomości zapisane przez Ciebie na naszej stronie. Doradca sprawdzi ich dostępność oraz podobne oferty i skontaktuje się z Tobą w ciągu jednego dnia roboczego.",
+    view: "Zobacz nieruchomość",
+    outro: "Masz pytania? Po prostu odpowiedz na tego e-maila lub zadzwoń do nas.",
+    regards: "Pozdrawiamy serdecznie,",
+    team: "Zespół Gold Estates",
+  },
   notFound: {
     title: "Ta strona nie istnieje (już)",
     text: "Adres mógł zostać błędnie wpisany lub strona została przeniesiona. Te linki pomogą Ci wrócić na właściwą drogę.",

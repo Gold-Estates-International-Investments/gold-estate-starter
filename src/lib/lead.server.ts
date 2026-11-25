@@ -42,6 +42,8 @@ export interface LeadInput {
   timezone?: string | undefined;
   firstName?: string | undefined;
   lastName?: string | undefined;
+  /** Favourites form: the homes, for the e-mail with the list. */
+  items?: import("./mail.server").MailItem[] | undefined;
 }
 
 export interface LeadResult {

@@ -266,6 +266,16 @@ export const nl: Dict = {
     badgeRera: "Erkend makelaar",
     professionalTitle: "Beroepstitel",
   },
+  mail: {
+    subject: "Je favoriete woningen bij Gold Estates",
+    hello: "Hallo {name},",
+    intro:
+      "Bedankt voor je interesse. Hieronder vind je de woningen die je op onze website bewaarde. Een adviseur checkt de beschikbaarheid en gelijkaardige woningen, en neemt binnen één werkdag contact met je op.",
+    view: "Bekijk deze woning",
+    outro: "Vragen? Antwoord gewoon op deze mail of bel ons.",
+    regards: "Met vriendelijke groeten,",
+    team: "Het team van Gold Estates",
+  },
   notFound: {
     title: "Deze pagina bestaat niet (meer)",
     text: "Misschien is het adres verkeerd getypt, of is de pagina verhuisd. Met deze links vind je snel verder.",

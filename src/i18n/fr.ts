@@ -266,6 +266,16 @@ export const fr: Dict = {
     badgeRera: "Courtier agréé",
     professionalTitle: "Titre professionnel",
   },
+  mail: {
+    subject: "Vos biens favoris chez Gold Estates",
+    hello: "Bonjour {name},",
+    intro:
+      "Merci de votre intérêt. Voici les biens que vous avez enregistrés sur notre site. Un conseiller vérifiera leur disponibilité et des biens similaires, et vous contactera sous un jour ouvrable.",
+    view: "Voir ce bien",
+    outro: "Des questions ? Répondez simplement à cet e-mail ou appelez-nous.",
+    regards: "Bien cordialement,",
+    team: "L’équipe Gold Estates",
+  },
   notFound: {
     title: "Cette page n’existe pas (ou plus)",
     text: "L’adresse est peut-être mal saisie, ou la page a été déplacée. Ces liens vous remettent sur la bonne voie.",

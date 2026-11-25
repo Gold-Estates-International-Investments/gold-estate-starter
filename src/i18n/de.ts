@@ -267,6 +267,16 @@ export const de: Dict = {
     badgeRera: "Lizenzierter Makler",
     professionalTitle: "Berufsbezeichnung",
   },
+  mail: {
+    subject: "Ihre Lieblingsimmobilien bei Gold Estates",
+    hello: "Hallo {name},",
+    intro:
+      "Vielen Dank für Ihr Interesse. Hier sind die Immobilien, die Sie auf unserer Website gespeichert haben. Ein Berater prüft die Verfügbarkeit und ähnliche Immobilien und meldet sich innerhalb eines Werktages bei Ihnen.",
+    view: "Immobilie ansehen",
+    outro: "Fragen? Antworten Sie einfach auf diese E-Mail oder rufen Sie uns an.",
+    regards: "Mit freundlichen Grüßen",
+    team: "Ihr Gold Estates Team",
+  },
   notFound: {
     title: "Diese Seite gibt es nicht (mehr)",
     text: "Vielleicht ist die Adresse falsch geschrieben oder die Seite wurde verschoben. Mit diesen Links geht es weiter.",
