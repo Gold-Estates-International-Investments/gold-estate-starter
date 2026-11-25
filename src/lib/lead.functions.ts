@@ -8,7 +8,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { leadTags } from "./lead-tags";
-import { FORM_KEYS } from "./forms";
 import { z } from "zod";
 import { guardSubmission, recordBlock } from "./bot-guard.server";
 import { acceptLead } from "./leads.server";
@@ -32,7 +31,11 @@ const leadSchema = z.object({
   /** Milliseconds between opening the form and sending it. */
   elapsed: z.number().min(0).max(864e5).optional(),
   /** Which form ("contact", "viewing"), for the rate limit. */
-  form: z.enum(FORM_KEYS).optional().default("contact"),
+  form: z
+    .string()
+    .regex(/^[a-z0-9_-]{1,40}$/)
+    .optional()
+    .default("contact"),
   /** Context for the HighLevel tags (src/lib/lead-context.ts). */
   page: z.string().max(300).optional(),
   referrer: z.string().max(200).optional(),

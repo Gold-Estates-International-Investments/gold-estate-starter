@@ -1,4 +1,4 @@
-import { FORMS, type FormKey } from "./forms";
+import { formInfo } from "./forms";
 /**
  * Form-tracking helper for the Gold Estates "Let's talk" lead form.
  *
@@ -131,13 +131,13 @@ export interface LeadFormValues {
 
 /** HighLevel → Form submissions: each form with its own ID and name (src/lib/forms.ts). */
 
-export function trackLeadSubmission(values: LeadFormValues, form: FormKey = "contact") {
+export function trackLeadSubmission(values: LeadFormValues, form: string = "contact") {
   const trackingPayload = {
     type: "external_form_submission",
     timestamp: Date.now(),
     // Stable slug — do not change after publish (workflow Form filter uses it;
     // use formName for display renames).
-    formId: FORMS[form].id,
+    formId: formInfo(form).id,
     formData: {
       // Standard CRM keys only.
       first_name: values.firstName || firstName(values.name),
@@ -167,7 +167,7 @@ export function trackLeadSubmission(values: LeadFormValues, form: FormKey = "con
       deviceType: /Mobile|Android|iPhone/i.test(navigator.userAgent) ? "mobile" : "desktop",
       source: "ai_studio",
       projectId: TRACKING_IDS.projectId,
-      formName: FORMS[form].name,
+      formName: formInfo(form).name,
     },
   };
 
