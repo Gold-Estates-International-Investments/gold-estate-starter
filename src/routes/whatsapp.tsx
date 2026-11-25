@@ -50,7 +50,15 @@ function WhatsAppInbox() {
     <iframe
       src={url}
       title="WhatsApp-inbox"
-      style={{ position: "fixed", inset: 0, width: "100%", height: "100%", border: 0 }}
+      style={{
+        position: "fixed",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        border: 0,
+        zIndex: 2147483647,
+        background: "#fff",
+      }}
       allow="clipboard-write; microphone"
     />
   );
