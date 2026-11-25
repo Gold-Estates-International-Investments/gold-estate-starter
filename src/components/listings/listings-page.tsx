@@ -33,7 +33,8 @@ export type Search = z.infer<typeof searchSchema>;
 function filtersFor(search: Search): Filters | null {
   const scope: Scope = search.scope ?? "both";
   if (!search.q) return search.scope ? { scope } : null;
-  const f = parseQuery(search.q, scope);
+  // A scope in the address means the visitor clicked Spain / Dubai / Both: that choice wins.
+  const f = parseQuery(search.q, scope, search.scope != null);
   for (const key of (search.off ?? "").split(",")) {
     if ((FILTER_KEYS as readonly string[]).includes(key)) delete f[key as FilterKey];
     if (key === "max") delete f.around;
@@ -111,7 +112,8 @@ export function ListingsView({ initial }: { initial: ListingResult }) {
     });
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
-    go({ q: text.trim() || undefined, off: undefined });
+    // New words: the country follows the words again (until a country is clicked).
+    go({ q: text.trim() || undefined, off: undefined, scope: undefined });
   };
   const removeFilter = (key: FilterKey) => {
     const off = new Set((search.off ?? "").split(",").filter(Boolean));
@@ -158,7 +160,7 @@ export function ListingsView({ initial }: { initial: ListingResult }) {
                   key={b.value}
                   type="button"
                   aria-pressed={scope === b.value}
-                  onClick={() => go({ scope: b.value === "both" ? undefined : b.value })}
+                  onClick={() => go({ scope: b.value })}
                 >
                   {b.label}
                 </button>

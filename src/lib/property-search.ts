@@ -86,16 +86,31 @@ const moneyRe =
   /(under|below|max|onder|maximum|up to|tot|moins de|menos de|unter|bis|do|around|rond|environ|autour de|unos|alrededor de|um|około|±|~)?\s*€?\s*(\d+(?:[.,]\d+)?)\s*(million|miljoen|millones|mio|mln|k|m)?/;
 const aroundRe = /around|rond|environ|autour|unos|alrededor|^um$|około|±|~/;
 
-export function parseQuery(text: string, scope: Scope): Filters {
+const DUBAI_REGIONS = new Set([
+  "Palm Jumeirah",
+  "Downtown Dubai",
+  "Dubai Hills Estate",
+  "Business Bay",
+  "Dubai Marina",
+]);
+
+/**
+ * `lockScope`: the visitor clicked Spain / Dubai / Both. That choice wins over the country the
+ * words point to, and a region in the other country is dropped (e.g. "Costa del Sol" + Dubai).
+ */
+export function parseQuery(text: string, scope: Scope, lockScope = false): Filters {
   const t = text.toLowerCase();
   const f: Filters = { scope };
 
-  if (dubaiWords.test(t) && !spainWords.test(t)) f.scope = "ae";
-  else if (spainWords.test(t) && !/dub[aá][iïíj]/.test(t)) f.scope = "es";
+  if (!lockScope) {
+    if (dubaiWords.test(t) && !spainWords.test(t)) f.scope = "ae";
+    else if (spainWords.test(t) && !/dub[aá][iïíj]/.test(t)) f.scope = "es";
+  }
 
   for (const [region, re] of Object.entries(regionWords)) {
     if (re.test(t)) {
-      f.region = region;
+      const country = DUBAI_REGIONS.has(region) ? "ae" : "es";
+      if (!lockScope || scope === "both" || scope === country) f.region = region;
       break;
     }
   }
