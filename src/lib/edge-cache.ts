@@ -69,6 +69,9 @@ interface MemEntry {
 const MEM = new Map<string, MemEntry>();
 const MEM_MAX = 250;
 let lastPutError = "";
+// The hosting may forbid the Cloudflare cache ("not permitted to access the default cache"):
+// then it is skipped for the rest of this instance's life.
+let cacheForbidden = false;
 
 function memGet(key: string): MemEntry | undefined {
   const e = MEM.get(key);
@@ -107,7 +110,7 @@ export async function withEdgeCache(
   ctx: unknown,
   render: () => Promise<Response>,
 ): Promise<Response> {
-  const cache = edgeCache();
+  const cache = cacheForbidden ? null : edgeCache();
   if (!cacheable(request)) return render();
   const key = keyFor(request);
   const waitUntil = (p: Promise<unknown>) => {
@@ -154,15 +157,17 @@ export async function withEdgeCache(
     return out;
   }
 
-  // 3. Make the page; keep it in both layers.
+  // 3. Make the page; keep it in both layers. Stored before answering: without waitUntil a
+  //    background write may be cut off when the answer is sent.
   const response = await render();
   const why = notStorable(response);
   if (!why) {
-    waitUntil(memPut(key.url, response.clone()).catch(() => {}));
+    await memPut(key.url, response.clone()).catch(() => {});
     if (cache)
       waitUntil(
         store(cache, key, response.clone()).catch((err: unknown) => {
           lastPutError = String((err as Error)?.message ?? err).slice(0, 120);
+          if (/not permitted/i.test(lastPutError)) cacheForbidden = true;
         }),
       );
   }
