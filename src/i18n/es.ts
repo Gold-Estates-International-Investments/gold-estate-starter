@@ -474,7 +474,7 @@ export const es: Dict = {
     text: "Veinticinco años de experiencia en construcción y veinte en promoción inmobiliaria. Por eso sabemos lo que hay detrás de las paredes, no solo lo que se ve en las fotos.",
     roles: [
       { title: "Promoción inmobiliaria", text: "Nuestros propios proyectos residenciales" },
-      { title: "Construcción", text: "Villas a la carta, de Benissa a Estepona" },
+      { title: "Experiencia en construcción", text: "25 años de experiencia, de los cimientos al tejado" },
       { title: "Inmobiliaria", text: "Obra nueva y segunda mano, España y Dubái" },
     ],
   },

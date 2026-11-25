@@ -476,7 +476,7 @@ export const en = {
     text: "Twenty-five years of building experience and twenty years of project development. So we can tell you what is behind the walls, not only what is on the photos.",
     roles: [
       { title: "Project development", text: "Our own residential projects" },
-      { title: "General contracting", text: "Villas à la carte, Benissa to Estepona" },
+      { title: "Building expertise", text: "25 years of experience, from foundations to roof" },
       { title: "Real estate", text: "New build and resale, Spain and Dubai" },
     ],
   },

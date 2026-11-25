@@ -473,7 +473,7 @@ export const nl: Dict = {
     text: "Vijfentwintig jaar bouwervaring en twintig jaar projectontwikkeling. Zo weten we wat er achter de muren zit, niet alleen wat er op de foto’s staat.",
     roles: [
       { title: "Projectontwikkeling", text: "Onze eigen woonprojecten" },
-      { title: "Algemene aanneming", text: "Villa’s à la carte, van Benissa tot Estepona" },
+      { title: "Bouwexpertise", text: "25 jaar ervaring, van fundering tot dak" },
       { title: "Vastgoed", text: "Nieuwbouw en herverkoop, Spanje en Dubai" },
     ],
   },
