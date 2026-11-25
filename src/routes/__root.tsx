@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportVibeError } from "../lib/vibe-error-reporting";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
+import { ConsentBanner } from "../components/consent-banner";
 import { guidesPath, listingsPath, localeHome, useI18n, useLocale } from "../i18n";
 
 /**
@@ -26,6 +27,7 @@ function NotFoundComponent() {
       <SiteHeader />
       <NotFoundBody />
       <SiteFooter />
+      <ConsentBanner />
     </QueryClientProvider>
   );
 }
@@ -171,6 +173,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       {!isPms && <SiteFooter />}
+      {!isPms && <ConsentBanner />}
     </QueryClientProvider>
   );
 }

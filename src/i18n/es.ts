@@ -200,6 +200,23 @@ export const es: Dict = {
       "Obra nueva y segunda mano en la Costa Blanca, Costa Cálida, Costa del Sol y Tenerife, además de una selección en Dubái. Busca con tus propias palabras.",
     loading: "Cargando…",
   },
+  consent: {
+    title: "Cookies en Gold Estates",
+    text: "Usamos cookies para que el sitio funcione y, con su consentimiento, para medir las visitas y mostrar publicidad relevante. Usted decide.",
+    accept: "Aceptar todas",
+    necessary: "Solo necesarias",
+    settings: "Configuración",
+    save: "Guardar mi elección",
+    catNecessary: "Necesarias",
+    catNecessaryText: "Idioma, favoritos y protección antispam. Siempre activas.",
+    catAnalytics: "Estadísticas",
+    catAnalyticsText:
+      "Cifras de visitas anónimas (Google Analytics a través de Google Tag Manager).",
+    catMarketing: "Marketing",
+    catMarketingText: "Anuncios relevantes y seguimiento (Meta, Google Ads, Salespanel, XMS).",
+    link: "Configuración de cookies",
+    always: "Siempre activas",
+  },
   notFound: {
     title: "Esta página no existe (o ya no existe)",
     text: "Puede que la dirección esté mal escrita o que la página se haya movido. Estos enlaces le ayudarán a seguir.",

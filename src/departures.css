@@ -618,6 +618,115 @@
   .form-done.is-light .btn-line {
     color: var(--ink);
   }
+  /* Cookie banner (src/components/consent-banner.tsx) */
+  .cookie-banner {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 60;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .cookie-inner {
+    pointer-events: auto;
+    width: min(1080px, 100%);
+    background: var(--ink);
+    color: var(--white);
+    border-top: 3px solid var(--gold);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px 28px;
+    align-items: center;
+  }
+  .cookie-text h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+  .cookie-text p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.78);
+  }
+  .cookie-cats {
+    grid-column: 1 / -1;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .cookie-cats label {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.78);
+    cursor: pointer;
+  }
+  .cookie-cats strong {
+    color: var(--white);
+    margin-right: 4px;
+  }
+  .cookie-cats input {
+    accent-color: var(--gold);
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+  }
+  .cookie-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px 14px;
+  }
+  .cookie-actions .btn {
+    height: 44px;
+    padding: 0 18px;
+    font-size: 13px;
+  }
+  .cookie-actions .btn-line {
+    color: var(--white);
+  }
+  .cookie-link,
+  .foot-consent {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+  .cookie-link {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.8);
+  }
+  @media (max-width: 760px) {
+    .cookie-banner {
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+    .cookie-inner {
+      grid-template-columns: 1fr;
+      padding: 16px;
+    }
+    .cookie-actions {
+      justify-content: stretch;
+    }
+    .cookie-actions .btn {
+      flex: 1 1 45%;
+      justify-content: center;
+    }
+  }
   /* Page not found */
   .not-found {
     padding-top: clamp(120px, 16vw, 200px);
