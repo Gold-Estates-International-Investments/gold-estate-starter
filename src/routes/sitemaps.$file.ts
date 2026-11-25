@@ -8,6 +8,8 @@ import { sitemapFile } from "@/lib/sitemap.server";
  * the database (db/pms/049), and only then building it (src/lib/sitemap.server.ts).
  */
 const FRESH_MS = 3600_000;
+// Homes: an hour at the edge. Small sitemaps (guides, blog …): 5 minutes, so new posts show soon.
+const freshFor = (name: string) => (name.startsWith("homes-") ? FRESH_MS : 5 * 60_000);
 const KEEP_S = 86_400;
 
 function edgeCache(): Cache | null {
@@ -39,10 +41,10 @@ export const Route = createFileRoute("/sitemaps/$file")({
           if (hit) {
             const age = Date.now() - Number(hit.headers.get("x-cached-at") ?? 0);
             // Older than an hour: still served now, refreshed in the background.
-            if (age > FRESH_MS) void produce(name, cache, key).catch(() => {});
+            if (age > freshFor(name)) void produce(name, cache, key).catch(() => {});
             const out = new Response(hit.body, hit);
             out.headers.set("cache-control", "public, max-age=3600");
-            out.headers.set("x-edge-cache", age > FRESH_MS ? "STALE" : "HIT");
+            out.headers.set("x-edge-cache", age > freshFor(name) ? "STALE" : "HIT");
             out.headers.delete("x-cached-at");
             return out;
           }
