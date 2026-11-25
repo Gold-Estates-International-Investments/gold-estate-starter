@@ -3,7 +3,8 @@
  * before it goes to HighLevel, so a CRM hiccup never loses a lead. Failed ones are sent again
  * by retryLeads() (nightly, through the import endpoint).
  */
-import { submitLead, type LeadInput, type LeadResult } from "./lead.server";
+import { leadNote, submitLead, type LeadInput, type LeadResult } from "./lead.server";
+import { formInfo } from "./forms";
 import { getRequest } from "@tanstack/react-start/server";
 import { xms, describeVisitor } from "@/server/xms-messenger";
 
@@ -98,16 +99,28 @@ export async function acceptLead(
       timezone: lead.timezone,
       onSiteTimezones: ["Atlantic/Canary"],
     });
+    // Everything XMS needs for the WhatsApp messages, the tags and the GOAT webhook: which form
+    // (own ID and name per form, src/lib/forms.ts), all tags, the page and a ready-made note.
+    const info = formInfo(form);
     await xms.newLead({
       name: lead.name,
       phone: lead.phone,
       email: lead.email,
-      source: "gold-estates-website",
+      source: info.id,
+      ...(id != null ? { externalRef: `lead-${id}` } : {}),
       data: {
+        form: form,
+        form_id: info.id,
+        form_name: info.name,
+        tags: ["website-lead", ...tags],
+        first_name: lead.firstName ?? null,
+        last_name: lead.lastName ?? null,
         interest: lead.interest,
         message: lead.message,
         language: lead.language,
+        page: page ?? null,
         current_location: visitor.label,
+        note: leadNote(lead, tags, info.name, page),
       },
     });
   } catch (err) {

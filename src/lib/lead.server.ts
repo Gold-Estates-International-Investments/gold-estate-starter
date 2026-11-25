@@ -114,15 +114,26 @@ async function upsertContact(
  * The visitor's message as a Note on the contact (HighLevel → contact → Notes), with the
  * form, page, interest and language. A failed note never fails the lead.
  */
-async function addNote(contactId: string, lead: LeadInput, tags: string[], apiKey: string) {
+/** The note for a lead: which form and page it came from, interest, language, then the message. */
+export function leadNote(lead: LeadInput, tags: string[], formName?: string, page?: string) {
   const pick = (prefix: string) =>
     tags.find((t) => t.startsWith(prefix))?.slice(prefix.length) ?? "";
   const head = [
-    `Website: ${pick("form-") || "contact"}${pick("page-") ? ` (${pick("page-")})` : ""}`,
-    `Interesse: ${INTEREST_LABEL[lead.interest]} · Taal: ${lead.language}`,
+    `Formulier: ${formName ?? (pick("form-") || "contact")}`,
+    page
+      ? `Pagina: https://gold-estates.com${page}`
+      : pick("page-")
+        ? `Pagina: ${pick("page-")}`
+        : "",
+    `Bron: ${pick("source-") || "?"}${pick("utm-campaign-") ? ` · campagne: ${pick("utm-campaign-")}` : ""}`,
+    `Interesse: ${INTEREST_LABEL[lead.interest]} · Taal: ${lead.language}${pick("country-") ? ` · Land: ${pick("country-").toUpperCase()}` : ""}`,
     lead.phone ? `Telefoon: ${lead.phone}` : "",
   ].filter(Boolean);
-  const body = `${head.join("\n")}\n\n${lead.message || "(geen bericht)"}`;
+  return `${head.join("\n")}\n\n${lead.message || "(geen bericht)"}`;
+}
+
+async function addNote(contactId: string, lead: LeadInput, tags: string[], apiKey: string) {
+  const body = leadNote(lead, tags);
   try {
     const res = await crmFetch(
       `/contacts/${contactId}/notes`,
