@@ -82,3 +82,10 @@ create policy "Staff read mail log" on public.mail_log
 drop policy if exists "Staff read sent properties" on public.mail_sent_properties;
 create policy "Staff read sent properties" on public.mail_sent_properties
   for select to authenticated using ((select private.is_staff((select auth.uid()))));
+
+-- Links in the weekly mail carry this id (not the unsubscribe token): when the visitor comes
+-- back to the site, what they look at updates their profile (/api/mail/track).
+alter table public.mail_subscribers
+  add column if not exists visitor_id uuid not null default gen_random_uuid();
+create unique index if not exists mail_subscribers_visitor_idx
+  on public.mail_subscribers (visitor_id);

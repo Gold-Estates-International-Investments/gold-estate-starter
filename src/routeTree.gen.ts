@@ -37,6 +37,7 @@ import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/i
 import { Route as LangListingsSlugRouteImport } from './routes/$lang/$listings_.$slug'
 import { Route as LangBlogSlugRouteImport } from './routes/$lang/blog_.$slug'
 import { Route as ApiMailResendRouteImport } from './routes/api/mail/resend'
+import { Route as ApiMailTrackRouteImport } from './routes/api/mail/track'
 import { Route as ApiMailUnsubscribeRouteImport } from './routes/api/mail/unsubscribe'
 import { Route as ApiPmsImportRouteImport } from './routes/api/pms/import'
 import { Route as PmsAdminBlogIndexRouteImport } from './routes/pms-admin/blog/index'
@@ -189,6 +190,11 @@ const ApiMailResendRoute = ApiMailResendRouteImport.update({
   path: '/api/mail/resend',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMailTrackRoute = ApiMailTrackRouteImport.update({
+  id: '/api/mail/track',
+  path: '/api/mail/track',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMailUnsubscribeRoute = ApiMailUnsubscribeRouteImport.update({
   id: '/api/mail/unsubscribe',
   path: '/api/mail/unsubscribe',
@@ -276,6 +282,7 @@ export interface FileRoutesByFullPath {
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
   '/$lang/blog/$slug': typeof LangBlogSlugRoute
   '/api/mail/resend': typeof ApiMailResendRoute
+  '/api/mail/track': typeof ApiMailTrackRoute
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
@@ -316,6 +323,7 @@ export interface FileRoutesByTo {
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
   '/$lang/blog/$slug': typeof LangBlogSlugRoute
   '/api/mail/resend': typeof ApiMailResendRoute
+  '/api/mail/track': typeof ApiMailTrackRoute
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
@@ -358,6 +366,7 @@ export interface FileRoutesById {
   '/$lang/$listings_/$slug': typeof LangListingsSlugRoute
   '/$lang/blog_/$slug': typeof LangBlogSlugRoute
   '/api/mail/resend': typeof ApiMailResendRoute
+  '/api/mail/track': typeof ApiMailTrackRoute
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
@@ -401,6 +410,7 @@ export interface FileRouteTypes {
     | '/$lang/$listings/$slug'
     | '/$lang/blog/$slug'
     | '/api/mail/resend'
+    | '/api/mail/track'
     | '/api/mail/unsubscribe'
     | '/api/pms/import'
     | '/pms-admin/blog/$postId'
@@ -441,6 +451,7 @@ export interface FileRouteTypes {
     | '/$lang/$listings/$slug'
     | '/$lang/blog/$slug'
     | '/api/mail/resend'
+    | '/api/mail/track'
     | '/api/mail/unsubscribe'
     | '/api/pms/import'
     | '/pms-admin/blog/$postId'
@@ -482,6 +493,7 @@ export interface FileRouteTypes {
     | '/$lang/$listings_/$slug'
     | '/$lang/blog_/$slug'
     | '/api/mail/resend'
+    | '/api/mail/track'
     | '/api/mail/unsubscribe'
     | '/api/pms/import'
     | '/pms-admin/blog/$postId'
@@ -516,6 +528,7 @@ export interface RootRouteChildren {
   LangListingsSlugRoute: typeof LangListingsSlugRoute
   LangBlogSlugRoute: typeof LangBlogSlugRoute
   ApiMailResendRoute: typeof ApiMailResendRoute
+  ApiMailTrackRoute: typeof ApiMailTrackRoute
   ApiMailUnsubscribeRoute: typeof ApiMailUnsubscribeRoute
   ApiPmsImportRoute: typeof ApiPmsImportRoute
 }
@@ -718,6 +731,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMailResendRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mail/track': {
+      id: '/api/mail/track'
+      path: '/api/mail/track'
+      fullPath: '/api/mail/track'
+      preLoaderRoute: typeof ApiMailTrackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mail/unsubscribe': {
       id: '/api/mail/unsubscribe'
       path: '/api/mail/unsubscribe'
@@ -863,6 +883,7 @@ const rootRouteChildren: RootRouteChildren = {
   LangListingsSlugRoute: LangListingsSlugRoute,
   LangBlogSlugRoute: LangBlogSlugRoute,
   ApiMailResendRoute: ApiMailResendRoute,
+  ApiMailTrackRoute: ApiMailTrackRoute,
   ApiMailUnsubscribeRoute: ApiMailUnsubscribeRoute,
   ApiPmsImportRoute: ApiPmsImportRoute,
 }

@@ -1,10 +1,53 @@
 /**
  * What a visitor looks at and searches for, kept in their own browser (localStorage) and sent
- * along when they send a form. The weekly mail
- * (src/lib/weekly-mail.server.ts) uses it to pick homes that match. Mentioned in the privacy
- * policy. At most the last 30 homes and 10 searches are kept.
+ * along when they send a form. The weekly mail (src/lib/weekly-mail.server.ts) uses it to pick
+ * homes that match. Links in that mail carry ?gv=<visitor id>: from then on what they look at
+ * is also sent to /api/mail/track, so the next mail follows their search. Mentioned in the
+ * privacy policy. At most the last 30 homes and 10 searches are kept.
  */
 const KEY = "ge.interest.v1";
+const VISITOR = "ge.visitor.v1";
+
+/** The visitor id from a weekly mail link (kept in the browser, removed from the address bar). */
+function visitor(): string | null {
+  try {
+    const url = new URL(location.href);
+    const fromLink = url.searchParams.get("gv");
+    if (fromLink && /^[0-9a-f-]{36}$/i.test(fromLink)) {
+      localStorage.setItem(VISITOR, fromLink);
+      url.searchParams.delete("gv");
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    }
+    return localStorage.getItem(VISITOR);
+  } catch {
+    return null;
+  }
+}
+
+let pending: Store = { views: [], searches: [] };
+let timer: ReturnType<typeof setTimeout> | undefined;
+/** Sends what was looked at to the profile of a weekly-mail visitor (bundled, a few seconds later). */
+function sync(add: Partial<Store>) {
+  const v = visitor();
+  if (!v) return;
+  pending.views.push(...(add.views ?? []));
+  pending.searches.push(...(add.searches ?? []));
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    const strip = <T extends { at: number }>({ at: _at, ...x }: T) => x;
+    const body = JSON.stringify({
+      v,
+      views: pending.views.slice(-30).map(strip),
+      searches: pending.searches.slice(-10).map(strip),
+    });
+    pending = { views: [], searches: [] };
+    try {
+      navigator.sendBeacon("/api/mail/track", new Blob([body], { type: "application/json" }));
+    } catch {
+      // Offline or blocked: the next form or visit catches up.
+    }
+  }, 4000);
+}
 
 interface View {
   ref: string;
@@ -48,8 +91,10 @@ function write(s: Store) {
 export function recordView(v: Omit<View, "at">) {
   if (typeof window === "undefined" || !v.ref) return;
   const s = read();
-  s.views = [...s.views.filter((x) => x.ref !== v.ref), { ...v, at: Date.now() }].slice(-30);
+  const view = { ...v, at: Date.now() };
+  s.views = [...s.views.filter((x) => x.ref !== v.ref), view].slice(-30);
   write(s);
+  sync({ views: [view] });
 }
 
 /** A search or a set of filters was used. */
@@ -63,6 +108,7 @@ export function recordSearch(f: Omit<SearchRec, "at">) {
     { ...f, at: Date.now() },
   ].slice(-10);
   write(s);
+  sync({ searches: [{ ...f, at: Date.now() }] });
 }
 
 /** Sent with every form. */
