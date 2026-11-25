@@ -230,6 +230,8 @@ export function Talk() {
       interest: String(data.get("interest") ?? "both") as "es" | "ae" | "both",
       message: String(data.get("msg") ?? "").trim(),
       language: locale.code,
+      // Hidden from the visitor; helps XMS Messenger show where the lead is right now.
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       // Honeypot: hidden from people, often filled in by spam bots. The server ignores such leads.
       website: String(data.get("website") ?? ""),
     };
