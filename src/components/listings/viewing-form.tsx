@@ -1,5 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
-import { weeklyFields } from "@/lib/interest";
+import { behaviourFields } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
@@ -70,7 +70,7 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
     try {
       const proof = await guard.proof();
       const result = await sendLead({
-        data: { ...lead, ...proof, form: "viewing", ...leadContext(), ...weeklyFields(form) },
+        data: { ...lead, ...proof, form: "viewing", ...leadContext(), ...behaviourFields() },
       });
       guard.reset();
       if (!result.ok) {
@@ -141,9 +141,6 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
         </label>
         <label className="pd-consent">
           <input type="checkbox" required /> <span>{t.talk.consent}</span>
-        </label>
-        <label className="pd-consent weekly-optin">
-          <input name="weekly" type="checkbox" /> <span>{t.talk.weekly}</span>
         </label>
         {/* Only shown when Cloudflare asks for a click: right above the send button. */}
         {guard.widget}

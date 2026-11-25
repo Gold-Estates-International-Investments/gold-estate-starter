@@ -1,6 +1,6 @@
 /**
  * What a visitor looks at and searches for, kept in their own browser (localStorage) and sent
- * along when they send a form with "send me new homes every week" ticked. The weekly mail
+ * along when they send a form. The weekly mail
  * (src/lib/weekly-mail.server.ts) uses it to pick homes that match. Mentioned in the privacy
  * policy. At most the last 30 homes and 10 searches are kept.
  */
@@ -65,7 +65,7 @@ export function recordSearch(f: Omit<SearchRec, "at">) {
   write(s);
 }
 
-/** Sent with a form when the weekly box is ticked. */
+/** Sent with every form. */
 export function interestSnapshot() {
   if (typeof window === "undefined") return undefined;
   const s = read();
@@ -75,9 +75,7 @@ export function interestSnapshot() {
   };
 }
 
-/** For sendLead: the weekly opt-in and, when ticked, what the visitor looked at. */
-export function weeklyFields(form: HTMLFormElement) {
-  const box = form.querySelector<HTMLInputElement>('input[name="weekly"]');
-  if (!box?.checked) return {};
-  return { weekly: true, behaviour: interestSnapshot() };
+/** For sendLead: what the visitor looked at and searched for (always sent with a form). */
+export function behaviourFields() {
+  return { behaviour: interestSnapshot() };
 }

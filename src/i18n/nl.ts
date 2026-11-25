@@ -268,10 +268,12 @@ export const nl: Dict = {
   },
   mail: {
     weeklySubject: "Nieuwe woningen voor jou deze week",
-    weeklyIntro: "Op basis van wat je op onze website bekeek, selecteerden we deze woningen voor jou. Nieuwe woningen eerst, anders gelijkaardige.",
+    weeklyIntro:
+      "Op basis van wat je op onze website bekeek, selecteerden we deze woningen voor jou. Nieuwe woningen eerst, anders gelijkaardige.",
     unsubscribe: "Uitschrijven voor deze wekelijkse mails",
     unsubscribedTitle: "Je bent uitgeschreven",
-    unsubscribedText: "Je ontvangt onze wekelijkse woningmails niet meer. Toch weer interesse? Vink het vakje opnieuw aan wanneer je ons contacteert.",
+    unsubscribedText:
+      "Je ontvangt onze wekelijkse woningmails niet meer. Toch weer interesse? Stuur ons gerust een berichtje.",
     backHome: "Terug naar de website",
     subject: "Je favoriete woningen bij Gold Estates",
     hello: "Hallo {name},",
@@ -460,7 +462,6 @@ export const nl: Dict = {
     },
   },
   talk: {
-    weekly: "Stuur me wekelijks nieuwe woningen die bij mijn zoektocht passen (uitschrijven kan altijd).",
     errBot: "We konden niet bevestigen dat je geen robot bent. Probeer het zo meteen opnieuw.",
     errRate:
       "Je hebt al meerdere aanvragen verstuurd. We nemen snel contact op; bel ons gerust als het dringend is.",

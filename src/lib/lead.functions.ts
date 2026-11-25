@@ -37,7 +37,6 @@ const leadSchema = z.object({
     .max(30)
     .optional(),
   /** "Send me new homes every week" ticked, with what the visitor looked at (src/lib/interest.ts). */
-  weekly: z.boolean().optional(),
   behaviour: z
     .object({
       views: z
@@ -85,7 +84,6 @@ export const sendLead = createServerFn({ method: "POST" })
       utm_source,
       utm_medium,
       utm_campaign,
-      weekly,
       behaviour,
       ...lead
     } = data;
@@ -113,10 +111,10 @@ export const sendLead = createServerFn({ method: "POST" })
       utm_medium,
       utm_campaign,
     });
-    if (weekly) tags.push("weekly-mail");
     const result = await acceptLead(lead, form, guard.verified, tags, page);
-    // "Send me new homes every week": profile from what they looked at, searched and saved.
-    if (weekly) {
+    // Weekly matching homes for everyone who sent a form (agreed to the policies; one-click
+    // unsubscribe in every mail). Profile from what they looked at, searched and saved.
+    {
       const { subscribe } = await import("./weekly-mail.server");
       await subscribe({
         email: lead.email,
