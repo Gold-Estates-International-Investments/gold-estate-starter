@@ -9,6 +9,9 @@
  *   Never the PMS, the API, sitemaps or redirects (language, old website: those run before).
  * - Every publish starts with an empty cache (the build id is part of the key).
  * - Where the Cache API is not available (local development, previews), nothing changes.
+ * - A second layer in the memory of the server instance (same rules) answers even where the
+ *   Cache API stores nothing; x-edge-cache says which layer answered (MEM, HIT, STALE, MISS)
+ *   and x-edge-cache-why why a page was not stored.
  */
 declare const __BUILD_ID__: string;
 
@@ -39,14 +42,60 @@ function keyFor(request: Request) {
   return new Request(url.toString(), { method: "GET" });
 }
 
-async function store(cache: Cache, key: Request, response: Response) {
+/** Why a response cannot be stored, or null when it can. */
+function notStorable(response: Response): string | null {
   const type = response.headers.get("content-type") ?? "";
-  if (response.status !== 200 || !type.includes("text/html") || response.headers.has("set-cookie"))
-    return;
+  if (response.status !== 200) return `status ${response.status}`;
+  if (!type.includes("text/html")) return "not html";
+  if (response.headers.has("set-cookie")) return "sets a cookie";
+  return null;
+}
+
+async function store(cache: Cache, key: Request, response: Response) {
+  if (notStorable(response)) return;
   const copy = new Response(response.body, response);
   copy.headers.set("cache-control", `public, max-age=${KEEP_S}`);
   copy.headers.set("x-cached-at", String(Date.now()));
   await cache.put(key, copy);
+}
+
+// Memory layer: the last pages of this server instance (at most ~25 MB).
+interface MemEntry {
+  body: ArrayBuffer;
+  status: number;
+  headers: [string, string][];
+  at: number;
+}
+const MEM = new Map<string, MemEntry>();
+const MEM_MAX = 250;
+let lastPutError = "";
+
+function memGet(key: string): MemEntry | undefined {
+  const e = MEM.get(key);
+  if (!e) return undefined;
+  if (Date.now() - e.at > KEEP_S * 1000) {
+    MEM.delete(key);
+    return undefined;
+  }
+  // Most recently used last, so the oldest is dropped first.
+  MEM.delete(key);
+  MEM.set(key, e);
+  return e;
+}
+
+async function memPut(key: string, response: Response) {
+  if (notStorable(response)) return;
+  const body = await response.arrayBuffer();
+  if (body.byteLength > 600_000) return;
+  MEM.set(key, { body, status: response.status, headers: [...response.headers], at: Date.now() });
+  while (MEM.size > MEM_MAX) MEM.delete(MEM.keys().next().value as string);
+}
+
+function fromMem(e: MemEntry, stale: boolean) {
+  const out = new Response(e.body.slice(0), { status: e.status, headers: e.headers });
+  out.headers.set("cache-control", "public, max-age=0, must-revalidate");
+  out.headers.set("x-edge-cache", stale ? "MEM-STALE" : "MEM");
+  return out;
 }
 
 /**
@@ -59,40 +108,75 @@ export async function withEdgeCache(
   render: () => Promise<Response>,
 ): Promise<Response> {
   const cache = edgeCache();
-  if (!cache || !cacheable(request)) return render();
+  if (!cacheable(request)) return render();
   const key = keyFor(request);
   const waitUntil = (p: Promise<unknown>) => {
     const w = (ctx as Ctx)?.waitUntil;
     if (typeof w === "function") w.call(ctx, p);
     else void p.catch(() => {});
   };
+  const refresh = () =>
+    render()
+      .then(async (fresh) => {
+        await memPut(key.url, fresh.clone());
+        if (cache) await store(cache, key, fresh);
+      })
+      .catch(() => {});
 
+  // 1. Memory of this server instance.
+  const mem = memGet(key.url);
+  if (mem) {
+    const stale = Date.now() - mem.at > FRESH_MS;
+    if (stale) {
+      mem.at = Date.now(); // one refresh at a time
+      waitUntil(refresh());
+    }
+    return fromMem(mem, stale);
+  }
+
+  // 2. Cloudflare's cache at this location.
   let hit: Response | undefined;
-  try {
-    hit = await cache.match(key);
-  } catch {
-    hit = undefined;
+  if (cache) {
+    try {
+      hit = await cache.match(key);
+    } catch {
+      hit = undefined;
+    }
   }
   if (hit) {
     const age = Date.now() - Number(hit.headers.get("x-cached-at") ?? 0);
-    if (age > FRESH_MS) {
-      // Stale: serve it now, refresh in the background.
-      waitUntil(
-        render()
-          .then((fresh) => store(cache, key, fresh))
-          .catch(() => {}),
-      );
-    }
+    if (age > FRESH_MS) waitUntil(refresh());
     const out = new Response(hit.body, hit);
     out.headers.set("cache-control", "public, max-age=0, must-revalidate");
     out.headers.set("x-edge-cache", age > FRESH_MS ? "STALE" : "HIT");
     out.headers.delete("x-cached-at");
+    waitUntil(memPut(key.url, out.clone()).catch(() => {}));
     return out;
   }
 
+  // 3. Make the page; keep it in both layers.
   const response = await render();
-  if (response.status === 200) waitUntil(store(cache, key, response.clone()).catch(() => {}));
+  const why = notStorable(response);
+  if (!why) {
+    waitUntil(memPut(key.url, response.clone()).catch(() => {}));
+    if (cache)
+      waitUntil(
+        store(cache, key, response.clone()).catch((err: unknown) => {
+          lastPutError = String((err as Error)?.message ?? err).slice(0, 120);
+        }),
+      );
+  }
   const out = new Response(response.body, response);
   out.headers.set("x-edge-cache", "MISS");
+  const reason =
+    why ??
+    [
+      cache ? "" : "no cache api",
+      typeof (ctx as Ctx)?.waitUntil === "function" ? "" : "no waitUntil",
+      lastPutError ? `last put failed: ${lastPutError}` : "",
+    ]
+      .filter(Boolean)
+      .join("; ");
+  if (reason) out.headers.set("x-edge-cache-why", reason);
   return out;
 }
