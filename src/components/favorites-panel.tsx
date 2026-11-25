@@ -84,6 +84,7 @@ function SendForm({ list }: { list: Favorite[] }) {
       name: `${first} ${last}`,
       firstName: first,
       lastName: last,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       email,
       phone: String(data.get("phone") ?? "").trim(),
       interest:
