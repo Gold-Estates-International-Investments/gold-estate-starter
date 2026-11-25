@@ -134,8 +134,22 @@ export async function guardSubmission(input: {
     await recordBlock(input.form, "too_fast");
     return { ok: false, reason: "bot", silent: true };
   }
-  // Link spam: a real enquiry rarely contains more than two links.
-  if ((input.text.match(/https?:\/\/|www\./gi) ?? []).length > 2) {
+  // Link spam: a real enquiry rarely contains more than two *external* links.
+  // Links to this site's own domains (and relative paths) don't count, so
+  // viewing/favourites requests that list the site's own properties pass;
+  // external-link protection stays exactly as strict as before.
+  const OWN_DOMAINS = ["gold-estates.com", "gold-estate-starter.vibepreview.app"];
+  const allLinks = input.text.match(/https?:\/\/[^\s/]+|www\.[^\s/]+/gi) ?? [];
+  const reqHost = ((getRequest()?.headers?.get("host") ?? "").split(":")[0] ?? "").toLowerCase();
+  const ownHosts = [...OWN_DOMAINS, reqHost].filter(Boolean);
+  const externalLinks = allLinks.filter((link) => {
+    let host = link.replace(/^https?:\/\//i, "").replace(/^www\./i, "");
+    host = (host.split(/[/:]/)[0] ?? "").toLowerCase();
+    if (!host) return true; // non-link fragment; do not count
+    host = host.toLowerCase();
+    return !ownHosts.some((d) => host === d || host.endsWith(`.${d}`));
+  });
+  if (externalLinks.length > 2) {
     await recordBlock(input.form, "links");
     return { ok: false, reason: "spam", silent: true };
   }
