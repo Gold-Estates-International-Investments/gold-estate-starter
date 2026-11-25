@@ -36,6 +36,7 @@ import { Route as SitemapsFileRouteImport } from './routes/sitemaps.$file'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/index'
 import { Route as LangListingsSlugRouteImport } from './routes/$lang/$listings_.$slug'
 import { Route as LangBlogSlugRouteImport } from './routes/$lang/blog_.$slug'
+import { Route as ApiMailEventRouteImport } from './routes/api/mail/event'
 import { Route as ApiMailMeRouteImport } from './routes/api/mail/me'
 import { Route as ApiMailPreferencesRouteImport } from './routes/api/mail/preferences'
 import { Route as ApiMailResendRouteImport } from './routes/api/mail/resend'
@@ -51,6 +52,7 @@ import { Route as PmsAdminPandenNieuwRouteImport } from './routes/pms-admin/pand
 import { Route as PmsAdminPandenTekstenRouteImport } from './routes/pms-admin/panden/teksten'
 import { Route as PmsAdminProjectenIndexRouteImport } from './routes/pms-admin/projecten/index'
 import { Route as PmsAdminProjectenProjectIdRouteImport } from './routes/pms-admin/projecten/$projectId'
+import { Route as ApiMailOpenKeyRouteImport } from './routes/api/mail/open.$key'
 
 const BlogRoute = BlogRouteImport.update({
   id: '/blog',
@@ -187,6 +189,11 @@ const LangBlogSlugRoute = LangBlogSlugRouteImport.update({
   path: '/$lang/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMailEventRoute = ApiMailEventRouteImport.update({
+  id: '/api/mail/event',
+  path: '/api/mail/event',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMailMeRoute = ApiMailMeRouteImport.update({
   id: '/api/mail/me',
   path: '/api/mail/me',
@@ -264,6 +271,11 @@ const PmsAdminProjectenProjectIdRoute =
     path: '/projecten/$projectId',
     getParentRoute: () => PmsAdminRouteRoute,
   } as any)
+const ApiMailOpenKeyRoute = ApiMailOpenKeyRouteImport.update({
+  id: '/api/mail/open/$key',
+  path: '/api/mail/open/$key',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/pms-admin': typeof PmsAdminRouteRouteWithChildren
@@ -293,6 +305,7 @@ export interface FileRoutesByFullPath {
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
   '/$lang/blog/$slug': typeof LangBlogSlugRoute
+  '/api/mail/event': typeof ApiMailEventRoute
   '/api/mail/me': typeof ApiMailMeRoute
   '/api/mail/preferences': typeof ApiMailPreferencesRoute
   '/api/mail/resend': typeof ApiMailResendRoute
@@ -308,6 +321,7 @@ export interface FileRoutesByFullPath {
   '/pms-admin/blog/': typeof PmsAdminBlogIndexRoute
   '/pms-admin/panden/': typeof PmsAdminPandenIndexRoute
   '/pms-admin/projecten/': typeof PmsAdminProjectenIndexRoute
+  '/api/mail/open/$key': typeof ApiMailOpenKeyRoute
 }
 export interface FileRoutesByTo {
   '/blog': typeof BlogRoute
@@ -336,6 +350,7 @@ export interface FileRoutesByTo {
   '/{-$lang}': typeof Char123LangChar125IndexRoute
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
   '/$lang/blog/$slug': typeof LangBlogSlugRoute
+  '/api/mail/event': typeof ApiMailEventRoute
   '/api/mail/me': typeof ApiMailMeRoute
   '/api/mail/preferences': typeof ApiMailPreferencesRoute
   '/api/mail/resend': typeof ApiMailResendRoute
@@ -351,6 +366,7 @@ export interface FileRoutesByTo {
   '/pms-admin/blog': typeof PmsAdminBlogIndexRoute
   '/pms-admin/panden': typeof PmsAdminPandenIndexRoute
   '/pms-admin/projecten': typeof PmsAdminProjectenIndexRoute
+  '/api/mail/open/$key': typeof ApiMailOpenKeyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -381,6 +397,7 @@ export interface FileRoutesById {
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/$lang/$listings_/$slug': typeof LangListingsSlugRoute
   '/$lang/blog_/$slug': typeof LangBlogSlugRoute
+  '/api/mail/event': typeof ApiMailEventRoute
   '/api/mail/me': typeof ApiMailMeRoute
   '/api/mail/preferences': typeof ApiMailPreferencesRoute
   '/api/mail/resend': typeof ApiMailResendRoute
@@ -396,6 +413,7 @@ export interface FileRoutesById {
   '/pms-admin/blog/': typeof PmsAdminBlogIndexRoute
   '/pms-admin/panden/': typeof PmsAdminPandenIndexRoute
   '/pms-admin/projecten/': typeof PmsAdminProjectenIndexRoute
+  '/api/mail/open/$key': typeof ApiMailOpenKeyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -427,6 +445,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/'
     | '/$lang/$listings/$slug'
     | '/$lang/blog/$slug'
+    | '/api/mail/event'
     | '/api/mail/me'
     | '/api/mail/preferences'
     | '/api/mail/resend'
@@ -442,6 +461,7 @@ export interface FileRouteTypes {
     | '/pms-admin/blog/'
     | '/pms-admin/panden/'
     | '/pms-admin/projecten/'
+    | '/api/mail/open/$key'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/blog'
@@ -470,6 +490,7 @@ export interface FileRouteTypes {
     | '/{-$lang}'
     | '/$lang/$listings/$slug'
     | '/$lang/blog/$slug'
+    | '/api/mail/event'
     | '/api/mail/me'
     | '/api/mail/preferences'
     | '/api/mail/resend'
@@ -485,6 +506,7 @@ export interface FileRouteTypes {
     | '/pms-admin/blog'
     | '/pms-admin/panden'
     | '/pms-admin/projecten'
+    | '/api/mail/open/$key'
   id:
     | '__root__'
     | '/pms-admin'
@@ -514,6 +536,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/'
     | '/$lang/$listings_/$slug'
     | '/$lang/blog_/$slug'
+    | '/api/mail/event'
     | '/api/mail/me'
     | '/api/mail/preferences'
     | '/api/mail/resend'
@@ -529,6 +552,7 @@ export interface FileRouteTypes {
     | '/pms-admin/blog/'
     | '/pms-admin/panden/'
     | '/pms-admin/projecten/'
+    | '/api/mail/open/$key'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -551,12 +575,14 @@ export interface RootRouteChildren {
   Char123LangChar125IndexRoute: typeof Char123LangChar125IndexRoute
   LangListingsSlugRoute: typeof LangListingsSlugRoute
   LangBlogSlugRoute: typeof LangBlogSlugRoute
+  ApiMailEventRoute: typeof ApiMailEventRoute
   ApiMailMeRoute: typeof ApiMailMeRoute
   ApiMailPreferencesRoute: typeof ApiMailPreferencesRoute
   ApiMailResendRoute: typeof ApiMailResendRoute
   ApiMailTrackRoute: typeof ApiMailTrackRoute
   ApiMailUnsubscribeRoute: typeof ApiMailUnsubscribeRoute
   ApiPmsImportRoute: typeof ApiPmsImportRoute
+  ApiMailOpenKeyRoute: typeof ApiMailOpenKeyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -750,6 +776,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangBlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mail/event': {
+      id: '/api/mail/event'
+      path: '/api/mail/event'
+      fullPath: '/api/mail/event'
+      preLoaderRoute: typeof ApiMailEventRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mail/me': {
       id: '/api/mail/me'
       path: '/api/mail/me'
@@ -855,6 +888,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PmsAdminProjectenProjectIdRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
+    '/api/mail/open/$key': {
+      id: '/api/mail/open/$key'
+      path: '/api/mail/open/$key'
+      fullPath: '/api/mail/open/$key'
+      preLoaderRoute: typeof ApiMailOpenKeyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -922,12 +962,14 @@ const rootRouteChildren: RootRouteChildren = {
   Char123LangChar125IndexRoute: Char123LangChar125IndexRoute,
   LangListingsSlugRoute: LangListingsSlugRoute,
   LangBlogSlugRoute: LangBlogSlugRoute,
+  ApiMailEventRoute: ApiMailEventRoute,
   ApiMailMeRoute: ApiMailMeRoute,
   ApiMailPreferencesRoute: ApiMailPreferencesRoute,
   ApiMailResendRoute: ApiMailResendRoute,
   ApiMailTrackRoute: ApiMailTrackRoute,
   ApiMailUnsubscribeRoute: ApiMailUnsubscribeRoute,
   ApiPmsImportRoute: ApiPmsImportRoute,
+  ApiMailOpenKeyRoute: ApiMailOpenKeyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
