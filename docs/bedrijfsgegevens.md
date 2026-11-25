@@ -15,7 +15,7 @@ documenten bewaart Gold Estates zelf (Google Drive).
 ## België – BIV-erkenning
 
 Op de website staat **geen Belgisch adres** en geen Belgische vennootschap meer (er is geen Belgische
-vennootschap meer verbonden aan Gold Estates); wel het BIV-nummer, KBO/btw, toezicht en verzekering.
+vennootschap meer verbonden aan Gold Estates): geen Belgisch adres en geen KBO/btw-nummer; wel het BIV-nummer, toezicht en verzekering.
 
 Bron: biv-legale-informatie.gold-estates.com (gelezen 16-11-2026).
 

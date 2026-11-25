@@ -5,12 +5,12 @@
  */
 import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { useI18n } from "@/i18n";
+import { privacyPath, useI18n } from "@/i18n";
 import { onConsent, readConsent, saveConsent, type Consent } from "@/lib/consent";
 import { applyConsent, trackPageView } from "@/lib/trackers";
 
 export function ConsentBanner() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const c = t.consent;
   const [open, setOpen] = useState(false);
   const [details, setDetails] = useState(false);
@@ -62,7 +62,12 @@ export function ConsentBanner() {
       <div className="cookie-inner">
         <div className="cookie-text">
           <h2 id="cookie-title">{c.title}</h2>
-          <p>{c.text}</p>
+          <p>
+            {c.text}{" "}
+            <a href={privacyPath(locale.code)} className="cookie-more">
+              {t.legal.privacy}
+            </a>
+          </p>
         </div>
         {details && (
           <ul className="cookie-cats">

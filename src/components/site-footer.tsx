@@ -1,4 +1,4 @@
-import { legalPath, useI18n } from "@/i18n";
+import { legalPath, privacyPath, useI18n } from "@/i18n";
 import { openConsentSettings } from "@/lib/consent";
 import { Certifications } from "@/components/legal/legal-page";
 import { GuideLinks } from "@/components/guides/guides-page";
@@ -45,7 +45,7 @@ export function SiteFooter() {
           <span>
             © {new Date().getFullYear()} Gold Estates International Investments ·{" "}
             <a href={legalPath(locale.code)}>{t.legal.nav}</a> ·{" "}
-            <a href={`${legalPath(locale.code)}#legal-privacy`}>{t.legal.privacy}</a> ·{" "}
+            <a href={privacyPath(locale.code)}>{t.legal.privacy}</a> ·{" "}
             <button type="button" className="foot-consent" onClick={openConsentSettings}>
               {t.consent.link}
             </button>

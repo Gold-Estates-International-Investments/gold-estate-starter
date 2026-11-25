@@ -694,6 +694,11 @@
   .cookie-actions .btn-line {
     color: var(--white);
   }
+  .cookie-more {
+    color: var(--gold-hi, var(--gold));
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
   .cookie-link,
   .foot-consent {
     background: none;
@@ -866,6 +871,45 @@
       grid-template-columns: 1fr;
       gap: 2px;
     }
+  }
+  .legal-updated {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-top: 8px;
+  }
+  .legal-prose ul {
+    padding-left: 20px;
+    display: grid;
+    gap: 6px;
+    line-height: 1.6;
+    max-width: 75ch;
+  }
+  .legal-table-wrap {
+    overflow-x: auto;
+    margin: 16px 0 20px;
+  }
+  .legal-table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 640px;
+    font-size: 14px;
+  }
+  .legal-table th,
+  .legal-table td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .legal-table thead th {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .legal-table tbody th {
+    font-weight: 600;
+    white-space: nowrap;
   }
   /* Page not found */
   .not-found {

@@ -75,6 +75,23 @@ export const localeForLegal = (lang: string | undefined, slug: string): Locale |
   return code && dictionaries[code].legal.slug === slug ? code : undefined;
 };
 
+/** Privacy and cookie policy: "/privacy", "/nl/privacy", "/fr/confidentialite", … (src/content/legal/privacy.ts). */
+const PRIVACY_SLUG: Record<string, string> = {
+  nl: "privacy",
+  en: "privacy",
+  fr: "confidentialite",
+  es: "privacidad",
+  de: "datenschutz",
+  pl: "prywatnosc",
+};
+const privacyKey = (code: Locale) => (code === "nl-be" ? "nl" : code === "fr-be" ? "fr" : code);
+export const privacyPath = (code: Locale) =>
+  `${localePrefix(code)}/${PRIVACY_SLUG[privacyKey(code)]}`;
+export const localeForPrivacy = (lang: string | undefined, slug: string): Locale | undefined => {
+  const code = localeFromSegment(lang);
+  return code && PRIVACY_SLUG[privacyKey(code)] === slug ? code : undefined;
+};
+
 /** URL of the guides overview: "/guides", "/nl/gidsen", "/es/guias", "/de/ratgeber", … */
 export const guidesPath = (code: Locale) =>
   `${localePrefix(code)}/${dictionaries[code].guides.slug}`;
