@@ -23,11 +23,14 @@ import { siteProjects } from "./projects.server";
 import { memo } from "./memo.server";
 import { abs } from "./seo";
 
-const xml = (body: string) =>
-  new Response(`<?xml version="1.0" encoding="UTF-8"?>\n${body}`, {
+const doc = (body: string) => `<?xml version="1.0" encoding="UTF-8"?>\n${body}`;
+const xml = (body: string) => respond(doc(body));
+const respond = (text: string, extra: Record<string, string> = {}) =>
+  new Response(text, {
     headers: {
       "content-type": "application/xml; charset=utf-8",
       "cache-control": "public, max-age=3600, s-maxage=3600",
+      ...extra,
     },
   });
 
@@ -35,7 +38,7 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const urlset = (entries: Array<{ loc: string; lastmod?: string | null }>) =>
-  xml(
+  doc(
     `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries
       .map(
         (e) =>
@@ -45,7 +48,7 @@ const urlset = (entries: Array<{ loc: string; lastmod?: string | null }>) =>
   );
 
 export function sitemapIndex() {
-  const files = ["pages", "projects", "guides", "blog", ...locales.map((l) => `homes-${l.code}`)];
+  const files = NAMES();
   return xml(
     `<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${files
       .map((f) => `<sitemap><loc>${abs(`/sitemaps/${f}.xml`)}</loc></sitemap>`)
@@ -87,15 +90,15 @@ function allHomes(): Promise<HomeRow[]> {
   return memo("sitemapHomes", 60 * 60_000, async () => {
     const out: HomeRow[] = [];
     let after = 0;
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 120; i++) {
       const r = await rpc<HomeRow & { id: number }>("sitemap_properties_after", {
         _after_id: after,
-        _limit: 1000,
+        _limit: 500,
       });
       if (!r.ok && r.status === 404 && i === 0) return oldAllHomes();
       if (!r.ok) throw new Error(`sitemap_properties_after ${r.status}`);
       out.push(...r.rows);
-      if (r.rows.length < 1000) break;
+      if (r.rows.length < 500) break;
       after = r.rows[r.rows.length - 1]!.id;
     }
     return out;
@@ -113,7 +116,8 @@ async function oldAllHomes(): Promise<HomeRow[]> {
   return out;
 }
 
-export async function sitemapFile(name: string): Promise<Response | null> {
+/** Builds one sitemap (XML text), or null for an unknown name. */
+async function buildSitemap(name: string): Promise<string | null> {
   if (name === "pages") {
     return urlset(
       locales.flatMap((l) => [
@@ -170,4 +174,83 @@ export async function sitemapFile(name: string): Promise<Response | null> {
     );
   }
   return null;
+}
+
+/** All sitemap names (as in /sitemap.xml). */
+const NAMES = () => [
+  "pages",
+  "projects",
+  "guides",
+  "blog",
+  ...locales.map((l) => `homes-${l.code}`),
+];
+
+async function cached(name: string): Promise<{ xml: string; built_at: string } | null> {
+  const { url, key } = dbConfig();
+  try {
+    const res = await fetch(
+      `${url}/rest/v1/sitemap_files?select=xml,built_at&name=eq.${encodeURIComponent(name)}`,
+      {
+        headers: { apikey: key, Authorization: `Bearer ${key}` },
+        signal: AbortSignal.timeout(4000),
+      },
+    );
+    if (!res.ok) return null; // before db/pms/049
+    const rows = (await res.json()) as Array<{ xml: string; built_at: string }>;
+    return rows[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+async function store(name: string, text: string) {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient;
+    await db.from("sitemap_files").upsert({
+      name,
+      xml: text,
+      urls: (text.match(/<url>/g) ?? []).length,
+      built_at: new Date().toISOString(),
+    });
+  } catch (err) {
+    console.error("sitemap store failed", err);
+  }
+}
+
+/**
+ * One sitemap for /sitemaps/<name>.xml. Served from the stored copy (db/pms/049), so Google
+ * never waits for the database; rebuilt by the nightly import (refreshSitemaps). A missing or
+ * day-old copy is rebuilt now; if that fails, the old copy is still served.
+ */
+export async function sitemapFile(name: string): Promise<Response | null> {
+  if (!NAMES().includes(name)) return null;
+  const copy = await cached(name);
+  const fresh = copy && Date.now() - Date.parse(copy.built_at) < 26 * 3600_000;
+  if (copy && fresh) return respond(copy.xml, { "x-sitemap-built": copy.built_at });
+  try {
+    const text = await buildSitemap(name);
+    if (text == null) return null;
+    await store(name, text);
+    return respond(text);
+  } catch (err) {
+    if (copy) return respond(copy.xml, { "x-sitemap-built": copy.built_at });
+    throw err;
+  }
+}
+
+/** Rebuilds and stores every sitemap (nightly import, action "sitemaps_refresh"). */
+export async function refreshSitemaps() {
+  const out: Record<string, number | string> = {};
+  for (const name of NAMES()) {
+    try {
+      const text = await buildSitemap(name);
+      if (text == null) continue;
+      await store(name, text);
+      out[name] = (text.match(/<url>/g) ?? []).length;
+    } catch (err) {
+      out[name] = `failed: ${String(err).slice(0, 120)}`;
+    }
+  }
+  return out;
 }
