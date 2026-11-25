@@ -1,6 +1,8 @@
-# Weekly property mails (src/lib/weekly-mail.server.ts): every morning the site sends the mails
-# that are due today, within the daily limit (MAIL_DAILY_LIMIT, default 90). Each subscriber gets
-# one every 6–8 days, on a day that moves through the week.
+# Weekly property mails (src/lib/weekly-mail.server.ts): every morning the mails that are due.
+# Acumbamail first (ramp-up 200/day, doubling weekly; delivered over SMTP by
+# scripts/mail-smtp/send.mjs), the rest through Resend within MAIL_DAILY_LIMIT. Each subscriber
+# gets one every 6–8 days, on a day that moves through the week.
+# GitHub secrets for Acumbamail SMTP: ACUMBAMAIL_SMTP_USER (login e-mail), ACUMBAMAIL_AUTH_TOKEN.
 # Secrets/variables: the same as "PMS import" (IMPORT_TOKEN, SITE_URL_DEV / SITE_URL_PROD, IMPORT_TARGET).
 name: Weekly property mails
 
@@ -38,12 +40,21 @@ jobs:
           echo "Weekly mails on $target: $url"
           if [ -z "$url" ]; then echo "::error::No URL configured for target '$target'"; exit 1; fi
           echo "url=${url%/}" >> "$GITHUB_OUTPUT"
-      - name: Send today's weekly mails
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/mail-smtp/package-lock.json
+      - name: Install
+        working-directory: scripts/mail-smtp
+        run: npm ci --no-audit --no-fund
+      - name: Send today's weekly mails (Resend by the site, Acumbamail over SMTP)
+        working-directory: scripts/mail-smtp
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run || false }}
-        run: |
-          curl -sS --fail-with-body -X POST "$SITE_URL/api/pms/import" \
-            -H "Authorization: Bearer $IMPORT_TOKEN" -H "Content-Type: application/json" \
-            -d "{\"action\":\"weekly_mail\",\"dryRun\":$DRY_RUN}"
+          ACUMBAMAIL_SMTP_USER: ${{ secrets.ACUMBAMAIL_SMTP_USER }}
+          ACUMBAMAIL_AUTH_TOKEN: ${{ secrets.ACUMBAMAIL_AUTH_TOKEN }}
+        run: node send.mjs

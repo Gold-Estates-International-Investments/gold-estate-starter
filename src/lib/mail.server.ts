@@ -35,7 +35,7 @@ const addressOf = (from: string) => from.match(/<([^>]+)>/)?.[1] ?? from.trim();
  * Adds ?gm=<key> to every link to our own site (not the unsubscribe link) and an invisible
  * image that counts the opening (src/routes/api/mail/open.$key.ts).
  */
-function trackHtml(html: string, t: { key: string; site: string }) {
+export function trackedHtml(html: string, t: { key: string; site: string }) {
   const site = t.site.replace(/\/$/, "");
   const out = html.replace(/href="([^"]+)"/g, (all, raw: string) => {
     const url = raw.replace(/&amp;/g, "&");
@@ -80,7 +80,7 @@ export async function sendMail(input: {
         ...(input.headers ? { headers: input.headers } : {}),
         reply_to: process.env["MAIL_INBOUND"] ? [replyTo, process.env["MAIL_INBOUND"]] : replyTo,
         subject: input.subject,
-        html: input.track ? trackHtml(input.html, input.track) : input.html,
+        html: input.track ? trackedHtml(input.html, input.track) : input.html,
         text: input.text,
       }),
     });

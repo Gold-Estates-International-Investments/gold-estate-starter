@@ -1,0 +1,9 @@
+{
+  "name": "gold-estates-mail-smtp",
+  "private": true,
+  "type": "module",
+  "description": "Weekly property mails: asks the site for the mails that are due and delivers the Acumbamail share over SMTP.",
+  "dependencies": {
+    "nodemailer": "6.9.16"
+  }
+}
