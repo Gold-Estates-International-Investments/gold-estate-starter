@@ -2,6 +2,7 @@
  * Server-only: reads homes for the website from the database (db/pms/013_website_search.sql)
  * and maps them to the card shape the design uses (src/data/gold-estates.ts → Listing).
  */
+import { mainPhoto, mainPhotos } from "./photo-main.server";
 import { readNearby, type NearbyPlace } from "@/components/pms/nearby";
 import { memo } from "./memo.server";
 import type { Listing, Offer, PropertyTag, PropertyType } from "@/data/gold-estates";
@@ -180,6 +181,9 @@ export async function searchListings(q: ListingQuery): Promise<ListingPage> {
     }
     const rows = data ?? [];
     const items = rows.map(toListing);
+    // Ready-made main photos (db/pms/053) where there are any: they load at once.
+    const ready = await mainPhotos();
+    for (const l of items) l.img = mainPhoto(ready, l.img);
     await attachOffers(items);
     return { ok: true, items, total: Number(rows[0]?.total ?? 0) };
   } catch (err) {
@@ -274,6 +278,8 @@ export async function propertyDetail(reference: string, locale: string) {
     const images = raw.images
       .map((i) => (i.path ? `${base}/storage/v1/object/public/property-images/${i.path}` : i.url))
       .filter((u): u is string => Boolean(u));
+    // The first photo (top of the page) from the ready-made files when there is one.
+    if (images[0]) images[0] = mainPhoto(await mainPhotos(), images[0]);
     const offer = (await offersFor([raw.id])).get(raw.id);
     return {
       ...raw,

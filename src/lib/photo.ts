@@ -15,6 +15,20 @@ import type { SyntheticEvent } from "react";
 
 export const PHOTO_WIDTHS = { sm: 480, md: 960, lg: 1600 } as const;
 
+/** Ready-made main photo (db/pms/053, bucket "photo-main", 800 px WebP)? */
+const READY = /\/storage\/v1\/object\/public\/photo-main\//;
+const READY_WIDTH = 800;
+
+/** The original photo behind a ready-made one (?o=…), or the address itself. */
+export function originalPhoto(src: string): string {
+  if (!READY.test(src)) return src;
+  try {
+    return new URL(src).searchParams.get("o") || src;
+  } catch {
+    return src;
+  }
+}
+
 const RESIZABLE = /^https?:\/\//i;
 
 /** URL of a resized WebP version of a photo (local or vector files stay as they are). */
@@ -51,6 +65,22 @@ export function photoProps(
   widths: readonly number[] = [PHOTO_WIDTHS.sm, PHOTO_WIDTHS.md],
 ) {
   if (!src || !RESIZABLE.test(src) || /\.svg(\?|$)/i.test(src)) return { src };
+  if (READY.test(src)) {
+    // Ready-made 800 px file: straight from the storage CDN. Larger screens get the resized
+    // original for the widest size only.
+    const original = originalPhoto(src);
+    const bigger = widths.filter((w) => w > READY_WIDTH);
+    return {
+      src,
+      srcSet: [
+        `${src} ${READY_WIDTH}w`,
+        ...bigger.map((w) => `${resized(original, w)} ${w}w`),
+      ].join(", "),
+      sizes,
+      onError: fallback(original),
+      ref: checkLoaded(original),
+    };
+  }
   const largest = widths[widths.length - 1] ?? PHOTO_WIDTHS.md;
   return {
     src: resized(src, largest),

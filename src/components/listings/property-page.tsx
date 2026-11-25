@@ -1,3 +1,4 @@
+import { originalPhoto } from "@/lib/photo";
 import { useEffect } from "react";
 import { recordView } from "@/lib/interest";
 import { Bath, BedDouble, House, LandPlot, Sun, Waves, type LucideIcon } from "lucide-react";
@@ -39,7 +40,7 @@ export function propertyHead(code: Locale, p: PropertyDetail | null) {
     name: p.text?.title ?? p.reference,
     description,
     url: abs(path),
-    image: p.images.slice(0, 6),
+    image: p.images.slice(0, 6).map(originalPhoto),
     inLanguage: getLocale(code).htmlLang,
     offers: p.price
       ? {
@@ -78,7 +79,13 @@ export function propertyHead(code: Locale, p: PropertyDetail | null) {
     meta: [
       { title },
       { name: "description", content: description },
-      ...shareMeta({ code, title: p.text?.title ?? title, description, path, image: p.images[0] }),
+      ...shareMeta({
+        code,
+        title: p.text?.title ?? title,
+        description,
+        path,
+        image: p.images[0] ? originalPhoto(p.images[0]) : undefined,
+      }),
     ],
     links: languageLinks(code, pathFor),
     scripts: [
