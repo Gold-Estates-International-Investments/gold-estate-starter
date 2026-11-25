@@ -6,9 +6,11 @@
  *   RESEND_API_KEY   the key from resend.com (after adding gold-estates.com there; Resend shows
  *                    2–3 DNS records to add so mail is trusted and not marked as spam)
  *   MAIL_FROM        e.g. "Gold Estates <info@gold-estates.com>"
- *   MAIL_BCC         optional: a copy of every mail, e.g. info@gold-estates.com (default: MAIL_FROM)
+ *   MAIL_REPLY_TO    optional: where replies go, e.g. info@gold-estates.com (default: MAIL_FROM).
+ *                    Needed when MAIL_FROM is on a sending subdomain (info@contact.gold-estates.com).
+ *   MAIL_BCC         optional: a copy of every mail (default: MAIL_REPLY_TO, else MAIL_FROM)
  * Without RESEND_API_KEY or MAIL_FROM nothing is sent (and nothing breaks).
- * Replies go to MAIL_FROM, so the visitor can simply answer.
+ * Replies go to MAIL_REPLY_TO (or MAIL_FROM), so the visitor can simply answer.
  */
 import { dictionaries, type Locale } from "@/i18n";
 
@@ -35,7 +37,8 @@ export async function sendMail(input: {
   const key = process.env["RESEND_API_KEY"];
   const from = process.env["MAIL_FROM"];
   if (!key || !from) return { sent: false, error: "not configured (RESEND_API_KEY / MAIL_FROM)" };
-  const bcc = process.env["MAIL_BCC"] || addressOf(from);
+  const replyTo = process.env["MAIL_REPLY_TO"] || addressOf(from);
+  const bcc = process.env["MAIL_BCC"] || replyTo;
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -44,7 +47,7 @@ export async function sendMail(input: {
         from,
         to: [input.to],
         ...(bcc && bcc !== input.to ? { bcc: [bcc] } : {}),
-        reply_to: addressOf(from),
+        reply_to: replyTo,
         subject: input.subject,
         html: input.html,
         text: input.text,
