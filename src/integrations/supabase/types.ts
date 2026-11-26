@@ -1717,6 +1717,7 @@ export type Database = {
         Args: { _reference: string }
         Returns: string
       }
+      property_video: { Args: { _reference: string }; Returns: string }
       region_counts: {
         Args: never
         Returns: {
