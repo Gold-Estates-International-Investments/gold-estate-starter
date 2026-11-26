@@ -1795,6 +1795,7 @@ export type Database = {
           storage_path: string
         }[]
       }
+      pms_dashboard: { Args: never; Returns: Json }
       property_detail: {
         Args: { _locale?: string; _reference: string }
         Returns: Json
