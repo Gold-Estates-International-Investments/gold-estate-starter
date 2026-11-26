@@ -82,8 +82,15 @@ const numberWords: Record<string, number> = {
 const bedWords = "bed|bedroom|slaapkamer|chambre|dormitorio|habitaci|sypial|schlafzimmer";
 const bedsRe = new RegExp(`(\\d+|${Object.keys(numberWords).join("|")})\\s*-?\\s*(${bedWords})`);
 
+// Amounts as people type them: 300000, 300.000, 300,000, 300 000, 300k, 1,5 miljoen, €1.2m.
 const moneyRe =
-  /(under|below|max|onder|maximum|up to|tot|moins de|menos de|unter|bis|do|around|rond|environ|autour de|unos|alrededor de|um|około|±|~)?\s*€?\s*(\d+(?:[.,]\d+)?)\s*(million|miljoen|millones|mio|mln|k|m)?/;
+  /(under|below|max|onder|maximum|up to|tot|moins de|menos de|unter|bis|do|around|rond|environ|autour de|unos|alrededor de|um|około|±|~)?\s*€?\s*(\d{1,3}(?:[.,\s ]\d{3})+(?![.,]?\d)|\d+(?:[.,]\d+)?)\s*(million|miljoen|millones|millions?|mio|mln|k|m)?(?![a-z])/;
+
+/** "300.000" / "300,000" / "300 000" → 300000; "1,5" → 1.5. */
+function amount(raw: string): number {
+  if (/^\d{1,3}(?:[.,\s ]\d{3})+$/.test(raw)) return Number(raw.replace(/[.,\s ]/g, ""));
+  return parseFloat(raw.replace(",", "."));
+}
 const aroundRe = /around|rond|environ|autour|unos|alrededor|^um$|około|±|~/;
 
 const DUBAI_REGIONS = new Set([
@@ -130,7 +137,7 @@ export function parseQuery(text: string, scope: Scope, lockScope = false): Filte
   for (const m of t.match(new RegExp(moneyRe.source, "g")) ?? []) {
     const mm = m.match(moneyRe);
     if (!mm) continue;
-    let n = parseFloat((mm[2] ?? "0").replace(",", "."));
+    let n = amount(mm[2] ?? "0");
     const unit = mm[3];
     if (unit === "k") n *= 1e3;
     else if (unit) n *= 1e6;

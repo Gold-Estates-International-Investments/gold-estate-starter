@@ -78,6 +78,11 @@ function AskBar({ reduce, counts }: { reduce: boolean; counts: RegionCounts }) {
   const { t } = useI18n();
   const scope = useSearch((s) => s.scope);
   const [value, setValue] = useState("");
+  // The text of a search restored after "back" (src/lib/search-store.ts) shows in the field.
+  const storedQuery = useSearch((st) => st.query);
+  useEffect(() => {
+    if (storedQuery) setValue((v) => v || storedQuery);
+  }, [storedQuery]);
   const [example, setExample] = useState(0);
   const [phOut, setPhOut] = useState(false);
   const [manual, setManual] = useState(false);

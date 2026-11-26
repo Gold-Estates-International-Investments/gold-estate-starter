@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, useEffect } from "react";
 import { OfferChips } from "@/components/listings/offer";
 import { cardPhoto } from "@/lib/photo";
 import { Icon } from "@/components/icons";
@@ -7,7 +7,7 @@ import { usePhone } from "@/lib/phone";
 import { listingsPath, propertyPath, useI18n } from "@/i18n";
 import { filterChips, whyItFits, type FilterKey, type Filters } from "@/lib/property-search";
 import { favoriteActions, useIsFavorite } from "@/lib/favorites";
-import { searchActions, useSearch } from "@/lib/search-store";
+import { searchActions, useSearch, restoreAfterBack } from "@/lib/search-store";
 import { useListings, type ListingResult, type Sort } from "@/lib/use-listings";
 
 export function PropertyCard({
@@ -235,6 +235,8 @@ export function Results({ initial }: { initial?: ListingResult | undefined }) {
   const query = useSearch((s) => s.query);
   const searchId = useSearch((s) => s.searchId);
   const [sort, setSort] = useState<Sort>("match");
+  // Back from a property page: the search from before (src/lib/search-store.ts).
+  useEffect(() => restoreAfterBack(), []);
 
   const req = { locale: locale.code, scope, filters, sort, page: 1, pageSize: filters ? 12 : 6 };
   // The server-rendered selection only fits the first, unfiltered view.
