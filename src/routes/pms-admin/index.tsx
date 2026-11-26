@@ -17,6 +17,23 @@ async function count(build: (q: ReturnType<typeof base>) => ReturnType<typeof ba
   return count ?? 0;
 }
 
+interface Feed {
+  id: number;
+  name: string;
+  prefix: string;
+  active: boolean;
+  last_run_at: string | null;
+  last_status: string | null;
+  last_count: number | null;
+}
+interface Dashboard {
+  total: number;
+  published: number;
+  featured: number;
+  archived: number;
+  feeds: Feed[];
+}
+
 function greeting(): string {
   const h = new Date().getHours();
   if (h < 6) return "Goedenacht";
@@ -32,18 +49,22 @@ function Dashboard() {
   const stats = useQuery({
     queryKey: ["pms", "dashboard"],
     queryFn: async () => {
-      const [total, published, featured, archived] = await Promise.all([
+      // All figures and the feeds in one question (db/pms/058).
+      const one = await db.rpc("pms_dashboard");
+      if (!one.error && one.data) return one.data as Dashboard;
+      // Before 058: the separate counts, all at the same time.
+      const [total, published, featured, archived, feeds] = await Promise.all([
         count((q) => q),
         count((q) => q.eq("published", true).is("archived_at", null)),
         count((q) => q.eq("featured", true)),
         count((q) => q.not("archived_at", "is", null)),
+        db
+          .from("feeds")
+          .select("id, name, prefix, active, last_run_at, last_status, last_count")
+          .order("name"),
       ]);
-      const feeds = await db
-        .from("feeds")
-        .select("id, name, prefix, active, last_run_at, last_status, last_count")
-        .order("name");
       if (feeds.error) throw feeds.error;
-      return { total, published, featured, archived, feeds: feeds.data ?? [] };
+      return { total, published, featured, archived, feeds: (feeds.data ?? []) as Feed[] };
     },
   });
 

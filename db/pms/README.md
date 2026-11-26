@@ -52,6 +52,7 @@ records it under `supabase/migrations/` and regenerates
 | `040_sold_homes_keep_their_page.sql` | Sold and withdrawn homes keep their page (message + similar homes); old links lead to that page | yes (2026-11-16) |
 | `056_pure_sea_penthouse.sql` | Pure Sea Penthouse 3.07: facts, landing-page photos, featured, locked texts in 7 languages; `property_video()` for the video on property pages | no |
 | `057_search_places.sql` | Search by town: `site_places()` (every town and zone) and `search_properties(_towns)` | no |
+| `058_pms_speed.sql` | Faster PMS: `pms_dashboard()` (all overview figures in one question) and indexes for the Panden filters, sorting and search | no |
 
 ## Notes
 

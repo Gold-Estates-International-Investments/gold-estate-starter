@@ -1,3 +1,4 @@
+import { DbMeter } from "@/components/pms/db-meter";
 import { Link, Outlet, createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { PmsHeader } from "@/components/pms/pms-header";
@@ -68,6 +69,7 @@ function PmsGate() {
       <main className="pt-[72px]">
         <Outlet />
       </main>
+      {auth.isAdmin && <DbMeter />}
     </div>
   );
 }

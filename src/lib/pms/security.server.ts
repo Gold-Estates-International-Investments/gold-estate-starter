@@ -4,6 +4,7 @@
  *
  * Secret read at call time: CLOUDFLARE_API_TOKEN (Account Analytics: Read).
  */
+import { userAccess } from "./access.server";
 import { CLOUDFLARE_ACCOUNT_ID, TURNSTILE_SITE_KEY } from "@/lib/cloudflare";
 
 async function admin() {
@@ -13,15 +14,8 @@ async function admin() {
 
 /** Any active PMS user (admin, employee or agent). */
 export async function assertStaff(userId: string): Promise<void> {
-  const db = await admin();
-  const [{ data: roles, error: rolesError }, { data: profile, error: profileError }] =
-    await Promise.all([
-      db.from("user_roles").select("role").eq("user_id", userId),
-      db.from("profiles").select("active").eq("id", userId).maybeSingle(),
-    ]);
-  if (rolesError) throw new Error(rolesError.message);
-  if (profileError) throw new Error(profileError.message);
-  if (!(roles ?? []).length || !profile?.active) throw new Error("Geen toegang.");
+  const { roles, active } = await userAccess(userId);
+  if (!roles.length || !active) throw new Error("Geen toegang.");
 }
 
 export interface TurnstileStats {

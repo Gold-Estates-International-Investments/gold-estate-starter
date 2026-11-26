@@ -17,3 +17,9 @@ Company facts (offices, Dubai licence and office address, renewal dates) are in
 ## GOAT API
 
 The GOAT (n8n) endpoints are in `docs/goat-api.md`. The key is the secret `GOAT_API_KEY`; never write it in the repo.
+
+## Imports and heavy jobs
+
+Start PMS imports, backfills and other heavy database jobs only at night (22:00-06:59
+Brussels) or after agreement with the user: during the day they slow down the PMS and the site.
+The PMS import workflow enforces this; split large jobs into smaller parts with pauses.

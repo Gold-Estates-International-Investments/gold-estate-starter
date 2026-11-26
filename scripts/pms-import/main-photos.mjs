@@ -46,8 +46,10 @@ while (done + failed < MAX) {
     console.log(`Nothing left to do (${missing} without file, of which ${failedSrc.size} failed).`);
     break;
   }
-  // Four at a time: quick, without hammering the partner servers.
+  // Four at a time, with a short pause: quick, without hammering the partner servers or
+  // the database.
   for (let i = 0; i < work.length; i += 4) {
+    if (i) await new Promise((r) => setTimeout(r, 300));
     await Promise.all(
       work.slice(i, i + 4).map(async (src) => {
         try {
