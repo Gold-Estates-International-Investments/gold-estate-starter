@@ -151,6 +151,10 @@ export const nl: Dict = {
   },
   detail: {
     video: "Video",
+    plans: "Plannen",
+    enlargePlan: "Plan vergroten",
+    planNote: "De plannen zijn ter illustratie en niet contractueel bindend.",
+    garage: "Parking",
     watchVideo: "Bekijk de video",
     closeVideo: "Video sluiten",
     back: "Volledig aanbod",

@@ -151,6 +151,10 @@ export const de: Dict = {
   },
   detail: {
     video: "Video",
+    plans: "Grundrisse",
+    enlargePlan: "Grundriss vergrößern",
+    planNote: "Die Grundrisse dienen der Veranschaulichung und sind nicht vertraglich bindend.",
+    garage: "Parken",
     watchVideo: "Video ansehen",
     closeVideo: "Video schließen",
     back: "Alle Immobilien",

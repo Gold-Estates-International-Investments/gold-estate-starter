@@ -153,6 +153,10 @@ export const en = {
   },
   detail: {
     video: "Video",
+    plans: "Floor plans",
+    enlargePlan: "Enlarge plan",
+    planNote: "Plans are illustrative and not contractually binding.",
+    garage: "Parking",
     watchVideo: "Watch the video",
     closeVideo: "Close video",
     back: "All properties",

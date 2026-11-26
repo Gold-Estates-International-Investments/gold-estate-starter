@@ -54,6 +54,7 @@ records it under `supabase/migrations/` and regenerates
 | `057_search_places.sql` | Search by town: `site_places()` (every town and zone) and `search_properties(_towns)` | no |
 | `058_pms_speed.sql` | Faster PMS: `pms_dashboard()` (all overview figures in one question) and indexes for the Panden filters, sorting and search | no |
 | `059_property_youtube.sql` | YouTube texts per home and language (title, opening sentences, tags, hashtags), written by Claude in PMS → pand → YouTube | no |
+| `060_property_plans.sql` | Floor plans and garage block on property pages (`property_plans`); Pure Sea 3.07 plans, aerial photos, garage door 4.2 m wide | no |
 
 ## Notes
 

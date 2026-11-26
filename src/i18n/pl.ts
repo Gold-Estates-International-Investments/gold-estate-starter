@@ -151,6 +151,10 @@ export const pl: Dict = {
   },
   detail: {
     video: "Wideo",
+    plans: "Rzuty",
+    enlargePlan: "Powiększ rzut",
+    planNote: "Rzuty mają charakter poglądowy i nie stanowią części umowy.",
+    garage: "Parking",
     watchVideo: "Obejrzyj wideo",
     closeVideo: "Zamknij wideo",
     back: "Wszystkie nieruchomości",
