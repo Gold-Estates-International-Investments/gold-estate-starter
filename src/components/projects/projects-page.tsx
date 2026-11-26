@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Icon } from "@/components/icons";
 import { ProjectFade } from "@/components/projects/project-fade";
 import {
@@ -40,7 +41,7 @@ function ProjectCard({ p, index }: { p: SiteProject; index: number }) {
   const images = p.images.map((i) => i.url).filter((u): u is string => Boolean(u));
   return (
     <article className={`project-card${p.sold_out ? " is-sold" : ""}`}>
-      <a className="project-card-link" href={href}>
+      <Link className="project-card-link" to={href as never}>
         <ProjectFade
           images={images}
           alt={p.title}
@@ -68,7 +69,7 @@ function ProjectCard({ p, index }: { p: SiteProject; index: number }) {
             {tp.view} <Icon name="arrow" />
           </span>
         </div>
-      </a>
+      </Link>
     </article>
   );
 }
