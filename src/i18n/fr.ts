@@ -413,10 +413,20 @@ export const fr: Dict = {
       `Bonne nouvelle : nous avons trouvé ${count} ${n === 1 ? "bien" : "biens"} similaires à ${place || "…"} et alentours, à vendre dès maintenant.`,
     none: (place: string) =>
       `Nous n’avons pas de biens similaires en ligne à ${place || "…"} pour le moment, mais il existe souvent des options hors marché.`,
-    pageText:
-      "Découvrez ci-dessous des biens similaires à vendre dès maintenant, ou laissez un conseiller chercher pour vous.",
+    pageText: "Les bons biens partent vite ici. Voyez dès aujourd’hui ce qui est à vendre, avant qu’ils ne partent aussi.",
     similar: (place: string) => `Voir des biens similaires à ${place}`,
     cta: "Demander à un conseiller",
+    /** Pop-up on a sold home (src/components/listings/sold-popup.tsx). */
+    popupKickerSold: "Vendu",
+    popupKickerGone: "Plus disponible",
+    popupTitleEs: "Trop tard pour celui-ci. Pas pour le suivant.",
+    popupTextEs: "À {place} et sur toute la côte espagnole, les plus beaux biens partent souvent avant même d’être bien en ligne. Ceux qui décident vite ont le meilleur choix. Voyez ce qui est encore à vendre aujourd’hui, ou laissez-nous vous prévenir en premier.",
+    popupTitleAe: "Dubaï va vite.",
+    popupTextAe: "À Dubaï, les nouveaux projets se vendent souvent dès la prévente, parfois en quelques jours. Ceux qui réagissent en premier choisissent les meilleures unités et les meilleurs prix. Voyez ce qui est encore disponible, ou laissez-nous vous prévenir en premier.",
+    popupPrimary: "Voir ce qui est encore à vendre à {place}",
+    popupSecondary: "Prévenez-moi en premier",
+    popupClose: "Fermer",
+    popupMessage: "Je cherchais un bien comme {title} à {place}. Prévenez-moi en premier des nouvelles offres similaires.",
   },
   offer: {
     plan: "Plan de paiement",

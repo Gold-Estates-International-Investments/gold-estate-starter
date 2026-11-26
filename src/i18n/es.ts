@@ -413,10 +413,20 @@ export const es: Dict = {
       `Buenas noticias: hemos encontrado ${count} ${n === 1 ? "vivienda" : "viviendas"} similares en ${place || "…"} y alrededores a la venta ahora mismo.`,
     none: (place: string) =>
       `Ahora mismo no tenemos viviendas similares en línea en ${place || "…"}, pero a menudo hay opciones fuera del mercado.`,
-    pageText:
-      "Descubra abajo viviendas similares a la venta ahora mismo, o deje que un asesor busque por usted.",
+    pageText: "Las buenas viviendas se venden rápido aquí. Vea hoy lo que está en venta, antes de que también desaparezca.",
     similar: (place: string) => `Ver viviendas similares en ${place}`,
     cta: "Pedir a un asesor",
+    /** Pop-up on a sold home (src/components/listings/sold-popup.tsx). */
+    popupKickerSold: "Vendida",
+    popupKickerGone: "Ya no disponible",
+    popupTitleEs: "Demasiado tarde para esta. No para la siguiente.",
+    popupTextEs: "En {place} y en toda la costa española, las mejores viviendas suelen venderse antes de estar bien publicadas. Quien decide rápido tiene la mejor elección. Vea lo que sigue en venta hoy, o deje que le avisemos primero.",
+    popupTitleAe: "Dubái va rápido.",
+    popupTextAe: "En Dubái, los proyectos nuevos suelen agotarse en la preventa, a veces en pocos días. Quien responde primero elige las mejores unidades y precios. Vea lo que sigue disponible, o deje que le avisemos primero.",
+    popupPrimary: "Ver lo que sigue en venta en {place}",
+    popupSecondary: "Avísenme primero",
+    popupClose: "Cerrar",
+    popupMessage: "Buscaba una vivienda como {title} en {place}. Avísenme primero de nuevas ofertas similares.",
   },
   offer: {
     plan: "Plan de pagos",
