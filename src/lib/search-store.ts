@@ -23,8 +23,28 @@ const initial: SearchState = { scope: "both", filters: null, query: "", message:
 let state = initial;
 const listeners = new Set<() => void>();
 
+// The homepage search is kept in this browser tab, so "back" from a property page (a full
+// page load) brings the same results back (restoreAfterBack).
+const SAVED = "ge.search.v1";
+function save() {
+  try {
+    sessionStorage.setItem(
+      SAVED,
+      JSON.stringify({
+        path: location.pathname,
+        scope: state.scope,
+        filters: state.filters,
+        query: state.query,
+      }),
+    );
+  } catch {
+    // Storage blocked: nothing kept.
+  }
+}
+
 const set = (patch: Partial<SearchState>) => {
   state = { ...state, ...patch };
+  if (typeof window !== "undefined" && ("filters" in patch || "scope" in patch)) save();
   // Remembered for the weekly mail (src/lib/interest.ts).
   if (patch.filters) {
     const f = patch.filters;
@@ -44,6 +64,32 @@ export function useSearch<T>(select: (s: SearchState) => T): T {
     () => select(state),
     () => select(initial),
   );
+}
+
+/**
+ * Back on the homepage with the browser's back button (or forward): the search that was on
+ * this page comes back. A new visit starts with the curated selection.
+ */
+export function restoreAfterBack() {
+  if (typeof window === "undefined" || state.filters) return;
+  try {
+    const nav = performance.getEntriesByType("navigation")[0] as
+      PerformanceNavigationTiming | undefined;
+    if (nav?.type !== "back_forward") return;
+    const saved = JSON.parse(sessionStorage.getItem(SAVED) ?? "null") as
+      (Pick<SearchState, "scope" | "filters" | "query"> & { path: string }) | null;
+    if (!saved?.filters || saved.path !== location.pathname) return;
+    state = {
+      ...state,
+      scope: saved.scope,
+      filters: saved.filters,
+      query: saved.query,
+      searchId: state.searchId + 1,
+    };
+    listeners.forEach((l) => l());
+  } catch {
+    // Nothing to restore.
+  }
 }
 
 /** The current state outside React (e.g. to carry it over to the page in another language). */
