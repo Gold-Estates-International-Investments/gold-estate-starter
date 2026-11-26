@@ -10,6 +10,7 @@ import { LocationMap } from "@/components/listings/location-map";
 import { PropertySlider } from "@/components/listings/property-slider";
 import { SimilarHomes } from "@/components/listings/similar-homes";
 import { PropertyVideo } from "@/components/listings/property-video";
+import { PropertyPlans } from "@/components/listings/property-plans";
 import { ViewingForm } from "@/components/listings/viewing-form";
 import { DescriptionWithNearby, type NearbyLocale } from "@/components/pms/nearby";
 import {
@@ -354,6 +355,8 @@ export function PropertyView({
                   </ul>
                 </section>
               )}
+
+              <PropertyPlans plans={p.plans} />
 
               {p.lat != null && p.lng != null && (
                 <section className="pd-location">

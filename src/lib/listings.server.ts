@@ -293,6 +293,8 @@ export interface PropertyDetail {
   offer?: Offer;
   /** Video (PMS field "Video-URL"): YouTube, Vimeo or a shared Google Drive file (db/pms/056). */
   video?: string;
+  /** Floor plans and garage plan with their texts (db/pms/060), in the page's language. */
+  plans?: PropertyPlan[];
   /** Upright (YouTube Shorts) or landscape (src/lib/video-shape.server.ts). */
   videoShape?: "portrait" | "landscape";
   id: number;
@@ -337,11 +339,43 @@ export interface PropertyDetail {
   features: string[];
 }
 
+export interface PropertyPlan {
+  kind: "floor" | "garage";
+  image: string;
+  title: string;
+  text: string;
+  facts: Array<{ value: string; label: string }>;
+}
+
+interface PlanRow {
+  kind: "floor" | "garage";
+  image_url: string;
+  title_i18n: Record<string, string>;
+  text_i18n: Record<string, string>;
+  facts: Array<{ value: string; label: Record<string, string> }>;
+}
+
+const pickText = (m: Record<string, string> | null | undefined, locale: string) =>
+  m?.[locale] ??
+  (locale === "nl" ? m?.["nl-be"] : locale === "nl-be" ? m?.["nl"] : undefined) ??
+  m?.["en"] ??
+  "";
+
+function readPlan(r: PlanRow, locale: string): PropertyPlan {
+  return {
+    kind: r.kind,
+    image: r.image_url,
+    title: pickText(r.title_i18n, locale),
+    text: pickText(r.text_i18n, locale),
+    facts: (r.facts ?? []).map((f) => ({ value: f.value, label: pickText(f.label, locale) })),
+  };
+}
+
 /** One home for the detail page, or null when it is not (or no longer) published. */
 export async function propertyDetail(reference: string, locale: string) {
   try {
     // Everything the page needs is asked at the same time, not one after the other.
-    const [raw, video, since] = await Promise.all([
+    const [raw, video, since, plans] = await Promise.all([
       rpc<
         | (Omit<PropertyDetail, "images" | "nearby" | "video"> & {
             images: Array<{ url: string | null; path: string | null }>;
@@ -351,6 +385,7 @@ export async function propertyDetail(reference: string, locale: string) {
       >("property_detail", { _reference: reference, _locale: locale }),
       rpc<string | null>("property_video", { _reference: reference }).catch(() => null), // before 056
       rpc<string | null>("property_off_market_since", { _reference: reference }).catch(() => null), // before 055
+      rpc<PlanRow[]>("property_plans", { _reference: reference }).catch(() => [] as PlanRow[]), // before 060
     ]);
     if (!raw) return null;
     const base = dbConfig().url;
@@ -372,6 +407,7 @@ export async function propertyDetail(reference: string, locale: string) {
       ...(offMarketSince ? { offMarketSince } : {}),
       ...(video ? { video } : {}),
       ...(shape ? { videoShape: shape } : {}),
+      ...(plans.length ? { plans: plans.map((x) => readPlan(x, locale)) } : {}),
       images,
       nearby: readNearby(raw.nearby),
       ...(offer ? { offer } : {}),

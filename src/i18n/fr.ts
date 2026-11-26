@@ -151,6 +151,10 @@ export const fr: Dict = {
   },
   detail: {
     video: "Vidéo",
+    plans: "Plans",
+    enlargePlan: "Agrandir le plan",
+    planNote: "Les plans sont donnés à titre indicatif et ne sont pas contractuels.",
+    garage: "Parking",
     watchVideo: "Voir la vidéo",
     closeVideo: "Fermer la vidéo",
     back: "Tous nos biens",
