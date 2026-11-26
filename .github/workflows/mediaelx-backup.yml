@@ -1,0 +1,75 @@
+# One-off backup of the old Mediaelx website before the hosting ends: all files over FTP and
+# the MySQL database, as downloads of this run (kept 30 days) to put in Google Drive.
+# The database only answers on the hosting itself ("localhost"): a small PHP script
+# (scripts/mediaelx-backup/dump.php) is uploaded under a random name with a random token,
+# called once, and deleted again. No password is stored in the repository.
+# Secrets (GitHub → Settings → Secrets and variables → Actions):
+#   MEDIAELX_FTP_HOST, MEDIAELX_FTP_USER, MEDIAELX_FTP_PASSWORD,
+#   MEDIAELX_DB_NAME, MEDIAELX_DB_USER, MEDIAELX_DB_PASSWORD
+name: Mediaelx backup
+
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "What to back up"
+        type: choice
+        options: ["both", "files", "database"]
+        default: "both"
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      FTP_HOST: ${{ secrets.MEDIAELX_FTP_HOST }}
+      FTP_USER: ${{ secrets.MEDIAELX_FTP_USER }}
+      FTP_PASS: ${{ secrets.MEDIAELX_FTP_PASSWORD }}
+      DB_NAME: ${{ secrets.MEDIAELX_DB_NAME }}
+      DB_USER: ${{ secrets.MEDIAELX_DB_USER }}
+      DB_PASS: ${{ secrets.MEDIAELX_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Check the secrets
+        run: |
+          for v in FTP_HOST FTP_USER FTP_PASS; do [ -n "${!v}" ] || { echo "::error::Secret for $v is missing"; exit 1; }; done
+          mkdir -p backup
+      - name: Files (FTP, whole web folder)
+        if: ${{ inputs.what != 'database' }}
+        run: |
+          lftp -u "$FTP_USER","$FTP_PASS" "$FTP_HOST" -e "set ftp:ssl-allow yes; set ssl:verify-certificate no; set net:max-retries 5; set net:timeout 60; mirror --parallel=4 --verbose=1 / backup/files; bye"
+          du -sh backup/files
+          tar -czf backup/mediaelx-files.tar.gz -C backup files && rm -rf backup/files
+          ls -lh backup
+      - name: Database (export through a temporary script on the old server)
+        if: ${{ inputs.what != 'files' }}
+        run: |
+          for v in DB_NAME DB_USER DB_PASS; do [ -n "${!v}" ] || { echo "::error::Secret for $v is missing"; exit 1; }; done
+          token=$(openssl rand -hex 24); name="ge-dump-$(openssl rand -hex 12).php"
+          echo "::add-mask::$token"
+          sed "s/__TOKEN__/$token/" scripts/mediaelx-backup/dump.php > "$name"
+          lftp -u "$FTP_USER","$FTP_PASS" "$FTP_HOST" -e "set ftp:ssl-allow yes; set ssl:verify-certificate no; put -O /httpdocs $name; bye"
+          ok=""
+          # gold-estates.com now points to the new site: ask the old server directly by its IP.
+          for url in "https://gold-estates.com/$name" "https://www.gold-estates.com/$name" "http://gold-estates.com/$name"; do
+            host=$(echo "$url" | sed -E 's#https?://([^/]+)/.*#\1#'); port=443; case "$url" in http:*) port=80;; esac
+            code=$(curl -sk --max-time 3600 --resolve "$host:$port:$FTP_HOST" -o backup/mediaelx-database.sql.gz -w "%{http_code}" \
+              --data-urlencode "t=$token" --data-urlencode "h=localhost" --data-urlencode "u=$DB_USER" \
+              --data-urlencode "p=$DB_PASS" --data-urlencode "d=$DB_NAME" "$url" || true)
+            echo "$host: HTTP $code"
+            if [ "$code" = "200" ] && gzip -t backup/mediaelx-database.sql.gz 2>/dev/null; then ok=1; break; fi
+          done
+          lftp -u "$FTP_USER","$FTP_PASS" "$FTP_HOST" -e "set ftp:ssl-allow yes; set ssl:verify-certificate no; rm /httpdocs/$name; bye" || echo "::warning::Could not delete $name"
+          rm -f "$name"
+          [ -n "$ok" ] || { echo "::error::Database export failed"; head -c 300 backup/mediaelx-database.sql.gz || true; exit 1; }
+          ls -lh backup; zcat backup/mediaelx-database.sql.gz | grep -c "^CREATE TABLE" | xargs echo "Tables:"
+      - name: Keep as download (30 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mediaelx-backup
+          path: backup/
+          retention-days: 30
+          compression-level: 0
