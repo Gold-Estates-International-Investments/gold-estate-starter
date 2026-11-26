@@ -1475,6 +1475,50 @@ export type Database = {
           },
         ]
       }
+      property_plans: {
+        Row: {
+          created_at: string
+          facts: Json
+          id: number
+          image_url: string
+          kind: string
+          position: number
+          property_id: number
+          text_i18n: Json
+          title_i18n: Json
+        }
+        Insert: {
+          created_at?: string
+          facts?: Json
+          id?: number
+          image_url: string
+          kind?: string
+          position?: number
+          property_id: number
+          text_i18n?: Json
+          title_i18n?: Json
+        }
+        Update: {
+          created_at?: string
+          facts?: Json
+          id?: number
+          image_url?: string
+          kind?: string
+          position?: number
+          property_id?: number
+          text_i18n?: Json
+          title_i18n?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_plans_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       property_private: {
         Row: {
           address: string | null
@@ -1669,6 +1713,50 @@ export type Database = {
         }
         Relationships: []
       }
+      property_youtube: {
+        Row: {
+          generated_at: string
+          generated_by: string | null
+          hashtags: string[]
+          intro: string
+          locale: string
+          model: string | null
+          property_id: number
+          tags: string[]
+          title: string
+        }
+        Insert: {
+          generated_at?: string
+          generated_by?: string | null
+          hashtags?: string[]
+          intro: string
+          locale: string
+          model?: string | null
+          property_id: number
+          tags?: string[]
+          title: string
+        }
+        Update: {
+          generated_at?: string
+          generated_by?: string | null
+          hashtags?: string[]
+          intro?: string
+          locale?: string
+          model?: string | null
+          property_id?: number
+          tags?: string[]
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_youtube_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       seo_ideas: {
         Row: {
           created_at: string
@@ -1810,6 +1898,16 @@ export type Database = {
       property_off_market_since: {
         Args: { _reference: string }
         Returns: string
+      }
+      property_plans: {
+        Args: { _reference: string }
+        Returns: {
+          facts: Json
+          image_url: string
+          kind: string
+          text_i18n: Json
+          title_i18n: Json
+        }[]
       }
       property_video: { Args: { _reference: string }; Returns: string }
       region_counts: {
