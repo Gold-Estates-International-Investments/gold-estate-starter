@@ -28,7 +28,7 @@ export function SoldPopup({
   const { t, locale } = useI18n();
   const g = t.gone;
   const [open, setOpen] = useState(false);
-  const first = useRef<HTMLAnchorElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
   const key = `ge.soldpopup.${reference}`;
 
   useEffect(() => {
@@ -48,7 +48,8 @@ export function SoldPopup({
     } catch {
       // Storage blocked.
     }
-    first.current?.focus();
+    // Focus on the dialog itself (screen readers, Escape), not on a button.
+    dialog.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -61,6 +62,8 @@ export function SoldPopup({
   return (
     <div className="sold-pop-backdrop" onClick={() => setOpen(false)}>
       <div
+        ref={dialog}
+        tabIndex={-1}
         className="sold-pop"
         role="dialog"
         aria-modal="true"
@@ -82,7 +85,7 @@ export function SoldPopup({
         <h2 id="sold-pop-title">{dubai ? g.popupTitleAe : g.popupTitleEs}</h2>
         <p className="sold-pop-text">{fill(dubai ? g.popupTextAe : g.popupTextEs)}</p>
         <div className="sold-pop-actions">
-          <a ref={first} className="btn btn-gold" href={similarHref} onClick={() => setOpen(false)}>
+          <a className="btn btn-gold" href={similarHref} onClick={() => setOpen(false)}>
             {fill(g.popupPrimary)} <Icon name="arrow" />
           </a>
           <Link
