@@ -5491,3 +5491,29 @@
     padding-block: 8px;
   }
 }
+
+/* Card footer by the width of the card itself (container query), wherever the card is shown:
+   a home list, similar homes, favourites, any screen and orientation. Too narrow for price
+   and button side by side: price on its own row, the button full width below it. The price
+   never shrinks under the button. */
+@layer components {
+  .card-body {
+    container-type: inline-size;
+    container-name: card;
+  }
+  .card-foot .price {
+    min-width: max-content;
+  }
+  @container card (max-width: 380px) {
+    .card-foot {
+      flex-wrap: wrap;
+    }
+    .card-foot .price {
+      flex: 1 1 100%;
+    }
+    .card-foot .btn {
+      flex: 1 1 auto;
+      justify-content: space-between;
+    }
+  }
+}
