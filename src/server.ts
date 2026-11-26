@@ -5,7 +5,10 @@ import { renderErrorPage } from "./lib/error-page";
 import { localeHome } from "./i18n/locales";
 import { chooseLocale, isBot } from "./lib/language-choice";
 import { withEdgeCache } from "./lib/edge-cache";
-import { legacyTarget, type LegacyLookup } from "./lib/legacy-redirects";
+import { legacyTarget, type LegacyLookup, type ProjectLookup } from "./lib/legacy-redirects";
+import { contentLocale } from "./i18n/locales";
+import { projectPath } from "./i18n";
+import { memo } from "./lib/memo.server";
 import { PRODUCTION_HOSTS } from "./lib/seo";
 
 type ServerEntry = {
@@ -105,6 +108,33 @@ const lookupLegacyHome: LegacyLookup = async (mediaelxId) => {
   return rows[0] ?? null;
 };
 
+/** A project's page in a language, for old project links (memory cache 10 minutes). */
+const lookupProject: ProjectLookup = async (projectId, code) => {
+  const lang = contentLocale(code);
+  const slugs = await memo(`legacyProjects:${lang}`, 10 * 60_000, async () => {
+    const url = process.env["SUPABASE_URL"] ?? (import.meta.env["VITE_SUPABASE_URL"] as string);
+    const key =
+      process.env["SUPABASE_PUBLISHABLE_KEY"] ??
+      (import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string);
+    const res = await fetch(`${url}/rest/v1/rpc/site_projects`, {
+      method: "POST",
+      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ _locale: lang }),
+    });
+    if (!res.ok) throw new Error(`site_projects ${res.status}`);
+    const rows = (await res.json()) as Array<{
+      id: number;
+      slug: string;
+      slug_i18n?: Record<string, string> | null;
+    }>;
+    return Object.fromEntries(
+      rows.map((r) => [r.id, r.slug_i18n?.[lang] ?? r.slug_i18n?.["en"] ?? r.slug]),
+    ) as Record<number, string>;
+  });
+  const slug = slugs[projectId];
+  return slug ? projectPath(code, slug) : null;
+};
+
 /**
  * Remembers addresses that end in "not found" on the live site (db/pms/030_not_found_log.sql),
  * so missing redirects show up in PMS → Aanvragen. Never delays or breaks the response.
@@ -137,7 +167,7 @@ async function legacyRedirect(request: Request): Promise<Response | null> {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const url = new URL(request.url);
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/pms-admin")) return null;
-  let target = await legacyTarget(url.pathname, lookupLegacyHome);
+  let target = await legacyTarget(url.pathname, lookupLegacyHome, lookupProject);
   // "/nl/" → "/nl": one address per page, permanently (the router would answer 307).
   if (!target && url.pathname.length > 1 && url.pathname.endsWith("/"))
     target = `${url.pathname.replace(/\/+$/, "")}${url.search}`;
