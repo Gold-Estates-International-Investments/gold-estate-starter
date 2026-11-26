@@ -8,7 +8,6 @@ import { withEdgeCache } from "./lib/edge-cache";
 import { legacyTarget, type LegacyLookup, type ProjectLookup } from "./lib/legacy-redirects";
 import { contentLocale } from "./i18n/locales";
 import { projectPath } from "./i18n";
-import { memo } from "./lib/memo.server";
 import { PRODUCTION_HOSTS } from "./lib/seo";
 
 type ServerEntry = {
@@ -108,31 +107,16 @@ const lookupLegacyHome: LegacyLookup = async (mediaelxId) => {
   return rows[0] ?? null;
 };
 
-/** A project's page in a language, for old project links (memory cache 10 minutes). */
+/**
+ * A project's page in a language, for old project links: the same unique addresses as the
+ * projects overview and sitemap (src/lib/projects.server.ts), e.g. the three Iconic Tenerife
+ * phases share a slug in the PMS and get iconic-tenerife-fase-1/2/3 on the site.
+ */
 const lookupProject: ProjectLookup = async (projectId, code) => {
-  const lang = contentLocale(code);
-  const slugs = await memo(`legacyProjects:${lang}`, 10 * 60_000, async () => {
-    const url = process.env["SUPABASE_URL"] ?? (import.meta.env["VITE_SUPABASE_URL"] as string);
-    const key =
-      process.env["SUPABASE_PUBLISHABLE_KEY"] ??
-      (import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string);
-    const res = await fetch(`${url}/rest/v1/rpc/site_projects`, {
-      method: "POST",
-      headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ _locale: lang }),
-    });
-    if (!res.ok) throw new Error(`site_projects ${res.status}`);
-    const rows = (await res.json()) as Array<{
-      id: number;
-      slug: string;
-      slug_i18n?: Record<string, string> | null;
-    }>;
-    return Object.fromEntries(
-      rows.map((r) => [r.id, r.slug_i18n?.[lang] ?? r.slug_i18n?.["en"] ?? r.slug]),
-    ) as Record<number, string>;
-  });
-  const slug = slugs[projectId];
-  return slug ? projectPath(code, slug) : null;
+  const { siteProjects } = await import("./lib/projects.server");
+  const list = await siteProjects(contentLocale(code));
+  const p = list.find((x) => x.id === projectId);
+  return p ? projectPath(code, p.slug) : null;
 };
 
 /**
@@ -172,6 +156,17 @@ async function legacyRedirect(request: Request): Promise<Response | null> {
   if (!target && url.pathname.length > 1 && url.pathname.endsWith("/"))
     target = `${url.pathname.replace(/\/+$/, "")}${url.search}`;
   if (!target) return null;
+  // An old English page lands on the English home "/": keep it English for this visit, so
+  // the language choice of "/" does not send it on to another language (a second redirect).
+  if (/^\/(?:[#?]|$)/.test(target))
+    return new Response(null, {
+      status: 301,
+      headers: {
+        location: target,
+        "cache-control": "private, max-age=3600",
+        "set-cookie": "ge_keep=1; Path=/; Max-Age=600; SameSite=Lax; Secure",
+      },
+    });
   return new Response(null, {
     status: 301,
     headers: { location: target, "cache-control": "public, max-age=86400" },
@@ -179,7 +174,6 @@ async function legacyRedirect(request: Request): Promise<Response | null> {
 }
 
 /** Regional versions of one language: same texts, other flag (Belgium vs. the Netherlands/France). */
-const SIBLINGS: Record<string, string> = { nl: "nl-be", "nl-be": "nl", fr: "fr-be", "fr-be": "fr" };
 
 /**
  * The visitor's own language version (src/lib/language-choice.ts), for real visitors only
@@ -192,21 +186,19 @@ function languageRedirect(request: Request): Response | null {
   if (request.method !== "GET") return null;
   const url = new URL(request.url);
   if (/^\/(api|pms-admin|assets|sitemap|sitemaps|_build)\b/.test(url.pathname)) return null;
-  const first = url.pathname.split("/")[1] ?? "";
-  if (url.pathname !== "/" && !(first in SIBLINGS)) return null;
+  // Only the bare home page "/" goes to the visitor's language. A page under /nl or /fr stays
+  // where it is: Belgian visitors get a small suggestion instead (src/components/locale-hint.tsx).
+  if (url.pathname !== "/") return null;
   if (isBot(request.headers.get("user-agent"))) return null;
+  // Arrived through an old address in a language: that language wins (one redirect, not two).
+  if (/(?:^|;\s*)ge_keep=1/.test(request.headers.get("cookie") ?? "")) return null;
   const code = chooseLocale({
     cookie: request.headers.get("cookie"),
     acceptLanguage: request.headers.get("accept-language"),
     country: request.headers.get("cf-ipcountry"),
   });
-  let target: string | null = null;
-  if (url.pathname === "/") {
-    const home = localeHome(code);
-    if (home !== "/") target = home;
-  } else if (SIBLINGS[first] === code) {
-    target = `/${code}${url.pathname.slice(first.length + 1)}`;
-  }
+  const home = localeHome(code);
+  const target = home !== "/" ? home : null;
   if (!target) return null;
   return new Response(null, {
     status: 302,

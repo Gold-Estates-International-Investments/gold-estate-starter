@@ -5088,3 +5088,46 @@
 @media (prefers-reduced-motion: reduce) {
   .nav-progress { animation: none; transform: none; }
 }
+
+/* Suggestion for Belgian visitors on /nl or /fr (src/components/locale-hint.tsx). */
+.locale-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 60;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+  padding: 10px 10px 10px 16px;
+  background: #0e0f11;
+  color: #fff;
+  font-size: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  border-left: 3px solid var(--gold, #b8a26c);
+}
+.locale-hint-flag {
+  flex: none;
+  width: 18px;
+  height: 12px;
+  background: linear-gradient(90deg, #000 33%, #fdda24 33% 66%, #ef3340 66%);
+}
+.locale-hint a {
+  color: var(--gold, #b8a26c);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.locale-hint button {
+  background: none;
+  border: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 20px;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: pointer;
+}
+@media (max-width: 560px) {
+  .locale-hint { flex-wrap: wrap; font-size: 13px; }
+}

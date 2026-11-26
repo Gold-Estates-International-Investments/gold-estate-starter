@@ -15,6 +15,7 @@ import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import { ConsentBanner } from "../components/consent-banner";
 import { NavProgress } from "../components/nav-progress";
+import { LocaleHint } from "../components/locale-hint";
 import { initVisitor } from "../lib/interest";
 import { guidesPath, listingsPath, localeHome, useI18n, useLocale } from "../i18n";
 
@@ -183,6 +184,7 @@ function RootComponent() {
       <Outlet />
       {!isPms && <SiteFooter />}
       {!isPms && <ConsentBanner />}
+      {!isPms && <LocaleHint />}
     </QueryClientProvider>
   );
 }

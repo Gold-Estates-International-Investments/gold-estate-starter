@@ -47,7 +47,9 @@ const old = readFileSync(new URL("./old-urls-sample.txt", import.meta.url), "utf
   .split("\n")
   .map((l) => l.trim())
   .filter((l) => l.startsWith("http")); // blank lines and # comments are skipped
-const results = await pool(old, 6, async (u) => {
+// A line may name the page it must land on: "https://…/old/ => /projects/new-page".
+const results = await pool(old, 6, async (line) => {
+  const [u, expected] = line.split(/\s+=>\s+/);
   const path = new URL(u).pathname;
   const first = await get(`${SITE}${path}`, "manual");
   const location = first.headers.get("location");
@@ -56,6 +58,9 @@ const results = await pool(old, 6, async (u) => {
   if (first.status !== 301 || !location)
     return { path, ok: false, note: `expected 301, got ${first.status}` };
   const final = await get(new URL(location, SITE).href);
+  const target = new URL(location, SITE);
+  if (expected && `${target.pathname}${target.search}${target.hash}` !== expected)
+    return { path, ok: false, note: `redirects to ${target.pathname}${target.search}${target.hash}, expected ${expected}` };
   return final.status === 200
     ? { path, ok: true, to: location }
     : { path, ok: false, note: `redirects to ${location}, which gives ${final.status}` };
