@@ -1743,6 +1743,7 @@ export type Database = {
           _sea?: boolean
           _sort?: string
           _town?: string
+          _towns?: string[]
           _types?: string[]
         }
         Returns: {
@@ -1828,6 +1829,19 @@ export type Database = {
           leads: number
           page: string
           top_queries: string[]
+        }[]
+      }
+      site_places: {
+        Args: never
+        Returns: {
+          available: number
+          country_code: string
+          kind: string
+          lat: number
+          lng: number
+          name: string
+          region: string
+          town: string
         }[]
       }
       site_project: { Args: { _locale?: string; _slug: string }; Returns: Json }

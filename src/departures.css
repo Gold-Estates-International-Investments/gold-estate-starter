@@ -5049,14 +5049,23 @@
   color: #0e0f11;
 }
 @keyframes sold-pop-fade {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 @keyframes sold-pop-rise {
-  from { opacity: 0; transform: translateY(18px); }
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
 }
 @keyframes sold-pop-pulse {
-  70% { box-shadow: 0 0 0 8px rgba(217, 45, 32, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(217, 45, 32, 0); }
+  70% {
+    box-shadow: 0 0 0 8px rgba(217, 45, 32, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(217, 45, 32, 0);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .sold-pop-backdrop,
@@ -5083,15 +5092,28 @@
   animation: nav-progress-done 0.25s ease-out forwards;
 }
 @keyframes nav-progress {
-  from { transform: scaleX(0.05); }
-  to { transform: scaleX(0.85); }
+  from {
+    transform: scaleX(0.05);
+  }
+  to {
+    transform: scaleX(0.85);
+  }
 }
 @keyframes nav-progress-done {
-  from { transform: scaleX(0.85); opacity: 1; }
-  to { transform: scaleX(1); opacity: 0; }
+  from {
+    transform: scaleX(0.85);
+    opacity: 1;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav-progress { animation: none; transform: none; }
+  .nav-progress {
+    animation: none;
+    transform: none;
+  }
 }
 
 /* Suggestion for Belgian visitors on /nl or /fr (src/components/locale-hint.tsx). */
@@ -5134,7 +5156,10 @@
   cursor: pointer;
 }
 @media (max-width: 560px) {
-  .locale-hint { flex-wrap: wrap; font-size: 13px; }
+  .locale-hint {
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
 }
 
 /* A searched town with nothing (left) for sale: where the results come from instead. */
