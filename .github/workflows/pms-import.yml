@@ -14,8 +14,13 @@ name: PMS import
 
 on:
   schedule:
-    # 02:17 UTC = 03:17 Brussels (winter), 04:17 (summer).
-    - cron: "17 2 * * *"
+    # GitHub often starts scheduled runs hours late (they ran around noon Brussels time).
+    # So: several tries in the night; the "night" job below lets only the first one inside
+    # the night window (22:00-06:59 Brussels) run, and stops any later one.
+    - cron: "17 21 * * *"
+    - cron: "17 23 * * *"
+    - cron: "17 1 * * *"
+    - cron: "17 3 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -40,15 +45,63 @@ on:
         description: "Optional: only these feed IDs, comma-separated (empty = all feeds)"
         required: false
         default: ""
+      daytime:
+        description: "Run during the day (07:00-21:59 Brussels)? Only after agreement: it slows the PMS and the site."
+        type: choice
+        options: ["no", "yes, agreed"]
+        default: "no"
 
 concurrency:
   group: pms-import
   cancel-in-progress: false
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
-  import:
+  # Imports load the database heavily: only at night, unless a daytime run was agreed.
+  night:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    outputs:
+      go: ${{ steps.window.outputs.go }}
+    steps:
+      - name: Night window
+        id: window
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          DAYTIME: ${{ inputs.daytime }}
+        run: |
+          hour=$(TZ=Europe/Brussels date +%-H)
+          night=false
+          if [ "$hour" -ge 22 ] || [ "$hour" -lt 7 ]; then night=true; fi
+          go=true
+          if [ "$EVENT" = "schedule" ]; then
+            if [ "$night" != true ]; then
+              echo "Scheduled run started at ${hour}h Brussels (GitHub was late): skipped, the next night runs it."
+              go=false
+            else
+              # One scheduled import per night: skip when one already ran since 20:00 UTC yesterday/today.
+              since=$(date -u -d "$( [ "$(date -u +%-H)" -ge 20 ] && echo today || echo yesterday ) 20:00" +%Y-%m-%dT%H:%M:%SZ)
+              done_runs=$(gh api "repos/${{ github.repository }}/actions/workflows/pms-import.yml/runs?event=schedule&created=%3E%3D${since}&per_page=20" \
+                -q "[.workflow_runs[] | select(.id != ${{ github.run_id }} and .status == \"completed\" and .conclusion == \"success\")] | length")
+              if [ "${done_runs:-0}" -gt 0 ]; then
+                echo "Tonight's import already ran: skipped."
+                go=false
+              fi
+            fi
+          elif [ "$night" != true ] && [ "$DAYTIME" != "yes, agreed" ]; then
+            echo "::error::Started at ${hour}h Brussels. Imports run at night (22:00-06:59) so the PMS and the site stay fast. Only after agreement: start again with 'Run during the day' = 'yes, agreed'."
+            exit 1
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
+  import:
+    needs: night
+    if: ${{ needs.night.outputs.go == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

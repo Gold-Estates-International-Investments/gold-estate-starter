@@ -4,6 +4,7 @@
  * active PMS admin.
  */
 import type { AppRole } from "./db";
+import { forgetAccess, userAccess } from "./access.server";
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -11,16 +12,8 @@ async function admin() {
 }
 
 export async function assertAdmin(userId: string): Promise<void> {
-  const db = await admin();
-  const [{ data: roles, error: rolesError }, { data: profile, error: profileError }] =
-    await Promise.all([
-      db.from("user_roles").select("role").eq("user_id", userId),
-      db.from("profiles").select("active").eq("id", userId).maybeSingle(),
-    ]);
-  if (rolesError) throw new Error(rolesError.message);
-  if (profileError) throw new Error(profileError.message);
-  const isAdmin = (roles ?? []).some((r) => r.role === "admin");
-  if (!isAdmin || !profile?.active) {
+  const { roles, active } = await userAccess(userId);
+  if (!roles.includes("admin") || !active) {
     throw new Error("Alleen beheerders kunnen gebruikers beheren.");
   }
 }
@@ -75,6 +68,7 @@ export async function deleteUser(userId: string): Promise<void> {
   const db = await admin();
   const { error } = await db.auth.admin.deleteUser(userId);
   if (error) throw new Error(translate(error.message));
+  forgetAccess(userId);
 }
 
 function translate(message: string): string {

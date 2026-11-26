@@ -34,6 +34,9 @@ const ONLY = (process.env.FEED_IDS ?? "")
   .map((s) => Number(s.trim()))
   .filter(Boolean);
 const BATCH = 25;
+// A short pause after every batch, so the database keeps room for the PMS and the site.
+const PAUSE_MS = Number(process.env.BATCH_PAUSE_MS ?? 750);
+const pause = () => new Promise((r) => setTimeout(r, PAUSE_MS));
 const TOUCH_BATCH = 400;
 
 /** Locales of the site. "nl-be" is filled from "nl" (feeds have no Flemish text). */
@@ -338,6 +341,7 @@ async function runFeed(feed, parsed, owner) {
     console.log(`${label}: ${msg}`);
     for (let i = 0; i < live.length; i += TOUCH_BATCH) {
       await api({ action: "touch", feedId: feed.id, refs: live.slice(i, i + TOUCH_BATCH) });
+      await pause();
     }
     await api({
       action: "finish",
@@ -357,6 +361,7 @@ async function runFeed(feed, parsed, owner) {
 
   for (let i = 0; i < unchanged.length; i += TOUCH_BATCH) {
     await api({ action: "touch", feedId: feed.id, refs: unchanged.slice(i, i + TOUCH_BATCH) });
+    await pause();
   }
   let created = 0;
   let updated = 0;
@@ -380,6 +385,7 @@ async function runFeed(feed, parsed, owner) {
     }
     if ((i / BATCH) % 20 === 0)
       console.log(`${label}: ${Math.min(i + BATCH, changed.length)}/${changed.length} sent`);
+    await pause();
   }
   const done = await api({
     action: "finish",
