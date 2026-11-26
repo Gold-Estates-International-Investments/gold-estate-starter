@@ -332,6 +332,7 @@ export function PropertyView({
                 url={p.video}
                 title={`${t.detail.video}: ${title}`}
                 poster={p.images[1] ?? p.images[0]}
+                shape={p.videoShape}
               />
 
               {p.text?.description && (
