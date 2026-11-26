@@ -38,9 +38,37 @@ const searchSchema = z.object({
   source: z.enum(["all", "feed", "mediaelx", "manual"]).optional().catch(undefined),
   text: z.enum(["all", "pending", "queued", "done", "failed"]).optional().catch(undefined),
   page: z.number().int().min(1).optional().catch(undefined),
+  sort: z
+    .enum(["ref", "type", "place", "price", "beds", "m2", "status", "updated"])
+    .optional()
+    .catch(undefined),
+  dir: z.enum(["asc", "desc"]).optional().catch(undefined),
 });
 
 type Search = z.infer<typeof searchSchema>;
+type SortKey = NonNullable<Search["sort"]>;
+
+/** Database columns per sortable column of the list (first one wins, the rest break ties). */
+const SORT_COLUMNS: Record<SortKey, string[]> = {
+  ref: ["reference"],
+  type: ["property_types(code)", "condition"],
+  place: ["town", "area"],
+  price: ["price"],
+  beds: ["bedrooms"],
+  m2: ["built_m2"],
+  status: ["published", "featured"],
+  updated: ["updated_at"],
+};
+
+/** Sorts a properties query like the list: a clicked column, else the last changed first. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function applySort<Q extends { order: any }>(query: Q, search: Search): Q {
+  const key = search.sort ?? "updated";
+  const ascending = (search.dir ?? (search.sort ? "asc" : "desc")) === "asc";
+  let q = query;
+  for (const col of SORT_COLUMNS[key]) q = q.order(col, { ascending, nullsFirst: false });
+  return q.order("id", { ascending: false });
+}
 
 /** Rough cost per home with Claude Opus 5.5 on the Batch API (see docs/pms/README.md). */
 const COST_PER_HOME_EUR = 0.055;
@@ -72,6 +100,51 @@ function applyFilters<Q extends { or: any; eq: any; is: any; not: any; in: any }
   if (search.source && search.source !== "all") q = q.eq("source", search.source);
   if (search.text && search.text !== "all") q = q.eq("text_status", search.text);
   return q;
+}
+
+/**
+ * A column title you can click: sorts on that column; a second click turns the order around.
+ * Numbers and dates start with the highest, text with A.
+ */
+function SortHeader({
+  col,
+  label,
+  search,
+  right,
+}: {
+  col: SortKey;
+  label: string;
+  search: Search;
+  right?: boolean;
+}) {
+  const active = (search.sort ?? "updated") === col;
+  const first = ["price", "beds", "m2", "updated", "status"].includes(col) ? "desc" : "asc";
+  const dir = active ? (search.dir ?? (search.sort ? "asc" : "desc")) : null;
+  const next = active ? (dir === "asc" ? "desc" : "asc") : first;
+  return (
+    <th
+      className={`px-3 py-2 font-medium${right ? " text-right" : ""}`}
+      aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"}
+    >
+      <Link
+        to="/pms-admin/panden"
+        search={
+          ((s: Search) => ({
+            ...s,
+            sort: col === "updated" && next === "desc" ? undefined : col,
+            dir: col === "updated" && next === "desc" ? undefined : (next as "asc" | "desc"),
+            page: undefined,
+          })) as never
+        }
+        className={`inline-flex items-center gap-1 hover:text-foreground${active ? " text-foreground" : ""}`}
+      >
+        {label}
+        <span aria-hidden="true" className={active ? "" : "opacity-30"}>
+          {dir === "asc" ? "↑" : dir === "desc" ? "↓" : "↕"}
+        </span>
+      </Link>
+    </th>
+  );
 }
 
 export const Route = createFileRoute("/pms-admin/panden/")({
@@ -138,7 +211,17 @@ function PropertiesPage() {
   }, [q, search.q, navigate]);
 
   const list = useQuery({
-    queryKey: ["pms", "properties", search.q ?? "", status, source, search.text ?? "all", page],
+    queryKey: [
+      "pms",
+      "properties",
+      search.q ?? "",
+      status,
+      source,
+      search.text ?? "all",
+      page,
+      search.sort ?? "updated",
+      search.dir ?? "",
+    ],
     placeholderData: keepPreviousData,
     queryFn: async () => {
       let query = db
@@ -147,13 +230,12 @@ function PropertiesPage() {
           "id, reference, legacy_reference, source, operation, condition, country_code, province, town, area, price, bedrooms, bathrooms, built_m2, published, featured, sold, reserved, archived_at, updated_at, property_images(id, position, source_url, storage_path), property_types(code, name_i18n), property_translations(locale, title)",
           { count: "exact" },
         )
-        .order("updated_at", { ascending: false })
         .order("position", { referencedTable: "property_images" })
         .limit(1, { referencedTable: "property_images" })
         .in("property_translations.locale", ["nl-be", "en"])
         .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
 
-      query = applyFilters(query, search);
+      query = applySort(applyFilters(query, search), search);
 
       const { data, count, error } = await query;
       if (error) throw error;
@@ -180,7 +262,7 @@ function PropertiesPage() {
   const selectAll = useMutation({
     mutationFn: async () => {
       const { data, error } = await applyFilters(
-        db.from("properties").select("id").order("updated_at", { ascending: false }),
+        applySort(db.from("properties").select("id"), search),
         search,
       ).limit(MAX_PICK);
       if (error) throw error;
@@ -396,14 +478,14 @@ function PropertiesPage() {
                   </th>
                 )}
                 <th className="px-3 py-2 font-medium">Foto</th>
-                <th className="px-3 py-2 font-medium">Referentie / titel</th>
-                <th className="px-3 py-2 font-medium">Type</th>
-                <th className="px-3 py-2 font-medium">Plaats</th>
-                <th className="px-3 py-2 text-right font-medium">Prijs</th>
-                <th className="px-3 py-2 text-right font-medium">Slk</th>
-                <th className="px-3 py-2 text-right font-medium">m²</th>
-                <th className="px-3 py-2 font-medium">Status</th>
-                <th className="px-3 py-2 font-medium">Gewijzigd</th>
+                <SortHeader col="ref" label="Referentie / titel" search={search} />
+                <SortHeader col="type" label="Type" search={search} />
+                <SortHeader col="place" label="Plaats" search={search} />
+                <SortHeader col="price" label="Prijs" search={search} right />
+                <SortHeader col="beds" label="Slk" search={search} right />
+                <SortHeader col="m2" label="m²" search={search} right />
+                <SortHeader col="status" label="Status" search={search} />
+                <SortHeader col="updated" label="Gewijzigd" search={search} />
               </tr>
             </thead>
             <tbody>

@@ -122,7 +122,8 @@ export function ListingsView({ initial }: { initial: ListingResult }) {
   const go = (patch: Partial<Search>) =>
     void navigate({
       to: ".",
-      search: (s: Search) => ({ ...s, page: undefined, ...patch }),
+      // The listings page's own search (other routes use "sort" for other things).
+      search: ((s: Search) => ({ ...s, page: undefined, ...patch })) as never,
       resetScroll: false,
     });
   const onSubmit = (e: FormEvent) => {
@@ -136,7 +137,10 @@ export function ListingsView({ initial }: { initial: ListingResult }) {
     go({ off: [...off].join(",") });
   };
   const toPage = (p: number) => {
-    void navigate({ to: ".", search: (s: Search) => ({ ...s, page: p > 1 ? p : undefined }) });
+    void navigate({
+      to: ".",
+      search: ((s: Search) => ({ ...s, page: p > 1 ? p : undefined })) as never,
+    });
   };
 
   const scopes: Array<{ value: Scope; label: string }> = [
