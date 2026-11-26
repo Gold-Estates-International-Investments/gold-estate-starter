@@ -41,7 +41,10 @@ if (llms.status !== 200 || !(await llms.text()).includes("Gold Estates Internati
 }
 
 const problems = [];
-const old = readFileSync(new URL("./old-urls-sample.txt", import.meta.url), "utf8").trim().split("\n");
+const old = readFileSync(new URL("./old-urls-sample.txt", import.meta.url), "utf8")
+  .split("\n")
+  .map((l) => l.trim())
+  .filter((l) => l.startsWith("http")); // blank lines and # comments are skipped
 const results = await pool(old, 6, async (u) => {
   const path = new URL(u).pathname;
   const first = await get(`${SITE}${path}`, "manual");
