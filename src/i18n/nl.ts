@@ -122,7 +122,7 @@ export const nl: Dict = {
     flight: "Vlucht",
     localTime: "Lokale tijd",
     open: "Openen",
-    note: "Vluchttijden zijn bij benadering, voor rechtstreekse vluchten. De regio’s in Dubai zijn voorlopig, tot Gold Estates de selectie bevestigt.",
+    note: "Vluchttijden bij benadering, voor rechtstreekse vluchten vanaf de gekozen luchthaven.",
     homes: "Aanbod",
     homesCount: (n: string) => `${n} woningen`,
     projectsCount: (n: string) => `${n} projecten`,

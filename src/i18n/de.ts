@@ -122,7 +122,7 @@ export const de: Dict = {
     flight: "Flug",
     localTime: "Ortszeit",
     open: "Öffnen",
-    note: "Flugzeiten sind ungefähre Angaben für Direktflüge. Die Regionen in Dubai sind vorläufig, bis Gold Estates die Auswahl bestätigt.",
+    note: "Ungefähre Flugzeiten für Direktflüge ab dem gewählten Flughafen.",
     homes: "Angebot",
     homesCount: (n: string) => `${n} Immobilien`,
     projectsCount: (n: string) => `${n} Projekte`,

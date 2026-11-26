@@ -122,7 +122,7 @@ export const es: Dict = {
     flight: "Vuelo",
     localTime: "Hora local",
     open: "Abrir",
-    note: "Duración aproximada de vuelos directos. Las regiones de Dubái son provisionales hasta que Gold Estates confirme su selección.",
+    note: "Duración aproximada de los vuelos directos desde el aeropuerto elegido.",
     homes: "Oferta",
     homesCount: (n: string) => `${n} viviendas`,
     projectsCount: (n: string) => `${n} proyectos`,
