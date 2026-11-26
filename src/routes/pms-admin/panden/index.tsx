@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
+import { SiteLink } from "@/components/pms/site-link";
 import { PandenTabs } from "@/components/pms/panden-tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -448,7 +449,15 @@ function PropertiesPage() {
                 )}
               </div>
               <div className="p-4">
-                <div className="text-xs font-semibold text-gold-ink">{p.reference}</div>
+                <div className="flex items-center gap-2 text-xs font-semibold text-gold-ink">
+                  {p.reference}
+                  <SiteLink
+                    reference={p.reference}
+                    published={p.published}
+                    archived={Boolean(p.archived_at)}
+                    compact
+                  />
+                </div>
                 <div className="mt-1 line-clamp-2 min-h-[2.5rem] text-sm font-semibold">
                   {titleOf(p)}
                 </div>
@@ -526,7 +535,13 @@ function PropertiesPage() {
                       onClick={(e) => e.stopPropagation()}
                     >
                       {p.reference}
-                    </Link>
+                    </Link>{" "}
+                    <SiteLink
+                      reference={p.reference}
+                      published={p.published}
+                      archived={Boolean(p.archived_at)}
+                      compact
+                    />
                     {p.legacy_reference && (
                       <div className="text-xs text-muted-foreground">{p.legacy_reference}</div>
                     )}

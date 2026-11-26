@@ -153,6 +153,8 @@ export const en = {
   },
   detail: {
     video: "Video",
+    watchVideo: "Watch the video",
+    closeVideo: "Close video",
     back: "All properties",
     photos: (n: number) => `${n} photos`,
     showAll: "Show all photos",
