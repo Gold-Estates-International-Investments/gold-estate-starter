@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode, useEffect } from "react";
 import { OfferChips } from "@/components/listings/offer";
 import { cardPhoto } from "@/lib/photo";
@@ -31,9 +32,9 @@ export function PropertyCard({
       <div className="card-media">
         {l.img ? (
           href ? (
-            <a href={href} tabIndex={-1} aria-hidden="true">
+            <Link to={href as never} tabIndex={-1} aria-hidden="true">
               <img {...cardPhoto(l.img)} alt="" loading="lazy" decoding="async" />
-            </a>
+            </Link>
           ) : (
             <img
               {...cardPhoto(l.img)}
@@ -64,9 +65,9 @@ export function PropertyCard({
         {/* Listing titles will come from the CMS in each language. */}
         <h3 className="card-title">
           {href ? (
-            <a href={href} className="card-link">
+            <Link to={href as never} className="card-link">
               {l.title}
-            </a>
+            </Link>
           ) : (
             l.title
           )}
@@ -104,9 +105,9 @@ export function PropertyCard({
             {l.price ? formatPrice(l.price) : t.results.priceOnRequest}
           </span>
           {bookOnDetail && href ? (
-            <a className="btn btn-gold" href={`${href}#viewing`}>
+            <Link className="btn btn-gold" to={href as never} hash="viewing">
               {t.results.book} <Icon name="arrow" />
-            </a>
+            </Link>
           ) : (
             <a
               className="btn btn-gold"

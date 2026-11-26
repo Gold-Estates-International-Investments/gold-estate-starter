@@ -1,7 +1,8 @@
 /**
  * Bot protection for the website forms (browser side). Renders Cloudflare Turnstile, which is
  * invisible for almost every visitor and only shows a small check when it is unsure. The
- * script loads when the form comes into view, so pages stay fast. The token and the time it
+ * script (about 1.7 MB with its checks) loads only when the visitor starts on the form
+ * (clicks or types in it), so pages without form use stay fast. The token and the time it
  * took to fill in the form are sent with the form and checked on the server
  * (src/lib/bot-guard.server.ts). Without VITE_TURNSTILE_SITE_KEY the widget is skipped.
  */
@@ -107,15 +108,27 @@ export function useBotGuard() {
           // Script blocked (ad blocker, network): the server decides, the other layers apply.
         });
     };
-    // Start right after the page has loaded (not on first paint), so the token is usually
-    // ready long before the visitor sends the form.
-    const idle = window.requestIdleCallback
-      ? window.requestIdleCallback(start, { timeout: 2500 })
-      : window.setTimeout(start, 1200);
+    // Start when the visitor begins on the form (first click, tap or key in it): filling it in
+    // takes longer than the invisible check, so the token is ready when they send. After a
+    // sent form (generation > 0) the visitor is already on it: start at once.
+    const form = el.closest("form") ?? el.parentElement;
+    let started = false;
+    const begin = () => {
+      if (started) return;
+      started = true;
+      form?.removeEventListener("focusin", begin);
+      form?.removeEventListener("pointerdown", begin);
+      start();
+    };
+    if (generation > 0 || !form) begin();
+    else {
+      form.addEventListener("focusin", begin);
+      form.addEventListener("pointerdown", begin);
+    }
     return () => {
       cancelled = true;
-      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
-      else window.clearTimeout(idle);
+      form?.removeEventListener("focusin", begin);
+      form?.removeEventListener("pointerdown", begin);
       try {
         if (widget.current) window.turnstile?.remove(widget.current);
       } catch {
