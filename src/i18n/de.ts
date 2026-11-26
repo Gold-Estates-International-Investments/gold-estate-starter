@@ -150,6 +150,7 @@ export const de: Dict = {
     },
   },
   detail: {
+    video: "Video",
     back: "Alle Immobilien",
     photos: (n: number) => `${n} Fotos`,
     showAll: "Alle Fotos ansehen",
@@ -415,20 +416,24 @@ export const de: Dict = {
       `Gute Nachricht: Wir haben ${count} ähnliche ${n === 1 ? "Immobilie" : "Immobilien"} in und um ${place || "…"} gefunden, die jetzt zum Verkauf stehen.`,
     none: (place: string) =>
       `Derzeit haben wir keine ähnlichen Immobilien online in ${place || "…"}, aber oft gibt es Angebote außerhalb des Marktes.`,
-    pageText: "Gute Immobilien sind hier schnell weg. Sehen Sie heute, was zu kaufen ist, bevor auch das weg ist.",
+    pageText:
+      "Gute Immobilien sind hier schnell weg. Sehen Sie heute, was zu kaufen ist, bevor auch das weg ist.",
     similar: (place: string) => `Ähnliche Immobilien in ${place} ansehen`,
     cta: "Berater fragen",
     /** Pop-up on a sold home (src/components/listings/sold-popup.tsx). */
     popupKickerSold: "Verkauft",
     popupKickerGone: "Nicht mehr verfügbar",
     popupTitleEs: "Zu spät für diese. Nicht für die nächste.",
-    popupTextEs: "In {place} und an der ganzen spanischen Küste sind die schönsten Immobilien oft verkauft, bevor sie richtig online sind. Wer schnell entscheidet, hat die beste Auswahl. Sehen Sie, was heute noch zu kaufen ist, oder lassen Sie sich als Erste informieren.",
+    popupTextEs:
+      "In {place} und an der ganzen spanischen Küste sind die schönsten Immobilien oft verkauft, bevor sie richtig online sind. Wer schnell entscheidet, hat die beste Auswahl. Sehen Sie, was heute noch zu kaufen ist, oder lassen Sie sich als Erste informieren.",
     popupTitleAe: "Dubai ist schnell.",
-    popupTextAe: "Neue Projekte in Dubai sind oft schon im Vorverkauf vergriffen, manchmal innerhalb weniger Tage. Wer zuerst reagiert, wählt die besten Einheiten und Preise. Sehen Sie, was jetzt noch verfügbar ist, oder lassen Sie sich als Erste informieren.",
+    popupTextAe:
+      "Neue Projekte in Dubai sind oft schon im Vorverkauf vergriffen, manchmal innerhalb weniger Tage. Wer zuerst reagiert, wählt die besten Einheiten und Preise. Sehen Sie, was jetzt noch verfügbar ist, oder lassen Sie sich als Erste informieren.",
     popupPrimary: "Was in {place} noch zu kaufen ist",
     popupSecondary: "Informieren Sie mich zuerst",
     popupClose: "Schließen",
-    popupMessage: "Ich suchte eine Immobilie wie {title} in {place}. Bitte informieren Sie mich zuerst über ähnliche neue Angebote.",
+    popupMessage:
+      "Ich suchte eine Immobilie wie {title} in {place}. Bitte informieren Sie mich zuerst über ähnliche neue Angebote.",
   },
   offer: {
     plan: "Zahlungsplan",
@@ -454,6 +459,10 @@ export const de: Dict = {
     selectedIn: (country) => `Ausgewählt in ${country}`,
     fits: "Das passt zu Ihnen",
     widen: "Erweitern wir die Suche",
+    placeNear: (place: string, near: string) =>
+      `In ${place} ist nichts mehr zu kaufen, aber ganz in der Nähe: ${near}.`,
+    placeRegion: (place: string, region: string) =>
+      `In ${place} und Umgebung ist nichts mehr zu kaufen, aber an der ${region}.`,
     count: (n) => `${n} ${n === 1 ? "Immobilie" : "Immobilien"}`,
     sort: "Sortieren",
     sortMatch: "Beste Übereinstimmung",

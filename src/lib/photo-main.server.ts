@@ -20,6 +20,36 @@ function cfg() {
   };
 }
 
+let full: Map<string, string> | null = null;
+
+/**
+ * The ready-made files for just these photos: from the full list when this server has it
+ * already, else one small question for these addresses (no waiting for ~4,000 rows on the
+ * first visit); the full list is loaded meanwhile for the next visitors.
+ */
+export async function mainPhotosFor(srcs: string[]): Promise<Map<string, string>> {
+  if (full) {
+    void mainPhotos(); // refreshes in the background when older than 10 minutes
+    return full;
+  }
+  const loading = mainPhotos();
+  const want = [...new Set(srcs.filter(Boolean))];
+  if (!want.length) return new Map();
+  try {
+    const { url, key } = cfg();
+    const list = want.map((s) => `"${s.replace(/["\\]/g, "")}"`).join(",");
+    const res = await fetch(
+      `${url}/rest/v1/photo_main?select=src,file&src=in.(${encodeURIComponent(list)})`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+    );
+    if (!res.ok) return await loading;
+    const rows = (await res.json()) as Array<{ src: string; file: string }>;
+    return new Map(rows.map((r) => [r.src, r.file]));
+  } catch {
+    return new Map();
+  }
+}
+
 /** Original address → ready-made file path (memory cache 10 minutes; empty before 053). */
 export function mainPhotos(): Promise<Map<string, string>> {
   return memo("photoMain", 10 * 60_000, async () => {
@@ -42,6 +72,7 @@ export function mainPhotos(): Promise<Map<string, string>> {
     } catch {
       // Before db/pms/053: no ready-made photos.
     }
+    if (out.size) full = out;
     return out;
   });
 }

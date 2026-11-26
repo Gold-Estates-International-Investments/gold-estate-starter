@@ -1,3 +1,4 @@
+import type { PlaceResult } from "@/lib/listings.server";
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode, useEffect } from "react";
 import { OfferChips } from "@/components/listings/offer";
@@ -149,6 +150,24 @@ export function AdvisorBlock({ hasResults, query }: { hasResults: boolean; query
 }
 
 /** "Understood" chips of the AI search, each removable. */
+/** The chips show the town the search found instead of its whole region. */
+export function withPlace(filters: Filters, place: PlaceResult | undefined): Filters {
+  return place?.mode === "town" ? { ...filters, region: place.name } : filters;
+}
+
+/** "Nothing left for sale in X, but nearby: …" when the town itself has nothing (any more). */
+export function PlaceNote({ place }: { place: PlaceResult | undefined }) {
+  const { t } = useI18n();
+  if (!place || place.mode === "town" || !place.near?.length) return null;
+  return (
+    <p className="place-note" role="status">
+      {place.mode === "near"
+        ? t.results.placeNear(place.name, place.near.join(", "))
+        : t.results.placeRegion(place.name, place.near[0]!)}
+    </p>
+  );
+}
+
 export function UnderstoodBar({
   filters,
   query,
@@ -268,13 +287,14 @@ export function Results({ initial }: { initial?: ListingResult | undefined }) {
     >
       {filters && (
         <UnderstoodBar
-          filters={filters}
+          filters={withPlace(filters, data.data?.place)}
           query={query}
           scope={scope}
           searchId={searchId}
           onRemove={(key) => searchActions.removeFilter(key)}
         />
       )}
+      {filters && <PlaceNote place={data.data?.place} />}
       <div className="results-bar">
         <h2>{title}</h2>
         <div>

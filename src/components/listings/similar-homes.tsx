@@ -4,14 +4,17 @@ import { Icon } from "@/components/icons";
 import { useI18n } from "@/i18n";
 import { useListings } from "@/lib/use-listings";
 
-/** Homes in the same region and price range, as a row you can scroll or swipe. */
+/** Homes in the same town (or nearby, or region) and price range, as a row you can scroll or swipe. */
 export function SimilarHomes({
   reference,
   region,
+  town,
   price,
 }: {
   reference: string;
   region: string | null;
+  /** In the same town first, else nearby, else the region (src/lib/places.ts). */
+  town?: string | null;
   price: number | null;
 }) {
   const { t, locale } = useI18n();
@@ -24,6 +27,7 @@ export function SimilarHomes({
     filters: {
       scope,
       ...(region ? { region } : {}),
+      ...(town ? { text: town } : {}),
       ...(price ? { max: Math.round(price * 1.5) } : {}),
     },
     sort: "match",

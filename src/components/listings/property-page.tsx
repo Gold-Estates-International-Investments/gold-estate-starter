@@ -9,6 +9,7 @@ import { favoriteActions, useIsFavorite } from "@/lib/favorites";
 import { LocationMap } from "@/components/listings/location-map";
 import { PropertySlider } from "@/components/listings/property-slider";
 import { SimilarHomes } from "@/components/listings/similar-homes";
+import { PropertyVideo } from "@/components/listings/property-video";
 import { ViewingForm } from "@/components/listings/viewing-form";
 import { DescriptionWithNearby, type NearbyLocale } from "@/components/pms/nearby";
 import {
@@ -327,6 +328,8 @@ export function PropertyView({
 
               <PaymentPlan offer={p.offer} />
 
+              <PropertyVideo url={p.video} title={`${t.detail.video}: ${title}`} />
+
               {p.text?.description && (
                 <div className="pd-text">
                   <DescriptionWithNearby
@@ -397,7 +400,7 @@ export function PropertyView({
             </aside>
           </div>
         </div>
-        <SimilarHomes reference={p.reference} region={p.region} price={p.price} />
+        <SimilarHomes reference={p.reference} region={p.region} town={p.town} price={p.price} />
       </main>
       <div className="pd-mobile-cta">
         <span className="num">

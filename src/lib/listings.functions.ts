@@ -19,6 +19,7 @@ const querySchema = z.object({
   pool: z.boolean().optional(),
   status: z.enum(["new", "resale"]).optional(),
   featuredOnly: z.boolean().optional(),
+  text: z.string().max(200).optional(),
   sort: z.enum(["match", "asc", "desc"]).default("match"),
   page: z.number().int().min(1).max(1000).default(1),
   pageSize: z.number().int().min(1).max(48).default(24),

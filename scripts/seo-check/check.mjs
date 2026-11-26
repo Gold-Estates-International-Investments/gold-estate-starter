@@ -201,6 +201,25 @@ for (const path of overviews) {
   cardsChecked += cards.length;
 }
 
+// Search by town (the buttons on sold homes link to ?q=<town>): never 0 results and never
+// every home; the town's own homes, or the nearest towns with the note "… wel in de buurt".
+const TOWNS = [
+  "Villajoyosa", "La Vila Joiosa", "Callao Salvaje", "Mutxamel", "Estepona", "Fuengirola",
+  "Manilva", "Marbella", "Mijas", "Orihuela", "Villamartín", "Villaricos", "Villena",
+];
+const countOf = (html) => Number((html.match(/class="count num">([\d.,\s]+)/)?.[1] ?? "0").replace(/\D/g, ""));
+const allHomes = countOf(await (await get(`${SITE}/nl-be/aanbod`)).text());
+const townChecks = await pool(TOWNS, 4, async (town) => {
+  const res = await get(`${SITE}/nl-be/aanbod?q=${encodeURIComponent(town)}`);
+  const html = res.status === 200 ? await res.text() : "";
+  return { town, status: res.status, n: countOf(html), near: /class="place-note"/.test(html) };
+});
+for (const c of townChecks) {
+  if (c.status !== 200) problems.push(`Search "${c.town}": ${c.status}`);
+  else if (!c.n) problems.push(`Search "${c.town}": 0 results`);
+  else if (allHomes && c.n >= allHomes) problems.push(`Search "${c.town}": shows every home (${c.n})`);
+}
+
 console.log(`Site check ${new Date().toISOString().slice(0, 16)} – ${SITE}`);
 console.log(`Old addresses checked: ${results.length}, working: ${results.length - bad.length}`);
 console.log(
@@ -208,6 +227,9 @@ console.log(
 );
 console.log(
   `hreflang checked on ${hreflangChecked} pages (${pageCache.size} pages loaded for reciprocity)`,
+);
+console.log(
+  `Town searches: ${townChecks.map((c) => `${c.town} ${c.n}${c.near ? " (in de buurt)" : ""}`).join(", ")}`,
 );
 console.log(
   problems.length

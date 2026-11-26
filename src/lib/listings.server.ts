@@ -2,9 +2,12 @@
  * Server-only: reads homes for the website from the database (db/pms/013_website_search.sql)
  * and maps them to the card shape the design uses (src/data/gold-estates.ts → Listing).
  */
-import { mainPhoto, mainPhotos } from "./photo-main.server";
+import { mainPhoto, mainPhotosFor } from "./photo-main.server";
 import { readNearby, type NearbyPlace } from "@/components/pms/nearby";
 import { memo } from "./memo.server";
+import { findPlace, nearbyPlaces } from "./places";
+import { placeIndex } from "./places.server";
+import { parseQuery } from "./property-search";
 import type { Listing, Offer, PropertyTag, PropertyType } from "@/data/gold-estates";
 
 export interface ListingQuery {
@@ -20,6 +23,8 @@ export interface ListingQuery {
   pool?: boolean | undefined;
   status?: "new" | "resale" | undefined;
   featuredOnly?: boolean | undefined;
+  /** The words of the search: a town or zone in them is searched in that place (db/pms/057). */
+  text?: string | undefined;
   sort: "match" | "asc" | "desc";
   page: number;
   pageSize: number;
@@ -30,6 +35,14 @@ export interface ListingPage {
   ok: boolean;
   items: Listing[];
   total: number;
+  /** The place the search named: in that town, in the nearest towns, or in its region. */
+  place?: PlaceResult;
+}
+
+export interface PlaceResult {
+  name: string;
+  mode: "town" | "near" | "region";
+  near?: string[];
 }
 
 /** Feed type codes per type in the design's search. */
@@ -87,7 +100,7 @@ function dbConfig() {
   return { url, key };
 }
 
-async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+export async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
   const { url, key } = dbConfig();
   if (!url || !key) throw new Error("Database URL or key missing");
   const res = await fetch(`${url}/rest/v1/rpc/${fn}`, {
@@ -151,6 +164,12 @@ async function attachOffers(items: Listing[]) {
   }
 }
 
+/** Ready-made main photos (db/pms/053) and Dubai selling points, asked at the same time. */
+async function finishCards(items: Listing[]) {
+  const [ready] = await Promise.all([mainPhotosFor(items.map((l) => l.img)), attachOffers(items)]);
+  for (const l of items) l.img = mainPhoto(ready, l.img);
+}
+
 export async function searchListings(q: ListingQuery): Promise<ListingPage> {
   try {
     const args: Record<string, unknown> = {
@@ -169,6 +188,13 @@ export async function searchListings(q: ListingQuery): Promise<ListingPage> {
       _offset: (q.page - 1) * q.pageSize,
     };
     let data: Row[];
+    const inPlace = q.text ? await searchInPlace(q, args) : null;
+    if (inPlace) {
+      const rows = inPlace.rows;
+      const items = rows.map(toListing);
+      await finishCards(items);
+      return { ok: true, items, total: Number(rows[0]?.total ?? 0), place: inPlace.place };
+    }
     if (q.country) {
       try {
         data = await rpc<Row[]>("search_properties", { ...args, _country: q.country });
@@ -181,14 +207,55 @@ export async function searchListings(q: ListingQuery): Promise<ListingPage> {
     }
     const rows = data ?? [];
     const items = rows.map(toListing);
-    // Ready-made main photos (db/pms/053) where there are any: they load at once.
-    const ready = await mainPhotos();
-    for (const l of items) l.img = mainPhoto(ready, l.img);
-    await attachOffers(items);
+    await finishCards(items);
     return { ok: true, items, total: Number(rows[0]?.total ?? 0) };
   } catch (err) {
     console.error("searchListings failed:", err);
     return { ok: false, items: [], total: 0 };
+  }
+}
+
+/**
+ * A search that names a town or zone ("Villajoyosa", "Callao Salvaje", "Marbella"): homes in
+ * that place; with none for sale there, in the nearest towns; then in its region. Never every
+ * home. null when no place is named, or before db/pms/057 (the search works as before).
+ */
+async function searchInPlace(
+  q: ListingQuery,
+  args: Record<string, unknown>,
+): Promise<{ rows: Row[]; place: PlaceResult } | null> {
+  try {
+    const index = await placeIndex();
+    const m = index && findPlace(index, q.text!, q.country);
+    if (!index || !m) return null;
+    const base: Record<string, unknown> = { ...args, _region: null, _country: m.place.country };
+    // "Villa" inside "Villajoyosa" is no house type: only words outside the place name count.
+    if (q.type && !parseQuery(m.rest, "both").type) base["_types"] = null;
+    const run = (extra: Record<string, unknown>) =>
+      rpc<Row[]>("search_properties", { ...base, ...extra }).then((r) => r ?? []);
+
+    const name = m.place.label;
+    let rows = await run({ _towns: m.place.names });
+    if (rows.length) return { rows, place: { name, mode: "town" } };
+    // A page past the end of the town's homes stays in the town.
+    if (q.page > 1) {
+      const first = await run({ _towns: m.place.names, _limit: 1, _offset: 0 });
+      if (first.length) return { rows: [], place: { name, mode: "town" } };
+    }
+    const near = nearbyPlaces(index, m.place);
+    if (near.length) {
+      rows = await run({ _towns: near.flatMap((p) => p.names) });
+      if (rows.length)
+        return { rows, place: { name, mode: "near", near: near.map((p) => p.label) } };
+    }
+    if (m.place.region) {
+      rows = await run({ _region: m.place.region });
+      if (rows.length) return { rows, place: { name, mode: "region", near: [m.place.region] } };
+    }
+    return { rows: [], place: { name, mode: "town" } };
+  } catch (err) {
+    console.error("searchInPlace failed:", err);
+    return null;
   }
 }
 
@@ -223,6 +290,8 @@ export interface PropertyDetail {
   offMarketSince?: string | null;
   /** Dubai selling points (payment plan, DLD waiver, handover …), db/pms/037. */
   offer?: Offer;
+  /** Video (PMS field "Video-URL"): YouTube, Vimeo or a shared Google Drive file (db/pms/056). */
+  video?: string;
   id: number;
   reference: string;
   region: string | null;
@@ -268,29 +337,36 @@ export interface PropertyDetail {
 /** One home for the detail page, or null when it is not (or no longer) published. */
 export async function propertyDetail(reference: string, locale: string) {
   try {
-    const raw = await rpc<
-      | (Omit<PropertyDetail, "images" | "nearby"> & {
-          images: Array<{ url: string | null; path: string | null }>;
-          nearby: unknown;
-        })
-      | null
-    >("property_detail", { _reference: reference, _locale: locale });
+    // Everything the page needs is asked at the same time, not one after the other.
+    const [raw, video, since] = await Promise.all([
+      rpc<
+        | (Omit<PropertyDetail, "images" | "nearby" | "video"> & {
+            images: Array<{ url: string | null; path: string | null }>;
+            nearby: unknown;
+          })
+        | null
+      >("property_detail", { _reference: reference, _locale: locale }),
+      rpc<string | null>("property_video", { _reference: reference }).catch(() => null), // before 056
+      rpc<string | null>("property_off_market_since", { _reference: reference }).catch(() => null), // before 055
+    ]);
     if (!raw) return null;
     const base = dbConfig().url;
     const images = raw.images
       .map((i) => (i.path ? `${base}/storage/v1/object/public/property-images/${i.path}` : i.url))
       .filter((u): u is string => Boolean(u));
+    const dubai = /dubai/i.test(`${raw.reference} ${raw.region ?? ""}`);
+    const [ready, offers] = await Promise.all([
+      images[0] ? mainPhotosFor([images[0]]) : Promise.resolve(new Map<string, string>()),
+      dubai ? offersFor([raw.id]) : Promise.resolve(new Map<number, Offer>()),
+    ]);
     // The first photo (top of the page) from the ready-made files when there is one.
-    if (images[0]) images[0] = mainPhoto(await mainPhotos(), images[0]);
-    const offer = (await offersFor([raw.id])).get(raw.id);
-    let offMarketSince: string | null = null;
-    if (raw.sold || raw.gone)
-      offMarketSince = await rpc<string | null>("property_off_market_since", {
-        _reference: raw.reference,
-      }).catch(() => null); // before db/pms/055
+    if (images[0]) images[0] = mainPhoto(ready, images[0]);
+    const offer = offers.get(raw.id);
+    const offMarketSince = raw.sold || raw.gone ? since : null;
     return {
       ...raw,
       ...(offMarketSince ? { offMarketSince } : {}),
+      ...(video ? { video } : {}),
       images,
       nearby: readNearby(raw.nearby),
       ...(offer ? { offer } : {}),
