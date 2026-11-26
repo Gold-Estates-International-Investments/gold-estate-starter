@@ -111,7 +111,13 @@ export function airportShown(): AirportShown | null {
   if (typeof window === "undefined") return null;
   if (shown) return shown;
   const own = chosen();
-  return own ? { code: own, chosen: true } : null;
+  if (own) return { code: own, chosen: true };
+  // Not on the homepage (yet): the airport the board would show, the largest of the country
+  // of the page language.
+  const lang = document.documentElement.lang.toLowerCase();
+  const code = (["nl-be", "fr-be", "nl", "fr", "de", "pl", "es", "en"].find((l) => lang === l) ??
+    lang.slice(0, 2)) as Locale;
+  return { code: defaultAirport(code), chosen: false };
 }
 
 const subscribe = (l: () => void) => {

@@ -10,6 +10,7 @@
  * injection on the Worker runtime), never at module scope and never in the
  * client bundle.
  */
+import { airportByCode, airportName } from "@/data/airports";
 
 const CRM_BASE = "https://services.leadconnectorhq.com";
 const API_VERSION = "2021-07-28";
@@ -117,6 +118,15 @@ async function upsertContact(
  * form, page, interest and language. A failed note never fails the lead.
  */
 /** The note for a lead: which form and page it came from, interest, language, then the message. */
+/** "Vertrekluchthaven: EIN (Eindhoven) · zelf gekozen" from the tags luchthaven-… */
+function airportLine(tags: string[]) {
+  const code = tags.find((t) => /^luchthaven-[A-Z]{3}$/.test(t))?.slice(11);
+  if (!code) return "";
+  const a = airportByCode(code);
+  const how = tags.includes("luchthaven-gekozen") ? "zelf gekozen" : "automatisch getoond";
+  return `Vertrekluchthaven: ${code}${a ? ` (${airportName(a, "nl")})` : ""} · ${how}`;
+}
+
 export function leadNote(lead: LeadInput, tags: string[], formName?: string, page?: string) {
   const pick = (prefix: string) =>
     tags.find((t) => t.startsWith(prefix))?.slice(prefix.length) ?? "";
@@ -130,6 +140,7 @@ export function leadNote(lead: LeadInput, tags: string[], formName?: string, pag
     `Bron: ${pick("source-") || "?"}${pick("utm-campaign-") ? ` · campagne: ${pick("utm-campaign-")}` : ""}`,
     `Interesse: ${INTEREST_LABEL[lead.interest]} · Taal: ${lead.language}${pick("country-") ? ` · Land: ${pick("country-").toUpperCase()}` : ""}`,
     lead.phone ? `Telefoon: ${lead.phone}` : "",
+    airportLine(tags),
   ].filter(Boolean);
   return `${head.join("\n")}\n\n${lead.message || "(geen bericht)"}`;
 }

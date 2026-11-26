@@ -22,6 +22,7 @@ async function store(
   verified: boolean | null,
   tags: string[],
   page: string | undefined,
+  airport?: { code: string; chosen: boolean },
 ) {
   try {
     const client = await db();
@@ -35,11 +36,19 @@ async function store(
       language: lead.language,
       verified,
     };
+    const withAirport = airport ? { airport: airport.code, airport_chosen: airport.chosen } : {};
     let { data, error } = await client
       .from("leads")
-      .insert({ ...row, tags, page: page ?? null })
+      .insert({ ...row, tags, page: page ?? null, ...withAirport })
       .select("id")
       .single();
+    // Before db/pms/054 there are no airport columns (the airport is still in the tags).
+    if (error && /airport/.test(error.message))
+      ({ data, error } = await client
+        .from("leads")
+        .insert({ ...row, tags, page: page ?? null })
+        .select("id")
+        .single());
     // Before db/pms/045 there are no tags/page columns.
     if (error && /tags|page/.test(error.message))
       ({ data, error } = await client.from("leads").insert(row).select("id").single());
@@ -87,8 +96,9 @@ export async function acceptLead(
   verified: boolean | null,
   tags: string[] = [],
   page?: string,
+  airport?: { code: string; chosen: boolean },
 ): Promise<LeadResult> {
-  const id = await store(lead, form, verified, tags, page);
+  const id = await store(lead, form, verified, tags, page, airport);
   const result = await submitLead(lead, [...tags, ...(verified === false ? [TAG_UNVERIFIED] : [])]);
   if (id != null) await mark(id, result, 1);
   // XMS Messenger: notify staff on WhatsApp about the new lead. Never breaks the form.
@@ -121,6 +131,8 @@ export async function acceptLead(
         language: lead.language,
         page: page ?? null,
         current_location: visitor.label,
+        departure_airport: airport?.code ?? null,
+        departure_airport_chosen: airport ? airport.chosen : null,
         note: leadNote(lead, tags, info.name, page),
       },
     });

@@ -38,6 +38,8 @@ const leadSchema = z.object({
     .optional(),
   /** "Send me new homes every week" ticked, with what the visitor looked at (src/lib/interest.ts). */
   property: z.object({ title: z.string().max(300), ref: z.string().max(80) }).optional(),
+  // Departure airport (src/lib/airport.ts): chosen by the visitor, or shown automatically.
+  airport: z.object({ code: z.string().regex(/^[A-Z]{3}$/), chosen: z.boolean() }).optional(),
   behaviour: z
     .object({
       views: z
@@ -87,6 +89,7 @@ export const sendLead = createServerFn({ method: "POST" })
       utm_campaign,
       behaviour,
       property,
+      airport,
       ...lead
     } = data;
     // A filled honeypot means a bot: pretend it worked, but never touch the CRM.
@@ -113,7 +116,12 @@ export const sendLead = createServerFn({ method: "POST" })
       utm_medium,
       utm_campaign,
     });
-    const result = await acceptLead(lead, form, guard.verified, tags, page);
+    // Departure airport as tags as well: HighLevel, XMS Messenger and GOAT all get them.
+    if (airport) {
+      tags.push(`luchthaven-${airport.code}`);
+      if (airport.chosen) tags.push("luchthaven-gekozen");
+    }
+    const result = await acceptLead(lead, form, guard.verified, tags, page, airport);
     // Weekly matching homes for everyone who sent a form (agreed to the policies; one-click
     // unsubscribe in every mail). Profile from what they looked at, searched and saved.
     let ids: { token: string; visitorId: string } | null = null;
