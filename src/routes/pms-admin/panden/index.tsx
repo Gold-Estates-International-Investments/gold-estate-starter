@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   Bath,
@@ -34,7 +34,7 @@ const PAGE_SIZE = 48;
 
 const searchSchema = z.object({
   q: z.string().optional().catch(undefined),
-  status: z.enum(["all", "online", "offline", "archived"]).optional().catch(undefined),
+  status: z.enum(["all", "online", "offline", "archived", "featured"]).optional().catch(undefined),
   source: z.enum(["all", "feed", "mediaelx", "manual"]).optional().catch(undefined),
   text: z.enum(["all", "pending", "queued", "done", "failed"]).optional().catch(undefined),
   page: z.number().int().min(1).optional().catch(undefined),
@@ -67,6 +67,8 @@ function applyFilters<Q extends { or: any; eq: any; is: any; not: any; in: any }
   if (status === "online") q = q.eq("published", true).is("archived_at", null);
   if (status === "offline") q = q.eq("published", false).is("archived_at", null);
   if (status === "archived") q = q.not("archived_at", "is", null);
+  // Featured on the homepage (only homes that are online count there).
+  if (status === "featured") q = q.eq("featured", true);
   if (search.source && search.source !== "all") q = q.eq("source", search.source);
   if (search.text && search.text !== "all") q = q.eq("text_status", search.text);
   return q;
@@ -243,6 +245,7 @@ function PropertiesPage() {
           <option value="online">Online</option>
           <option value="offline">Offline</option>
           <option value="archived">Gearchiveerd</option>
+          <option value="featured">★ Uitgelicht</option>
         </select>
         <select
           value={source}
@@ -342,8 +345,9 @@ function PropertiesPage() {
                   p={p}
                   className="h-full w-full transition-transform duration-500 group-hover:scale-105"
                 />
-                <span className="absolute left-2 top-2">
+                <span className="absolute left-2 top-2 flex items-center gap-1">
                   <StatusBadge p={p} />
+                  {auth.isEditor && <FeaturedStar p={p} />}
                 </span>
                 {canPick && (
                   <label
@@ -462,7 +466,10 @@ function PropertiesPage() {
                   <td className="num px-3 py-2 text-right">{p.bedrooms ?? "—"}</td>
                   <td className="num px-3 py-2 text-right">{p.built_m2 ?? "—"}</td>
                   <td className="px-3 py-2">
-                    <StatusBadge p={p} />
+                    <span className="flex items-center gap-1">
+                      <StatusBadge p={p} />
+                      {auth.isEditor && <FeaturedStar p={p} />}
+                    </span>
                   </td>
                   <td className="px-3 py-2 text-xs text-muted-foreground">
                     {formatDate(p.updated_at)}
@@ -594,6 +601,40 @@ function Facts({ p }: { p: Row }) {
   );
 }
 
+/**
+ * Star to switch "featured" (homepage selection: the featured homes come first) on or off,
+ * straight from the list. Only online homes show on the homepage.
+ */
+function FeaturedStar({ p }: { p: PropertyRow }) {
+  const qc = useQueryClient();
+  const toggle = useMutation({
+    mutationFn: async () => {
+      const { error } = await db
+        .from("properties")
+        .update({ featured: !p.featured })
+        .eq("id", p.id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["pms", "properties"] }),
+  });
+  return (
+    <button
+      type="button"
+      title={p.featured ? "Uitgelicht: klik om uit te zetten" : "Uitlichten op de homepage"}
+      aria-pressed={!!p.featured}
+      disabled={toggle.isPending}
+      onClick={(e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        toggle.mutate();
+      }}
+      className={`grid size-6 place-items-center text-base leading-none ${p.featured ? "text-gold-ink" : "text-muted-foreground/50 hover:text-gold-ink"} disabled:opacity-40`}
+    >
+      {p.featured ? "★" : "☆"}
+    </button>
+  );
+}
+
 function StatusBadge({ p }: { p: PropertyRow }) {
   let label = p.published ? "Online" : "Offline";
   let cls = p.published ? "bg-emerald-50 text-emerald-800" : "bg-paper text-muted-foreground";
@@ -607,10 +648,5 @@ function StatusBadge({ p }: { p: PropertyRow }) {
     label = "In optie";
     cls = "bg-amber-50 text-amber-800";
   }
-  return (
-    <span className={`inline-block px-2 py-0.5 text-xs ${cls}`}>
-      {label}
-      {p.featured ? " ★" : ""}
-    </span>
-  );
+  return <span className={`inline-block px-2 py-0.5 text-xs ${cls}`}>{label}</span>;
 }

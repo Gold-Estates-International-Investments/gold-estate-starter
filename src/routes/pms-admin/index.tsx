@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { db, formatDate } from "@/lib/pms/db";
 import { SchemaHint } from "@/lib/pms/schema-hint";
@@ -47,11 +47,12 @@ function Dashboard() {
     },
   });
 
+  // Each count opens the property list with that filter.
   const tiles = [
-    { label: "Panden", value: stats.data?.total },
-    { label: "Online", value: stats.data?.published },
-    { label: "Uitgelicht", value: stats.data?.featured },
-    { label: "Gearchiveerd", value: stats.data?.archived },
+    { label: "Panden", value: stats.data?.total, status: undefined },
+    { label: "Online", value: stats.data?.published, status: "online" as const },
+    { label: "Uitgelicht", value: stats.data?.featured, status: "featured" as const },
+    { label: "Gearchiveerd", value: stats.data?.archived, status: "archived" as const },
   ];
 
   return (
@@ -66,12 +67,20 @@ function Dashboard() {
 
       <div className="mt-8 grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-4">
         {tiles.map((t) => (
-          <div key={t.label} className="bg-white px-5 py-4">
+          <Link
+            key={t.label}
+            to="/pms-admin/panden"
+            search={t.status ? { status: t.status } : {}}
+            className="group bg-white px-5 py-4 transition-colors hover:bg-paper"
+          >
             <div className="label text-muted-foreground">{t.label}</div>
             <div className="num mt-2 text-4xl font-light">
               {t.value === undefined ? "…" : t.value.toLocaleString("nl-BE")}
             </div>
-          </div>
+            <div className="mt-1 text-xs text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
+              Bekijk de lijst →
+            </div>
+          </Link>
         ))}
       </div>
 
