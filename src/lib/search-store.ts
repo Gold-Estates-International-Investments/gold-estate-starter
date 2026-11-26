@@ -6,7 +6,7 @@
 import { useSyncExternalStore } from "react";
 import { recordSearch } from "./interest";
 import type { Scope } from "@/data/gold-estates";
-import { parseQuery, type FilterKey, type Filters } from "./property-search";
+import { parseQuery, regionCountry, type FilterKey, type Filters } from "./property-search";
 
 export interface SearchState {
   scope: Scope;
@@ -113,8 +113,19 @@ export const searchActions = {
   /** Change destination; re-runs an active search so results follow. */
   setScope(scope: Scope) {
     set({ scope });
+    if (!state.filters) return;
     // A clicked country wins over the country the search words point to.
-    if (state.filters) searchActions.run(undefined, true);
+    if (state.query) {
+      searchActions.run(undefined, true);
+      return;
+    }
+    // Filters chosen by hand: keep them for the new country (a region elsewhere is dropped).
+    const { region, ...rest } = state.filters;
+    const keepRegion = region && (scope === "both" || regionCountry(region) === scope);
+    set({
+      filters: { ...rest, scope, ...(keepRegion ? { region } : {}) },
+      searchId: state.searchId + 1,
+    });
   },
   /** Show the homes of one region (departure board), whatever words the search knows. */
   region(c: Scope, region: string) {

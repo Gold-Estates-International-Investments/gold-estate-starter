@@ -101,6 +101,10 @@ const DUBAI_REGIONS = new Set([
   "Dubai Marina",
 ]);
 
+/** Country of a region name ("Dubai Marina" → ae, "Costa del Sol" → es). */
+export const regionCountry = (region: string): "es" | "ae" =>
+  DUBAI_REGIONS.has(region) || /dubai/i.test(region) ? "ae" : "es";
+
 /**
  * `lockScope`: the visitor clicked Spain / Dubai / Both. That choice wins over the country the
  * words point to, and a region in the other country is dropped (e.g. "Costa del Sol" + Dubai).
