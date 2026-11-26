@@ -5423,3 +5423,71 @@
     }
   }
 }
+
+/* Header on every screen: the logo never shrinks below its own size because of an empty
+   or hidden cell, and on phones it gives way (scales down) before anything overlaps it. */
+@layer components {
+  .logo img {
+    max-width: none;
+    flex: none;
+  }
+  @media (max-width: 1200px) {
+    .header-note {
+      display: none;
+    }
+    .header-tools {
+      justify-content: flex-end;
+    }
+  }
+  @media (max-width: 760px) {
+    .logo {
+      min-width: 0;
+    }
+    /* At most the width the cap height asks for (482 × 89 logo), and never wider than its
+       cell: on a narrow phone the logo scales down instead of running under the flag. */
+    .logo img {
+      height: auto;
+      width: min(calc(var(--cap) / 0.479 * 482 / 89), 100%);
+    }
+  }
+  /* Phones up to 520 px (also the large ones, e.g. 430-440 px): the language switch shows
+     just the flag, as on smaller phones; the code is in its label. */
+  @media (max-width: 520px) {
+    .logo {
+      padding-right: 10px;
+    }
+    .tool {
+      width: 48px;
+    }
+    .tool.lang {
+      padding: 0 12px;
+    }
+    .tool.lang > span {
+      display: none;
+    }
+    .tool.menu-btn {
+      gap: 8px;
+      padding: 0 12px;
+    }
+    .menu-btn-label {
+      letter-spacing: 0.1em;
+    }
+  }
+  /* Tablets (761-960 px): "Let's talk" is in the menu; the bar keeps logo, flag, heart, menu. */
+  @media (min-width: 761px) and (max-width: 960px) {
+    .header-tools .btn {
+      display: none;
+    }
+  }
+  /* Contact form on tablets: fields may shrink and the interest choices wrap, so the page
+     never gets wider than the screen. */
+  .talk-form,
+  .talk-form > *,
+  .f > * {
+    min-width: 0;
+  }
+  .f-interest {
+    flex-wrap: wrap;
+    padding-block: 8px;
+  }
+}
