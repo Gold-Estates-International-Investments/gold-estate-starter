@@ -5,6 +5,8 @@
  * is also sent to /api/mail/track, so the next mail follows their search. Mentioned in the
  * privacy policy. At most the last 30 homes and 10 searches are kept.
  */
+import { airportShown } from "./airport";
+
 const KEY = "ge.interest.v1";
 const VISITOR = "ge.visitor.v1";
 
@@ -191,5 +193,7 @@ export function interestSnapshot() {
 
 /** For sendLead: what the visitor looked at and searched for (always sent with a form). */
 export function behaviourFields() {
-  return { behaviour: interestSnapshot() };
+  // Departure airport shown on the board, or chosen by the visitor (src/lib/airport.ts).
+  const airport = airportShown();
+  return { behaviour: interestSnapshot(), ...(airport ? { airport } : {}) };
 }

@@ -28,6 +28,9 @@ export const Route = createFileRoute("/pms-admin/aanvragen")({
 
 interface Lead {
   id: number;
+  /** Departure airport (db/pms/054): chosen by the visitor or shown automatically. */
+  airport?: string | null;
+  airport_chosen?: boolean | null;
   created_at: string;
   form: string;
   name: string;
@@ -114,16 +117,20 @@ function RequestsPage() {
   const leads = useQuery({
     queryKey: ["pms", "leads", days],
     queryFn: async () => {
-      const { data, error } = await db
-        .from("leads")
-        .select(
-          "id, created_at, form, name, email, phone, interest, message, language, verified, crm_status, crm_error, attempts",
-        )
-        .gte("created_at", since)
-        .order("created_at", { ascending: false })
-        .limit(500);
+      const cols =
+        "id, created_at, form, name, email, phone, interest, message, language, verified, crm_status, crm_error, attempts";
+      const load = (extra: string) =>
+        db
+          .from("leads")
+          .select(cols + extra)
+          .gte("created_at", since)
+          .order("created_at", { ascending: false })
+          .limit(500);
+      let { data, error } = await load(", airport, airport_chosen");
+      // Before db/pms/054 there are no airport columns.
+      if (error && /airport/.test(error.message)) ({ data, error } = await load(""));
       if (error) throw error;
-      return (data ?? []) as Lead[];
+      return (data ?? []) as unknown as Lead[];
     },
   });
 
@@ -477,6 +484,7 @@ function RequestsPage() {
                 <th className="px-3 py-2 font-medium">Contact</th>
                 <th className="px-3 py-2 font-medium">Interesse</th>
                 <th className="px-3 py-2 font-medium">Taal</th>
+                <th className="px-3 py-2 font-medium">Luchthaven</th>
                 <th className="px-3 py-2 font-medium">Cloudflare</th>
                 <th className="px-3 py-2 font-medium">CRM</th>
               </tr>
@@ -507,6 +515,18 @@ function RequestsPage() {
                     <td className="px-3 py-2">{INTEREST[l.interest ?? ""] ?? "—"}</td>
                     <td className="px-3 py-2 uppercase">{l.language ?? "—"}</td>
                     <td className="px-3 py-2 text-xs">
+                      {l.airport ? (
+                        <span title={l.airport_chosen ? "Zelf gekozen" : "Automatisch getoond"}>
+                          {l.airport}
+                          <span className="ml-1 text-muted-foreground">
+                            {l.airport_chosen ? "· gekozen" : "· auto"}
+                          </span>
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td className="px-3 py-2 text-xs">
                       {l.verified === true
                         ? "Bevestigd"
                         : l.verified === false
@@ -524,7 +544,7 @@ function RequestsPage() {
                   </tr>
                   {open === l.id && (
                     <tr className="border-b border-line bg-paper/60">
-                      <td colSpan={8} className="px-3 py-3">
+                      <td colSpan={9} className="px-3 py-3">
                         <p className="max-w-3xl whitespace-pre-line text-sm">
                           {l.message || "Geen bericht."}
                         </p>
@@ -540,7 +560,7 @@ function RequestsPage() {
               ))}
               {leads.data && list.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">
+                  <td colSpan={9} className="px-4 py-8 text-center text-muted-foreground">
                     Geen aanvragen in deze periode.
                   </td>
                 </tr>
