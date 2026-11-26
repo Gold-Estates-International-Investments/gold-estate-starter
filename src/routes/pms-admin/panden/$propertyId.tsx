@@ -1,4 +1,5 @@
 import { SiteLink } from "@/components/pms/site-link";
+import { YoutubePanel } from "@/components/pms/youtube-panel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { shrinkImage } from "@/lib/shrink-image";
 import { AvailabilitySwitch, availabilityOf } from "@/components/pms/availability";
@@ -266,19 +267,29 @@ function PropertyPage() {
             ))}
           </nav>
 
-          <div className="mt-6">
-            {tab === "general" && <GeneralTab p={p} canEdit={auth.isEditor} onSaved={refresh} />}
-            {tab === "texts" && (
-              <TextsTab
-                id={id}
+          <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="min-w-0">
+              {tab === "general" && <GeneralTab p={p} canEdit={auth.isEditor} onSaved={refresh} />}
+              {tab === "texts" && (
+                <TextsTab
+                  id={id}
+                  canEdit={auth.isEditor}
+                  canRewrite={auth.isAdmin && (p.source === "feed" || p.source === "mediaelx")}
+                  nearby={(p as { nearby?: unknown }).nearby}
+                  userId={auth.session?.user.id}
+                />
+              )}
+              {tab === "photos" && <PhotosTab p={p} canEdit={auth.isEditor} onChanged={refresh} />}
+              {tab === "private" && <PrivateTab id={id} canEdit={auth.isEditor} />}
+            </div>
+            {/* Side bar: everything to put the video on YouTube by hand. */}
+            <aside className="xl:sticky xl:top-[96px] xl:self-start">
+              <YoutubePanel
+                propertyId={id}
                 canEdit={auth.isEditor}
-                canRewrite={auth.isAdmin && (p.source === "feed" || p.source === "mediaelx")}
-                nearby={(p as { nearby?: unknown }).nearby}
-                userId={auth.session?.user.id}
+                videoUrl={(p as { video_url?: string | null }).video_url ?? null}
               />
-            )}
-            {tab === "photos" && <PhotosTab p={p} canEdit={auth.isEditor} onChanged={refresh} />}
-            {tab === "private" && <PrivateTab id={id} canEdit={auth.isEditor} />}
+            </aside>
           </div>
         </>
       )}

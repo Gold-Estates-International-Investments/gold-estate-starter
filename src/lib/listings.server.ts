@@ -7,6 +7,7 @@ import { readNearby, type NearbyPlace } from "@/components/pms/nearby";
 import { memo } from "./memo.server";
 import { findPlace, nearbyPlaces } from "./places";
 import { placeIndex } from "./places.server";
+import { videoShape } from "./video-shape.server";
 import { parseQuery } from "./property-search";
 import type { Listing, Offer, PropertyTag, PropertyType } from "@/data/gold-estates";
 
@@ -292,6 +293,8 @@ export interface PropertyDetail {
   offer?: Offer;
   /** Video (PMS field "Video-URL"): YouTube, Vimeo or a shared Google Drive file (db/pms/056). */
   video?: string;
+  /** Upright (YouTube Shorts) or landscape (src/lib/video-shape.server.ts). */
+  videoShape?: "portrait" | "landscape";
   id: number;
   reference: string;
   region: string | null;
@@ -355,9 +358,10 @@ export async function propertyDetail(reference: string, locale: string) {
       .map((i) => (i.path ? `${base}/storage/v1/object/public/property-images/${i.path}` : i.url))
       .filter((u): u is string => Boolean(u));
     const dubai = /dubai/i.test(`${raw.reference} ${raw.region ?? ""}`);
-    const [ready, offers] = await Promise.all([
+    const [ready, offers, shape] = await Promise.all([
       images[0] ? mainPhotosFor([images[0]]) : Promise.resolve(new Map<string, string>()),
       dubai ? offersFor([raw.id]) : Promise.resolve(new Map<number, Offer>()),
+      video ? videoShape(video) : Promise.resolve(null),
     ]);
     // The first photo (top of the page) from the ready-made files when there is one.
     if (images[0]) images[0] = mainPhoto(ready, images[0]);
@@ -367,6 +371,7 @@ export async function propertyDetail(reference: string, locale: string) {
       ...raw,
       ...(offMarketSince ? { offMarketSince } : {}),
       ...(video ? { video } : {}),
+      ...(shape ? { videoShape: shape } : {}),
       images,
       nearby: readNearby(raw.nearby),
       ...(offer ? { offer } : {}),
