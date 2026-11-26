@@ -328,7 +328,11 @@ export function PropertyView({
 
               <PaymentPlan offer={p.offer} />
 
-              <PropertyVideo url={p.video} title={`${t.detail.video}: ${title}`} />
+              <PropertyVideo
+                url={p.video}
+                title={`${t.detail.video}: ${title}`}
+                poster={p.images[1] ?? p.images[0]}
+              />
 
               {p.text?.description && (
                 <div className="pd-text">

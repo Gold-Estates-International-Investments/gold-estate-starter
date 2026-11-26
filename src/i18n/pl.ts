@@ -151,6 +151,8 @@ export const pl: Dict = {
   },
   detail: {
     video: "Wideo",
+    watchVideo: "Obejrzyj wideo",
+    closeVideo: "Zamknij wideo",
     back: "Wszystkie nieruchomości",
     photos: (n: number) => `Zdjęcia: ${n}`,
     showAll: "Zobacz wszystkie zdjęcia",

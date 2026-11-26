@@ -1,3 +1,4 @@
+import { SiteLink } from "@/components/pms/site-link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { shrinkImage } from "@/lib/shrink-image";
 import { AvailabilitySwitch, availabilityOf } from "@/components/pms/availability";
@@ -205,34 +206,41 @@ function PropertyPage() {
                 />
               </div>
             </div>
-            {auth.isEditor && (
-              <div className="flex flex-wrap gap-2">
-                {p.published && (
-                  <Button
-                    variant="outline"
-                    onClick={() => remove.mutate("offline")}
-                    disabled={remove.isPending}
-                  >
-                    Offline zetten
-                  </Button>
-                )}
-                {auth.isAdmin && (
-                  <Button
-                    variant="outline"
-                    className="text-destructive"
-                    disabled={remove.isPending}
-                    onClick={() => {
-                      const msg = isFeed
-                        ? `${p.reference} komt uit een feed en wordt bij de volgende nachtelijke import opnieuw aangemaakt. Zet hem liever offline.\n\nToch definitief verwijderen?`
-                        : `${p.reference} definitief verwijderen, met alle teksten en foto's?`;
-                      if (window.confirm(msg)) remove.mutate("delete");
-                    }}
-                  >
-                    <Trash2 className="size-4" /> Verwijderen
-                  </Button>
-                )}
-              </div>
-            )}
+            <div className="flex flex-wrap items-start gap-2">
+              <SiteLink
+                reference={p.reference}
+                published={Boolean(p.published)}
+                archived={Boolean(p["archived_at"])}
+              />
+              {auth.isEditor && (
+                <div className="flex flex-wrap gap-2">
+                  {p.published && (
+                    <Button
+                      variant="outline"
+                      onClick={() => remove.mutate("offline")}
+                      disabled={remove.isPending}
+                    >
+                      Offline zetten
+                    </Button>
+                  )}
+                  {auth.isAdmin && (
+                    <Button
+                      variant="outline"
+                      className="text-destructive"
+                      disabled={remove.isPending}
+                      onClick={() => {
+                        const msg = isFeed
+                          ? `${p.reference} komt uit een feed en wordt bij de volgende nachtelijke import opnieuw aangemaakt. Zet hem liever offline.\n\nToch definitief verwijderen?`
+                          : `${p.reference} definitief verwijderen, met alle teksten en foto's?`;
+                        if (window.confirm(msg)) remove.mutate("delete");
+                      }}
+                    >
+                      <Trash2 className="size-4" /> Verwijderen
+                    </Button>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
 
           {isFeed && (
