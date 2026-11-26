@@ -122,7 +122,7 @@ export const fr: Dict = {
     flight: "Vol",
     localTime: "Heure locale",
     open: "Ouvrir",
-    note: "Durées de vol indicatives, pour des vols directs. Les régions de Dubaï sont provisoires jusqu’à confirmation de Gold Estates.",
+    note: "Durées de vol indicatives, pour des vols directs depuis l’aéroport choisi.",
     homes: "Offre",
     homesCount: (n: string) => `${n} biens`,
     projectsCount: (n: string) => `${n} projets`,

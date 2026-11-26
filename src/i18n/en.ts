@@ -124,7 +124,7 @@ export const en = {
     flight: "Flight",
     localTime: "Local time",
     open: "Open",
-    note: "Flight times are approximate direct flights. Dubai regions are placeholders until Gold Estates confirms its selection.",
+    note: "Approximate flight times for direct flights from the chosen airport.",
     homes: "Homes",
     homesCount: (n: string) => `${n} homes`,
     projectsCount: (n: string) => `${n} projects`,

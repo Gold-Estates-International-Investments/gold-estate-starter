@@ -122,7 +122,7 @@ export const pl: Dict = {
     flight: "Lot",
     localTime: "Czas lokalny",
     open: "Otwórz",
-    note: "Czasy lotów są orientacyjne i dotyczą lotów bezpośrednich. Regiony w Dubaju są tymczasowe, dopóki Gold Estates nie potwierdzi wyboru.",
+    note: "Orientacyjne czasy lotów bezpośrednich z wybranego lotniska.",
     homes: "Oferta",
     homesCount: (n: string) => `${n} domów`,
     projectsCount: (n: string) => `Projekty: ${n}`,
