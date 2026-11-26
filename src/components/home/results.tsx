@@ -25,7 +25,7 @@ export function PropertyCard({
 }) {
   const { t, formatPrice, locale } = useI18n();
   const saved = useIsFavorite(l.id);
-  // Homes from the PMS have a detail page; the Dubai samples do not (yet).
+  // Every home on the site comes from the PMS and has a detail page.
   const href = l.pid ? propertyPath(locale.code, l.id, l.title) : undefined;
   return (
     <article className="card" style={{ animationDelay: `${70 * index + 40}ms` }}>

@@ -5013,15 +5013,20 @@
 }
 .sold-pop-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 10px;
 }
+/* Long button texts (town names, other languages): full width, height grows with the text. */
 .sold-pop-actions .btn {
-  flex: 1 1 220px;
-  min-width: 0;
+  width: 100%;
+  height: auto;
+  min-height: 54px;
+  padding: 14px 22px;
+  line-height: 1.35;
   justify-content: center;
   text-align: center;
   white-space: normal;
+  gap: 12px;
 }
 .sold-pop:focus {
   outline: none;

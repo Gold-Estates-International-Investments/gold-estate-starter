@@ -176,6 +176,31 @@ for (const url of hreflangPages) {
   }
 }
 
+// Cards in the overviews: every card links to a home page that works; no sample homes.
+const overviews = ["/nl-be", "/nl-be/aanbod", "/nl-be/aanbod?q=Dubai", "/nl-be/aanbod?q=Marbella"];
+let cardsChecked = 0;
+for (const path of overviews) {
+  const res = await get(`${SITE}${path}`);
+  const html = res.status === 200 ? await res.text() : "";
+  if (res.status !== 200) {
+    problems.push(`Overview ${path}: ${res.status}`);
+    continue;
+  }
+  const cards = html.split(/<article class="card"/).slice(1).map((c) => c.split("</article>")[0]);
+  if (!cards.length) problems.push(`Overview ${path}: no cards`);
+  if (/card-sample|AE-SAMPLE|ES-SAMPLE/.test(html)) problems.push(`Overview ${path}: shows sample homes`);
+  const links = [];
+  cards.forEach((c, i) => {
+    const href = c.match(/class="card-link"[^>]*href="([^"]+)"|href="([^"]+)"[^>]*class="card-link"/);
+    const url = href?.[1] ?? href?.[2];
+    if (!url) problems.push(`Overview ${path}: card ${i + 1} has no link`);
+    else links.push(url.replace(/&amp;/g, "&"));
+  });
+  const checked = await pool([...new Set(links)], 5, async (u) => ({ u, s: (await get(new URL(u, SITE).href)).status }));
+  for (const c of checked) if (c.s !== 200) problems.push(`Overview ${path}: card link ${c.u} gives ${c.s}`);
+  cardsChecked += cards.length;
+}
+
 console.log(`Site check ${new Date().toISOString().slice(0, 16)} – ${SITE}`);
 console.log(`Old addresses checked: ${results.length}, working: ${results.length - bad.length}`);
 console.log(
