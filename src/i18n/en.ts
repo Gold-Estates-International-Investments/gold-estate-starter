@@ -414,10 +414,20 @@ export const en = {
       `Good news: we found ${count} similar ${n === 1 ? "home" : "homes"} in and around ${place || "…"} that are for sale right now.`,
     none: (place: string) =>
       `We have no similar homes online in ${place || "…"} right now, but often there are off-market options.`,
-    pageText:
-      "Discover similar homes that are for sale right now below, or let an advisor search for you.",
+    pageText: "Good homes sell fast here. See what is for sale today, before those are gone too.",
     similar: (place: string) => `See similar homes in ${place}`,
     cta: "Ask an advisor",
+    /** Pop-up on a sold home (src/components/listings/sold-popup.tsx). */
+    popupKickerSold: "Sold",
+    popupKickerGone: "No longer available",
+    popupTitleEs: "Too late for this one. Not for the next.",
+    popupTextEs: "In {place} and along the whole Spanish coast, the best homes often sell before they are properly online. Buyers who decide quickly get the best choice. See what is still for sale today, or let us tell you first.",
+    popupTitleAe: "Dubai moves fast.",
+    popupTextAe: "New projects in Dubai often sell out during pre-launch, sometimes within days. Those who respond first pick the best units and prices. See what is still available now, or let us tell you first.",
+    popupPrimary: "See what is still for sale in {place}",
+    popupSecondary: "Tell me first",
+    popupClose: "Close",
+    popupMessage: "I was looking for a home like {title} in {place}. Please tell me first about similar new listings.",
   },
   offer: {
     plan: "Payment plan",

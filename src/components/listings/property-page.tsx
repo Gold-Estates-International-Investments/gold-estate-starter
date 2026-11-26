@@ -1,3 +1,4 @@
+import { SoldPopup } from "@/components/listings/sold-popup";
 import { originalPhoto } from "@/lib/photo";
 import { useEffect } from "react";
 import { recordView } from "@/lib/interest";
@@ -262,15 +263,25 @@ export function PropertyView({
           </nav>
 
           {offMarket && (
-            <aside className="gone-note pd-gone" role="status">
-              <div>
-                <p className="gone-note-title">{p.sold ? t.gone.sold : t.gone.notAvailable}</p>
-                <p>{t.gone.pageText}</p>
-              </div>
-              <a className="btn btn-gold" href={similarHref}>
-                {t.gone.similar(p.town ?? p.region ?? "")} <Icon name="arrow" />
-              </a>
-            </aside>
+            <>
+              <SoldPopup
+                reference={p.reference}
+                title={p.text?.title ?? p.reference}
+                place={p.town ?? p.region ?? ""}
+                sold={p.sold}
+                dubai={/dubai/i.test(`${p.reference} ${p.province ?? ""} ${p.region ?? ""}`)}
+                similarHref={similarHref}
+              />
+              <aside className="gone-note pd-gone" role="status">
+                <div>
+                  <p className="gone-note-title">{p.sold ? t.gone.sold : t.gone.notAvailable}</p>
+                  <p>{t.gone.pageText}</p>
+                </div>
+                <a className="btn btn-gold" href={similarHref}>
+                  {t.gone.similar(p.town ?? p.region ?? "")} <Icon name="arrow" />
+                </a>
+              </aside>
+            </>
           )}
 
           <div className="pd-layout">

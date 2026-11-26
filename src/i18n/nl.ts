@@ -411,10 +411,20 @@ export const nl: Dict = {
       `Goed nieuws: we vonden ${count} vergelijkbare ${n === 1 ? "woning" : "woningen"} in en rond ${place || "…"} die nu te koop ${n === 1 ? "staat" : "staan"}.`,
     none: (place: string) =>
       `We hebben nu geen vergelijkbare woningen online in ${place || "…"}, maar vaak zijn er nog mogelijkheden buiten de markt.`,
-    pageText:
-      "Hieronder vind je vergelijkbare woningen die nu te koop staan, of laat een raadgever voor je zoeken.",
+    pageText: "Goede woningen gaan hier snel. Bekijk vandaag nog wat er te koop is, voor ook die weg zijn.",
     similar: (place: string) => `Bekijk vergelijkbare woningen in ${place}`,
     cta: "Laat een raadgever zoeken",
+    /** Pop-up on a sold home (src/components/listings/sold-popup.tsx). */
+    popupKickerSold: "Verkocht",
+    popupKickerGone: "Niet meer beschikbaar",
+    popupTitleEs: "Te laat voor deze woning. Niet voor de volgende.",
+    popupTextEs: "In {place} en langs de hele Spaanse kust gaan de mooiste woningen vaak al weg voor ze goed en wel online staan. Wie snel beslist, heeft de beste keuze. Bekijk wat er vandaag nog te koop is, of laat ons je als eerste verwittigen.",
+    popupTitleAe: "Dubai beweegt snel.",
+    popupTextAe: "Nieuwe projecten in Dubai gaan vaak al in de voorverkoop van de hand, soms binnen enkele dagen. Wie als eerste reageert, kiest de beste units en prijzen. Bekijk wat nu nog beschikbaar is, of laat ons je als eerste verwittigen.",
+    popupPrimary: "Bekijk wat nog te koop is in {place}",
+    popupSecondary: "Verwittig mij als eerste",
+    popupClose: "Sluiten",
+    popupMessage: "Ik zocht een woning zoals {title} in {place}. Verwittig mij als eerste bij vergelijkbaar nieuw aanbod.",
   },
   offer: {
     plan: "Betalingsplan",

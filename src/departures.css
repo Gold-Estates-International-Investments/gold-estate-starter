@@ -4955,3 +4955,99 @@
     padding: 14px 18px;
   }
 }
+
+/* Sold home pop-up (src/components/listings/sold-popup.tsx). */
+.sold-pop-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(14, 15, 17, 0.62);
+  animation: sold-pop-fade 0.25s ease-out;
+}
+.sold-pop {
+  position: relative;
+  width: min(560px, 100%);
+  background: #fff;
+  color: #0e0f11;
+  border-top: 4px solid var(--gold, #b8a26c);
+  padding: clamp(24px, 4vw, 40px);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  animation: sold-pop-rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.sold-pop h2 {
+  font-size: clamp(26px, 3.4vw, 36px);
+  line-height: 1.1;
+  font-weight: 700;
+  margin: 10px 0 14px;
+}
+.sold-pop-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #b42318;
+  margin: 0;
+}
+.sold-pop-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d92d20;
+  box-shadow: 0 0 0 0 rgba(217, 45, 32, 0.6);
+  animation: sold-pop-pulse 1.6s infinite;
+}
+.sold-pop-text {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #3a3b3e;
+  margin: 0 0 24px;
+}
+.sold-pop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sold-pop-actions .btn {
+  flex: 1 1 220px;
+  justify-content: center;
+}
+.sold-pop-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  font-size: 26px;
+  line-height: 1;
+  color: #6b6b6b;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.sold-pop-close:hover,
+.sold-pop-close:focus-visible {
+  color: #0e0f11;
+}
+@keyframes sold-pop-fade {
+  from { opacity: 0; }
+}
+@keyframes sold-pop-rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes sold-pop-pulse {
+  70% { box-shadow: 0 0 0 8px rgba(217, 45, 32, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(217, 45, 32, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sold-pop-backdrop,
+  .sold-pop,
+  .sold-pop-dot {
+    animation: none;
+  }
+}
