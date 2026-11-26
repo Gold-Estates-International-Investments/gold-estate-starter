@@ -113,7 +113,15 @@ export const es: Dict = {
     backToAirports: "Volver",
     connection: "con escala",
     hourUnit: "h",
-    airportCountries: {"BE": "Bélgica", "NL": "Países Bajos", "FR": "Francia", "DE": "Alemania", "PL": "Polonia", "GB": "Reino Unido", "ES": "España"} as Record<string, string>,
+    airportCountries: {
+      BE: "Bélgica",
+      NL: "Países Bajos",
+      FR: "Francia",
+      DE: "Alemania",
+      PL: "Polonia",
+      GB: "Reino Unido",
+      ES: "España",
+    } as Record<string, string>,
     intro:
       "Todas las regiones en las que trabajamos, de un vistazo. Elija una línea para ver las viviendas que ofrecemos allí.",
     destination: "Destino",

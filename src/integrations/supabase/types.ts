@@ -1713,6 +1713,10 @@ export type Database = {
           id: number
         }[]
       }
+      property_off_market_since: {
+        Args: { _reference: string }
+        Returns: string
+      }
       region_counts: {
         Args: never
         Returns: {

@@ -113,7 +113,15 @@ export const de: Dict = {
     backToAirports: "Zurück",
     connection: "mit Umstieg",
     hourUnit: "Std.",
-    airportCountries: {"BE": "Belgien", "NL": "Niederlande", "FR": "Frankreich", "DE": "Deutschland", "PL": "Polen", "GB": "Vereinigtes Königreich", "ES": "Spanien"} as Record<string, string>,
+    airportCountries: {
+      BE: "Belgien",
+      NL: "Niederlande",
+      FR: "Frankreich",
+      DE: "Deutschland",
+      PL: "Polen",
+      GB: "Vereinigtes Königreich",
+      ES: "Spanien",
+    } as Record<string, string>,
     intro:
       "Alle Regionen, in denen wir tätig sind, auf einen Blick. Wählen Sie eine Zeile, um die Immobilien zu sehen, die wir dort anbieten.",
     destination: "Ziel",
