@@ -220,6 +220,10 @@ function FilterPanel({ counts, onDone }: { counts: RegionCounts; onDone: () => v
   const current = useSearch((s) => s.filters);
   const [f, setF] = useState<Draft>(() => ({ ...(current ?? {}), scope }));
   const patch = (p: Partial<Draft>) => setF((old) => ({ ...old, ...p }));
+  // The Spain / Dubai / Both buttons above change the country here too.
+  useEffect(() => {
+    setF((old) => (old.scope === scope ? old : { ...old, scope, region: undefined }));
+  }, [scope]);
 
   const regions =
     f.scope === "both"
@@ -253,7 +257,12 @@ function FilterPanel({ counts, onDone }: { counts: RegionCounts; onDone: () => v
         <span>{m.destination}</span>
         <select
           value={f.scope}
-          onChange={(e) => patch({ scope: e.target.value as Scope, region: undefined })}
+          onChange={(e) => {
+            const next = e.target.value as Scope;
+            patch({ scope: next, region: undefined });
+            // Like the Spain / Dubai / Both buttons: the homes below change at once.
+            searchActions.setScope(next);
+          }}
         >
           {scopes.map((s) => (
             <option key={s.value} value={s.value}>
