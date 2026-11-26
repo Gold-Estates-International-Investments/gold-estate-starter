@@ -16,7 +16,7 @@ import {
 import { getGuide, getGuides } from "@/lib/guides.functions";
 import { getProperty } from "@/lib/listings.functions";
 import { projectHrefFor } from "@/lib/project-link";
-import { getProject } from "@/lib/projects.functions";
+import { getProject, getProjects } from "@/lib/projects.functions";
 
 /**
  * Detail pages in the other languages:
@@ -51,6 +51,9 @@ export const Route = createFileRoute("/$lang/$listings_/$slug")({
     const locale = localeForListings(params.lang, params.listings) as Locale | undefined;
     const reference = referenceFromSlug(params.slug);
     if (!locale || !reference) throw notFound();
+    // The home and the project list (for the link to its project) at the same time.
+    const projects = getProjects({ data: { locale: contentLocale(locale) } });
+    projects.catch(() => {});
     const p = await getProperty({ data: { reference, locale: contentLocale(locale) } });
     if (!p) throw notFound();
     const canonical = propertyPath(
@@ -63,7 +66,7 @@ export const Route = createFileRoute("/$lang/$listings_/$slug")({
       kind: "property" as const,
       p,
       locale,
-      projectHref: await projectHrefFor(p.project, locale),
+      projectHref: await projectHrefFor(p.project, locale, projects),
     };
   },
   head: ({ loaderData, params }) => {

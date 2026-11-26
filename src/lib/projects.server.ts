@@ -357,11 +357,15 @@ async function baseSlugs() {
 export function siteProjects(locale: string): Promise<SiteProject[]> {
   return memo(`projects:${locale}`, 5 * 60_000, async () => {
     try {
-      const list = await rpc<SiteProject[]>("site_projects", { _locale: locale }).catch((err) => {
-        if (missingFunction(err)) return projectsFromTables(locale);
-        throw err;
-      });
-      const fixed = uniqueSlugs(list, await baseSlugs().catch(() => new Map<number, string>()));
+      // Both asked at the same time.
+      const [list, base] = await Promise.all([
+        rpc<SiteProject[]>("site_projects", { _locale: locale }).catch((err) => {
+          if (missingFunction(err)) return projectsFromTables(locale);
+          throw err;
+        }),
+        baseSlugs().catch(() => new Map<number, string>()),
+      ]);
+      const fixed = uniqueSlugs(list, base);
       return fixed.map((p) =>
         withUrls({ ...p, slug: p.slug_i18n[locale] ?? p.slug_i18n["en"] ?? p.slug }),
       );
