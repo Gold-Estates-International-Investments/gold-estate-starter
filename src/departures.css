@@ -5060,3 +5060,31 @@
     animation: none;
   }
 }
+
+/* Page loading bar (src/components/nav-progress.tsx). */
+.nav-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2000;
+  height: 3px;
+  width: 100%;
+  background: var(--gold, #b8a26c);
+  transform-origin: left;
+  animation: nav-progress 2.4s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+  box-shadow: 0 0 8px rgba(184, 162, 108, 0.7);
+}
+.nav-progress.is-done {
+  animation: nav-progress-done 0.25s ease-out forwards;
+}
+@keyframes nav-progress {
+  from { transform: scaleX(0.05); }
+  to { transform: scaleX(0.85); }
+}
+@keyframes nav-progress-done {
+  from { transform: scaleX(0.85); opacity: 1; }
+  to { transform: scaleX(1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-progress { animation: none; transform: none; }
+}
