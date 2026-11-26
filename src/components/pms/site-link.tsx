@@ -1,8 +1,10 @@
 import { ExternalLink } from "lucide-react";
 import { propertyPath } from "@/i18n";
+import { SITE_ORIGIN } from "@/lib/seo";
 
 /**
- * "Bekijk op website": opens the home's page on the site (Flemish version) in a new tab.
+ * "Bekijk op website": opens the home's page on the live site gold-estates.com (Flemish
+ * version) in a new tab, also from the AI Studio preview.
  * Only for homes that are online; sold homes keep their page too.
  */
 export function SiteLink({
@@ -19,7 +21,7 @@ export function SiteLink({
   if (!published || archived) return null;
   return (
     <a
-      href={propertyPath("nl-be", reference)}
+      href={`${SITE_ORIGIN}${propertyPath("nl-be", reference)}`}
       target="_blank"
       rel="noopener"
       onClick={(e) => e.stopPropagation()}
