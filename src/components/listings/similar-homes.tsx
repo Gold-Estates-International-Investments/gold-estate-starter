@@ -16,11 +16,13 @@ export function SimilarHomes({
 }) {
   const { t, locale } = useI18n();
   const row = useRef<HTMLDivElement>(null);
+  // Dubai homes get similar Dubai homes, Spanish homes Spanish ones.
+  const scope = /dubai/i.test(`${reference} ${region ?? ""}`) ? "ae" : "es";
   const { data } = useListings({
     locale: locale.code,
-    scope: "es",
+    scope,
     filters: {
-      scope: "es",
+      scope,
       ...(region ? { region } : {}),
       ...(price ? { max: Math.round(price * 1.5) } : {}),
     },

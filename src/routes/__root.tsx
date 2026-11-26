@@ -14,6 +14,7 @@ import { reportVibeError } from "../lib/vibe-error-reporting";
 import { SiteHeader } from "../components/site-header";
 import { SiteFooter } from "../components/site-footer";
 import { ConsentBanner } from "../components/consent-banner";
+import { NavProgress } from "../components/nav-progress";
 import { initVisitor } from "../lib/interest";
 import { guidesPath, listingsPath, localeHome, useI18n, useLocale } from "../i18n";
 
@@ -176,6 +177,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <NavProgress />
       {!isPms && <SiteHeader />}
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
