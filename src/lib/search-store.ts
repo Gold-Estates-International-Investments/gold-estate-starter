@@ -145,6 +145,8 @@ export const searchActions = {
     const filters = { ...state.filters };
     delete filters[key];
     if (key === "max") delete filters.around;
+    // The place chip removed: search without the town as well (src/lib/places.ts).
+    if (key === "region") delete filters.text;
     set({ filters });
   },
   setMessage(message: string) {

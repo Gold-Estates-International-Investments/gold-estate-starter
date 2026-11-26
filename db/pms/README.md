@@ -50,6 +50,8 @@ records it under `supabase/migrations/` and regenerates
 | `038_dubai_old_feeds_off.sql` | Switches off the old Dubai feeds (developer websites) — run after the first Alnair import | yes (2026-11-16) |
 | `039_dubai_highlights.sql` | Selling points of Dubai projects (payment plan, DLD waiver, handover) for labels and payment plan | yes (2026-11-16) |
 | `040_sold_homes_keep_their_page.sql` | Sold and withdrawn homes keep their page (message + similar homes); old links lead to that page | yes (2026-11-16) |
+| `056_pure_sea_penthouse.sql` | Pure Sea Penthouse 3.07: facts, landing-page photos, featured, locked texts in 7 languages; `property_video()` for the video on property pages | no |
+| `057_search_places.sql` | Search by town: `site_places()` (every town and zone) and `search_properties(_towns)` | no |
 
 ## Notes
 

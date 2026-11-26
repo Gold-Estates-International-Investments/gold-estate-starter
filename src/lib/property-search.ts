@@ -20,9 +20,11 @@ export interface Filters {
   golf?: boolean;
   status?: PropertyStatus;
   yield?: boolean;
+  /** The words typed: the server finds a town or zone in them (src/lib/places.ts). */
+  text?: string;
 }
 
-export type FilterKey = Exclude<keyof Filters, "around">;
+export type FilterKey = Exclude<keyof Filters, "around" | "text">;
 type FormatPrice = (n: number) => string;
 
 const regionWords: Record<string, RegExp> = {
@@ -111,7 +113,7 @@ export const regionCountry = (region: string): "es" | "ae" =>
  */
 export function parseQuery(text: string, scope: Scope, lockScope = false): Filters {
   const t = text.toLowerCase();
-  const f: Filters = { scope };
+  const f: Filters = { scope, text: text.trim().slice(0, 200) };
 
   if (!lockScope) {
     if (dubaiWords.test(t) && !spainWords.test(t)) f.scope = "ae";
@@ -126,7 +128,8 @@ export function parseQuery(text: string, scope: Scope, lockScope = false): Filte
     }
   }
 
-  if (/villa|willa/.test(t)) f.type = "villa";
+  // A whole word only: "Villajoyosa", "Villamartín" or "Villena" are towns, not villas.
+  if (/(^|[^\p{L}])(villas?|villa's|willas?|willi)(?![\p{L}])/u.test(t)) f.type = "villa";
   else if (/penthouse|[áa]tico|attique|terrace|terras|taras/.test(t)) f.type = "penthouse";
   else if (/apartment|appartement|apartament|mieszkanie|wohnung|\bflat\b/.test(t))
     f.type = "apartment";

@@ -4,7 +4,7 @@ import { languageLinks, shareMeta } from "@/lib/seo";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Icon } from "@/components/icons";
-import { ListingGrid, UnderstoodBar } from "@/components/home/results";
+import { ListingGrid, PlaceNote, UnderstoodBar, withPlace } from "@/components/home/results";
 import { Talk } from "@/components/home/sections";
 import type { Scope } from "@/data/gold-estates";
 import { dictionaries, listingsPath, locales, useI18n, type Locale } from "@/i18n";
@@ -39,6 +39,8 @@ function filtersFor(search: Search): Filters | null {
   for (const key of (search.off ?? "").split(",")) {
     if ((FILTER_KEYS as readonly string[]).includes(key)) delete f[key as FilterKey];
     if (key === "max") delete f.around;
+    // The place chip removed: search without the town as well.
+    if (key === "region") delete f.text;
   }
   return f;
 }
@@ -203,13 +205,14 @@ export function ListingsView({ initial }: { initial: ListingResult }) {
         >
           {search.q && filters && (
             <UnderstoodBar
-              filters={filters}
+              filters={withPlace(filters, data.data?.place)}
               query={search.q}
               scope={scope}
               searchId={0}
               onRemove={removeFilter}
             />
           )}
+          {search.q && <PlaceNote place={data.data?.place} />}
           <div className="results-bar">
             <h2>{search.q ? (list.length ? t.results.fits : t.results.widen) : ""}</h2>
             <div>

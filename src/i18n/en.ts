@@ -152,6 +152,7 @@ export const en = {
     } as Record<string, string>,
   },
   detail: {
+    video: "Video",
     back: "All properties",
     photos: (n: number) => `${n} photos`,
     showAll: "Show all photos",
@@ -421,13 +422,16 @@ export const en = {
     popupKickerSold: "Sold",
     popupKickerGone: "No longer available",
     popupTitleEs: "Too late for this one. Not for the next.",
-    popupTextEs: "In {place} and along the whole Spanish coast, the best homes often sell before they are properly online. Buyers who decide quickly get the best choice. See what is still for sale today, or let us tell you first.",
+    popupTextEs:
+      "In {place} and along the whole Spanish coast, the best homes often sell before they are properly online. Buyers who decide quickly get the best choice. See what is still for sale today, or let us tell you first.",
     popupTitleAe: "Dubai moves fast.",
-    popupTextAe: "New projects in Dubai often sell out during pre-launch, sometimes within days. Those who respond first pick the best units and prices. See what is still available now, or let us tell you first.",
+    popupTextAe:
+      "New projects in Dubai often sell out during pre-launch, sometimes within days. Those who respond first pick the best units and prices. See what is still available now, or let us tell you first.",
     popupPrimary: "See what is still for sale in {place}",
     popupSecondary: "Tell me first",
     popupClose: "Close",
-    popupMessage: "I was looking for a home like {title} in {place}. Please tell me first about similar new listings.",
+    popupMessage:
+      "I was looking for a home like {title} in {place}. Please tell me first about similar new listings.",
   },
   offer: {
     plan: "Payment plan",
@@ -453,6 +457,10 @@ export const en = {
     selectedIn: (country: string) => `Selected in ${country}`,
     fits: "Here’s what fits",
     widen: "Let’s widen the search",
+    placeNear: (place: string, near: string) =>
+      `Nothing left for sale in ${place}, but there is nearby: ${near}.`,
+    placeRegion: (place: string, region: string) =>
+      `Nothing left for sale in ${place} or close by, but there is in ${region}.`,
     count: (n: number) => `${n} ${n === 1 ? "property" : "properties"}`,
     sort: "Sort",
     sortMatch: "Best match",

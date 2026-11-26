@@ -150,6 +150,7 @@ export const pl: Dict = {
     },
   },
   detail: {
+    video: "Wideo",
     back: "Wszystkie nieruchomości",
     photos: (n: number) => `Zdjęcia: ${n}`,
     showAll: "Zobacz wszystkie zdjęcia",
@@ -411,20 +412,24 @@ export const pl: Dict = {
       `Dobra wiadomość: znaleźliśmy ${count} podobnych ofert w okolicy: ${place || "…"}, dostępnych od zaraz.`,
     none: (place: string) =>
       `Obecnie nie mamy podobnych ofert online w ${place || "…"}, ale często są możliwości poza rynkiem.`,
-    pageText: "Dobre nieruchomości szybko tu znikają. Zobacz dziś, co jest na sprzedaż, zanim też znikną.",
+    pageText:
+      "Dobre nieruchomości szybko tu znikają. Zobacz dziś, co jest na sprzedaż, zanim też znikną.",
     similar: (place: string) => `Zobacz podobne oferty: ${place}`,
     cta: "Zapytaj doradcę",
     /** Pop-up on a sold home (src/components/listings/sold-popup.tsx). */
     popupKickerSold: "Sprzedane",
     popupKickerGone: "Już niedostępne",
     popupTitleEs: "Za późno na tę. Nie na następną.",
-    popupTextEs: "W {place} i na całym hiszpańskim wybrzeżu najlepsze nieruchomości często znikają, zanim na dobre pojawią się w sieci. Kto decyduje szybko, ma najlepszy wybór. Zobacz, co jest jeszcze na sprzedaż dzisiaj, albo pozwól nam powiadomić Cię jako pierwszego.",
+    popupTextEs:
+      "W {place} i na całym hiszpańskim wybrzeżu najlepsze nieruchomości często znikają, zanim na dobre pojawią się w sieci. Kto decyduje szybko, ma najlepszy wybór. Zobacz, co jest jeszcze na sprzedaż dzisiaj, albo pozwól nam powiadomić Cię jako pierwszego.",
     popupTitleAe: "Dubaj działa szybko.",
-    popupTextAe: "Nowe projekty w Dubaju często wyprzedają się już w przedsprzedaży, czasem w kilka dni. Kto zareaguje pierwszy, wybiera najlepsze lokale i ceny. Zobacz, co jest jeszcze dostępne, albo pozwól nam powiadomić Cię jako pierwszego.",
+    popupTextAe:
+      "Nowe projekty w Dubaju często wyprzedają się już w przedsprzedaży, czasem w kilka dni. Kto zareaguje pierwszy, wybiera najlepsze lokale i ceny. Zobacz, co jest jeszcze dostępne, albo pozwól nam powiadomić Cię jako pierwszego.",
     popupPrimary: "Zobacz, co jest jeszcze na sprzedaż: {place}",
     popupSecondary: "Powiadom mnie pierwszego",
     popupClose: "Zamknij",
-    popupMessage: "Szukałem nieruchomości takiej jak {title} w {place}. Proszę powiadomić mnie pierwszego o podobnych nowych ofertach.",
+    popupMessage:
+      "Szukałem nieruchomości takiej jak {title} w {place}. Proszę powiadomić mnie pierwszego o podobnych nowych ofertach.",
   },
   offer: {
     plan: "Plan płatności",
@@ -450,6 +455,10 @@ export const pl: Dict = {
     selectedIn: (country) => `Wybrane: ${country}`,
     fits: "To do Ciebie pasuje",
     widen: "Poszerzmy wyszukiwanie",
+    placeNear: (place: string, near: string) =>
+      `W ${place} nic już nie ma na sprzedaż, ale w pobliżu tak: ${near}.`,
+    placeRegion: (place: string, region: string) =>
+      `W ${place} i okolicy nic już nie ma na sprzedaż, ale w regionie ${region} tak.`,
     count: (n) => `Nieruchomości: ${n}`,
     sort: "Sortuj",
     sortMatch: "Najlepsze dopasowanie",
