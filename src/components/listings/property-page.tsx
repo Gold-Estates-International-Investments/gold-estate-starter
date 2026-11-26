@@ -318,7 +318,7 @@ export function PropertyView({
                   {specs.map(({ icon: SpecIcon, label, value }) => (
                     <div key={label}>
                       <dt>{label}</dt>
-                      <dd>
+                      <dd {...(String(value).length > 9 ? { "data-long": "" } : {})}>
                         <SpecIcon aria-hidden="true" />
                         <span className="num">{value}</span>
                       </dd>

@@ -2968,13 +2968,17 @@
   }
 
   /* Key figures with icons */
+  /* Cells as wide as their content needs and sharing the rest of the row: a long value like
+     "Gemeenschappelijk" gets more room than "3", so nothing runs out of its column. */
   .pd-specs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     margin: 0;
     border-bottom: 1px solid var(--line);
   }
   .pd-specs > div {
+    flex: 1 1 auto;
+    min-width: 118px;
     padding: 20px 16px 20px 0;
   }
   .pd-specs dt {
@@ -2988,9 +2992,15 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    min-height: 30px;
     margin: 8px 0 0;
     font-size: 20px;
     font-weight: 400;
+    white-space: nowrap;
+  }
+  /* Words (pool type …) rather than a number: a little smaller than the figures. */
+  .pd-specs dd[data-long] {
+    font-size: 17px;
   }
   .pd-specs dd svg {
     flex: none;
