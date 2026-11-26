@@ -294,6 +294,84 @@ export type Database = {
         }
         Relationships: []
       }
+      flight_route_changes: {
+        Row: {
+          changed_at: string
+          dest: string
+          field: string
+          id: number
+          new_value: string | null
+          note: string | null
+          old_value: string | null
+          origin: string
+          source: string
+        }
+        Insert: {
+          changed_at?: string
+          dest: string
+          field: string
+          id?: never
+          new_value?: string | null
+          note?: string | null
+          old_value?: string | null
+          origin: string
+          source: string
+        }
+        Update: {
+          changed_at?: string
+          dest?: string
+          field?: string
+          id?: never
+          new_value?: string | null
+          note?: string | null
+          old_value?: string | null
+          origin?: string
+          source?: string
+        }
+        Relationships: []
+      }
+      flight_routes: {
+        Row: {
+          api_checked_at: string | null
+          api_direct: boolean | null
+          api_minutes: number | null
+          dest: string
+          direct: boolean
+          manual: boolean
+          minutes: number | null
+          origin: string
+          source: string
+          uncertain: boolean
+          updated_at: string
+        }
+        Insert: {
+          api_checked_at?: string | null
+          api_direct?: boolean | null
+          api_minutes?: number | null
+          dest: string
+          direct?: boolean
+          manual?: boolean
+          minutes?: number | null
+          origin: string
+          source?: string
+          uncertain?: boolean
+          updated_at?: string
+        }
+        Update: {
+          api_checked_at?: string | null
+          api_direct?: boolean | null
+          api_minutes?: number | null
+          dest?: string
+          direct?: boolean
+          manual?: boolean
+          minutes?: number | null
+          origin?: string
+          source?: string
+          uncertain?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       form_blocks: {
         Row: {
           created_at: string
@@ -457,6 +535,8 @@ export type Database = {
       }
       leads: {
         Row: {
+          airport: string | null
+          airport_chosen: boolean | null
           attempts: number
           created_at: string
           crm_contact_id: string | null
@@ -476,6 +556,8 @@ export type Database = {
           verified: boolean | null
         }
         Insert: {
+          airport?: string | null
+          airport_chosen?: boolean | null
           attempts?: number
           created_at?: string
           crm_contact_id?: string | null
@@ -495,6 +577,8 @@ export type Database = {
           verified?: boolean | null
         }
         Update: {
+          airport?: string | null
+          airport_chosen?: boolean | null
           attempts?: number
           created_at?: string
           crm_contact_id?: string | null
@@ -1681,6 +1765,15 @@ export type Database = {
         }[]
       }
       is_valid_locale: { Args: { _locale: string }; Returns: boolean }
+      lead_airports: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          airport: string
+          chosen: number
+          country: string
+          leads: number
+        }[]
+      }
       legacy_property: {
         Args: { _mediaelx_id: number }
         Returns: {
