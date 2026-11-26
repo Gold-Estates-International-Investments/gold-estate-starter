@@ -20,6 +20,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as WhatsappRouteImport } from './routes/whatsapp'
 import { Route as LangListingsRouteImport } from './routes/$lang/$listings'
 import { Route as LangBlogRouteImport } from './routes/$lang/blog'
+import { Route as ApiCountryRouteImport } from './routes/api/country'
 import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
 import { Route as GuidesSlugRouteImport } from './routes/guides_.$slug'
 import { Route as PmsAdminIndexRouteImport } from './routes/pms-admin/index'
@@ -108,6 +109,11 @@ const LangListingsRoute = LangListingsRouteImport.update({
 const LangBlogRoute = LangBlogRouteImport.update({
   id: '/$lang/blog',
   path: '/$lang/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCountryRoute = ApiCountryRouteImport.update({
+  id: '/api/country',
+  path: '/api/country',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogSlugRoute = BlogSlugRouteImport.update({
@@ -295,6 +301,7 @@ export interface FileRoutesByFullPath {
   '/whatsapp': typeof WhatsappRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
+  '/api/country': typeof ApiCountryRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
@@ -341,6 +348,7 @@ export interface FileRoutesByTo {
   '/whatsapp': typeof WhatsappRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
+  '/api/country': typeof ApiCountryRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
@@ -389,6 +397,7 @@ export interface FileRoutesById {
   '/whatsapp': typeof WhatsappRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
+  '/api/country': typeof ApiCountryRoute
   '/blog_/$slug': typeof BlogSlugRoute
   '/guides_/$slug': typeof GuidesSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
@@ -438,6 +447,7 @@ export interface FileRouteTypes {
     | '/whatsapp'
     | '/$lang/$listings'
     | '/$lang/blog'
+    | '/api/country'
     | '/blog/$slug'
     | '/guides/$slug'
     | '/pms-admin/aanvragen'
@@ -484,6 +494,7 @@ export interface FileRouteTypes {
     | '/whatsapp'
     | '/$lang/$listings'
     | '/$lang/blog'
+    | '/api/country'
     | '/blog/$slug'
     | '/guides/$slug'
     | '/pms-admin/aanvragen'
@@ -531,6 +542,7 @@ export interface FileRouteTypes {
     | '/whatsapp'
     | '/$lang/$listings'
     | '/$lang/blog'
+    | '/api/country'
     | '/blog_/$slug'
     | '/guides_/$slug'
     | '/pms-admin/aanvragen'
@@ -579,6 +591,7 @@ export interface RootRouteChildren {
   WhatsappRoute: typeof WhatsappRoute
   LangListingsRoute: typeof LangListingsRoute
   LangBlogRoute: typeof LangBlogRoute
+  ApiCountryRoute: typeof ApiCountryRoute
   BlogSlugRoute: typeof BlogSlugRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
@@ -675,6 +688,13 @@ declare module '@tanstack/react-router' {
       path: '/$lang/blog'
       fullPath: '/$lang/blog'
       preLoaderRoute: typeof LangBlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/country': {
+      id: '/api/country'
+      path: '/api/country'
+      fullPath: '/api/country'
+      preLoaderRoute: typeof ApiCountryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog_/$slug': {
@@ -974,6 +994,7 @@ const rootRouteChildren: RootRouteChildren = {
   WhatsappRoute: WhatsappRoute,
   LangListingsRoute: LangListingsRoute,
   LangBlogRoute: LangBlogRoute,
+  ApiCountryRoute: ApiCountryRoute,
   BlogSlugRoute: BlogSlugRoute,
   GuidesSlugRoute: GuidesSlugRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
