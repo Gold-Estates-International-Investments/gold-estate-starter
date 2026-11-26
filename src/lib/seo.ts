@@ -18,6 +18,18 @@ export const abs = (path: string) => (/^https?:\/\//.test(path) ? path : `${SITE
 export const DEFAULT_IMAGE = `${SITE_ORIGIN}/assets/spain-cove.jpg`;
 
 /**
+ * hreflang codes per site language: Belgium nl-BE / fr-BE; the Netherlands and France get
+ * their country code (nl-NL, fr-FR) and also the plain language (nl, fr), so Dutch and French
+ * speakers elsewhere land on those versions too.
+ */
+export function hreflangsFor(code: Locale): string[] {
+  const lang = getLocale(code).htmlLang;
+  if (lang === "nl") return ["nl-NL", "nl"];
+  if (lang === "fr") return ["fr-FR", "fr"];
+  return [lang];
+}
+
+/**
  * Canonical address and every language version of a page. `pathFor` gives the page's address
  * in a language; `codes` limits the versions (articles exist in some languages only).
  */
@@ -30,11 +42,9 @@ export function languageLinks(
   const xDefault = codes.includes("en") ? "en" : codes[0];
   return [
     { rel: "canonical", href: abs(canonicalPath) },
-    ...codes.map((c) => ({
-      rel: "alternate",
-      hrefLang: getLocale(c).htmlLang,
-      href: abs(pathFor(c)),
-    })),
+    ...codes.flatMap((c) =>
+      hreflangsFor(c).map((hrefLang) => ({ rel: "alternate", hrefLang, href: abs(pathFor(c)) })),
+    ),
     ...(xDefault
       ? [{ rel: "alternate", hrefLang: "x-default", href: abs(pathFor(xDefault)) }]
       : []),

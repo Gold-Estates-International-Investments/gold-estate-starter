@@ -36,7 +36,9 @@ async function pool(items, size, fn) {
 
 const llms = await get(`${SITE}/llms.txt`);
 if (llms.status !== 200 || !(await llms.text()).includes("Gold Estates International")) {
-  console.log(`NOT_MOVED: ${SITE} is not the new website yet (llms.txt missing). Nothing to check.`);
+  console.log(
+    `NOT_MOVED: ${SITE} is not the new website yet (llms.txt missing). Nothing to check.`,
+  );
   process.exit(0);
 }
 
@@ -73,7 +75,8 @@ for (const f of files) {
   const res = await get(f);
   const xml = res.status === 200 ? await res.text() : "";
   const n = (xml.match(/<loc>/g) ?? []).length;
-  if (res.status !== 200 || n === 0) problems.push(`Sitemap ${f}: status ${res.status}, ${n} addresses`);
+  if (res.status !== 200 || n === 0)
+    problems.push(`Sitemap ${f}: status ${res.status}, ${n} addresses`);
   if (/homes-nl-be/.test(f))
     homeUrls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => onSite(m[1]));
 }
@@ -81,8 +84,104 @@ const sampleHomes = homeUrls.sort(() => Math.random() - 0.5).slice(0, 30);
 const homeChecks = await pool(sampleHomes, 5, async (u) => ({ u, s: (await get(u)).status }));
 for (const h of homeChecks) if (h.s !== 200) problems.push(`Home in sitemap ${h.u}: ${h.s}`);
 
+// hreflang: every language version listed (with x-default), the page itself among them, and
+// every version pointing back (reciprocal), on a sample of pages of each kind.
+const FULL_SET = [
+  "nl-BE",
+  "nl-NL",
+  "nl",
+  "fr-BE",
+  "fr-FR",
+  "fr",
+  "en",
+  "es",
+  "pl",
+  "de",
+  "x-default",
+];
+const pageCache = new Map();
+async function langInfo(url) {
+  if (pageCache.has(url)) return pageCache.get(url);
+  const res = await get(url);
+  const html = res.status === 200 ? await res.text() : "";
+  const alts = new Map();
+  for (const m of html.matchAll(/<link[^>]+rel="alternate"[^>]*>/gi)) {
+    const lang = m[0].match(/hreflang="([^"]+)"/i)?.[1];
+    const href = m[0].match(/href="([^"]+)"/i)?.[1];
+    if (lang && href) alts.set(lang, onSite(href.replace(/&amp;/g, "&")));
+  }
+  const canonical = onSite(
+    (html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i)?.[1] ?? "").replace(/&amp;/g, "&"),
+  );
+  const info = { status: res.status, alts, canonical };
+  pageCache.set(url, info);
+  return info;
+}
+const fromSitemap = async (name, n) => {
+  const f = files.find((x) => x.includes(`/sitemaps/${name}.xml`));
+  if (!f) return [];
+  const xml = await (await get(f)).text();
+  return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
+    .map((m) => onSite(m[1]))
+    .sort(() => Math.random() - 0.5)
+    .slice(0, n);
+};
+const hreflangPages = [
+  `${SITE}/`,
+  `${SITE}/nl-be`,
+  `${SITE}/nl`,
+  `${SITE}/fr-be`,
+  `${SITE}/fr`,
+  `${SITE}/es`,
+  `${SITE}/pl`,
+  `${SITE}/de`,
+  `${SITE}/properties`,
+  `${SITE}/privacy`,
+  `${SITE}/legal-information`,
+  ...sampleHomes.slice(0, 3),
+  ...(await fromSitemap("projects", 2)),
+  ...(await fromSitemap("blog", 2)),
+  ...(await fromSitemap("guides", 2)),
+];
+let hreflangChecked = 0;
+for (const url of hreflangPages) {
+  const page = await langInfo(url);
+  if (page.status !== 200) continue;
+  hreflangChecked++;
+  const self = page.canonical || url;
+  if (!page.alts.size) {
+    problems.push(`hreflang missing on ${url}`);
+    continue;
+  }
+  if (![...page.alts.values()].includes(self))
+    problems.push(`hreflang on ${url}: the page itself is not among its versions`);
+  if (!page.alts.has("x-default")) problems.push(`hreflang on ${url}: no x-default`);
+  // Pages that exist in every language must list the full set.
+  if (page.alts.size > 3) {
+    const missing = FULL_SET.filter((c) => !page.alts.has(c));
+    if (missing.length) problems.push(`hreflang on ${url}: missing ${missing.join(", ")}`);
+  }
+  for (const [lang, href] of page.alts) {
+    if (lang === "x-default" || href === self) continue;
+    const other = await langInfo(href);
+    if (other.status !== 200)
+      problems.push(`hreflang ${lang} on ${url} → ${href} gives ${other.status}`);
+    else if (![...other.alts.values()].includes(self))
+      problems.push(`hreflang not reciprocal: ${href} (${lang}) does not point back to ${self}`);
+  }
+}
+
 console.log(`Site check ${new Date().toISOString().slice(0, 16)} – ${SITE}`);
 console.log(`Old addresses checked: ${results.length}, working: ${results.length - bad.length}`);
-console.log(`Sitemap files: ${files.length}, homes in nl-be sitemap: ${homeUrls.length}, sample checked: ${homeChecks.length}`);
-console.log(problems.length ? `\nNEEDS ATTENTION (${problems.length}):\n- ${problems.slice(0, 60).join("\n- ")}` : "\nALL OK");
+console.log(
+  `Sitemap files: ${files.length}, homes in nl-be sitemap: ${homeUrls.length}, sample checked: ${homeChecks.length}`,
+);
+console.log(
+  `hreflang checked on ${hreflangChecked} pages (${pageCache.size} pages loaded for reciprocity)`,
+);
+console.log(
+  problems.length
+    ? `\nNEEDS ATTENTION (${problems.length}):\n- ${problems.slice(0, 60).join("\n- ")}`
+    : "\nALL OK",
+);
 if (problems.length) process.exitCode = 1;

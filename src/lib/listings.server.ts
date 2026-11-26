@@ -219,6 +219,8 @@ async function loadRegionCounts(): Promise<RegionCounts> {
 export interface PropertyDetail {
   /** No longer in the feed (sold or withdrawn): the page stays, with a message (db/pms/040). */
   gone?: boolean;
+  /** Since when the home is sold / off the market (db/pms/055); after 6 months: noindex. */
+  offMarketSince?: string | null;
   /** Dubai selling points (payment plan, DLD waiver, handover …), db/pms/037. */
   offer?: Offer;
   id: number;
@@ -281,8 +283,14 @@ export async function propertyDetail(reference: string, locale: string) {
     // The first photo (top of the page) from the ready-made files when there is one.
     if (images[0]) images[0] = mainPhoto(await mainPhotos(), images[0]);
     const offer = (await offersFor([raw.id])).get(raw.id);
+    let offMarketSince: string | null = null;
+    if (raw.sold || raw.gone)
+      offMarketSince = await rpc<string | null>("property_off_market_since", {
+        _reference: raw.reference,
+      }).catch(() => null); // before db/pms/055
     return {
       ...raw,
+      ...(offMarketSince ? { offMarketSince } : {}),
       images,
       nearby: readNearby(raw.nearby),
       ...(offer ? { offer } : {}),

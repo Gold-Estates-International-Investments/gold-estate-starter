@@ -23,6 +23,12 @@ import {
 import { abs, breadcrumbLd, jsonLd, languageLinks, publisherRef, shareMeta } from "@/lib/seo";
 import type { PropertyDetail } from "@/lib/listings.server";
 
+const SIX_MONTHS = 182 * 864e5;
+function isLongOffMarket(p: PropertyDetail) {
+  if (!(p.sold || p.gone) || !p.offMarketSince) return false;
+  return Date.now() - Date.parse(p.offMarketSince) > SIX_MONTHS;
+}
+
 /** <head> for a detail page: SEO title and text, photo for sharing, every language version. */
 export function propertyHead(code: Locale, p: PropertyDetail | null) {
   const t = dictionaries[code];
@@ -79,6 +85,9 @@ export function propertyHead(code: Locale, p: PropertyDetail | null) {
     meta: [
       { title },
       { name: "description", content: description },
+      // Sold or off the market for more than 6 months: the page stays for visitors and old
+      // links (with similar homes), but leaves Google's index.
+      ...(isLongOffMarket(p) ? [{ name: "robots", content: "noindex, follow" }] : []),
       ...shareMeta({
         code,
         title: p.text?.title ?? title,

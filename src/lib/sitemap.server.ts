@@ -21,7 +21,7 @@ import {
 import { blogIndex } from "./blog-db.server";
 import { siteProjects } from "./projects.server";
 import { memo } from "./memo.server";
-import { abs } from "./seo";
+import { abs, hreflangsFor } from "./seo";
 
 const doc = (body: string) => `<?xml version="1.0" encoding="UTF-8"?>\n${body}`;
 const xml = (body: string) => respond(doc(body));
@@ -37,15 +37,45 @@ const respond = (text: string, extra: Record<string, string> = {}) =>
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const urlset = (entries: Array<{ loc: string; lastmod?: string | null }>) =>
+type Alt = { hreflang: string; href: string };
+type Entry = { loc: string; lastmod?: string | null; alts?: Alt[] };
+
+const urlset = (entries: Entry[]) =>
   doc(
-    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries
       .map(
         (e) =>
-          `<url><loc>${esc(abs(e.loc))}</loc>${e.lastmod ? `<lastmod>${e.lastmod.slice(0, 10)}</lastmod>` : ""}</url>`,
+          `<url><loc>${esc(abs(e.loc))}</loc>${e.lastmod ? `<lastmod>${e.lastmod.slice(0, 10)}</lastmod>` : ""}${(
+            e.alts ?? []
+          )
+            .map(
+              (x) =>
+                `<xhtml:link rel="alternate" hreflang="${x.hreflang}" href="${esc(abs(x.href))}"/>`,
+            )
+            .join("")}</url>`,
       )
       .join("\n")}\n</urlset>`,
   );
+
+/**
+ * The language versions of one page, as in the page itself (src/lib/seo.ts languageLinks):
+ * every version, each hreflang code, plus x-default (English when there is one).
+ */
+function alternates(codes: readonly Locale[], pathFor: (c: Locale) => string): Alt[] {
+  const xDefault = codes.includes("en") ? "en" : codes[0];
+  return [
+    ...codes.flatMap((c) => hreflangsFor(c).map((hreflang) => ({ hreflang, href: pathFor(c) }))),
+    ...(xDefault ? [{ hreflang: "x-default", href: pathFor(xDefault) }] : []),
+  ];
+}
+
+/** One entry per language version, each listing all versions. */
+function group(codes: readonly Locale[], pathFor: (c: Locale) => string, lastmod?: string | null) {
+  const alts = alternates(codes, pathFor);
+  return codes.map((c) => ({ loc: pathFor(c), ...(lastmod ? { lastmod } : {}), alts }));
+}
+
+const ALL = () => locales.map((l) => l.code);
 
 export function sitemapIndex() {
   const files = NAMES();
@@ -119,57 +149,53 @@ async function oldAllHomes(): Promise<HomeRow[]> {
 /** Builds one sitemap (XML text), or null for an unknown name. */
 async function buildSitemap(name: string): Promise<string | null> {
   if (name === "pages") {
-    return urlset(
-      locales.flatMap((l) => [
-        { loc: localeHome(l.code) },
-        { loc: listingsPath(l.code) },
-        { loc: blogPath(l.code) },
-        { loc: projectsPath(l.code) },
-        { loc: guidesPath(l.code) },
-        { loc: legalPath(l.code) },
-        { loc: privacyPath(l.code) },
-      ]),
-    );
+    const pages = [
+      localeHome,
+      listingsPath,
+      blogPath,
+      projectsPath,
+      guidesPath,
+      legalPath,
+      privacyPath,
+    ];
+    return urlset(pages.flatMap((pathFor) => group(ALL(), pathFor)));
   }
   if (name === "guides") {
     const { guidesIndex } = await import("./guides.server");
     const list = await guidesIndex();
     // A guide only in the languages it is written in (fr-be uses the French text).
     return urlset(
-      locales.flatMap((l) =>
-        list
-          .filter((g) => g.text[contentLocale(l.code)])
-          .map((g) => ({ loc: guidePath(l.code, g.text[contentLocale(l.code)]!.slug) })),
-      ),
+      list.flatMap((g) => {
+        const codes = ALL().filter((c) => g.text[contentLocale(c)]);
+        return group(codes, (c) => guidePath(c, g.text[contentLocale(c)]!.slug));
+      }),
     );
   }
   if (name === "projects") {
     const list = await siteProjects("en");
     return urlset(
-      locales.flatMap((l) =>
-        list.map((p) => ({
-          loc: projectPath(
-            l.code,
-            p.slug_i18n[contentLocale(l.code)] ?? p.slug_i18n["en"] ?? p.slug,
-          ),
-        })),
+      list.flatMap((p) =>
+        group(ALL(), (c) =>
+          projectPath(c, p.slug_i18n[contentLocale(c)] ?? p.slug_i18n["en"] ?? p.slug),
+        ),
       ),
     );
   }
   if (name === "blog") {
     const posts = (await blogIndex()) ?? [];
-    return urlset(
-      posts.flatMap((p) => postVersions(p).map((c) => ({ loc: postPath(c, p), lastmod: p.date }))),
-    );
+    return urlset(posts.flatMap((p) => group(postVersions(p), (c) => postPath(c, p), p.date)));
   }
   const code = name.match(/^homes-([a-z-]+)$/)?.[1] as Locale | undefined;
   if (code && locales.some((l) => l.code === code)) {
     const homes = await allHomes();
-    const lang = contentLocale(code);
+    const pathFor = (h: HomeRow) => (c: Locale) =>
+      propertyPath(c, h.reference, h.titles[contentLocale(c)] ?? h.titles["en"] ?? null);
+    // This language's address of every home, with all its language versions.
     return urlset(
       homes.map((h) => ({
-        loc: propertyPath(code, h.reference, h.titles[lang] ?? h.titles["en"] ?? null),
+        loc: pathFor(h)(code),
         lastmod: h.updated_at,
+        alts: alternates(ALL(), pathFor(h)),
       })),
     );
   }
@@ -239,7 +265,11 @@ export async function sitemapFile(name: string): Promise<Response | null> {
     }
   }
   const copy = await cached(name);
-  const fresh = copy && Date.now() - Date.parse(copy.built_at) < 26 * 3600_000;
+  // A copy from before the language versions were added (xhtml:link) is rebuilt at once.
+  const fresh =
+    copy &&
+    copy.xml.includes("xmlns:xhtml") &&
+    Date.now() - Date.parse(copy.built_at) < 26 * 3600_000;
   if (copy && fresh) return respond(copy.xml, { "x-sitemap-built": copy.built_at });
   try {
     const text = await buildSitemap(name);
