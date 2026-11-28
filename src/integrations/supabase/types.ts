@@ -1976,6 +1976,22 @@ export type Database = {
           truncated: boolean
         }[]
       }
+      seo_drill: {
+        Args: {
+          _from: string
+          _limit?: number
+          _page?: string
+          _query?: string
+          _to: string
+        }
+        Returns: {
+          avg_position: number
+          clicks: number
+          ctr: number
+          impressions: number
+          key: string
+        }[]
+      }
       seo_group: {
         Args: {
           _by: string

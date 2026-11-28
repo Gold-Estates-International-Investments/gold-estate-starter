@@ -5534,7 +5534,9 @@
     height: 40px;
     border: 1px solid var(--line-dark);
     color: inherit;
-    transition: border-color 0.2s, color 0.2s;
+    transition:
+      border-color 0.2s,
+      color 0.2s;
   }
   .foot-social a:hover {
     border-color: var(--gold);
