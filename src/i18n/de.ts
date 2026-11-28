@@ -215,8 +215,10 @@ export const de: Dict = {
   listings: {
     slug: "immobilien",
     title: "Alle Immobilien",
-    intro:
-      "Alle Immobilien, die wir in Spanien anbieten, jede Nacht aktualisiert. Beschreiben Sie in Ihren eigenen Worten, was Sie suchen, oder stöbern Sie nach Preis.",
+    intro: (scope: "es" | "ae" | "both") => {
+      const where = { es: "Spanien", ae: "Dubai", both: "Spanien und Dubai" }[scope];
+      return `Alle Immobilien, die wir in ${where} anbieten, jede Nacht aktualisiert. Beschreiben Sie in Ihren eigenen Worten, was Sie suchen, oder stöbern Sie nach Preis.`;
+    },
     prev: "Zurück",
     next: "Weiter",
     page: (p: number, n: number) => `Seite ${p} von ${n}`,

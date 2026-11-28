@@ -213,8 +213,10 @@ export const pl: Dict = {
   listings: {
     slug: "nieruchomosci",
     title: "Wszystkie nieruchomości",
-    intro:
-      "Wszystkie domy, które oferujemy w Hiszpanii, aktualizowane każdej nocy. Opisz własnymi słowami, czego szukasz, lub przeglądaj według ceny.",
+    intro: (scope: "es" | "ae" | "both") => {
+      const where = { es: "Hiszpanii", ae: "Dubaju", both: "Hiszpanii i Dubaju" }[scope];
+      return `Wszystkie domy, które oferujemy w ${where}, aktualizowane każdej nocy. Opisz własnymi słowami, czego szukasz, lub przeglądaj według ceny.`;
+    },
     prev: "Poprzednia",
     next: "Następna",
     page: (p: number, n: number) => `Strona ${p} z ${n}`,

@@ -215,8 +215,10 @@ export const en = {
   listings: {
     slug: "properties",
     title: "All properties",
-    intro:
-      "Every home we offer in Spain, updated every night. Describe what you are looking for in your own words, or browse by price.",
+    intro: (scope: "es" | "ae" | "both") => {
+      const where = { es: "Spain", ae: "Dubai", both: "Spain and Dubai" }[scope];
+      return `Every home we offer in ${where}, updated every night. Describe what you are looking for in your own words, or browse by price.`;
+    },
     prev: "Previous",
     next: "Next",
     page: (p: number, n: number) => `Page ${p} of ${n}`,

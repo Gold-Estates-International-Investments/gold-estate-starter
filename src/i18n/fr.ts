@@ -214,8 +214,10 @@ export const fr: Dict = {
   listings: {
     slug: "biens",
     title: "Tous nos biens",
-    intro:
-      "Toutes les propriétés que nous proposons en Espagne, mises à jour chaque nuit. Décrivez ce que vous cherchez avec vos propres mots, ou parcourez par prix.",
+    intro: (scope: "es" | "ae" | "both") => {
+      const where = { es: "en Espagne", ae: "à Dubaï", both: "en Espagne et à Dubaï" }[scope];
+      return `Toutes les propriétés que nous proposons ${where}, mises à jour chaque nuit. Décrivez ce que vous cherchez avec vos propres mots, ou parcourez par prix.`;
+    },
     prev: "Précédent",
     next: "Suivant",
     page: (p: number, n: number) => `Page ${p} sur ${n}`,
