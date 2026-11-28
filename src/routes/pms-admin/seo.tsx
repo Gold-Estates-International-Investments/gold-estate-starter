@@ -2,6 +2,10 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Fragment, useMemo, useState } from "react";
 import { z } from "zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { usePmsAuth } from "@/lib/pms/auth";
+import { getPageChances } from "@/lib/pms/security.functions";
 import { db } from "@/lib/pms/db";
 import { AREAS_WORD, REGIONS } from "@/lib/areas";
 import { locales } from "@/i18n/locales";
@@ -17,7 +21,17 @@ import { SchemaHint } from "@/lib/pms/schema-hint";
 const searchSchema = z.object({
   days: z.number().int().min(7).max(500).optional().catch(undefined),
   tab: z
-    .enum(["content", "queries", "chances", "questions", "pages", "kinds", "langs", "countries"])
+    .enum([
+      "content",
+      "chances-pages",
+      "queries",
+      "chances",
+      "questions",
+      "pages",
+      "kinds",
+      "langs",
+      "countries",
+    ])
     .optional()
     .catch(undefined),
 });
@@ -51,6 +65,11 @@ const pos = (n: number | null) =>
 
 const TABS: Array<[NonNullable<Search["tab"]>, string, string]> = [
   [
+    "chances-pages",
+    "Kansen voor pagina's",
+    "Zoektermen uit Search Console met een gemeente, wijk of regio waarvoor we nog geen pagina hebben. Kies wat geschreven wordt; afgewezen kansen komen 3 maanden niet terug.",
+  ],
+  [
     "content",
     "Nieuwe pagina's",
     "De regio- en gemeentepagina's (sinds 28/11/2026): of Google ze toont, wat ze aan klikken en aanvragen opleveren. Per pagina alle taalversies samen; klik op een pagina voor de talen apart.",
@@ -71,7 +90,10 @@ const TABS: Array<[NonNullable<Search["tab"]>, string, string]> = [
   ["langs", "Talen", "Per taalversie van de site."],
   ["countries", "Landen", "Waar de zoekers wonen."],
 ];
-const GROUP: Record<Exclude<NonNullable<Search["tab"]>, "content">, Record<string, unknown>> = {
+const GROUP: Record<
+  Exclude<NonNullable<Search["tab"]>, "content" | "chances-pages">,
+  Record<string, unknown>
+> = {
   queries: { _by: "query" },
   chances: { _by: "query", _min_pos: 8, _max_pos: 15 },
   questions: { _by: "query", _questions: true },
@@ -108,9 +130,9 @@ function SeoPage() {
   const table = useQuery({
     queryKey: ["pms", "seo", "group", tab, from, to],
     placeholderData: keepPreviousData,
-    enabled: tab !== "content",
+    enabled: tab !== "content" && tab !== "chances-pages",
     queryFn: async () => {
-      if (tab === "content") return [];
+      if (tab === "content" || tab === "chances-pages") return [];
       const r = await db.rpc("seo_group", { _from: from, _to: to, _limit: 100, ...GROUP[tab] });
       if (r.error) throw r.error;
       return (r.data ?? []) as Row[];
@@ -242,6 +264,8 @@ function SeoPage() {
           <p className="mt-3 text-xs text-muted-foreground">{TABS.find((t) => t[0] === tab)![2]}</p>
           {tab === "content" ? (
             <ContentPanel from={from} to={to} />
+          ) : tab === "chances-pages" ? (
+            <ChancesPanel days={days} />
           ) : (
             <FigureTable
               rows={table.data ?? []}
@@ -684,6 +708,185 @@ function ContentPanel({ from, to }: { from: string; to: string }) {
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+const KIND_LABEL: Record<string, string> = {
+  town: "Gemeente (met aanbod)",
+  zone: "Wijk / community (met aanbod)",
+  nearby: "Geen aanbod, wel in de buurt",
+  compare: "Andere regio: vergelijking",
+  type: "Type woning",
+};
+const STATUS_LABEL: Record<string, string> = {
+  gekozen: "Gekozen",
+  schrijven: "Wordt geschreven",
+  te_keuren: "Te keuren",
+  goedgekeurd: "Goedgekeurd",
+  online: "Online",
+  afgewezen: "Afgewezen",
+};
+
+/** Content engine, step 1: chances for new pages, and what was chosen (db/pms/063). */
+function ChancesPanel({ days }: { days: number }) {
+  const auth = usePmsAuth();
+  const qc = useQueryClient();
+  const fetchChances = useServerFn(getPageChances);
+  const chances = useQuery({
+    queryKey: ["pms", "seo", "page-chances", days],
+    queryFn: () => fetchChances({ data: { days: Math.max(days, 28) } }),
+    staleTime: 5 * 60_000,
+  });
+  const chosen = useQuery({
+    queryKey: ["pms", "seo", "content-ideas"],
+    queryFn: async () => {
+      const r = await db
+        .from("content_ideas")
+        .select("id, subject, kind, region, impressions, homes, status, decided_at")
+        .neq("status", "afgewezen")
+        .order("decided_at", { ascending: false })
+        .limit(100);
+      if (r.error) throw r.error;
+      return (r.data ?? []) as Array<{
+        id: number;
+        subject: string;
+        kind: string;
+        region: string | null;
+        impressions: number;
+        homes: number;
+        status: string;
+        decided_at: string;
+      }>;
+    },
+  });
+  const decide = useMutation({
+    mutationFn: async (v: {
+      c: Awaited<ReturnType<typeof fetchChances>>[number];
+      status: "gekozen" | "afgewezen";
+    }) => {
+      const { c, status } = v;
+      const r = await db.from("content_ideas").upsert(
+        {
+          subject: c.subject,
+          kind: c.kind,
+          region: c.region,
+          queries: c.queries,
+          impressions: c.impressions,
+          position: c.position,
+          homes: c.homes,
+          status,
+          decided_by: auth.session?.user.id ?? null,
+          decided_at: new Date().toISOString(),
+        },
+        { onConflict: "subject,kind" },
+      );
+      if (r.error) throw r.error;
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["pms", "seo", "page-chances"] });
+      void qc.invalidateQueries({ queryKey: ["pms", "seo", "content-ideas"] });
+    },
+  });
+
+  if (chances.error) return <SchemaHint error={chances.error} />;
+  return (
+    <div className="mt-4 space-y-8">
+      {chances.isLoading ? (
+        <p className="text-sm text-muted-foreground">Laden…</p>
+      ) : !chances.data?.length ? (
+        <p className="text-sm text-muted-foreground">
+          Geen nieuwe kansen in deze periode. Search Console heeft nog weinig cijfers; de lijst
+          groeit vanzelf.
+        </p>
+      ) : (
+        <div className="overflow-x-auto bg-white">
+          <table className="w-full min-w-[820px] text-sm">
+            <thead className="text-left text-xs text-muted-foreground">
+              <tr className="border-b border-line">
+                <th className="px-3 py-2 font-medium">Onderwerp</th>
+                <th className="px-3 py-2 font-medium">Soort pagina</th>
+                <th className="px-3 py-2 text-right font-medium">Woningen</th>
+                <th className="px-3 py-2 text-right font-medium">Vertoningen</th>
+                <th className="px-3 py-2 text-right font-medium">Positie</th>
+                <th className="px-3 py-2 font-medium">Zoektermen</th>
+                <th className="px-3 py-2" />
+              </tr>
+            </thead>
+            <tbody>
+              {chances.data.map((c) => (
+                <tr
+                  key={`${c.kind}|${c.subject}`}
+                  className="border-b border-line align-top last:border-0"
+                >
+                  <td className="px-3 py-2">
+                    <strong>{c.subject}</strong>
+                    {c.region && <div className="text-xs text-muted-foreground">{c.region}</div>}
+                  </td>
+                  <td className="px-3 py-2 text-xs">{KIND_LABEL[c.kind]}</td>
+                  <td className="num px-3 py-2 text-right">{c.homes || "–"}</td>
+                  <td className="num px-3 py-2 text-right">{nf(c.impressions)}</td>
+                  <td className="num px-3 py-2 text-right">{pos(c.position)}</td>
+                  <td className="max-w-[280px] px-3 py-2 text-xs text-muted-foreground">
+                    {c.queries.slice(0, 4).join(" · ")}
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-2 text-right">
+                    {auth.isEditor && (
+                      <>
+                        <button
+                          type="button"
+                          className="border border-ink bg-ink px-2.5 py-1 text-xs text-white disabled:opacity-50"
+                          disabled={decide.isPending}
+                          onClick={() => decide.mutate({ c, status: "gekozen" })}
+                        >
+                          Kies
+                        </button>{" "}
+                        <button
+                          type="button"
+                          className="border border-line px-2.5 py-1 text-xs disabled:opacity-50"
+                          disabled={decide.isPending}
+                          onClick={() => decide.mutate({ c, status: "afgewezen" })}
+                        >
+                          Afwijzen
+                        </button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {decide.error && <SchemaHint error={decide.error} />}
+
+      <section>
+        <h3 className="label border-b-2 border-ink pb-2 text-gold-ink">Gekozen en in uitvoering</h3>
+        {!chosen.data?.length ? (
+          <p className="mt-2 text-sm text-muted-foreground">Nog niets gekozen.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-line bg-white text-sm">
+            {chosen.data.map((x) => (
+              <li
+                key={x.id}
+                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2"
+              >
+                <span>
+                  <strong>{x.subject}</strong>{" "}
+                  <span className="text-xs text-muted-foreground">
+                    {KIND_LABEL[x.kind]}
+                    {x.region ? ` · ${x.region}` : ""}
+                  </span>
+                </span>
+                <span className="text-xs">
+                  {STATUS_LABEL[x.status] ?? x.status} ·{" "}
+                  {new Date(x.decided_at).toLocaleDateString("nl-BE")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
