@@ -1,0 +1,38 @@
+# Site health: every 15 minutes, is gold-estates.com fast and does the database answer?
+# A failed run (red) means the site or the database is stuck: GitHub e-mails a failure notice.
+# Fix: restart the Cloud project in AI Studio (More → Cloud → Restart). Read-only, no load.
+name: Site health
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .env
+          sparse-checkout-cone-mode: false
+      - name: Database and site
+        run: |
+          set -a; . ./.env; set +a
+          fail=0
+          db=$(curl -s -o /dev/null -m 15 -w "%{http_code} %{time_total}" -X POST "$SUPABASE_URL/rest/v1/rpc/region_counts" \
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" -H "Authorization: Bearer $SUPABASE_PUBLISHABLE_KEY" \
+            -H "Content-Type: application/json" -d '{}' || true)
+          echo "Database (region_counts): $db s"
+          [ "${db%% *}" = "200" ] || { echo "::error::Database antwoordt niet ($db). Herstart het Cloud-project in AI Studio."; fail=1; }
+          for path in /nl /nl/aanbod; do
+            r=$(curl -s -o /dev/null -m 25 -w "%{http_code} %{time_total}" "https://gold-estates.com$path" || true)
+            echo "Site $path: $r s"
+            code=${r%% *}; secs=${r##* }
+            if [ "$code" != "200" ] || [ "${secs%.*}" -ge 10 ]; then echo "::error::$path traag of niet bereikbaar ($r)"; fail=1; fi
+          done
+          exit $fail

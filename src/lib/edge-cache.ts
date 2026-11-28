@@ -3,8 +3,10 @@
  * closest to the visitor (Cache API), so even the first visitor after a quiet period gets
  * the page at once.
  *
- * - Fresh for 60 seconds; after that the stored page is still served immediately while a
- *   new one is made in the background (nobody waits). Kept at most 10 minutes.
+ * - Fresh for 60 seconds; up to 10 minutes the stored page is still served immediately
+ *   (refreshed in the background where the host allows it). Older pages are made again, but
+ *   a copy is kept 24 hours as a safety net: when the database does not answer within 8
+ *   seconds or the page fails, the visitor gets that copy (x-edge-cache: SAFETY-COPY).
  * - Only anonymous GET requests for pages that answer 200 with HTML and set no cookie.
  *   Never the PMS, the API, sitemaps or redirects (language, old website: those run before).
  * - Every publish starts with an empty cache (the build id is part of the key).
@@ -16,7 +18,12 @@
 declare const __BUILD_ID__: string;
 
 const FRESH_MS = 60_000;
-const KEEP_S = 600;
+/** Up to this age a stored page is served without waiting (and refreshed when possible). */
+const STALE_MS = 600_000;
+/** Kept this long as a safety copy: served when the database does not answer in time. */
+const KEEP_S = 86_400;
+/** How long a visitor waits for a new page before getting the safety copy. */
+const RENDER_WAIT_MS = 8_000;
 const BUILD = typeof __BUILD_ID__ === "string" ? __BUILD_ID__ : "dev";
 
 type Ctx = { waitUntil?: (p: Promise<unknown>) => void } | null | undefined;
@@ -131,10 +138,11 @@ export async function withEdgeCache(
 
   // 1. Memory of this server instance.
   const mem = memGet(key.url);
-  if (mem) {
-    const stale = Date.now() - mem.at > FRESH_MS;
+  const memAge = mem ? Date.now() - mem.at : Infinity;
+  if (mem && memAge <= STALE_MS) {
+    const stale = memAge > FRESH_MS;
     if (stale && canRefresh) {
-      mem.at = Date.now(); // one refresh at a time
+      mem.at = Date.now() - FRESH_MS; // one refresh at a time
       waitUntil(refresh());
     }
     return fromMem(mem, stale);
@@ -149,20 +157,46 @@ export async function withEdgeCache(
       hit = undefined;
     }
   }
-  if (hit) {
-    const age = Date.now() - Number(hit.headers.get("x-cached-at") ?? 0);
-    if (age > FRESH_MS && canRefresh) waitUntil(refresh());
+  const hitAge = hit ? Date.now() - Number(hit.headers.get("x-cached-at") ?? 0) : Infinity;
+  if (hit && hitAge <= STALE_MS) {
+    if (hitAge > FRESH_MS && canRefresh) waitUntil(refresh());
     const out = new Response(hit.body, hit);
     out.headers.set("cache-control", "public, max-age=0, must-revalidate");
-    out.headers.set("x-edge-cache", age > FRESH_MS ? "STALE" : "HIT");
+    out.headers.set("x-edge-cache", hitAge > FRESH_MS ? "STALE" : "HIT");
     out.headers.delete("x-cached-at");
     waitUntil(memPut(key.url, out.clone()).catch(() => {}));
     return out;
   }
 
+  // An older copy (up to 24 hours) is the safety net: when the database does not answer in
+  // time or the page fails, the visitor gets that copy instead of waiting or an error page.
+  const safety = (): Response | null => {
+    if (hit) {
+      const out = new Response(hit.body, hit);
+      out.headers.delete("x-cached-at");
+      return out;
+    }
+    return mem ? fromMem(mem, true) : null;
+  };
+
   // 3. Make the page; keep it in both layers. Stored before answering: without waitUntil a
   //    background write may be cut off when the answer is sent.
-  const response = await render();
+  const rendering = render();
+  let response: Response;
+  if (hit || mem) {
+    const timer = new Promise<null>((r) => setTimeout(() => r(null), RENDER_WAIT_MS));
+    const made = await Promise.race([rendering.catch(() => null), timer]);
+    if (!made || made.status >= 500) {
+      const copy = safety()!;
+      copy.headers.set("cache-control", "public, max-age=0, must-revalidate");
+      copy.headers.set("x-edge-cache", "SAFETY-COPY");
+      copy.headers.set("x-edge-cache-why", made ? `page failed (${made.status})` : "slow database");
+      return copy;
+    }
+    response = made;
+  } else {
+    response = await rendering;
+  }
   const why = notStorable(response);
   if (!why) {
     await memPut(key.url, response.clone()).catch(() => {});
