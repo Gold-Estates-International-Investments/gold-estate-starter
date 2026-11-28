@@ -1,0 +1,48 @@
+/** Server functions for the region and town pages (src/lib/areas.server.ts). */
+import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeaders } from "@tanstack/react-start/server";
+import { z } from "zod";
+import { locales, type Locale } from "@/i18n/locales";
+import { REGIONS } from "./areas";
+
+const CACHE = "public, max-age=300, s-maxage=600, stale-while-revalidate=3600";
+const code = z.enum(locales.map((l) => l.code) as [Locale, ...Locale[]]);
+
+export const getAreasOverview = createServerFn({ method: "GET" })
+  .validator((d: { code: Locale }) => z.object({ code }).parse(d))
+  .handler(async ({ data }) => {
+    const { areasOverview } = await import("./areas.server");
+    const out = await areasOverview(data.code);
+    setResponseHeaders(new Headers({ "cache-control": CACHE }));
+    return out;
+  });
+
+export const getRegionPage = createServerFn({ method: "GET" })
+  .validator((d: { code: Locale; key: string }) =>
+    z.object({ code, key: z.enum(REGIONS.map((r) => r.key) as [string, ...string[]]) }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { regionPage } = await import("./areas.server");
+    const r = REGIONS.find((x) => x.key === data.key)!;
+    const out = await regionPage(data.code, r);
+    setResponseHeaders(new Headers({ "cache-control": CACHE }));
+    return out;
+  });
+
+export const getTownPage = createServerFn({ method: "GET" })
+  .validator((d: { code: Locale; key: string; slug: string }) =>
+    z
+      .object({
+        code,
+        key: z.enum(REGIONS.map((r) => r.key) as [string, ...string[]]),
+        slug: z.string().regex(/^[a-z0-9-]{2,60}$/),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { townPage } = await import("./areas.server");
+    const r = REGIONS.find((x) => x.key === data.key)!;
+    const out = await townPage(data.code, r, data.slug);
+    if (out) setResponseHeaders(new Headers({ "cache-control": CACHE }));
+    return out;
+  });

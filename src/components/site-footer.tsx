@@ -2,6 +2,48 @@ import { legalPath, privacyPath, useI18n } from "@/i18n";
 import { openConsentSettings } from "@/lib/consent";
 import { Certifications } from "@/components/legal/legal-page";
 import { GuideLinks } from "@/components/guides/guides-page";
+import { socialProfiles } from "@/data/gold-estates";
+
+/** Simple outline marks of the networks (no brand colours), in the footer's own colour. */
+function SocialIcon({ name }: { name: string }) {
+  const common = {
+    width: 20,
+    height: 20,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.6,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true,
+  };
+  if (name === "Facebook")
+    return (
+      <svg {...common}>
+        <path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z" />
+      </svg>
+    );
+  if (name === "Instagram")
+    return (
+      <svg {...common}>
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+      </svg>
+    );
+  if (name === "LinkedIn")
+    return (
+      <svg {...common}>
+        <rect x="3" y="3" width="18" height="18" rx="2" />
+        <path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7" />
+      </svg>
+    );
+  return (
+    <svg {...common}>
+      <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2.2 4.4 5 4.7" />
+    </svg>
+  );
+}
 
 export function SiteFooter() {
   const { t, locale } = useI18n();
@@ -18,6 +60,15 @@ export function SiteFooter() {
               height={89}
             />
             <p style={{ maxWidth: "34ch" }}>{t.footer.tagline}</p>
+            <ul className="foot-social" aria-label="Social media">
+              {socialProfiles.map((s) => (
+                <li key={s.name}>
+                  <a href={s.url} target="_blank" rel="noopener me" aria-label={s.name}>
+                    <SocialIcon name={s.name} />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
           <div>
             <h4 className="label">{t.footer.spainOffice}</h4>

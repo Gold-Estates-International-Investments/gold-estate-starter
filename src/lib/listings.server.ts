@@ -47,7 +47,7 @@ export interface PlaceResult {
 }
 
 /** Feed type codes per type in the design's search. */
-const TYPE_CODES: Record<PropertyType, string[]> = {
+export const TYPE_CODES: Record<PropertyType, string[]> = {
   apartment: ["apartment", "bungalow"],
   penthouse: ["penthouse", "atico"],
   villa: ["villa", "casas", "country-house"],
@@ -60,7 +60,7 @@ function typeOf(code: string | null): PropertyType {
   return "villa";
 }
 
-interface Row {
+export interface Row {
   id: number;
   reference: string;
   country_code?: string | null;
@@ -113,7 +113,7 @@ export async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Pr
   return (await res.json()) as T;
 }
 
-function toListing(r: Row): Listing {
+export function toListing(r: Row): Listing {
   const base = dbConfig().url;
   const tags: PropertyTag[] = [];
   if (r.sea) tags.push("sea", "beach");
@@ -166,7 +166,7 @@ async function attachOffers(items: Listing[]) {
 }
 
 /** Ready-made main photos (db/pms/053) and Dubai selling points, asked at the same time. */
-async function finishCards(items: Listing[]) {
+export async function finishCards(items: Listing[]) {
   const [ready] = await Promise.all([mainPhotosFor(items.map((l) => l.img)), attachOffers(items)]);
   for (const l of items) l.img = mainPhoto(ready, l.img);
 }
@@ -293,6 +293,8 @@ export interface PropertyDetail {
   offer?: Offer;
   /** Video (PMS field "Video-URL"): YouTube, Vimeo or a shared Google Drive file (db/pms/056). */
   video?: string;
+  /** The page of the home's town (src/components/areas), when there is one. */
+  areaTown?: { name: string; slug: string };
   /** Floor plans and garage plan with their texts (db/pms/060), in the page's language. */
   plans?: PropertyPlan[];
   /** Upright (YouTube Shorts) or landscape (src/lib/video-shape.server.ts). */
@@ -393,10 +395,11 @@ export async function propertyDetail(reference: string, locale: string) {
       .map((i) => (i.path ? `${base}/storage/v1/object/public/property-images/${i.path}` : i.url))
       .filter((u): u is string => Boolean(u));
     const dubai = /dubai/i.test(`${raw.reference} ${raw.region ?? ""}`);
-    const [ready, offers, shape] = await Promise.all([
+    const [ready, offers, shape, areaTown] = await Promise.all([
       images[0] ? mainPhotosFor([images[0]]) : Promise.resolve(new Map<string, string>()),
       dubai ? offersFor([raw.id]) : Promise.resolve(new Map<number, Offer>()),
       video ? videoShape(video) : Promise.resolve(null),
+      import("./areas.server").then((m) => m.townPageFor(raw.region, raw.town)).catch(() => null),
     ]);
     // The first photo (top of the page) from the ready-made files when there is one.
     if (images[0]) images[0] = mainPhoto(ready, images[0]);
@@ -407,6 +410,7 @@ export async function propertyDetail(reference: string, locale: string) {
       ...(offMarketSince ? { offMarketSince } : {}),
       ...(video ? { video } : {}),
       ...(shape ? { videoShape: shape } : {}),
+      ...(areaTown ? { areaTown } : {}),
       ...(plans.length ? { plans: plans.map((x) => readPlan(x, locale)) } : {}),
       images,
       nearby: readNearby(raw.nearby),

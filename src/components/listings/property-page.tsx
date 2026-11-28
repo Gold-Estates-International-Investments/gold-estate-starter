@@ -1,5 +1,7 @@
+import { Link } from "@tanstack/react-router";
 import { SoldPopup } from "@/components/listings/sold-popup";
 import { originalPhoto } from "@/lib/photo";
+import { areasPath, regionByDb, regionPath, townPath } from "@/lib/areas";
 import { useEffect } from "react";
 import { recordView } from "@/lib/interest";
 import { Bath, BedDouble, House, LandPlot, Sun, Waves, type LucideIcon } from "lucide-react";
@@ -105,7 +107,23 @@ export function propertyHead(code: Locale, p: PropertyDetail | null) {
       jsonLd(
         breadcrumbLd([
           { name: "Gold Estates", path: localeHome(code) },
-          { name: t.nav.properties, path: listingsPath(code) },
+          ...(regionByDb(p.region)
+            ? [
+                { name: t.areas.regions, path: areasPath(code) },
+                {
+                  name: regionByDb(p.region)!.name[code],
+                  path: regionPath(code, regionByDb(p.region)!),
+                },
+                ...(p.areaTown
+                  ? [
+                      {
+                        name: p.areaTown.name,
+                        path: townPath(code, regionByDb(p.region)!, p.areaTown.name),
+                      },
+                    ]
+                  : []),
+              ]
+            : [{ name: t.nav.properties, path: listingsPath(code) }]),
           { name: p.text?.title ?? p.reference, path },
         ]),
       ),
@@ -236,6 +254,8 @@ export function PropertyView({
       : p.reserved
         ? t.detail.reserved
         : null;
+  // Links to the region and town pages (src/components/areas) instead of a search.
+  const area = regionByDb(p.region);
   const similarHref = `${back}?q=${encodeURIComponent(p.town ?? p.region ?? "")}`;
   // The rewritten description has its own highlights; the raw feed features are a fallback.
   const hasHighlights = /<ul/i.test(p.text?.description ?? "");
@@ -252,13 +272,23 @@ export function PropertyView({
             {p.region && (
               <>
                 <span aria-hidden="true">/</span>
-                <a href={`${back}?q=${encodeURIComponent(p.region)}`}>{p.region}</a>
+                {area ? (
+                  <Link to={regionPath(locale.code, area) as never}>{area.name[locale.code]}</Link>
+                ) : (
+                  <a href={`${back}?q=${encodeURIComponent(p.region)}`}>{p.region}</a>
+                )}
               </>
             )}
             {p.town && (
               <>
                 <span aria-hidden="true">/</span>
-                <span>{p.town}</span>
+                {area && p.areaTown ? (
+                  <Link to={townPath(locale.code, area, p.areaTown.name) as never}>
+                    {p.areaTown.name}
+                  </Link>
+                ) : (
+                  <span>{p.town}</span>
+                )}
               </>
             )}
             <SaveButton p={p} title={title} />

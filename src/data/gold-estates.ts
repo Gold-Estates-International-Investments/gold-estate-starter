@@ -349,3 +349,11 @@ export const contact = {
   vipPhoneHref: "tel:+32460256849",
   email: "info@gold-estates.com",
 };
+
+/** The company's own social profiles: footer and the "sameAs" of the company in structured data. */
+export const socialProfiles = [
+  { name: "Facebook", url: "https://www.facebook.com/share/18eETVKerG/" },
+  { name: "Instagram", url: "https://www.instagram.com/goldestatesspain/" },
+  { name: "LinkedIn", url: "https://www.linkedin.com/company/gold-estates-investments/" },
+  { name: "TikTok", url: "https://www.tiktok.com/@gold_estates" },
+] as const;

@@ -1,3 +1,4 @@
+import { areasPath } from "@/lib/areas";
 import { useEffect, useRef, useState } from "react";
 import { rememberLanguage } from "@/lib/language-choice";
 import { restoreLanguageHandoff, saveLanguageHandoff } from "@/lib/language-handoff";
@@ -34,6 +35,7 @@ function useMenuLinks() {
     { label: t.countries.es, href: `${home}#board`, onClick: () => searchActions.browse("es") },
     { label: t.countries.ae, href: `${home}#board`, onClick: () => searchActions.browse("ae") },
     { label: t.nav.properties, href: listingsPath(locale.code) },
+    { label: t.areas.nav, href: areasPath(locale.code) },
     { label: t.nav.projects, href: projectsPath(locale.code) },
     { label: t.nav.about, href: `${home}#builder` },
     { label: t.nav.clients, href: `${home}#voices` },

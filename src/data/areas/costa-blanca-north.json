@@ -1,0 +1,606 @@
+{
+  "costa-blanca-north": {
+    "region": {
+      "nl-be": {
+        "intro": "<p>De Costa Blanca Noord is het noordelijke deel van de kust in de provincie Alicante, waar de bergen tot dicht bij de zee komen. Je vindt er levendige badplaatsen zoals Benidorm, witte dorpjes zoals Altea, rustige baaien rond Jávea en Moraira en groene dorpen in het binnenland. Het gebied trekt mensen aan die een tweede verblijf zoeken, maar ook wie er het hele jaar wil wonen of van golf en wandelen houdt.</p><p>Het aanbod is gevarieerd: moderne appartementen met zeezicht, penthouses, rijwoningen en villa's op de heuvels. Wie nieuwbouw in Costa Blanca Noord zoekt, vindt hieronder de actuele woningen. Heb je vragen, dan helpt een van onze adviseurs je graag verder.</p>",
+        "metaDescription": "Nieuwbouw in Costa Blanca Noord: appartementen, penthouses en villa's tussen zee en bergen. Bekijk het aanbod of vraag raad aan een adviseur."
+      },
+      "nl": {
+        "intro": "<p>De Costa Blanca Noord is het noordelijke deel van de kust in de provincie Alicante, waar de bergen tot vlak bij de zee reiken. Er liggen levendige badplaatsen zoals Benidorm, witte dorpjes zoals Altea, rustige baaien rond Jávea en Moraira en groene dorpen in het achterland. De streek past bij wie een vakantiewoning zoekt, maar ook bij wie er permanent wil wonen of graag golft en wandelt.</p><p>Het aanbod is divers: moderne appartementen met zeezicht, penthouses, geschakelde woningen en villa's op de heuvels. Zoekt u nieuwbouw in Costa Blanca Noord, bekijk dan hieronder de actuele woningen. Met vragen kunt u altijd terecht bij een van onze adviseurs.</p>",
+        "metaDescription": "Nieuwbouw in Costa Blanca Noord: appartementen, penthouses en villa's tussen zee en bergen. Bekijk het aanbod of neem contact op met een adviseur."
+      },
+      "en": {
+        "intro": "<p>Costa Blanca North is the northern stretch of coast in the province of Alicante, where mountains run down close to the Mediterranean. It brings together lively resorts such as Benidorm, whitewashed villages like Altea, quiet coves around Jávea and Moraira and green inland villages. The area suits holiday-home buyers as well as people who want to live here year-round, play golf or walk in the hills.</p><p>Homes range from modern sea-view apartments and penthouses to townhouses and villas on the hillsides. If you are looking for new build homes in Costa Blanca North, browse the current listings below, or ask one of our advisors for help.</p>",
+        "metaDescription": "New build homes in Costa Blanca North: apartments, penthouses and villas between sea and mountains. Browse the listings or talk to an advisor."
+      },
+      "fr": {
+        "intro": "<p>La Costa Blanca Nord est la partie septentrionale du littoral de la province d'Alicante, là où les montagnes descendent presque jusqu'à la mer. On y trouve des stations animées comme Benidorm, des villages blancs comme Altea, des criques paisibles autour de Jávea et de Moraira ainsi que de verts villages de l'arrière-pays. La région convient aussi bien pour une résidence secondaire que pour y vivre toute l'année, jouer au golf ou randonner.</p><p>L'offre est variée : appartements modernes avec vue mer, penthouses, maisons mitoyennes et villas sur les collines. Vous cherchez des biens neufs à Costa Blanca Nord ? Découvrez les annonces ci-dessous ou posez vos questions à l'un de nos conseillers.</p>",
+        "metaDescription": "Biens neufs à Costa Blanca Nord : appartements, penthouses et villas entre mer et montagne. Consultez les annonces ou contactez un conseiller."
+      },
+      "es": {
+        "intro": "<p>La Costa Blanca Norte es el tramo septentrional del litoral de la provincia de Alicante, donde las montañas llegan casi hasta el mar. Reúne destinos animados como Benidorm, pueblos blancos como Altea, calas tranquilas en Jávea y Moraira y pueblos verdes del interior. Es una zona pensada tanto para una segunda residencia como para vivir todo el año, jugar al golf o disfrutar del senderismo.</p><p>La oferta es variada: apartamentos modernos con vistas al mar, áticos, adosados y villas en las laderas. Si busca obra nueva en la Costa Blanca Norte, consulte las viviendas disponibles más abajo o pregunte a uno de nuestros asesores.</p>",
+        "metaDescription": "Obra nueva en la Costa Blanca Norte: apartamentos, áticos y villas entre el mar y la montaña. Vea las viviendas o consulte a un asesor."
+      },
+      "de": {
+        "intro": "<p>Die Costa Blanca Nord ist der nördliche Küstenabschnitt der Provinz Alicante, wo die Berge bis nah ans Mittelmeer reichen. Hier liegen lebhafte Badeorte wie Benidorm, weiße Dörfer wie Altea, ruhige Buchten rund um Jávea und Moraira sowie grüne Orte im Hinterland. Die Region eignet sich für ein Ferienhaus ebenso wie für das ganzjährige Wohnen, für Golfer und für Wanderfreunde.</p><p>Das Angebot reicht von modernen Wohnungen mit Meerblick und Penthäusern bis zu Reihenhäusern und Villen an den Hängen. Wenn Sie Neubau in der Costa Blanca Nord suchen, sehen Sie sich unten die aktuellen Immobilien an oder fragen Sie einen unserer Berater.</p>",
+        "metaDescription": "Neubau in der Costa Blanca Nord: Wohnungen, Penthäuser und Villen zwischen Meer und Bergen. Angebote ansehen oder einen Berater fragen."
+      },
+      "pl": {
+        "intro": "<p>Costa Blanca Północ to północna część wybrzeża prowincji Alicante, gdzie góry schodzą niemal do samego morza. Znajdziesz tu tętniące życiem kurorty, takie jak Benidorm, białe miasteczka jak Altea, spokojne zatoczki wokół Jávea i Moraira oraz zielone wioski w głębi lądu. Region odpowiada zarówno osobom szukającym domu wakacyjnego, jak i tym, którzy chcą mieszkać tu przez cały rok, grać w golfa lub wędrować po górach.</p><p>Oferta jest zróżnicowana: nowoczesne apartamenty z widokiem na morze, penthouse'y, szeregowce i wille na zboczach. Jeśli interesują Cię nowe mieszkania w regionie Costa Blanca Północ, przejrzyj aktualne oferty poniżej lub zapytaj naszego doradcę.</p>",
+        "metaDescription": "Nowe mieszkania na Costa Blanca Północ: apartamenty, penthouse'y i wille między morzem a górami. Zobacz oferty lub zapytaj doradcę."
+      }
+    },
+    "towns": {
+      "finestrat": {
+        "nl-be": {
+          "intro": "<p>Finestrat is een dorp in de Marina Baixa, in de provincie Alicante, met een oude kern hoog op een rots aan de voet van de Puig Campana. De gemeente reikt ook tot aan de kust, met de kleine baai Cala de Finestrat vlak naast Benidorm. Zo combineer je hier de rust van het binnenland met de zee dichtbij, wat het geschikt maakt voor zowel een vakantiewoning als voor wie er het hele jaar wil wonen.</p><p>Rond het dorp en op de heuvels richting de kust verrijzen moderne appartementencomplexen, penthouses en villa's, vaak met uitzicht op zee of bergen. Bekijk hieronder de nieuwbouw in Finestrat of vraag een adviseur om meer uitleg.</p>",
+          "metaDescription": "Nieuwbouw in Finestrat: appartementen en villa's tussen de Puig Campana en de zee. Bekijk het actuele aanbod of vraag raad aan een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Finestrat is een dorp in de Marina Baixa, in de provincie Alicante, met een historische kern hoog op een rots aan de voet van de Puig Campana. De gemeente loopt door tot aan de kust, waar de kleine baai Cala de Finestrat direct naast Benidorm ligt. Hier gaan de rust van het achterland en de nabijheid van de zee samen, wat het aantrekkelijk maakt voor een vakantiewoning en voor permanent wonen.</p><p>Rond het dorp en op de heuvels richting de kust staan moderne appartementencomplexen, penthouses en villa's, vaak met zicht op zee of bergen. Bekijk hieronder de nieuwbouw in Finestrat of neem contact op met een adviseur.</p>",
+          "metaDescription": "Nieuwbouw in Finestrat: appartementen en villa's tussen de Puig Campana en de zee. Bekijk het aanbod of neem contact op met een adviseur."
+        },
+        "en": {
+          "intro": "<p>Finestrat is a village in the Marina Baixa, in the province of Alicante, with an old centre perched on a rock beneath the Puig Campana mountain. The municipality also reaches the sea at the small bay of Cala de Finestrat, right next to Benidorm. It combines the calm of the hills with easy access to the coast, which suits holiday-home owners as well as people who want to live here all year.</p><p>Around the village and on the slopes towards the coast you will find modern apartment developments, penthouses and villas, often with sea or mountain views. Explore the new build homes in Finestrat below or ask an advisor for more information.</p>",
+          "metaDescription": "New build homes in Finestrat: apartments and villas between the Puig Campana and the sea. Browse current listings or ask one of our advisors."
+        },
+        "fr": {
+          "intro": "<p>Finestrat est un village de la Marina Baixa, dans la province d'Alicante, dont le vieux centre est perché sur un rocher au pied du Puig Campana. La commune descend aussi jusqu'à la mer avec la petite baie de Cala de Finestrat, juste à côté de Benidorm. On y profite du calme des collines tout en restant proche du littoral, ce qui convient aussi bien à une résidence secondaire qu'à une vie à l'année.</p><p>Autour du village et sur les pentes vers la côte se trouvent des résidences d'appartements modernes, des penthouses et des villas, souvent avec vue mer ou montagne. Découvrez ci-dessous les biens neufs à Finestrat ou demandez conseil à un conseiller.</p>",
+          "metaDescription": "Biens neufs à Finestrat : appartements et villas entre le Puig Campana et la mer. Consultez les annonces ou contactez l'un de nos conseillers."
+        },
+        "es": {
+          "intro": "<p>Finestrat es un municipio de la Marina Baixa, en la provincia de Alicante, cuyo casco antiguo se alza sobre una roca a los pies del Puig Campana. El término municipal llega también al mar con la pequeña Cala de Finestrat, junto a Benidorm. Ofrece la tranquilidad de la montaña con la costa muy a mano, una combinación que encaja tanto con una segunda residencia como con vivir todo el año.</p><p>Alrededor del pueblo y en las laderas hacia la costa hay residenciales de apartamentos modernos, áticos y villas, muchas veces con vistas al mar o a la montaña. Descubra la obra nueva en Finestrat más abajo o consulte a uno de nuestros asesores.</p>",
+          "metaDescription": "Obra nueva en Finestrat: apartamentos y villas entre el Puig Campana y el mar. Consulte las viviendas disponibles o hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Finestrat ist ein Ort in der Marina Baixa in der Provinz Alicante, dessen Altstadt auf einem Felsen unterhalb des Puig Campana thront. Die Gemeinde reicht bis ans Meer, wo die kleine Bucht Cala de Finestrat direkt neben Benidorm liegt. Hier verbinden sich die Ruhe der Hügel und die Nähe zur Küste, was sowohl für ein Ferienhaus als auch für das ganzjährige Wohnen spricht.</p><p>Rund um den Ort und an den Hängen zur Küste entstehen moderne Wohnanlagen, Penthäuser und Villen, oft mit Blick auf Meer oder Berge. Entdecken Sie unten Neubau in Finestrat oder lassen Sie sich von einem Berater informieren.</p>",
+          "metaDescription": "Neubau in Finestrat: Wohnungen und Villen zwischen Puig Campana und Meer. Aktuelle Angebote ansehen oder einen unserer Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Finestrat to miejscowość w comarce Marina Baixa, w prowincji Alicante, której stare centrum wznosi się na skale u stóp góry Puig Campana. Gmina sięga również morza, gdzie tuż obok Benidormu leży niewielka zatoka Cala de Finestrat. Łączy spokój wzgórz z bliskością wybrzeża, dlatego sprawdza się zarówno jako miejsce na dom wakacyjny, jak i do całorocznego życia.</p><p>Wokół miasteczka i na zboczach opadających ku wybrzeżu powstają nowoczesne osiedla apartamentów, penthouse'y i wille, często z widokiem na morze lub góry. Sprawdź poniżej nowe mieszkania w Finestrat albo zapytaj naszego doradcę.</p>",
+          "metaDescription": "Nowe mieszkania w Finestrat: apartamenty i wille między Puig Campana a morzem. Zobacz aktualne oferty lub skontaktuj się z doradcą."
+        }
+      },
+      "calpe": {
+        "nl-be": {
+          "intro": "<p>Calpe, in het Valenciaans Calp, ligt in de Marina Alta in de provincie Alicante en is meteen herkenbaar aan de Peñón de Ifach, de imposante rots die uit zee oprijst. De stad heeft brede zandstranden, een actieve vissershaven en de zoutvlakte Las Salinas, waar vaak flamingo's te zien zijn. Calpe is het hele jaar door levendig en spreekt zowel vakantiegangers als vaste bewoners aan.</p><p>Langs de kust vind je vooral appartementen en penthouses met zeezicht, terwijl op de heuvels rond de stad villa's liggen. Wie nieuwbouw in Calpe zoekt, kan hieronder de woningen bekijken of vrijblijvend een adviseur contacteren.</p>",
+          "metaDescription": "Nieuwbouw in Calpe aan de voet van de Peñón de Ifach: appartementen, penthouses en villa's. Bekijk het aanbod of contacteer een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Calpe, in het Valenciaans Calp, ligt in de Marina Alta in de provincie Alicante en is direct herkenbaar aan de Peñón de Ifach, de markante rots die uit zee oprijst. De stad heeft brede zandstranden, een vissershaven met dagelijkse visafslag en de zoutvlakte Las Salinas, waar regelmatig flamingo's te zien zijn. Calpe leeft het hele jaar door en trekt zowel vakantiegangers als vaste bewoners.</p><p>Aan de kust staan vooral appartementen en penthouses met zeezicht; op de heuvels rond de stad liggen villa's. Zoekt u nieuwbouw in Calpe, bekijk dan hieronder de woningen of vraag een adviseur om informatie.</p>",
+          "metaDescription": "Nieuwbouw in Calpe aan de voet van de Peñón de Ifach: appartementen, penthouses en villa's. Bekijk het aanbod of vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Calpe, Calp in Valencian, lies in the Marina Alta in the province of Alicante and is instantly recognisable by the Peñón de Ifach, the great rock rising out of the sea. The town has wide sandy beaches, a working fishing port and the Las Salinas salt lake, where flamingos are often seen. Calpe stays lively throughout the year and appeals to holidaymakers and permanent residents alike.</p><p>Along the seafront the choice is mostly apartments and penthouses with sea views, while villas are spread over the hills around town. Browse the new build homes in Calpe below, or contact an advisor with any questions.</p>",
+          "metaDescription": "New build homes in Calpe, beneath the Peñón de Ifach: apartments, penthouses and villas. See the current listings or speak to an advisor."
+        },
+        "fr": {
+          "intro": "<p>Calpe, Calp en valencien, se situe dans la Marina Alta, province d'Alicante, et se reconnaît immédiatement au Peñón de Ifach, l'imposant rocher qui surgit de la mer. La ville offre de larges plages de sable, un port de pêche actif et le lac salé de Las Salinas, où l'on aperçoit souvent des flamants roses. Animée toute l'année, Calpe séduit autant les vacanciers que les résidents permanents.</p><p>En bord de mer, on trouve surtout des appartements et des penthouses avec vue mer, tandis que les villas s'étendent sur les collines alentour. Découvrez les biens neufs à Calpe ci-dessous ou contactez un conseiller.</p>",
+          "metaDescription": "Biens neufs à Calpe, au pied du Peñón de Ifach : appartements, penthouses et villas. Découvrez les annonces ou contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>Calpe, Calp en valenciano, se encuentra en la Marina Alta, provincia de Alicante, y se reconoce al instante por el Peñón de Ifach, la gran roca que emerge del mar. Cuenta con amplias playas de arena, un puerto pesquero con mucha actividad y la laguna de Las Salinas, donde es habitual ver flamencos. Es una ciudad con vida todo el año, apreciada por veraneantes y residentes.</p><p>En primera línea predominan los apartamentos y áticos con vistas al mar, mientras que las villas se reparten por las colinas que rodean la ciudad. Consulte la obra nueva en Calpe más abajo o pregunte a uno de nuestros asesores.</p>",
+          "metaDescription": "Obra nueva en Calpe, a los pies del Peñón de Ifach: apartamentos, áticos y villas. Consulte las viviendas o hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Calpe, auf Valencianisch Calp, liegt in der Marina Alta in der Provinz Alicante und ist sofort am Peñón de Ifach zu erkennen, dem mächtigen Felsen, der aus dem Meer ragt. Die Stadt bietet breite Sandstrände, einen lebendigen Fischereihafen und die Salzlagune Las Salinas, in der oft Flamingos zu sehen sind. Calpe ist das ganze Jahr über belebt und gefällt Urlaubern wie Dauerbewohnern.</p><p>Am Meer gibt es vor allem Wohnungen und Penthäuser mit Meerblick, auf den Hügeln rund um die Stadt liegen Villen. Sehen Sie sich unten Neubau in Calpe an oder wenden Sie sich an einen Berater.</p>",
+          "metaDescription": "Neubau in Calpe am Fuß des Peñón de Ifach: Wohnungen, Penthäuser und Villen. Aktuelle Angebote ansehen oder einen Berater kontaktieren."
+        },
+        "pl": {
+          "intro": "<p>Calpe, po walencku Calp, leży w comarce Marina Alta w prowincji Alicante, a jej znakiem rozpoznawczym jest Peñón de Ifach, potężna skała wyrastająca z morza. Miasto ma szerokie piaszczyste plaże, czynny port rybacki i słone jezioro Las Salinas, nad którym często można zobaczyć flamingi. Calpe tętni życiem przez cały rok i przyciąga zarówno wczasowiczów, jak i stałych mieszkańców.</p><p>Przy nabrzeżu dominują apartamenty i penthouse'y z widokiem na morze, a na okolicznych wzgórzach stoją wille. Zobacz poniżej nowe mieszkania w Calpe lub skontaktuj się z doradcą.</p>",
+          "metaDescription": "Nowe mieszkania w Calpe u stóp Peñón de Ifach: apartamenty, penthouse'y i wille. Zobacz aktualne oferty lub zapytaj doradcę."
+        }
+      },
+      "villajoyosa": {
+        "nl-be": {
+          "intro": "<p>Villajoyosa, in het Valenciaans La Vila Joiosa, is de hoofdplaats van de Marina Baixa in de provincie Alicante. De stad is bekend om de kleurrijk geschilderde huizen aan het strand, de vissershaven en een lange chocoladetraditie. Het is een echte Spaanse kuststad die ook buiten het seizoen leeft, met een authentiek karakter dat zowel vaste bewoners als liefhebbers van een tweede verblijf aanspreekt.</p><p>Langs de kust en aan de rand van de stad vind je moderne appartementen, penthouses en enkele villa's met zicht op zee. Bekijk hieronder de nieuwbouw in Villajoyosa; ons kantoor ligt in de stad zelf, dus een adviseur helpt je graag ter plaatse.</p>",
+          "metaDescription": "Nieuwbouw in Villajoyosa, de kleurrijke kuststad aan de Costa Blanca. Bekijk appartementen en villa's of spreek af met een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Villajoyosa, in het Valenciaans La Vila Joiosa, is de hoofdplaats van de Marina Baixa in de provincie Alicante. De stad staat bekend om de bontgekleurde huizen langs het strand, de vissershaven en een lange traditie in chocolade. Het is een echte Spaanse kustplaats die ook buiten het seizoen bruist, met een authentiek karakter dat vaste bewoners en eigenaren van een vakantiewoning aanspreekt.</p><p>Aan de kust en aan de rand van de stad staan moderne appartementen, penthouses en enkele villa's met zeezicht. Bekijk hieronder de nieuwbouw in Villajoyosa; ons kantoor zit in de stad zelf, dus een adviseur kan u ook ter plaatse helpen.</p>",
+          "metaDescription": "Nieuwbouw in Villajoyosa, de kleurrijke kustplaats aan de Costa Blanca. Bekijk appartementen en villa's of maak een afspraak met een adviseur."
+        },
+        "en": {
+          "intro": "<p>Villajoyosa, La Vila Joiosa in Valencian, is the main town of the Marina Baixa in the province of Alicante. It is known for the brightly painted houses along its beach, its fishing harbour and a long tradition of chocolate making. This is a genuine Spanish seaside town that stays lively beyond the summer, with an authentic character that appeals to year-round residents and second-home owners alike.</p><p>Along the coast and on the edges of town you will find modern apartments, penthouses and some villas with sea views. Browse the new build homes in Villajoyosa below; our office is in the town itself, so an advisor can also help you in person.</p>",
+          "metaDescription": "New build homes in Villajoyosa, the colourful seaside town on the Costa Blanca. View apartments and villas or meet one of our advisors."
+        },
+        "fr": {
+          "intro": "<p>Villajoyosa, La Vila Joiosa en valencien, est le chef-lieu de la Marina Baixa, dans la province d'Alicante. La ville est réputée pour ses maisons aux couleurs vives alignées face à la plage, son port de pêche et sa longue tradition chocolatière. C'est une véritable ville côtière espagnole, vivante même hors saison, dont l'authenticité plaît aux résidents à l'année comme aux propriétaires d'une résidence secondaire.</p><p>Sur le littoral et en périphérie, on trouve des appartements modernes, des penthouses et quelques villas avec vue mer. Découvrez ci-dessous les biens neufs à Villajoyosa ; notre bureau se trouve en ville, un conseiller peut donc vous recevoir sur place.</p>",
+          "metaDescription": "Biens neufs à Villajoyosa, la ville colorée de la Costa Blanca. Découvrez appartements et villas ou rencontrez l'un de nos conseillers."
+        },
+        "es": {
+          "intro": "<p>Villajoyosa, La Vila Joiosa en valenciano, es la capital de la comarca de la Marina Baixa, en la provincia de Alicante. Es conocida por sus casas de colores frente a la playa, su puerto pesquero y una larga tradición chocolatera. Se trata de una auténtica localidad costera con vida durante todo el año, que atrae tanto a quienes residen de forma permanente como a quienes buscan una segunda vivienda.</p><p>En la costa y en las afueras hay apartamentos modernos, áticos y algunas villas con vistas al mar. Consulte la obra nueva en Villajoyosa más abajo; nuestra oficina está en la propia localidad, así que un asesor puede atenderle en persona.</p>",
+          "metaDescription": "Obra nueva en Villajoyosa, la colorida villa marinera de la Costa Blanca. Vea apartamentos y villas o reúnase con uno de nuestros asesores."
+        },
+        "de": {
+          "intro": "<p>Villajoyosa, auf Valencianisch La Vila Joiosa, ist der Hauptort der Marina Baixa in der Provinz Alicante. Bekannt ist die Stadt für ihre bunt gestrichenen Häuser am Strand, den Fischereihafen und eine lange Schokoladentradition. Sie ist ein echter spanischer Küstenort, der auch außerhalb der Saison lebendig bleibt und mit seinem authentischen Charakter Dauerbewohner wie Ferienhausbesitzer anspricht.</p><p>An der Küste und am Stadtrand finden Sie moderne Wohnungen, Penthäuser und einige Villen mit Meerblick. Entdecken Sie unten Neubau in Villajoyosa; unser Büro liegt im Ort selbst, ein Berater ist also auch vor Ort für Sie da.</p>",
+          "metaDescription": "Neubau in Villajoyosa, dem farbenfrohen Küstenort an der Costa Blanca. Wohnungen und Villen ansehen oder einen Berater vor Ort treffen."
+        },
+        "pl": {
+          "intro": "<p>Villajoyosa, po walencku La Vila Joiosa, to stolica comarki Marina Baixa w prowincji Alicante. Miasto słynie z kolorowych domów ustawionych wzdłuż plaży, portu rybackiego i długiej tradycji wyrobu czekolady. To autentyczne hiszpańskie miasteczko nadmorskie, które żyje także poza sezonem i przyciąga zarówno stałych mieszkańców, jak i właścicieli drugich domów.</p><p>Na wybrzeżu i na obrzeżach miasta znajdziesz nowoczesne apartamenty, penthouse'y oraz pojedyncze wille z widokiem na morze. Przejrzyj poniżej nowe mieszkania w Villajoyosa; nasze biuro mieści się w mieście, więc doradca może spotkać się z Tobą na miejscu.</p>",
+          "metaDescription": "Nowe mieszkania w Villajoyosa, kolorowym miasteczku na Costa Blanca. Zobacz apartamenty i wille lub umów się z naszym doradcą."
+        }
+      },
+      "polop": {
+        "nl-be": {
+          "intro": "<p>Polop is een rustig dorp in het binnenland van de Marina Baixa, in de provincie Alicante, omringd door bergen en met de Puig Campana aan de horizon. Het oude centrum met smalle straatjes is bekend om de Fuente de los Chorros, een fontein met een lange rij genummerde spuiers. Polop past bij wie het Spaanse dorpsleven zoekt, met de kust van Benidorm en Altea toch niet ver weg.</p><p>Je vindt er vooral villa's en rijwoningen met tuin of zwembad, vaak met een weids uitzicht over de vallei. Bekijk hieronder de nieuwbouw in Polop of vraag een adviseur om je zoektocht samen te bekijken.</p>",
+          "metaDescription": "Nieuwbouw in Polop: villa's en rijwoningen in een rustig bergdorp nabij de kust. Bekijk het aanbod of vraag raad aan een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Polop is een rustig dorp in het achterland van de Marina Baixa, in de provincie Alicante, omringd door bergen met de Puig Campana aan de horizon. De oude kern met smalle straatjes staat bekend om de Fuente de los Chorros, een fontein met een lange reeks genummerde waterspuwers. Polop is ideaal voor wie het Spaanse dorpsleven zoekt, terwijl de kust bij Benidorm en Altea binnen bereik blijft.</p><p>Het aanbod bestaat vooral uit villa's en geschakelde woningen met tuin of zwembad, vaak met ruim uitzicht over de vallei. Bekijk hieronder de nieuwbouw in Polop of bespreek uw wensen met een adviseur.</p>",
+          "metaDescription": "Nieuwbouw in Polop: villa's en geschakelde woningen in een rustig bergdorp vlak bij de kust. Bekijk het aanbod of vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Polop is a peaceful village inland in the Marina Baixa, in the province of Alicante, surrounded by mountains with the Puig Campana on the skyline. Its old quarter of narrow streets is known for the Fuente de los Chorros, a fountain with a long row of numbered spouts. Polop suits those who want authentic Spanish village life while keeping the coast at Benidorm and Altea within reach.</p><p>Homes here are mainly villas and townhouses with gardens or pools, often with wide views over the valley. Browse the new build homes in Polop below, or talk your search through with one of our advisors.</p>",
+          "metaDescription": "New build homes in Polop: villas and townhouses in a quiet mountain village close to the coast. View the listings or ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Polop est un village paisible de l'arrière-pays de la Marina Baixa, dans la province d'Alicante, entouré de montagnes avec le Puig Campana à l'horizon. Son vieux centre aux ruelles étroites est connu pour la Fuente de los Chorros, une fontaine aux nombreux jets numérotés. Polop convient à ceux qui recherchent la vie de village espagnole tout en gardant la côte de Benidorm et d'Altea à portée.</p><p>On y trouve surtout des villas et des maisons mitoyennes avec jardin ou piscine, souvent avec une large vue sur la vallée. Découvrez ci-dessous les biens neufs à Polop ou parlez de votre projet avec un conseiller.</p>",
+          "metaDescription": "Biens neufs à Polop : villas et maisons dans un village de montagne paisible proche de la côte. Voir les annonces ou contacter un conseiller."
+        },
+        "es": {
+          "intro": "<p>Polop es un tranquilo pueblo del interior de la Marina Baixa, en la provincia de Alicante, rodeado de montañas y con el Puig Campana en el horizonte. Su casco antiguo de calles estrechas es conocido por la Fuente de los Chorros, con una larga hilera de caños numerados. Es un lugar ideal para quien busca la vida de pueblo sin renunciar a tener cerca la costa de Benidorm y Altea.</p><p>Predominan las villas y los adosados con jardín o piscina, a menudo con amplias vistas al valle. Descubra la obra nueva en Polop más abajo o comente su búsqueda con uno de nuestros asesores.</p>",
+          "metaDescription": "Obra nueva en Polop: villas y adosados en un tranquilo pueblo de montaña cerca de la costa. Vea las viviendas o hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Polop ist ein ruhiges Dorf im Hinterland der Marina Baixa in der Provinz Alicante, umgeben von Bergen und mit dem Puig Campana am Horizont. Der alte Ortskern mit seinen engen Gassen ist für die Fuente de los Chorros bekannt, einen Brunnen mit einer langen Reihe nummerierter Wasserspeier. Polop passt zu allen, die spanisches Dorfleben suchen und die Küste bei Benidorm und Altea dennoch in Reichweite haben möchten.</p><p>Angeboten werden vor allem Villen und Reihenhäuser mit Garten oder Pool, oft mit weitem Blick über das Tal. Sehen Sie sich unten Neubau in Polop an oder besprechen Sie Ihre Wünsche mit einem Berater.</p>",
+          "metaDescription": "Neubau in Polop: Villen und Reihenhäuser in einem ruhigen Bergdorf nahe der Küste. Angebote ansehen oder einen Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Polop to spokojna wioska w głębi lądu, w comarce Marina Baixa w prowincji Alicante, otoczona górami, z Puig Campana na horyzoncie. Stare centrum z wąskimi uliczkami słynie z Fuente de los Chorros, fontanny z długim rzędem ponumerowanych kranów. Polop to dobry wybór dla osób, które szukają prawdziwie hiszpańskiej atmosfery, a jednocześnie chcą mieć w zasięgu wybrzeże Benidormu i Altei.</p><p>Dominują tu wille i domy szeregowe z ogrodem lub basenem, często z rozległym widokiem na dolinę. Zobacz poniżej nowe mieszkania i domy w Polop albo omów swoje plany z doradcą.</p>",
+          "metaDescription": "Nowe mieszkania i domy w Polop: wille i szeregowce w spokojnej górskiej wiosce blisko wybrzeża. Zobacz oferty lub zapytaj doradcę."
+        }
+      },
+      "el-verger": {
+        "nl-be": {
+          "intro": "<p>El Verger is een klein, gezellig stadje in de Marina Alta, in het noorden van de provincie Alicante, gelegen in een vlakte met sinaasappelgaarden tussen Dénia en de bergen. Het heeft een eigen dorpsleven met lokale winkels en markten, terwijl de lange zandstranden van Dénia en de Marina Alta vlakbij liggen. Daardoor is het geschikt voor gezinnen, voor wie er het hele jaar wil wonen en voor een rustig vakantieverblijf.</p><p>Het aanbod bestaat vooral uit appartementen, rijwoningen en villa's, vaak in kleinere residenties met gemeenschappelijk zwembad. Bekijk hieronder de nieuwbouw in El Verger of vraag een adviseur om meer informatie.</p>",
+          "metaDescription": "Nieuwbouw in El Verger: appartementen, rijwoningen en villa's vlak bij Dénia in de Marina Alta. Bekijk het aanbod of contacteer een adviseur."
+        },
+        "nl": {
+          "intro": "<p>El Verger is een klein, gemoedelijk stadje in de Marina Alta, in het noorden van de provincie Alicante, in een vlakte vol sinaasappelboomgaarden tussen Dénia en de bergen. Het heeft een eigen dorpsleven met lokale winkels en markten, terwijl de lange zandstranden van Dénia dichtbij zijn. Daarmee is het geschikt voor gezinnen, voor permanente bewoning en voor een rustige vakantiewoning.</p><p>Het aanbod bestaat vooral uit appartementen, geschakelde woningen en villa's, vaak in kleinschalige complexen met gemeenschappelijk zwembad. Bekijk hieronder de nieuwbouw in El Verger of vraag een adviseur om meer informatie.</p>",
+          "metaDescription": "Nieuwbouw in El Verger: appartementen, geschakelde woningen en villa's vlak bij Dénia. Bekijk het aanbod of neem contact op met een adviseur."
+        },
+        "en": {
+          "intro": "<p>El Verger is a small, friendly town in the Marina Alta, in the north of the province of Alicante, set on a plain of orange groves between Dénia and the mountains. It has its own everyday Spanish life with local shops and markets, while the long sandy beaches around Dénia are close by. That makes it a good fit for families, for living year-round and for a relaxed holiday home.</p><p>Homes are mainly apartments, townhouses and villas, often in smaller developments with a communal pool. Browse the new build homes in El Verger below, or ask an advisor for more information.</p>",
+          "metaDescription": "New build homes in El Verger: apartments, townhouses and villas near Dénia in the Marina Alta. View the listings or contact an advisor."
+        },
+        "fr": {
+          "intro": "<p>El Verger est une petite ville conviviale de la Marina Alta, au nord de la province d'Alicante, nichée dans une plaine d'orangeraies entre Dénia et les montagnes. Elle a sa propre vie locale, avec commerces et marchés, tandis que les longues plages de sable de Dénia sont toutes proches. Elle convient ainsi aux familles, à ceux qui souhaitent vivre à l'année et à une résidence secondaire au calme.</p><p>L'offre se compose surtout d'appartements, de maisons mitoyennes et de villas, souvent dans de petites résidences avec piscine commune. Découvrez ci-dessous les biens neufs à El Verger ou demandez des informations à un conseiller.</p>",
+          "metaDescription": "Biens neufs à El Verger : appartements, maisons et villas près de Dénia, dans la Marina Alta. Consultez les annonces ou contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>El Verger es una pequeña y acogedora localidad de la Marina Alta, al norte de la provincia de Alicante, situada en una llanura de naranjos entre Dénia y la montaña. Mantiene su propia vida de pueblo, con comercios y mercados locales, y tiene muy cerca las largas playas de arena de Dénia. Por ello resulta adecuada para familias, para vivir todo el año o para una segunda residencia tranquila.</p><p>La oferta se compone sobre todo de apartamentos, adosados y villas, a menudo en residenciales pequeños con piscina comunitaria. Consulte la obra nueva en El Verger más abajo o pida información a un asesor.</p>",
+          "metaDescription": "Obra nueva en El Verger: apartamentos, adosados y villas junto a Dénia, en la Marina Alta. Consulte las viviendas o contacte con un asesor."
+        },
+        "de": {
+          "intro": "<p>El Verger ist eine kleine, freundliche Stadt in der Marina Alta im Norden der Provinz Alicante, gelegen in einer Ebene voller Orangenhaine zwischen Dénia und den Bergen. Der Ort hat ein eigenes spanisches Alltagsleben mit Geschäften und Märkten, und die langen Sandstrände bei Dénia sind ganz in der Nähe. Damit eignet er sich für Familien, für das ganzjährige Wohnen und für ein ruhiges Feriendomizil.</p><p>Angeboten werden vor allem Wohnungen, Reihenhäuser und Villen, oft in kleineren Anlagen mit Gemeinschaftspool. Sehen Sie sich unten Neubau in El Verger an oder fragen Sie einen Berater nach weiteren Informationen.</p>",
+          "metaDescription": "Neubau in El Verger: Wohnungen, Reihenhäuser und Villen nahe Dénia in der Marina Alta. Angebote ansehen oder einen Berater kontaktieren."
+        },
+        "pl": {
+          "intro": "<p>El Verger to niewielkie, przyjazne miasteczko w comarce Marina Alta, na północy prowincji Alicante, położone na równinie pełnej gajów pomarańczowych między Dénią a górami. Ma własne, codzienne hiszpańskie życie z lokalnymi sklepami i targami, a długie piaszczyste plaże Dénii są tuż obok. Dlatego dobrze sprawdza się dla rodzin, do całorocznego mieszkania i jako spokojny dom wakacyjny.</p><p>W ofercie są głównie apartamenty, szeregowce i wille, często w mniejszych osiedlach ze wspólnym basenem. Przejrzyj poniżej nowe mieszkania w El Verger lub poproś doradcę o więcej informacji.</p>",
+          "metaDescription": "Nowe mieszkania w El Verger: apartamenty, szeregowce i wille w pobliżu Dénii w Marina Alta. Zobacz oferty lub skontaktuj się z doradcą."
+        }
+      },
+      "benitachell": {
+        "nl-be": {
+          "intro": "<p>Benitachell, in het Valenciaans El Poble Nou de Benitatxell, ligt in de Marina Alta in de provincie Alicante, tussen Jávea en Moraira. Het dorp zelf is klein en rustig, terwijl de gemeente aan zee uitloopt op steile kliffen en kleine baaien zoals Cala Moraig. Het is een plek voor wie houdt van natuur, stilte en zeezicht, als tweede verblijf of om er permanent te wonen.</p><p>Op de hellingen boven de kust, onder meer in Cumbre del Sol, liggen villa's en appartementen met ruime terrassen en uitzicht op de Middellandse Zee. Bekijk hieronder de nieuwbouw in Benitachell of laat je informeren door een adviseur.</p>",
+          "metaDescription": "Nieuwbouw in Benitachell, tussen Jávea en Moraira: villa's en appartementen met zeezicht. Bekijk het aanbod of vraag raad aan een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Benitachell, in het Valenciaans El Poble Nou de Benitatxell, ligt in de Marina Alta in de provincie Alicante, tussen Jávea en Moraira. Het dorp is klein en rustig, en aan zee eindigt de gemeente in steile kliffen en kleine baaien zoals Cala Moraig. Het is een plek voor liefhebbers van natuur, rust en zeezicht, zowel voor een vakantiewoning als om er vast te wonen.</p><p>Op de hellingen boven de kust, onder andere in Cumbre del Sol, staan villa's en appartementen met grote terrassen en uitzicht over de Middellandse Zee. Bekijk hieronder de nieuwbouw in Benitachell of laat u informeren door een adviseur.</p>",
+          "metaDescription": "Nieuwbouw in Benitachell, tussen Jávea en Moraira: villa's en appartementen met zeezicht. Bekijk het aanbod of vraag een adviseur om advies."
+        },
+        "en": {
+          "intro": "<p>Benitachell, officially El Poble Nou de Benitatxell, lies in the Marina Alta in the province of Alicante, between Jávea and Moraira. The village itself is small and quiet, while the municipality meets the sea in dramatic cliffs and small coves such as Cala Moraig. It appeals to people who value nature, peace and sea views, whether for a second home or for living here permanently.</p><p>On the slopes above the coast, including the Cumbre del Sol area, you will find villas and apartments with generous terraces looking out over the Mediterranean. Browse the new build homes in Benitachell below or ask an advisor for guidance.</p>",
+          "metaDescription": "New build homes in Benitachell, between Jávea and Moraira: villas and apartments with sea views. See the listings or ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Benitachell, en valencien El Poble Nou de Benitatxell, se trouve dans la Marina Alta, province d'Alicante, entre Jávea et Moraira. Le village est petit et paisible, tandis que la commune rejoint la mer par de hautes falaises et de petites criques comme la Cala Moraig. C'est un lieu pour les amoureux de nature, de calme et de vue mer, en résidence secondaire comme à l'année.</p><p>Sur les pentes qui dominent la côte, notamment à Cumbre del Sol, se trouvent des villas et des appartements dotés de grandes terrasses face à la Méditerranée. Découvrez ci-dessous les biens neufs à Benitachell ou demandez conseil à un conseiller.</p>",
+          "metaDescription": "Biens neufs à Benitachell, entre Jávea et Moraira : villas et appartements avec vue mer. Consultez les annonces ou contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>Benitachell, oficialmente El Poble Nou de Benitatxell, está en la Marina Alta, provincia de Alicante, entre Jávea y Moraira. El pueblo es pequeño y tranquilo, y su término municipal se asoma al mar con acantilados y pequeñas calas como la Cala Moraig. Es un lugar para quienes valoran la naturaleza, la calma y las vistas al mar, ya sea como segunda residencia o para vivir todo el año.</p><p>En las laderas sobre la costa, entre ellas la zona de Cumbre del Sol, hay villas y apartamentos con amplias terrazas frente al Mediterráneo. Consulte la obra nueva en Benitachell más abajo o pida orientación a un asesor.</p>",
+          "metaDescription": "Obra nueva en Benitachell, entre Jávea y Moraira: villas y apartamentos con vistas al mar. Vea las viviendas o consulte a un asesor."
+        },
+        "de": {
+          "intro": "<p>Benitachell, offiziell El Poble Nou de Benitatxell, liegt in der Marina Alta in der Provinz Alicante, zwischen Jávea und Moraira. Der Ort selbst ist klein und ruhig, während die Gemeinde mit steilen Klippen und kleinen Buchten wie der Cala Moraig ans Meer grenzt. Hier fühlen sich alle wohl, die Natur, Ruhe und Meerblick schätzen, ob als Zweitwohnsitz oder für das ganzjährige Leben.</p><p>An den Hängen über der Küste, etwa in Cumbre del Sol, liegen Villen und Wohnungen mit großzügigen Terrassen und Blick aufs Mittelmeer. Sehen Sie sich unten Neubau in Benitachell an oder lassen Sie sich von einem Berater informieren.</p>",
+          "metaDescription": "Neubau in Benitachell zwischen Jávea und Moraira: Villen und Wohnungen mit Meerblick. Angebote ansehen oder einen Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Benitachell, oficjalnie El Poble Nou de Benitatxell, leży w comarce Marina Alta w prowincji Alicante, między Jávea a Moraira. Sama miejscowość jest mała i spokojna, a gmina opada ku morzu stromymi klifami i niewielkimi zatoczkami, takimi jak Cala Moraig. To miejsce dla osób ceniących przyrodę, ciszę i widok na morze, zarówno jako drugi dom, jak i do stałego zamieszkania.</p><p>Na zboczach nad wybrzeżem, między innymi w rejonie Cumbre del Sol, stoją wille i apartamenty z dużymi tarasami z widokiem na Morze Śródziemne. Zobacz poniżej nowe mieszkania w Benitachell lub zapytaj doradcę.</p>",
+          "metaDescription": "Nowe mieszkania w Benitachell, między Jávea a Moraira: wille i apartamenty z widokiem na morze. Zobacz oferty lub zapytaj doradcę."
+        }
+      },
+      "benidorm": {
+        "nl-be": {
+          "intro": "<p>Benidorm, in de Marina Baixa in de provincie Alicante, is de bekendste badplaats van de Costa Blanca, met een skyline van hoge torens tussen de stranden van Levante en Poniente. De stad leeft het hele jaar door, met een uitgebreid aanbod aan restaurants, winkels en ontspanning, en een gezellig oud centrum op de rots tussen beide stranden. Benidorm trekt vakantiegangers, gepensioneerden die er overwinteren en investeerders die verhuur overwegen.</p><p>Het aanbod bestaat vooral uit appartementen en penthouses in moderne torens, vaak met zeezicht en gemeenschappelijke voorzieningen. Bekijk hieronder de nieuwbouw in Benidorm of vraag een adviseur om je verder te helpen.</p>",
+          "metaDescription": "Nieuwbouw in Benidorm: appartementen en penthouses met zeezicht aan de Costa Blanca. Bekijk het actuele aanbod of vraag raad aan een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Benidorm, in de Marina Baixa in de provincie Alicante, is de bekendste badplaats van de Costa Blanca, met een skyline van hoge torens tussen de stranden Levante en Poniente. De stad is het hele jaar levendig, met volop restaurants, winkels en uitgaansmogelijkheden, en een sfeervol oud centrum op de rots tussen beide stranden. Benidorm trekt vakantiegangers, gepensioneerden die er overwinteren en beleggers die aan verhuur denken.</p><p>Het aanbod bestaat vooral uit appartementen en penthouses in moderne torens, vaak met zeezicht en gedeelde voorzieningen. Bekijk hieronder de nieuwbouw in Benidorm of laat u verder helpen door een adviseur.</p>",
+          "metaDescription": "Nieuwbouw in Benidorm: appartementen en penthouses met zeezicht aan de Costa Blanca. Bekijk het actuele aanbod of vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Benidorm, in the Marina Baixa in the province of Alicante, is the best-known resort on the Costa Blanca, with a skyline of high-rise towers between the Levante and Poniente beaches. The town is busy all year, with plenty of restaurants, shops and entertainment, and a charming old quarter on the headland that separates its beaches. It draws holidaymakers, retirees who spend the winter here and investors considering rental.</p><p>Most homes are apartments and penthouses in modern towers, often with sea views and shared facilities. Browse the new build homes in Benidorm below, or ask an advisor to help you further.</p>",
+          "metaDescription": "New build homes in Benidorm: apartments and penthouses with sea views on the Costa Blanca. Browse the current listings or ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Benidorm, dans la Marina Baixa, province d'Alicante, est la station balnéaire la plus connue de la Costa Blanca, avec sa silhouette de tours entre les plages de Levante et de Poniente. La ville vit toute l'année, avec de nombreux restaurants, commerces et loisirs, et un vieux quartier pittoresque sur le promontoire qui sépare ses plages. Elle attire vacanciers, retraités qui y passent l'hiver et investisseurs intéressés par la location.</p><p>L'offre se compose surtout d'appartements et de penthouses dans des tours modernes, souvent avec vue mer et équipements communs. Découvrez ci-dessous les biens neufs à Benidorm ou faites-vous accompagner par un conseiller.</p>",
+          "metaDescription": "Biens neufs à Benidorm : appartements et penthouses avec vue mer sur la Costa Blanca. Consultez les annonces ou contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>Benidorm, en la Marina Baixa, provincia de Alicante, es el destino más conocido de la Costa Blanca, con su perfil de rascacielos entre las playas de Levante y Poniente. La ciudad tiene vida todo el año, con una amplia oferta de restaurantes, comercios y ocio, y un casco antiguo con encanto sobre el promontorio que separa ambas playas. Atrae a veraneantes, a jubilados que pasan aquí el invierno y a inversores interesados en el alquiler.</p><p>La oferta se centra en apartamentos y áticos en torres modernas, muchas veces con vistas al mar y zonas comunes. Consulte la obra nueva en Benidorm más abajo o deje que un asesor le oriente.</p>",
+          "metaDescription": "Obra nueva en Benidorm: apartamentos y áticos con vistas al mar en la Costa Blanca. Consulte las viviendas disponibles o hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Benidorm in der Marina Baixa, Provinz Alicante, ist der bekannteste Badeort der Costa Blanca, mit seiner Skyline aus Hochhäusern zwischen den Stränden Levante und Poniente. Die Stadt ist das ganze Jahr über lebendig, mit vielen Restaurants, Geschäften und Freizeitangeboten sowie einer reizvollen Altstadt auf der Landzunge zwischen den beiden Stränden. Sie zieht Urlauber, Überwinterer im Ruhestand und Anleger an, die an Vermietung denken.</p><p>Angeboten werden vor allem Wohnungen und Penthäuser in modernen Türmen, oft mit Meerblick und Gemeinschaftsanlagen. Entdecken Sie unten Neubau in Benidorm oder lassen Sie sich von einem Berater weiterhelfen.</p>",
+          "metaDescription": "Neubau in Benidorm: Wohnungen und Penthäuser mit Meerblick an der Costa Blanca. Aktuelle Angebote ansehen oder einen Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Benidorm, w comarce Marina Baixa w prowincji Alicante, to najbardziej znany kurort Costa Blanca, z charakterystyczną panoramą wieżowców między plażami Levante i Poniente. Miasto żyje przez cały rok, oferując mnóstwo restauracji, sklepów i rozrywek, a także urokliwe stare miasto na cyplu między obiema plażami. Przyciąga wczasowiczów, emerytów spędzających tu zimę oraz inwestorów myślących o wynajmie.</p><p>Oferta to głównie apartamenty i penthouse'y w nowoczesnych wieżowcach, często z widokiem na morze i wspólną infrastrukturą. Przejrzyj poniżej nowe mieszkania w Benidormie lub poproś doradcę o pomoc.</p>",
+          "metaDescription": "Nowe mieszkania w Benidormie: apartamenty i penthouse'y z widokiem na morze na Costa Blanca. Zobacz oferty lub zapytaj doradcę."
+        }
+      },
+      "la-nucia": {
+        "nl-be": {
+          "intro": "<p>La Nucia ligt in het groene binnenland van de Marina Baixa, in de provincie Alicante, op de heuvels achter Benidorm en Altea. De gemeente bestaat uit een verzorgd centrum en verspreide woonwijken tussen dennenbossen, met zicht op de bergen en in de verte op zee. La Nucia staat bekend om zijn grote sportpark en heeft een internationale gemeenschap, wat het aantrekkelijk maakt voor gezinnen en wie er het hele jaar wil wonen.</p><p>Het aanbod omvat vooral villa's met tuin en zwembad, rijwoningen en kleinere appartementencomplexen. Bekijk hieronder de nieuwbouw in La Nucia of contacteer een adviseur voor meer uitleg.</p>",
+          "metaDescription": "Nieuwbouw in La Nucia: villa's en woningen in het groene binnenland achter Benidorm en Altea. Bekijk het aanbod of contacteer een adviseur."
+        },
+        "nl": {
+          "intro": "<p>La Nucia ligt in het groene achterland van de Marina Baixa, in de provincie Alicante, op de heuvels achter Benidorm en Altea. De gemeente bestaat uit een verzorgd centrum en verspreide woonwijken tussen de dennenbossen, met uitzicht op de bergen en in de verte op zee. La Nucia staat bekend om zijn grote sportcomplex en heeft een internationale gemeenschap, ideaal voor gezinnen en permanente bewoners.</p><p>Het aanbod bestaat vooral uit villa's met tuin en zwembad, geschakelde woningen en kleinere appartementencomplexen. Bekijk hieronder de nieuwbouw in La Nucia of neem contact op met een adviseur.</p>",
+          "metaDescription": "Nieuwbouw in La Nucia: villa's en woningen in het groene achterland van Benidorm en Altea. Bekijk het aanbod of vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>La Nucia sits in the green hills of the Marina Baixa, in the province of Alicante, inland from Benidorm and Altea. The municipality combines a well-kept town centre with residential areas spread among pine woods, with views of the mountains and, in places, the sea. Known for its large sports complex and its international community, La Nucia suits families and people planning to live here year-round.</p><p>Homes are mainly villas with gardens and pools, townhouses and smaller apartment developments. Browse the new build homes in La Nucia below, or get in touch with an advisor to learn more.</p>",
+          "metaDescription": "New build homes in La Nucia: villas and townhouses in the green hills behind Benidorm and Altea. View the listings or contact an advisor."
+        },
+        "fr": {
+          "intro": "<p>La Nucia se trouve sur les collines verdoyantes de la Marina Baixa, dans la province d'Alicante, à l'arrière de Benidorm et d'Altea. La commune associe un centre soigné à des quartiers résidentiels disséminés dans les pinèdes, avec vue sur les montagnes et parfois sur la mer. Connue pour son grand complexe sportif et sa communauté internationale, elle convient aux familles et à ceux qui veulent y vivre toute l'année.</p><p>L'offre comprend surtout des villas avec jardin et piscine, des maisons mitoyennes et de petites résidences d'appartements. Découvrez ci-dessous les biens neufs à La Nucia ou contactez un conseiller.</p>",
+          "metaDescription": "Biens neufs à La Nucia : villas et maisons sur les collines derrière Benidorm et Altea. Consultez les annonces ou contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>La Nucia se sitúa en las verdes colinas de la Marina Baixa, en la provincia de Alicante, en el interior de Benidorm y Altea. El municipio combina un centro cuidado con urbanizaciones repartidas entre pinares, con vistas a la montaña y, en algunos puntos, al mar. Conocida por su gran ciudad deportiva y su comunidad internacional, es una opción muy adecuada para familias y para residir todo el año.</p><p>Predominan las villas con jardín y piscina, los adosados y los residenciales de apartamentos de menor tamaño. Consulte la obra nueva en La Nucia más abajo o póngase en contacto con un asesor.</p>",
+          "metaDescription": "Obra nueva en La Nucia: villas y adosados en las colinas verdes junto a Benidorm y Altea. Vea las viviendas o contacte con un asesor."
+        },
+        "de": {
+          "intro": "<p>La Nucia liegt in den grünen Hügeln der Marina Baixa in der Provinz Alicante, im Hinterland von Benidorm und Altea. Die Gemeinde verbindet einen gepflegten Ortskern mit Wohngebieten, die sich zwischen Pinienwäldern verteilen, mit Blick auf die Berge und stellenweise aufs Meer. Bekannt für ihr großes Sportzentrum und ihre internationale Gemeinschaft, eignet sie sich gut für Familien und ganzjährige Bewohner.</p><p>Angeboten werden vor allem Villen mit Garten und Pool, Reihenhäuser und kleinere Wohnanlagen. Sehen Sie sich unten Neubau in La Nucia an oder nehmen Sie Kontakt mit einem Berater auf.</p>",
+          "metaDescription": "Neubau in La Nucia: Villen und Reihenhäuser in den grünen Hügeln hinter Benidorm und Altea. Angebote ansehen oder einen Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>La Nucia leży wśród zielonych wzgórz comarki Marina Baixa w prowincji Alicante, w głębi lądu za Benidormem i Alteą. Gmina łączy zadbane centrum z osiedlami rozrzuconymi wśród lasów sosnowych, z widokiem na góry, a miejscami także na morze. Znana z dużego kompleksu sportowego i międzynarodowej społeczności, dobrze sprawdza się dla rodzin i osób planujących mieszkać tu przez cały rok.</p><p>W ofercie dominują wille z ogrodem i basenem, szeregowce oraz mniejsze osiedla apartamentów. Zobacz poniżej nowe mieszkania i domy w La Nucia lub skontaktuj się z doradcą.</p>",
+          "metaDescription": "Nowe mieszkania i domy w La Nucia: wille i szeregowce wśród zielonych wzgórz za Benidormem i Alteą. Zobacz oferty lub zapytaj doradcę."
+        }
+      },
+      "mutxamel": {
+        "nl-be": {
+          "intro": "<p>Mutxamel ligt in de comarca l'Alacantí, net ten noorden van de stad Alicante en een beetje landinwaarts van El Campello. Het is een rustige, Spaanse gemeente met een historisch centrum, oude landhuizen in de tuinbouwvlakte en groene woonwijken. Door de nabijheid van Alicante, de stranden en de golfbaan van Bonalba is het een fijne plek voor gezinnen en voor wie er het hele jaar wil wonen.</p><p>Je vindt er vooral villa's, rijwoningen en appartementen in residenties met gemeenschappelijke tuin en zwembad. Bekijk hieronder de nieuwbouw in Mutxamel of vraag een adviseur om je te begeleiden.</p>",
+          "metaDescription": "Nieuwbouw in Mutxamel, vlak bij Alicante: villa's, rijwoningen en appartementen. Bekijk het actuele aanbod of vraag raad aan een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Mutxamel ligt in de comarca l'Alacantí, net ten noorden van de stad Alicante en iets landinwaarts van El Campello. Het is een rustige, Spaanse gemeente met een historisch centrum, oude landhuizen in de vruchtbare vlakte en groene woonwijken. Dankzij de nabijheid van Alicante, de stranden en de golfbaan van Bonalba is het een prettige plek voor gezinnen en permanente bewoners.</p><p>Het aanbod bestaat vooral uit villa's, geschakelde woningen en appartementen in complexen met gemeenschappelijke tuin en zwembad. Bekijk hieronder de nieuwbouw in Mutxamel of laat u begeleiden door een adviseur.</p>",
+          "metaDescription": "Nieuwbouw in Mutxamel, vlak bij Alicante: villa's, geschakelde woningen en appartementen. Bekijk het aanbod of vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Mutxamel lies in the l'Alacantí district, just north of the city of Alicante and slightly inland from El Campello. It is a calm, very Spanish municipality with a historic centre, old country estates in the fertile plain and leafy residential areas. With Alicante, the beaches and the Bonalba golf course close at hand, it works well for families and for living here all year.</p><p>Homes are mainly villas, townhouses and apartments in developments with communal gardens and pools. Browse the new build homes in Mutxamel below, or ask an advisor to guide you through the options.</p>",
+          "metaDescription": "New build homes in Mutxamel, close to Alicante: villas, townhouses and apartments. Browse the current listings or speak to an advisor."
+        },
+        "fr": {
+          "intro": "<p>Mutxamel se situe dans la comarque de l'Alacantí, juste au nord de la ville d'Alicante et un peu à l'intérieur des terres par rapport à El Campello. C'est une commune espagnole tranquille, avec un centre historique, d'anciennes maisons de maître dans la plaine fertile et des quartiers résidentiels verdoyants. Proche d'Alicante, des plages et du golf de Bonalba, elle convient bien aux familles et à une vie à l'année.</p><p>On y trouve surtout des villas, des maisons mitoyennes et des appartements en résidence avec jardin et piscine communs. Découvrez ci-dessous les biens neufs à Mutxamel ou faites-vous guider par un conseiller.</p>",
+          "metaDescription": "Biens neufs à Mutxamel, près d'Alicante : villas, maisons mitoyennes et appartements. Consultez les annonces ou contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>Mutxamel se encuentra en la comarca de l'Alacantí, justo al norte de la ciudad de Alicante y algo hacia el interior de El Campello. Es un municipio tranquilo, con un casco histórico, antiguas casas señoriales en la huerta y zonas residenciales con mucho verde. Con Alicante, las playas y el campo de golf de Bonalba muy cerca, es una buena opción para familias y para vivir todo el año.</p><p>La oferta incluye sobre todo villas, adosados y apartamentos en residenciales con jardín y piscina comunitaria. Consulte la obra nueva en Mutxamel más abajo o deje que un asesor le guíe.</p>",
+          "metaDescription": "Obra nueva en Mutxamel, junto a Alicante: villas, adosados y apartamentos. Consulte las viviendas disponibles o hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Mutxamel liegt in der Comarca l'Alacantí, direkt nördlich der Stadt Alicante und etwas landeinwärts von El Campello. Die ruhige, typisch spanische Gemeinde hat einen historischen Ortskern, alte Landgüter in der fruchtbaren Ebene und grüne Wohngebiete. Mit Alicante, den Stränden und dem Golfplatz Bonalba in der Nähe ist sie ideal für Familien und für das ganzjährige Wohnen.</p><p>Angeboten werden vor allem Villen, Reihenhäuser und Wohnungen in Anlagen mit gemeinsamem Garten und Pool. Entdecken Sie unten Neubau in Mutxamel oder lassen Sie sich von einem Berater begleiten.</p>",
+          "metaDescription": "Neubau in Mutxamel nahe Alicante: Villen, Reihenhäuser und Wohnungen. Aktuelle Angebote ansehen oder einen unserer Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Mutxamel leży w comarce l'Alacantí, tuż na północ od miasta Alicante i nieco w głąb lądu od El Campello. To spokojna, typowo hiszpańska gmina z zabytkowym centrum, dawnymi posiadłościami wśród żyznych upraw i zielonymi osiedlami. Bliskość Alicante, plaż oraz pola golfowego Bonalba sprawia, że jest to dobre miejsce dla rodzin i do całorocznego życia.</p><p>W ofercie znajdziesz głównie wille, szeregowce i apartamenty na osiedlach ze wspólnym ogrodem i basenem. Przejrzyj poniżej nowe mieszkania w Mutxamel lub poproś doradcę o wsparcie.</p>",
+          "metaDescription": "Nowe mieszkania w Mutxamel, blisko Alicante: wille, szeregowce i apartamenty. Zobacz aktualne oferty lub skontaktuj się z doradcą."
+        }
+      },
+      "benissa": {
+        "nl-be": {
+          "intro": "<p>Benissa ligt in de Marina Alta in de provincie Alicante, tussen Calpe en Moraira. Het historische centrum met zijn kerk, herenhuizen en smalle straatjes ligt wat landinwaarts, terwijl de gemeente aan zee een rustige kustlijn heeft met rotsachtige baaien en kleine strandjes. Benissa spreekt mensen aan die rust en een authentieke sfeer zoeken, voor een tweede verblijf of om er het hele jaar te wonen.</p><p>Langs de kust en op de heuvels liggen vooral villa's, vaak met zwembad en zeezicht, aangevuld met enkele appartementen en rijwoningen. Bekijk hieronder de nieuwbouw in Benissa of vraag een adviseur om raad.</p>",
+          "metaDescription": "Nieuwbouw in Benissa, tussen Calpe en Moraira: villa's en woningen aan een rustige kust. Bekijk het aanbod of vraag raad aan een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Benissa ligt in de Marina Alta in de provincie Alicante, tussen Calpe en Moraira. Het historische centrum met kerk, herenhuizen en smalle straten ligt iets landinwaarts, terwijl de gemeente aan zee een rustige kust heeft met rotsachtige baaien en kleine strandjes. Benissa trekt mensen die rust en een authentieke sfeer zoeken, voor een vakantiewoning of om er permanent te wonen.</p><p>Aan de kust en op de heuvels staan vooral villa's, vaak met zwembad en zeezicht, aangevuld met enkele appartementen en geschakelde woningen. Bekijk hieronder de nieuwbouw in Benissa of vraag een adviseur om advies.</p>",
+          "metaDescription": "Nieuwbouw in Benissa, tussen Calpe en Moraira: villa's en woningen aan een rustige kust. Bekijk het aanbod of vraag een adviseur om advies."
+        },
+        "en": {
+          "intro": "<p>Benissa lies in the Marina Alta in the province of Alicante, between Calpe and Moraira. Its historic centre, with a large church, stately townhouses and narrow streets, sits a little inland, while its stretch of coast is quiet and made up of rocky coves and small beaches. Benissa appeals to those looking for calm and an authentic atmosphere, either as a second home or for year-round living.</p><p>Along the coast and on the hills the homes are mostly villas, often with a pool and sea views, alongside some apartments and townhouses. Browse the new build homes in Benissa below or ask an advisor for advice.</p>",
+          "metaDescription": "New build homes in Benissa, between Calpe and Moraira: villas and homes on a quiet coast. View the listings or ask one of our advisors."
+        },
+        "fr": {
+          "intro": "<p>Benissa se trouve dans la Marina Alta, province d'Alicante, entre Calpe et Moraira. Son centre historique, avec son église, ses maisons de maître et ses ruelles, est légèrement en retrait de la mer, tandis que sa côte reste paisible, faite de criques rocheuses et de petites plages. Benissa séduit ceux qui recherchent le calme et une atmosphère authentique, en résidence secondaire ou à l'année.</p><p>Sur la côte et les collines, on trouve surtout des villas, souvent avec piscine et vue mer, ainsi que quelques appartements et maisons mitoyennes. Découvrez ci-dessous les biens neufs à Benissa ou demandez conseil à un conseiller.</p>",
+          "metaDescription": "Biens neufs à Benissa, entre Calpe et Moraira : villas et maisons sur une côte paisible. Consultez les annonces ou contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>Benissa está en la Marina Alta, provincia de Alicante, entre Calpe y Moraira. Su casco histórico, con su gran iglesia, casas señoriales y calles estrechas, queda algo hacia el interior, mientras que su litoral es tranquilo y está formado por calas rocosas y pequeñas playas. Benissa atrae a quienes buscan calma y un ambiente auténtico, como segunda residencia o para vivir todo el año.</p><p>En la costa y en las colinas predominan las villas, a menudo con piscina y vistas al mar, junto a algunos apartamentos y adosados. Consulte la obra nueva en Benissa más abajo o pida consejo a un asesor.</p>",
+          "metaDescription": "Obra nueva en Benissa, entre Calpe y Moraira: villas y viviendas en una costa tranquila. Consulte las viviendas o hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Benissa liegt in der Marina Alta in der Provinz Alicante, zwischen Calpe und Moraira. Die Altstadt mit ihrer großen Kirche, herrschaftlichen Stadthäusern und engen Gassen liegt etwas im Landesinneren, während die Küste der Gemeinde ruhig ist und aus felsigen Buchten und kleinen Stränden besteht. Benissa spricht alle an, die Ruhe und eine authentische Atmosphäre suchen, ob als Zweitwohnsitz oder ganzjährig.</p><p>An der Küste und auf den Hügeln finden Sie vor allem Villen, oft mit Pool und Meerblick, ergänzt durch einige Wohnungen und Reihenhäuser. Sehen Sie sich unten Neubau in Benissa an oder fragen Sie einen Berater.</p>",
+          "metaDescription": "Neubau in Benissa zwischen Calpe und Moraira: Villen und Häuser an einer ruhigen Küste. Angebote ansehen oder einen Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Benissa leży w comarce Marina Alta w prowincji Alicante, między Calpe a Moraira. Zabytkowe centrum z dużym kościołem, okazałymi kamienicami i wąskimi uliczkami znajduje się nieco w głębi lądu, a wybrzeże gminy jest spokojne, pełne skalistych zatoczek i małych plaż. Benissa przyciąga osoby szukające ciszy i autentycznej atmosfery, jako drugi dom lub do życia przez cały rok.</p><p>Na wybrzeżu i wzgórzach przeważają wille, często z basenem i widokiem na morze, uzupełnione przez apartamenty i szeregowce. Zobacz poniżej nowe mieszkania i domy w Benissie lub zapytaj doradcę.</p>",
+          "metaDescription": "Nowe mieszkania i domy w Benissie, między Calpe a Moraira: wille na spokojnym wybrzeżu. Zobacz oferty lub zapytaj doradcę."
+        }
+      },
+      "alfaz-del-pi": {
+        "nl-be": {
+          "intro": "<p>Alfaz del Pi, in het Valenciaans l'Alfàs del Pi, ligt in de Marina Baixa in de provincie Alicante, tussen Benidorm en Altea. Het rustige dorpscentrum ligt wat landinwaarts, terwijl de badplaats Albir aan zee ligt, aan de voet van het natuurpark Serra Gelada. Het dorp heeft al lang een grote Scandinavische en internationale gemeenschap en is geliefd bij gepensioneerden, gezinnen en wie er het hele jaar wil wonen.</p><p>Je vindt er appartementen en penthouses in kleinere residenties, rijwoningen en villa's op de hellingen met zicht op zee of bergen. Bekijk hieronder de nieuwbouw in Alfaz del Pi of vraag raad aan een adviseur.</p>",
+          "metaDescription": "Nieuwbouw in Alfaz del Pi en Albir, tussen Benidorm en Altea: appartementen en villa's. Bekijk het aanbod of vraag raad aan een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Alfaz del Pi, in het Valenciaans l'Alfàs del Pi, ligt in de Marina Baixa in de provincie Alicante, tussen Benidorm en Altea. Het rustige centrum ligt iets landinwaarts, terwijl de badplaats Albir aan zee ligt, aan de voet van het natuurpark Serra Gelada. Het dorp kent al lang een grote Scandinavische en internationale gemeenschap en is populair bij gepensioneerden, gezinnen en permanente bewoners.</p><p>Het aanbod bestaat uit appartementen en penthouses in kleinere complexen, geschakelde woningen en villa's op de hellingen met uitzicht op zee of bergen. Bekijk hieronder de nieuwbouw in Alfaz del Pi of vraag een adviseur om advies.</p>",
+          "metaDescription": "Nieuwbouw in Alfaz del Pi en Albir, tussen Benidorm en Altea: appartementen en villa's. Bekijk het aanbod of vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Alfaz del Pi, l'Alfàs del Pi in Valencian, lies in the Marina Baixa in the province of Alicante, between Benidorm and Altea. The relaxed town centre sits slightly inland, while the seaside district of Albir lies on the coast beneath the Serra Gelada natural park. The town has long had a large Scandinavian and international community and is popular with retirees, families and year-round residents.</p><p>Homes include apartments and penthouses in smaller developments, townhouses and villas on the slopes with sea or mountain views. Browse the new build homes in Alfaz del Pi below or ask an advisor for advice.</p>",
+          "metaDescription": "New build homes in Alfaz del Pi and Albir, between Benidorm and Altea: apartments and villas. See the listings or ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Alfaz del Pi, l'Alfàs del Pi en valencien, se situe dans la Marina Baixa, province d'Alicante, entre Benidorm et Altea. Son centre paisible est un peu en retrait, tandis que le quartier balnéaire d'Albir borde la mer au pied du parc naturel de la Serra Gelada. La commune accueille depuis longtemps une importante communauté scandinave et internationale et plaît aux retraités, aux familles et aux résidents à l'année.</p><p>On y trouve des appartements et des penthouses dans de petites résidences, des maisons mitoyennes et des villas sur les pentes avec vue mer ou montagne. Découvrez ci-dessous les biens neufs à Alfaz del Pi ou demandez conseil à un conseiller.</p>",
+          "metaDescription": "Biens neufs à Alfaz del Pi et Albir, entre Benidorm et Altea : appartements et villas. Consultez les annonces ou contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>Alfaz del Pi, l'Alfàs del Pi en valenciano, se encuentra en la Marina Baixa, provincia de Alicante, entre Benidorm y Altea. Su tranquilo centro queda algo hacia el interior, mientras que la zona de Albir se abre al mar a los pies del parque natural de la Serra Gelada. Desde hace tiempo cuenta con una gran comunidad escandinava e internacional y es muy apreciada por jubilados, familias y residentes todo el año.</p><p>Hay apartamentos y áticos en residenciales pequeños, adosados y villas en las laderas con vistas al mar o a la montaña. Consulte la obra nueva en Alfaz del Pi más abajo o pida consejo a un asesor.</p>",
+          "metaDescription": "Obra nueva en Alfaz del Pi y Albir, entre Benidorm y Altea: apartamentos y villas. Consulte las viviendas o hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Alfaz del Pi, auf Valencianisch l'Alfàs del Pi, liegt in der Marina Baixa in der Provinz Alicante, zwischen Benidorm und Altea. Der ruhige Ortskern befindet sich etwas im Landesinneren, während der Küstenort Albir am Meer unterhalb des Naturparks Serra Gelada liegt. Die Gemeinde hat seit Langem eine große skandinavische und internationale Gemeinschaft und ist bei Ruheständlern, Familien und ganzjährigen Bewohnern beliebt.</p><p>Es gibt Wohnungen und Penthäuser in kleineren Anlagen, Reihenhäuser sowie Villen an den Hängen mit Meer- oder Bergblick. Entdecken Sie unten Neubau in Alfaz del Pi oder lassen Sie sich von einem Berater beraten.</p>",
+          "metaDescription": "Neubau in Alfaz del Pi und Albir zwischen Benidorm und Altea: Wohnungen und Villen. Angebote ansehen oder einen Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Alfaz del Pi, po walencku l'Alfàs del Pi, leży w comarce Marina Baixa w prowincji Alicante, między Benidormem a Alteą. Spokojne centrum znajduje się nieco w głębi lądu, a nadmorska dzielnica Albir rozciąga się u stóp parku przyrody Serra Gelada. Od dawna mieszka tu duża społeczność skandynawska i międzynarodowa, a miejsce cenią emeryci, rodziny i osoby mieszkające tu przez cały rok.</p><p>Znajdziesz tu apartamenty i penthouse'y w mniejszych osiedlach, szeregowce oraz wille na zboczach z widokiem na morze lub góry. Przejrzyj poniżej nowe mieszkania w Alfaz del Pi lub zapytaj doradcę.</p>",
+          "metaDescription": "Nowe mieszkania w Alfaz del Pi i Albir, między Benidormem a Alteą: apartamenty i wille. Zobacz oferty lub zapytaj doradcę."
+        }
+      },
+      "alicante": {
+        "nl-be": {
+          "intro": "<p>Alicante is de hoofdstad van de gelijknamige provincie en de grootste stad aan de Costa Blanca. Boven de stad waakt het Castillo de Santa Bárbara, en de palmenboulevard Explanada de España loopt langs de jachthaven naar het stadsstrand Postiguet. Met een eigen luchthaven, een universiteit, ziekenhuizen en een levendig cultureel leven is Alicante geschikt om er het hele jaar te wonen, maar ook voor een tweede verblijf of investering.</p><p>Het aanbod gaat van moderne appartementen en penthouses in de stad tot woningen in de residentiële wijken aan de kust. Bekijk hieronder de nieuwbouw in Alicante of vraag een adviseur om je te helpen kiezen.</p>",
+          "metaDescription": "Nieuwbouw in Alicante: appartementen en penthouses in de levendige hoofdstad van de Costa Blanca. Bekijk het aanbod of vraag raad aan een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Alicante is de hoofdstad van de gelijknamige provincie en de grootste stad aan de Costa Blanca. Boven de stad troont het Castillo de Santa Bárbara, en de met palmen omzoomde Explanada de España loopt langs de haven naar het stadsstrand Postiguet. Met een eigen luchthaven, een universiteit, ziekenhuizen en een rijk cultureel leven is Alicante geschikt voor permanent wonen, maar ook voor een tweede woning of belegging.</p><p>Het aanbod loopt van moderne appartementen en penthouses in de stad tot woningen in de residentiële wijken langs de kust. Bekijk hieronder de nieuwbouw in Alicante of laat een adviseur u helpen bij uw keuze.</p>",
+          "metaDescription": "Nieuwbouw in Alicante: appartementen en penthouses in de levendige hoofdstad van de Costa Blanca. Bekijk het aanbod of vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Alicante is the capital of the province of the same name and the largest city on the Costa Blanca. The Castillo de Santa Bárbara watches over the city, and the palm-lined Explanada de España runs along the harbour to the city beach of Postiguet. With its own airport, a university, hospitals and a lively cultural scene, Alicante suits year-round living as well as a second home or an investment.</p><p>The choice ranges from modern apartments and penthouses in the city to homes in the residential districts along the coast. Browse the new build homes in Alicante below, or let an advisor help you choose.</p>",
+          "metaDescription": "New build homes in Alicante: apartments and penthouses in the lively capital of the Costa Blanca. Browse the listings or ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Alicante est la capitale de la province du même nom et la plus grande ville de la Costa Blanca. Le Castillo de Santa Bárbara domine la ville, et l'Explanada de España, bordée de palmiers, longe le port jusqu'à la plage urbaine du Postiguet. Dotée d'un aéroport, d'une université, d'hôpitaux et d'une vie culturelle animée, Alicante convient pour y vivre à l'année comme pour une résidence secondaire ou un investissement.</p><p>L'offre va des appartements et penthouses modernes en ville aux logements des quartiers résidentiels du littoral. Découvrez ci-dessous les biens neufs à Alicante ou laissez un conseiller vous aider à choisir.</p>",
+          "metaDescription": "Biens neufs à Alicante : appartements et penthouses dans la capitale animée de la Costa Blanca. Consultez les annonces ou contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>Alicante es la capital de la provincia del mismo nombre y la mayor ciudad de la Costa Blanca. El Castillo de Santa Bárbara vigila la ciudad desde lo alto, y la Explanada de España, flanqueada por palmeras, recorre el puerto hasta la playa del Postiguet. Con aeropuerto, universidad, hospitales y una intensa vida cultural, Alicante es ideal para vivir todo el año, pero también para una segunda residencia o una inversión.</p><p>La oferta abarca desde apartamentos y áticos modernos en la ciudad hasta viviendas en las zonas residenciales de la costa. Consulte la obra nueva en Alicante más abajo o deje que un asesor le ayude a elegir.</p>",
+          "metaDescription": "Obra nueva en Alicante: apartamentos y áticos en la animada capital de la Costa Blanca. Consulte las viviendas o hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Alicante ist die Hauptstadt der gleichnamigen Provinz und die größte Stadt an der Costa Blanca. Über der Stadt thront das Castillo de Santa Bárbara, und die palmengesäumte Explanada de España führt am Hafen entlang zum Stadtstrand Postiguet. Mit eigenem Flughafen, Universität, Krankenhäusern und einem lebendigen Kulturleben eignet sich Alicante zum ganzjährigen Wohnen ebenso wie für einen Zweitwohnsitz oder eine Kapitalanlage.</p><p>Das Angebot reicht von modernen Wohnungen und Penthäusern in der Stadt bis zu Immobilien in den Wohngebieten an der Küste. Sehen Sie sich unten Neubau in Alicante an oder lassen Sie sich von einem Berater bei der Wahl helfen.</p>",
+          "metaDescription": "Neubau in Alicante: Wohnungen und Penthäuser in der lebendigen Hauptstadt der Costa Blanca. Angebote ansehen oder einen Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Alicante to stolica prowincji o tej samej nazwie i największe miasto na Costa Blanca. Nad miastem góruje zamek Castillo de Santa Bárbara, a obsadzona palmami promenada Explanada de España prowadzi wzdłuż portu do miejskiej plaży Postiguet. Lotnisko, uniwersytet, szpitale i bogate życie kulturalne sprawiają, że Alicante nadaje się do życia przez cały rok, a także na drugi dom lub inwestycję.</p><p>Oferta obejmuje nowoczesne apartamenty i penthouse'y w mieście oraz mieszkania w dzielnicach rezydencyjnych na wybrzeżu. Przejrzyj poniżej nowe mieszkania w Alicante lub poproś doradcę o pomoc w wyborze.</p>",
+          "metaDescription": "Nowe mieszkania w Alicante: apartamenty i penthouse'y w tętniącej życiem stolicy Costa Blanca. Zobacz oferty lub zapytaj doradcę."
+        }
+      },
+      "denia": {
+        "nl-be": {
+          "intro": "<p>Dénia is de hoofdplaats van de Marina Alta, in het noorden van de provincie Alicante, aan de voet van de Montgó. De stad heeft een kasteel boven het centrum, een levendige haven met veerverbindingen naar de Balearen en lange zandstranden in Les Marines, naast de rotsachtige kust van Les Rotes. Dénia is bekend om zijn gastronomie en leeft het hele jaar door, wat het aantrekkelijk maakt voor zowel vaste bewoners als vakantiegangers.</p><p>Het aanbod omvat appartementen en penthouses dicht bij zee, rijwoningen en villa's op de hellingen van de Montgó. Bekijk hieronder de nieuwbouw in Dénia of neem contact op met een adviseur.</p>",
+          "metaDescription": "Nieuwbouw in Dénia, aan de voet van de Montgó: appartementen, penthouses en villa's. Bekijk het aanbod of neem contact op met een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Dénia is de hoofdplaats van de Marina Alta, in het noorden van de provincie Alicante, aan de voet van de Montgó. De stad heeft een kasteel boven het centrum, een drukke haven met veerboten naar de Balearen en lange zandstranden in Les Marines, naast de rotskust van Les Rotes. Dénia staat bekend om zijn gastronomie en is het hele jaar levendig, wat zowel vaste bewoners als vakantiegangers aanspreekt.</p><p>Het aanbod bestaat uit appartementen en penthouses vlak bij zee, geschakelde woningen en villa's op de hellingen van de Montgó. Bekijk hieronder de nieuwbouw in Dénia of neem contact op met een adviseur.</p>",
+          "metaDescription": "Nieuwbouw in Dénia, aan de voet van de Montgó: appartementen, penthouses en villa's. Bekijk het aanbod of vraag een adviseur om advies."
+        },
+        "en": {
+          "intro": "<p>Dénia is the main town of the Marina Alta, in the north of the province of Alicante, set beneath the Montgó massif. It has a castle above the old centre, a busy port with ferries to the Balearic Islands and long sandy beaches at Les Marines, alongside the rocky coastline of Les Rotes. Known for its gastronomy and lively all year round, Dénia appeals to permanent residents and holidaymakers alike.</p><p>Homes range from apartments and penthouses near the sea to townhouses and villas on the slopes of the Montgó. Browse the new build homes in Dénia below, or get in touch with an advisor.</p>",
+          "metaDescription": "New build homes in Dénia, beneath the Montgó: apartments, penthouses and villas. View the current listings or get in touch with an advisor."
+        },
+        "fr": {
+          "intro": "<p>Dénia est le chef-lieu de la Marina Alta, au nord de la province d'Alicante, au pied du massif du Montgó. La ville possède un château au-dessus du centre, un port animé d'où partent des ferries vers les Baléares et de longues plages de sable aux Marines, à côté de la côte rocheuse des Rotes. Réputée pour sa gastronomie et vivante toute l'année, Dénia plaît aux résidents permanents comme aux vacanciers.</p><p>L'offre va des appartements et penthouses proches de la mer aux maisons mitoyennes et villas sur les pentes du Montgó. Découvrez ci-dessous les biens neufs à Dénia ou contactez un conseiller.</p>",
+          "metaDescription": "Biens neufs à Dénia, au pied du Montgó : appartements, penthouses et villas. Consultez les annonces ou prenez contact avec un conseiller."
+        },
+        "es": {
+          "intro": "<p>Dénia es la capital de la Marina Alta, al norte de la provincia de Alicante, a los pies del macizo del Montgó. Tiene un castillo sobre el centro histórico, un puerto con mucha actividad y ferris a Baleares, y largas playas de arena en Les Marines junto a la costa rocosa de Les Rotes. Conocida por su gastronomía y con vida todo el año, atrae tanto a residentes como a veraneantes.</p><p>La oferta incluye apartamentos y áticos cerca del mar, adosados y villas en las laderas del Montgó. Consulte la obra nueva en Dénia más abajo o póngase en contacto con un asesor.</p>",
+          "metaDescription": "Obra nueva en Dénia, a los pies del Montgó: apartamentos, áticos y villas. Consulte las viviendas disponibles o contacte con un asesor."
+        },
+        "de": {
+          "intro": "<p>Dénia ist der Hauptort der Marina Alta im Norden der Provinz Alicante und liegt am Fuß des Montgó-Massivs. Über der Altstadt thront eine Burg, im lebhaften Hafen legen Fähren zu den Balearen ab, und in Les Marines erstrecken sich lange Sandstrände neben der Felsküste von Les Rotes. Bekannt für seine Gastronomie und ganzjährig belebt, spricht Dénia Dauerbewohner und Urlauber gleichermaßen an.</p><p>Das Angebot reicht von Wohnungen und Penthäusern in Meeresnähe bis zu Reihenhäusern und Villen an den Hängen des Montgó. Entdecken Sie unten Neubau in Dénia oder kontaktieren Sie einen Berater.</p>",
+          "metaDescription": "Neubau in Dénia am Fuß des Montgó: Wohnungen, Penthäuser und Villen. Aktuelle Angebote ansehen oder Kontakt mit einem Berater aufnehmen."
+        },
+        "pl": {
+          "intro": "<p>Dénia to stolica comarki Marina Alta na północy prowincji Alicante, położona u stóp masywu Montgó. Nad starym miastem wznosi się zamek, z ruchliwego portu odpływają promy na Baleary, a w Les Marines ciągną się długie piaszczyste plaże obok skalistego wybrzeża Les Rotes. Dénia słynie z gastronomii i żyje przez cały rok, dlatego przyciąga zarówno stałych mieszkańców, jak i wczasowiczów.</p><p>W ofercie są apartamenty i penthouse'y blisko morza, szeregowce oraz wille na zboczach Montgó. Zobacz poniżej nowe mieszkania w Dénii lub skontaktuj się z naszym doradcą.</p>",
+          "metaDescription": "Nowe mieszkania w Dénii u stóp Montgó: apartamenty, penthouse'y i wille. Zobacz aktualne oferty lub skontaktuj się z doradcą."
+        }
+      },
+      "altea": {
+        "nl-be": {
+          "intro": "<p>Altea ligt in de Marina Baixa in de provincie Alicante, tussen Albir en Calpe, met de Sierra de Bernia als decor. Het witte oude centrum op de heuvel, met de kerk met blauwe koepels, smalle straatjes en kunstenaarsateliers, geeft de stad een uitgesproken artistieke sfeer. Altea heeft kiezelstranden, een gezellige boulevard en een jachthaven, en is geliefd bij wie rust en karakter zoekt, als tweede verblijf of om er te wonen.</p><p>Je vindt er appartementen en penthouses met zicht op de baai, rijwoningen en villa's op de hellingen. Bekijk hieronder de nieuwbouw in Altea of vraag een adviseur om meer informatie.</p>",
+          "metaDescription": "Nieuwbouw in Altea, met zijn witte oude centrum en zicht op de baai: appartementen en villa's. Bekijk het aanbod of vraag raad aan een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Altea ligt in de Marina Baixa in de provincie Alicante, tussen Albir en Calpe, met de Sierra de Bernia op de achtergrond. Het witte oude centrum op de heuvel, met de kerk met blauwe koepels, smalle steegjes en kunstenaarsateliers, geeft de stad een artistieke uitstraling. Altea heeft kiezelstranden, een sfeervolle boulevard en een jachthaven, en trekt wie rust en karakter zoekt, voor een vakantiewoning of om er te wonen.</p><p>Het aanbod bestaat uit appartementen en penthouses met uitzicht op de baai, geschakelde woningen en villa's op de hellingen. Bekijk hieronder de nieuwbouw in Altea of vraag een adviseur om informatie.</p>",
+          "metaDescription": "Nieuwbouw in Altea, met het witte oude centrum en uitzicht op de baai: appartementen en villa's. Bekijk het aanbod of vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Altea lies in the Marina Baixa in the province of Alicante, between Albir and Calpe, with the Sierra de Bernia as a backdrop. Its whitewashed old town on the hill, crowned by a church with blue-tiled domes and full of narrow lanes and artists' studios, gives it a distinctly artistic feel. With pebble beaches, a pleasant seafront and a marina, Altea attracts those who value calm and character, for a second home or to live.</p><p>You will find apartments and penthouses overlooking the bay, as well as townhouses and villas on the slopes. Browse the new build homes in Altea below or ask an advisor for more information.</p>",
+          "metaDescription": "New build homes in Altea, with its whitewashed old town and bay views: apartments and villas. See the listings or ask one of our advisors."
+        },
+        "fr": {
+          "intro": "<p>Altea se trouve dans la Marina Baixa, province d'Alicante, entre Albir et Calpe, avec la Sierra de Bernia en toile de fond. Sa vieille ville blanche perchée sur la colline, dominée par une église aux coupoles bleues et parsemée de ruelles et d'ateliers d'artistes, lui donne une atmosphère artistique. Avec ses plages de galets, son agréable front de mer et son port de plaisance, Altea séduit ceux qui aiment le calme et le caractère.</p><p>On y trouve des appartements et des penthouses face à la baie, ainsi que des maisons mitoyennes et des villas sur les pentes. Découvrez ci-dessous les biens neufs à Altea ou demandez des informations à un conseiller.</p>",
+          "metaDescription": "Biens neufs à Altea, avec sa vieille ville blanche et sa vue sur la baie : appartements et villas. Voir les annonces ou contacter un conseiller."
+        },
+        "es": {
+          "intro": "<p>Altea se encuentra en la Marina Baixa, provincia de Alicante, entre Albir y Calpe, con la Sierra de Bernia como telón de fondo. Su casco antiguo blanco en lo alto de la colina, presidido por la iglesia de cúpulas azules y lleno de callejuelas y talleres de artistas, le da un carácter muy artístico. Con playas de cantos rodados, un agradable paseo marítimo y puerto deportivo, Altea atrae a quienes buscan calma y personalidad.</p><p>Hay apartamentos y áticos con vistas a la bahía, además de adosados y villas en las laderas. Consulte la obra nueva en Altea más abajo o pida más información a un asesor.</p>",
+          "metaDescription": "Obra nueva en Altea, con su casco antiguo blanco y vistas a la bahía: apartamentos y villas. Consulte las viviendas o hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Altea liegt in der Marina Baixa in der Provinz Alicante, zwischen Albir und Calpe, mit der Sierra de Bernia im Hintergrund. Die weiße Altstadt auf dem Hügel, gekrönt von der Kirche mit ihren blauen Kuppeln und voller enger Gassen und Künstlerateliers, verleiht dem Ort eine künstlerische Atmosphäre. Mit Kieselstränden, einer schönen Promenade und einem Jachthafen zieht Altea alle an, die Ruhe und Charakter schätzen.</p><p>Es gibt Wohnungen und Penthäuser mit Blick auf die Bucht sowie Reihenhäuser und Villen an den Hängen. Sehen Sie sich unten Neubau in Altea an oder fragen Sie einen Berater nach weiteren Informationen.</p>",
+          "metaDescription": "Neubau in Altea mit weißer Altstadt und Blick auf die Bucht: Wohnungen und Villen. Angebote ansehen oder einen unserer Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Altea leży w comarce Marina Baixa w prowincji Alicante, między Albirem a Calpe, na tle pasma Sierra de Bernia. Białe stare miasto na wzgórzu, z kościołem o niebieskich kopułach, wąskimi uliczkami i pracowniami artystów, nadaje mu wyraźnie artystyczny charakter. Kamieniste plaże, przyjemna promenada i port jachtowy sprawiają, że Altea przyciąga osoby ceniące spokój i klimat miejsca, jako drugi dom lub do zamieszkania.</p><p>Znajdziesz tu apartamenty i penthouse'y z widokiem na zatokę, a także szeregowce i wille na zboczach. Przejrzyj poniżej nowe mieszkania w Altei lub poproś doradcę o więcej informacji.</p>",
+          "metaDescription": "Nowe mieszkania w Altei, z białym starym miastem i widokiem na zatokę: apartamenty i wille. Zobacz oferty lub zapytaj doradcę."
+        }
+      },
+      "el-campello": {
+        "nl-be": {
+          "intro": "<p>El Campello is een kustplaats in de comarca l'Alacantí, net ten noorden van de stad Alicante. De gemeente heeft een lange boulevard met zandstranden, een vissershaven met een sterke visserstraditie en de archeologische site La Illeta dels Banyets aan zee. Dankzij de tramverbinding met Alicante en het eigen dorpskarakter is El Campello geschikt om er het hele jaar te wonen, maar ook als vakantieadres voor gezinnen.</p><p>Het aanbod bestaat vooral uit appartementen en penthouses dicht bij het strand, aangevuld met rijwoningen en villa's op de heuvels. Bekijk hieronder de nieuwbouw in El Campello of vraag een adviseur om raad.</p>",
+          "metaDescription": "Nieuwbouw in El Campello, aan zee vlak bij Alicante: appartementen, penthouses en villa's. Bekijk het aanbod of vraag raad aan een adviseur."
+        },
+        "nl": {
+          "intro": "<p>El Campello is een kustplaats in de comarca l'Alacantí, net ten noorden van de stad Alicante. De gemeente heeft een lange boulevard met zandstranden, een vissershaven met een rijke visserstraditie en de archeologische vindplaats La Illeta dels Banyets aan zee. Door de tramverbinding met Alicante en het eigen dorpse karakter is El Campello geschikt voor permanent wonen en als vakantieadres voor gezinnen.</p><p>Het aanbod bestaat vooral uit appartementen en penthouses vlak bij het strand, aangevuld met geschakelde woningen en villa's op de heuvels. Bekijk hieronder de nieuwbouw in El Campello of vraag een adviseur om advies.</p>",
+          "metaDescription": "Nieuwbouw in El Campello, aan zee vlak bij Alicante: appartementen, penthouses en villa's. Bekijk het aanbod of vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>El Campello is a seaside town in the l'Alacantí district, just north of the city of Alicante. It has a long promenade with sandy beaches, a fishing harbour with a strong maritime tradition and the archaeological site of La Illeta dels Banyets right by the sea. With a tram link to Alicante and its own village character, El Campello works well for living year-round as well as for family holidays.</p><p>Homes are mainly apartments and penthouses close to the beach, together with townhouses and villas on the hills. Browse the new build homes in El Campello below or ask an advisor for advice.</p>",
+          "metaDescription": "New build homes in El Campello, by the sea near Alicante: apartments, penthouses and villas. See the current listings or ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>El Campello est une ville côtière de la comarque de l'Alacantí, juste au nord de la ville d'Alicante. Elle offre une longue promenade bordée de plages de sable, un port de pêche à la forte tradition maritime et le site archéologique de La Illeta dels Banyets au bord de l'eau. Reliée à Alicante par le tram et dotée de son propre caractère de village, elle convient pour vivre à l'année comme pour des vacances en famille.</p><p>L'offre se compose surtout d'appartements et de penthouses proches de la plage, complétés par des maisons mitoyennes et des villas sur les collines. Découvrez ci-dessous les biens neufs à El Campello ou demandez conseil à un conseiller.</p>",
+          "metaDescription": "Biens neufs à El Campello, en bord de mer près d'Alicante : appartements, penthouses et villas. Consultez les annonces ou contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>El Campello es una localidad costera de la comarca de l'Alacantí, justo al norte de la ciudad de Alicante. Cuenta con un largo paseo marítimo con playas de arena, un puerto pesquero de gran tradición marinera y el yacimiento arqueológico de La Illeta dels Banyets junto al mar. Gracias al TRAM que la une con Alicante y a su carácter propio, es adecuada para vivir todo el año y para vacaciones en familia.</p><p>Predominan los apartamentos y áticos cerca de la playa, junto con adosados y villas en las colinas. Consulte la obra nueva en El Campello más abajo o pida consejo a un asesor.</p>",
+          "metaDescription": "Obra nueva en El Campello, junto al mar y cerca de Alicante: apartamentos, áticos y villas. Consulte las viviendas o hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>El Campello ist ein Küstenort in der Comarca l'Alacantí, direkt nördlich der Stadt Alicante. Er bietet eine lange Promenade mit Sandstränden, einen Fischereihafen mit ausgeprägter Seefahrertradition und die archäologische Stätte La Illeta dels Banyets direkt am Meer. Dank der Straßenbahnverbindung nach Alicante und seinem eigenen dörflichen Charakter eignet sich El Campello zum ganzjährigen Wohnen und für Familienurlaube.</p><p>Angeboten werden vor allem Wohnungen und Penthäuser in Strandnähe, ergänzt durch Reihenhäuser und Villen auf den Hügeln. Entdecken Sie unten Neubau in El Campello oder fragen Sie einen Berater.</p>",
+          "metaDescription": "Neubau in El Campello am Meer nahe Alicante: Wohnungen, Penthäuser und Villen. Aktuelle Angebote ansehen oder einen Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>El Campello to nadmorska miejscowość w comarce l'Alacantí, tuż na północ od miasta Alicante. Ma długą promenadę z piaszczystymi plażami, port rybacki o silnej tradycji morskiej oraz stanowisko archeologiczne La Illeta dels Banyets nad samym morzem. Dzięki połączeniu tramwajowemu z Alicante i własnemu, małomiasteczkowemu klimatowi nadaje się zarówno do życia przez cały rok, jak i na rodzinne wakacje.</p><p>W ofercie przeważają apartamenty i penthouse'y blisko plaży, uzupełnione przez szeregowce i wille na wzgórzach. Zobacz poniżej nowe mieszkania w El Campello lub zapytaj doradcę.</p>",
+          "metaDescription": "Nowe mieszkania w El Campello, nad morzem blisko Alicante: apartamenty, penthouse'y i wille. Zobacz oferty lub zapytaj doradcę."
+        }
+      },
+      "javea": {
+        "nl-be": {
+          "intro": "<p>Jávea, in het Valenciaans Xàbia, ligt in de Marina Alta in de provincie Alicante, ingeklemd tussen de Montgó en de kapen San Antonio en La Nao. De stad combineert het historische centrum landinwaarts, de vissershaven en het zandstrand van El Arenal, omringd door baaien met helder water. Jávea is groen, verzorgd en internationaal, en spreekt zowel gezinnen en gepensioneerden als liefhebbers van een tweede verblijf aan.</p><p>Het aanbod bestaat vooral uit villa's op de heuvels, vaak met zwembad en zeezicht, aangevuld met appartementen en rijwoningen dicht bij de kust. Bekijk hieronder de nieuwbouw in Jávea of vraag een adviseur om je verder te helpen.</p>",
+          "metaDescription": "Nieuwbouw in Jávea (Xàbia), tussen de Montgó en de zee: villa's, appartementen en rijwoningen. Bekijk het aanbod of vraag raad aan een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Jávea, in het Valenciaans Xàbia, ligt in de Marina Alta in de provincie Alicante, tussen de Montgó en de kapen San Antonio en La Nao. De plaats combineert het historische centrum landinwaarts, de vissershaven en het zandstrand van El Arenal, omgeven door baaien met helder water. Jávea is groen, verzorgd en internationaal en trekt gezinnen, gepensioneerden en eigenaren van een vakantiewoning.</p><p>Het aanbod bestaat vooral uit villa's op de heuvels, vaak met zwembad en zeezicht, aangevuld met appartementen en geschakelde woningen dicht bij de kust. Bekijk hieronder de nieuwbouw in Jávea of laat een adviseur u verder helpen.</p>",
+          "metaDescription": "Nieuwbouw in Jávea (Xàbia), tussen de Montgó en de zee: villa's, appartementen en geschakelde woningen. Bekijk het aanbod of vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Jávea, Xàbia in Valencian, lies in the Marina Alta in the province of Alicante, between the Montgó massif and the capes of San Antonio and La Nao. The town combines the historic old town inland, the fishing port, and the sandy beach of El Arenal, surrounded by coves with clear water. Green, well kept and international, Jávea appeals to families, retirees and second-home owners alike.</p><p>Homes are mainly villas on the hillsides, often with a pool and sea views, along with apartments and townhouses near the coast. Browse the new build homes in Jávea below, or ask an advisor to help you further.</p>",
+          "metaDescription": "New build homes in Jávea (Xàbia), between the Montgó and the sea: villas, apartments and townhouses. Browse the listings or ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Jávea, Xàbia en valencien, se trouve dans la Marina Alta, province d'Alicante, entre le massif du Montgó et les caps de San Antonio et de La Nao. La ville réunit le centre historique à l'intérieur des terres, le port de pêche et la plage de sable de l'Arenal, entourée de criques aux eaux claires. Verte, soignée et internationale, Jávea séduit les familles, les retraités et les propriétaires de résidences secondaires.</p><p>L'offre se compose surtout de villas sur les collines, souvent avec piscine et vue mer, ainsi que d'appartements et de maisons mitoyennes près de la côte. Découvrez ci-dessous les biens neufs à Jávea ou faites appel à un conseiller.</p>",
+          "metaDescription": "Biens neufs à Jávea (Xàbia), entre le Montgó et la mer : villas, appartements et maisons. Consultez les annonces ou contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>Jávea, Xàbia en valenciano, se encuentra en la Marina Alta, provincia de Alicante, entre el Montgó y los cabos de San Antonio y La Nao. Reúne el casco histórico en el interior, el puerto pesquero y la playa de arena del Arenal, rodeada de calas de aguas transparentes. Verde, cuidada e internacional, Jávea atrae a familias, jubilados y a quienes buscan una segunda residencia.</p><p>Predominan las villas en las colinas, a menudo con piscina y vistas al mar, junto a apartamentos y adosados cerca de la costa. Consulte la obra nueva en Jávea más abajo o deje que un asesor le ayude.</p>",
+          "metaDescription": "Obra nueva en Jávea (Xàbia), entre el Montgó y el mar: villas, apartamentos y adosados. Consulte las viviendas o hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Jávea, auf Valencianisch Xàbia, liegt in der Marina Alta in der Provinz Alicante, zwischen dem Montgó und den Kaps San Antonio und La Nao. Der Ort vereint die historische Altstadt im Landesinneren, den Fischereihafen und den Sandstrand El Arenal, umgeben von Buchten mit klarem Wasser. Grün, gepflegt und international, spricht Jávea Familien, Ruheständler und Ferienhausbesitzer an.</p><p>Angeboten werden vor allem Villen an den Hängen, oft mit Pool und Meerblick, sowie Wohnungen und Reihenhäuser in Küstennähe. Sehen Sie sich unten Neubau in Jávea an oder lassen Sie sich von einem Berater weiterhelfen.</p>",
+          "metaDescription": "Neubau in Jávea (Xàbia) zwischen Montgó und Meer: Villen, Wohnungen und Reihenhäuser. Angebote ansehen oder einen Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Jávea, po walencku Xàbia, leży w comarce Marina Alta w prowincji Alicante, między masywem Montgó a przylądkami San Antonio i La Nao. Miasto łączy zabytkowe centrum w głębi lądu, port rybacki oraz piaszczystą plażę El Arenal, otoczoną zatoczkami z krystalicznie czystą wodą. Zielona, zadbana i międzynarodowa Jávea przyciąga rodziny, emerytów oraz osoby szukające drugiego domu.</p><p>Dominują tu wille na wzgórzach, często z basenem i widokiem na morze, a także apartamenty i szeregowce blisko wybrzeża. Przejrzyj poniżej nowe mieszkania i domy w Jávea lub poproś doradcę o pomoc.</p>",
+          "metaDescription": "Nowe mieszkania i domy w Jávea (Xàbia), między Montgó a morzem: wille, apartamenty i szeregowce. Zobacz oferty lub zapytaj doradcę."
+        }
+      },
+      "moraira": {
+        "nl-be": {
+          "intro": "<p>Moraira is een kleine kustplaats in de gemeente Teulada, in de Marina Alta in de provincie Alicante, tussen Jávea en Calpe. Rond de jachthaven en het oude kustfort liggen een gezellig centrum, zandstrandjes en rotsachtige baaien, met wijngaarden en dennenbossen op de heuvels erachter. Moraira heeft een rustig, verzorgd karakter en spreekt wie een tweede verblijf zoekt evenzeer aan als gepensioneerden die er het hele jaar wonen.</p><p>Het aanbod bestaat vooral uit villa's met zwembad op de hellingen rond het dorp, vaak met zicht op zee, aangevuld met enkele appartementen. Bekijk hieronder de nieuwbouw in Moraira of vraag een adviseur om raad.</p>",
+          "metaDescription": "Nieuwbouw in Moraira, het rustige kustdorp tussen Jávea en Calpe: villa's met zeezicht en appartementen. Bekijk het aanbod of vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Moraira is een kleine kustplaats in de gemeente Teulada, in de Marina Alta in de provincie Alicante, tussen Jávea en Calpe. Rond de jachthaven en het oude kustfort liggen een sfeervol centrum, kleine zandstranden en rotsachtige baaien, met wijngaarden en dennenbossen op de heuvels erachter. Moraira is rustig en verzorgd, en trekt zowel kopers van een vakantiewoning als gepensioneerden die er permanent wonen.</p><p>Het aanbod bestaat vooral uit villa's met zwembad op de hellingen rond het dorp, vaak met zeezicht, aangevuld met enkele appartementen. Bekijk hieronder de nieuwbouw in Moraira of vraag een adviseur om advies.</p>",
+          "metaDescription": "Nieuwbouw in Moraira, de rustige kustplaats tussen Jávea en Calpe: villa's met zeezicht en appartementen. Bekijk het aanbod of vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Moraira is a small seaside town in the municipality of Teulada, in the Marina Alta in the province of Alicante, between Jávea and Calpe. Around its marina and old coastal fort you will find a charming centre, small sandy beaches and rocky coves, with vineyards and pine woods on the hills behind. Calm and well kept, Moraira attracts second-home buyers as well as retirees who live here all year.</p><p>Homes are mostly villas with pools on the slopes around the town, many with sea views, plus a smaller number of apartments. Browse the new build homes in Moraira below or ask an advisor for advice.</p>",
+          "metaDescription": "New build homes in Moraira, the quiet coastal town between Jávea and Calpe: sea-view villas and apartments. See the listings or ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Moraira est une petite localité côtière de la commune de Teulada, dans la Marina Alta, province d'Alicante, entre Jávea et Calpe. Autour de son port de plaisance et de son ancien fort côtier se trouvent un centre charmant, de petites plages de sable et des criques rocheuses, avec vignes et pinèdes sur les collines. Calme et soignée, Moraira attire les acheteurs de résidences secondaires comme les retraités qui y vivent toute l'année.</p><p>L'offre se compose surtout de villas avec piscine sur les pentes autour du village, souvent avec vue mer, et de quelques appartements. Découvrez ci-dessous les biens neufs à Moraira ou demandez conseil à un conseiller.</p>",
+          "metaDescription": "Biens neufs à Moraira, village côtier paisible entre Jávea et Calpe : villas avec vue mer et appartements. Voir les annonces ou contacter un conseiller."
+        },
+        "es": {
+          "intro": "<p>Moraira es una pequeña localidad costera del municipio de Teulada, en la Marina Alta, provincia de Alicante, entre Jávea y Calpe. En torno a su puerto deportivo y su antiguo castillo costero hay un centro con encanto, pequeñas playas de arena y calas rocosas, con viñedos y pinares en las colinas. Tranquila y cuidada, Moraira atrae a compradores de segunda residencia y a jubilados que viven aquí todo el año.</p><p>Predominan las villas con piscina en las laderas que rodean el pueblo, muchas con vistas al mar, junto a algunos apartamentos. Consulte la obra nueva en Moraira más abajo o pida consejo a un asesor.</p>",
+          "metaDescription": "Obra nueva en Moraira, tranquila localidad costera entre Jávea y Calpe: villas con vistas al mar y apartamentos. Vea las viviendas o hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Moraira ist ein kleiner Küstenort in der Gemeinde Teulada, in der Marina Alta in der Provinz Alicante, zwischen Jávea und Calpe. Rund um den Jachthafen und die alte Küstenfestung liegen ein hübscher Ortskern, kleine Sandstrände und felsige Buchten, dahinter Weinberge und Pinienwälder auf den Hügeln. Ruhig und gepflegt, zieht Moraira Käufer eines Ferienhauses ebenso an wie Ruheständler, die hier ganzjährig leben.</p><p>Angeboten werden vor allem Villen mit Pool an den Hängen rund um den Ort, viele mit Meerblick, dazu einige Wohnungen. Entdecken Sie unten Neubau in Moraira oder lassen Sie sich von einem Berater beraten.</p>",
+          "metaDescription": "Neubau in Moraira, dem ruhigen Küstenort zwischen Jávea und Calpe: Villen mit Meerblick und Wohnungen. Angebote ansehen oder Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Moraira to niewielka nadmorska miejscowość w gminie Teulada, w comarce Marina Alta w prowincji Alicante, między Jávea a Calpe. Wokół portu jachtowego i dawnego fortu nadbrzeżnego rozciągają się urokliwe centrum, małe piaszczyste plaże i skaliste zatoczki, a na wzgórzach za nimi winnice i lasy sosnowe. Spokojna i zadbana Moraira przyciąga kupujących drugi dom oraz emerytów mieszkających tu przez cały rok.</p><p>W ofercie przeważają wille z basenem na zboczach wokół miejscowości, często z widokiem na morze, a także pojedyncze apartamenty. Zobacz poniżej nowe mieszkania i domy w Moraira lub zapytaj doradcę.</p>",
+          "metaDescription": "Nowe mieszkania i domy w Moraira, spokojnej miejscowości między Jávea a Calpe: wille z widokiem na morze. Zobacz oferty lub zapytaj doradcę."
+        }
+      },
+      "relleu": {
+        "nl-be": {
+          "intro": "<p>Relleu is een klein bergdorp in het binnenland van de Marina Baixa, in de provincie Alicante, omringd door terrassen met amandel- en olijfbomen en ruige bergtoppen. Het witte dorp met zijn kerk en de ruïnes van een oud kasteel ademt rust en traditie. Relleu is ideaal voor wie de stilte van het platteland zoekt en houdt van wandelen en natuur, terwijl de kust nog bereikbaar blijft.</p><p>Je vindt er vooral vrijstaande villa's en landhuizen op ruime percelen, vaak met uitzicht over de vallei. Bekijk hieronder de nieuwbouw in Relleu of vraag een adviseur om je zoektocht samen te bekijken.</p>",
+          "metaDescription": "Nieuwbouw in Relleu, een rustig bergdorp in het binnenland van de Costa Blanca: villa's en landhuizen. Bekijk het aanbod of vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Relleu is een klein bergdorp in het achterland van de Marina Baixa, in de provincie Alicante, omgeven door terrassen met amandel- en olijfbomen en ruige bergtoppen. Het witte dorp met zijn kerk en de resten van een oud kasteel straalt rust en traditie uit. Relleu is ideaal voor wie de stilte van het platteland zoekt en van wandelen en natuur houdt, met de kust toch binnen bereik.</p><p>Het aanbod bestaat vooral uit vrijstaande villa's en landhuizen op ruime kavels, vaak met uitzicht over de vallei. Bekijk hieronder de nieuwbouw in Relleu of bespreek uw wensen met een adviseur.</p>",
+          "metaDescription": "Nieuwbouw in Relleu, een rustig bergdorp in het achterland van de Costa Blanca: villa's en landhuizen. Bekijk het aanbod of vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Relleu is a small mountain village inland in the Marina Baixa, in the province of Alicante, surrounded by terraces of almond and olive trees and rugged peaks. The whitewashed village, with its church and the ruins of an old castle, has a peaceful, traditional feel. Relleu is ideal for people who want the quiet of the countryside and enjoy walking and nature, while keeping the coast within reach.</p><p>Homes here are mostly detached villas and country houses on generous plots, often with views across the valley. Browse the new build homes in Relleu below or talk your search through with an advisor.</p>",
+          "metaDescription": "New build homes in Relleu, a peaceful mountain village inland on the Costa Blanca: villas and country houses. See the listings or ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Relleu est un petit village de montagne de l'arrière-pays de la Marina Baixa, dans la province d'Alicante, entouré de terrasses d'amandiers et d'oliviers et de sommets escarpés. Le village blanc, avec son église et les ruines d'un ancien château, respire le calme et la tradition. Relleu convient à ceux qui recherchent la tranquillité de la campagne et aiment la randonnée et la nature, tout en gardant la côte accessible.</p><p>On y trouve surtout des villas indépendantes et des maisons de campagne sur de grands terrains, souvent avec vue sur la vallée. Découvrez ci-dessous les biens neufs à Relleu ou parlez de votre projet avec un conseiller.</p>",
+          "metaDescription": "Biens neufs à Relleu, village de montagne paisible de l'arrière-pays de la Costa Blanca : villas et maisons de campagne. Contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>Relleu es un pequeño pueblo de montaña del interior de la Marina Baixa, en la provincia de Alicante, rodeado de bancales de almendros y olivos y de cumbres escarpadas. El pueblo blanco, con su iglesia y las ruinas de un antiguo castillo, transmite calma y tradición. Es ideal para quienes buscan la tranquilidad del campo y disfrutan del senderismo y la naturaleza, sin perder de vista la costa.</p><p>Predominan las villas independientes y las casas de campo en parcelas amplias, muchas veces con vistas al valle. Consulte la obra nueva en Relleu más abajo o comente su búsqueda con un asesor.</p>",
+          "metaDescription": "Obra nueva en Relleu, tranquilo pueblo de montaña del interior de la Costa Blanca: villas y casas de campo. Vea las viviendas o hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Relleu ist ein kleines Bergdorf im Hinterland der Marina Baixa in der Provinz Alicante, umgeben von Terrassen mit Mandel- und Olivenbäumen und schroffen Gipfeln. Das weiße Dorf mit seiner Kirche und den Ruinen einer alten Burg strahlt Ruhe und Tradition aus. Relleu ist ideal für alle, die die Stille des Landlebens suchen und gern wandern, ohne auf die Nähe zur Küste ganz zu verzichten.</p><p>Angeboten werden vor allem freistehende Villen und Landhäuser auf großzügigen Grundstücken, oft mit Blick über das Tal. Sehen Sie sich unten Neubau in Relleu an oder besprechen Sie Ihre Wünsche mit einem Berater.</p>",
+          "metaDescription": "Neubau in Relleu, einem ruhigen Bergdorf im Hinterland der Costa Blanca: Villen und Landhäuser. Angebote ansehen oder einen Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Relleu to mała górska wioska w głębi lądu, w comarce Marina Baixa w prowincji Alicante, otoczona tarasami z drzewami migdałowymi i oliwnymi oraz surowymi szczytami. Biała miejscowość z kościołem i ruinami dawnego zamku emanuje spokojem i tradycją. Relleu to dobry wybór dla osób, które szukają wiejskiej ciszy i lubią piesze wędrówki oraz przyrodę, a jednocześnie chcą mieć wybrzeże w zasięgu.</p><p>Dominują tu wolnostojące wille i domy wiejskie na dużych działkach, często z widokiem na dolinę. Zobacz poniżej nowe mieszkania i domy w Relleu lub omów swoje plany z doradcą.</p>",
+          "metaDescription": "Nowe mieszkania i domy w Relleu, spokojnej górskiej wiosce w głębi Costa Blanca: wille i domy wiejskie. Zobacz oferty lub zapytaj doradcę."
+        }
+      },
+      "penaguila": {
+        "nl-be": {
+          "intro": "<p>Penaguila, in het Valenciaans Penàguila, is een klein middeleeuws bergdorp in het binnenland van de provincie Alicante, in de comarca l'Alcoià, aan de voet van de Sierra de Aitana. Het dorp ligt hoog tussen de bergen, met kasteelresten op de rots en de historische tuin Jardín de Santos. Het is een plek voor wie echte rust, frisse berglucht en natuur zoekt, eerder dan het strandleven.</p><p>Het aanbod is beperkt en bestaat vooral uit vrijstaande woningen, landhuizen en dorpshuizen, vaak met weids uitzicht over de bergen. Bekijk hieronder de nieuwbouw in Penaguila of vraag een adviseur wat er mogelijk is.</p>",
+          "metaDescription": "Nieuwbouw in Penaguila, een rustig bergdorp aan de voet van de Sierra de Aitana: villa's en landhuizen. Bekijk het aanbod of vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Penaguila, in het Valenciaans Penàguila, is een klein middeleeuws bergdorp in het binnenland van de provincie Alicante, in de comarca l'Alcoià, aan de voet van de Sierra de Aitana. Het dorp ligt hoog tussen de bergen, met kasteelresten op de rots en de historische tuin Jardín de Santos. Het is een plek voor wie echte rust, frisse berglucht en natuur zoekt, eerder dan strandvermaak.</p><p>Het aanbod is beperkt en bestaat vooral uit vrijstaande woningen, landhuizen en dorpswoningen, vaak met weids uitzicht over de bergen. Bekijk hieronder de nieuwbouw in Penaguila of vraag een adviseur naar de mogelijkheden.</p>",
+          "metaDescription": "Nieuwbouw in Penaguila, een rustig bergdorp aan de voet van de Sierra de Aitana: villa's en landhuizen. Bekijk het aanbod of vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Penaguila, Penàguila in Valencian, is a small medieval mountain village inland in the province of Alicante, in the l'Alcoià district, at the foot of the Sierra de Aitana. It sits high among the mountains, with the remains of a castle on the rock above and the historic Jardín de Santos garden. This is a place for those seeking real tranquillity, fresh mountain air and nature rather than beach life.</p><p>The choice is limited and mainly consists of detached homes, country houses and village houses, often with sweeping mountain views. Browse the new build homes in Penaguila below or ask an advisor what is possible.</p>",
+          "metaDescription": "New build homes in Penaguila, a quiet mountain village beneath the Sierra de Aitana: villas and country houses. See the listings or ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Penaguila, Penàguila en valencien, est un petit village médiéval de montagne de l'intérieur de la province d'Alicante, dans la comarque de l'Alcoià, au pied de la Sierra de Aitana. Perché parmi les montagnes, il conserve les vestiges d'un château sur son rocher et le jardin historique Jardín de Santos. C'est un lieu pour ceux qui recherchent une vraie tranquillité, l'air pur de la montagne et la nature plutôt que la plage.</p><p>L'offre est restreinte et se compose surtout de maisons individuelles, de maisons de campagne et de maisons de village, souvent avec une vue dégagée sur les montagnes. Découvrez ci-dessous les biens neufs à Penaguila ou demandez à un conseiller.</p>",
+          "metaDescription": "Biens neufs à Penaguila, village de montagne paisible au pied de la Sierra de Aitana : villas et maisons de campagne. Contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>Penaguila, Penàguila en valenciano, es un pequeño pueblo medieval de montaña del interior de la provincia de Alicante, en la comarca de l'Alcoià, a los pies de la Sierra de Aitana. Se asienta en lo alto entre montañas, con los restos de un castillo sobre la roca y el histórico Jardín de Santos. Es un lugar para quienes buscan auténtica tranquilidad, aire de montaña y naturaleza, más que vida de playa.</p><p>La oferta es reducida y se compone sobre todo de viviendas independientes, casas de campo y casas de pueblo, a menudo con amplias vistas a la montaña. Consulte la obra nueva en Penaguila más abajo o pregunte a un asesor qué opciones hay.</p>",
+          "metaDescription": "Obra nueva en Penaguila, tranquilo pueblo de montaña a los pies de la Sierra de Aitana: villas y casas de campo. Vea las viviendas o hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Penaguila, auf Valencianisch Penàguila, ist ein kleines mittelalterliches Bergdorf im Landesinneren der Provinz Alicante, in der Comarca l'Alcoià am Fuß der Sierra de Aitana. Es liegt hoch zwischen den Bergen, mit Burgresten auf dem Felsen und dem historischen Garten Jardín de Santos. Ein Ort für alle, die echte Ruhe, frische Bergluft und Natur suchen statt Strandleben.</p><p>Das Angebot ist begrenzt und besteht vor allem aus freistehenden Häusern, Landhäusern und Dorfhäusern, oft mit weitem Blick über die Berge. Sehen Sie sich unten Neubau in Penaguila an oder fragen Sie einen Berater nach den Möglichkeiten.</p>",
+          "metaDescription": "Neubau in Penaguila, einem ruhigen Bergdorf am Fuß der Sierra de Aitana: Villen und Landhäuser. Angebote ansehen oder einen Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Penaguila, po walencku Penàguila, to mała średniowieczna wioska górska w głębi prowincji Alicante, w comarce l'Alcoià, u stóp pasma Sierra de Aitana. Leży wysoko wśród gór, z pozostałościami zamku na skale i zabytkowym ogrodem Jardín de Santos. To miejsce dla osób, które szukają prawdziwego spokoju, czystego górskiego powietrza i przyrody, a nie plażowego życia.</p><p>Oferta jest ograniczona i obejmuje głównie domy wolnostojące, domy wiejskie oraz domy w centrum wioski, często z rozległym widokiem na góry. Zobacz poniżej nowe mieszkania i domy w Penaguila lub zapytaj doradcę o możliwości.</p>",
+          "metaDescription": "Nowe mieszkania i domy w Penaguila, spokojnej wiosce u stóp Sierra de Aitana: wille i domy wiejskie. Zobacz oferty lub zapytaj doradcę."
+        }
+      }
+    }
+  }
+}
