@@ -15,7 +15,7 @@ export async function guidePdfTodo(force: boolean) {
   const posts = await db
     .from("blog_posts")
     .select(
-      "id, cover_path, cover_url, blog_post_translations(locale, title, excerpt, html, faq, updated_at)",
+      "id, topic, cover_path, cover_url, blog_post_translations(locale, title, excerpt, html, faq, updated_at)",
     )
     .eq("kind", "guide")
     .eq("status", "published");
@@ -39,6 +39,7 @@ export async function guidePdfTodo(force: boolean) {
   };
   type P = {
     id: number;
+    topic: string;
     cover_path: string | null;
     cover_url: string | null;
     blog_post_translations: T[];
@@ -53,6 +54,7 @@ export async function guidePdfTodo(force: boolean) {
       if (!force && at && (!t.updated_at || at >= t.updated_at)) continue;
       out.push({
         id: p.id,
+        topic: p.topic,
         locale: t.locale,
         title: t.title,
         excerpt: t.excerpt ?? "",

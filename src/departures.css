@@ -5891,7 +5891,7 @@
     justify-content: space-between;
     gap: 16px 24px;
     padding: 24px 28px;
-    border-left: 3px solid var(--gold);
+    border-top: 1px solid var(--gold);
     background: var(--paper);
   }
   .ask-inline-box p {
