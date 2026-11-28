@@ -1,7 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { SoldPopup } from "@/components/listings/sold-popup";
 import { originalPhoto } from "@/lib/photo";
-import { areasPath, regionByDb, regionPath, townPath } from "@/lib/areas";
+import { areasPath, REGIONS, regionByDb, regionPath, townPath } from "@/lib/areas";
+
+/** The region page of a home: from its town page (Dubai communities too), else its costa. */
+const areaOf = (p: { areaTown?: { region: string }; region: string | null }) =>
+  p.areaTown ? REGIONS.find((r) => r.key === p.areaTown!.region) : regionByDb(p.region);
 import { useEffect } from "react";
 import { recordView } from "@/lib/interest";
 import { Bath, BedDouble, House, LandPlot, Sun, Waves, type LucideIcon } from "lucide-react";
@@ -107,18 +111,18 @@ export function propertyHead(code: Locale, p: PropertyDetail | null) {
       jsonLd(
         breadcrumbLd([
           { name: "Gold Estates", path: localeHome(code) },
-          ...(regionByDb(p.region)
+          ...(areaOf(p)
             ? [
                 { name: t.areas.regions, path: areasPath(code) },
                 {
-                  name: regionByDb(p.region)!.name[code],
-                  path: regionPath(code, regionByDb(p.region)!),
+                  name: areaOf(p)!.name[code],
+                  path: regionPath(code, areaOf(p)!),
                 },
                 ...(p.areaTown
                   ? [
                       {
                         name: p.areaTown.name,
-                        path: townPath(code, regionByDb(p.region)!, p.areaTown.name),
+                        path: townPath(code, areaOf(p)!, p.areaTown.name),
                       },
                     ]
                   : []),
@@ -255,7 +259,9 @@ export function PropertyView({
         ? t.detail.reserved
         : null;
   // Links to the region and town pages (src/components/areas) instead of a search.
-  const area = regionByDb(p.region);
+  const area = p.areaTown
+    ? REGIONS.find((r) => r.key === p.areaTown!.region)
+    : regionByDb(p.region);
   const similarHref = `${back}?q=${encodeURIComponent(p.town ?? p.region ?? "")}`;
   // The rewritten description has its own highlights; the raw feed features are a fallback.
   const hasHighlights = /<ul/i.test(p.text?.description ?? "");

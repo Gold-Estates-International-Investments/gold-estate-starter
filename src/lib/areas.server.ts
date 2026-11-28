@@ -85,11 +85,24 @@ async function homes(locale: string, scope: Record<string, unknown>, n = 12) {
   return items;
 }
 
+/** The homes of a whole region: a costa by its name, Dubai by its country. */
+const regionScope = (r: Region): Record<string, unknown> =>
+  r.country === "ae" ? { _country: "ae" } : { _region: r.db };
+/** The homes of one place (all its spellings) in its country. */
+const placeScope = (r: Region, names: string[]): Record<string, unknown> => ({
+  _towns: names,
+  _country: r.country,
+});
+
 /** The towns of a region with homes for sale, biggest first. */
 async function regionTowns(r: Region) {
   const [index, t] = await Promise.all([placeIndex(), texts(r)]);
+  // Spain: the towns of the costa. Dubai: its communities (all homes have town "Dubai").
   const places = (index?.places ?? []).filter(
-    (p) => p.town && p.region === r.db && p.available > 0 && !NOT_A_PLACE.has(norm(p.label)),
+    (p) =>
+      p.available > 0 &&
+      !NOT_A_PLACE.has(norm(p.label)) &&
+      (r.country === "ae" ? p.country === "ae" && !p.town : p.town && p.region === r.db),
   );
   places.sort((a, b) => b.available - a.available);
   return {
@@ -114,10 +127,7 @@ export function areasOverview(code: Locale): Promise<AreasOverview> {
   return memo(`areas:${locale}`, 10 * 60_000, async () => ({
     regions: await Promise.all(
       REGIONS.map(async (r) => {
-        const [{ towns }, f] = await Promise.all([
-          regionTowns(r),
-          figures(locale, { _region: r.db }),
-        ]);
+        const [{ towns }, f] = await Promise.all([regionTowns(r), figures(locale, regionScope(r))]);
         return {
           key: r.key,
           homes: f.homes,
@@ -142,8 +152,8 @@ export function regionPage(code: Locale, r: Region): Promise<RegionPageData> {
   return memo(`area:${r.key}:${locale}`, 10 * 60_000, async () => {
     const [{ texts: t, towns }, f, list] = await Promise.all([
       regionTowns(r),
-      figures(locale, { _region: r.db }),
-      homes(locale, { _region: r.db }),
+      figures(locale, regionScope(r)),
+      homes(locale, regionScope(r)),
     ]);
     return { key: r.key, text: pick(t?.region, code), figures: f, towns, homes: list };
   });
@@ -174,7 +184,7 @@ export async function townPage(
     // Only towns with a written text get a page (a town without homes for a while keeps it).
     if (!text) return null;
     const names = place?.names ?? [];
-    const scope = names.length ? { _towns: names } : { _region: r.db };
+    const scope = names.length ? placeScope(r, names) : regionScope(r);
     const [f, list] = await Promise.all([figures(locale, scope), homes(locale, scope)]);
     const near: Place[] = place && index ? nearbyPlaces(index, place, 40) : [];
     const pages = new Map(towns.map((x) => [x.slug, x]));
@@ -207,19 +217,23 @@ export async function areaTownsForSitemap() {
   return out;
 }
 
-/** The town page of a home's town (for the links on a property page), or null. */
+/** The town (or Dubai community) page of a home, for the links on its page, or null. */
 export async function townPageFor(
   regionDb: string | null,
   town: string | null,
-): Promise<{ name: string; slug: string } | null> {
-  const r = REGIONS.find((x) => x.db === regionDb);
-  if (!r || !town) return null;
+  area: string | null = null,
+  dubai = false,
+): Promise<{ name: string; slug: string; region: string } | null> {
+  const r = dubai ? REGIONS.find((x) => x.key === "dubai") : REGIONS.find((x) => x.db === regionDb);
+  const want = (dubai ? (area ?? regionDb) : town)?.trim();
+  if (!r || !want) return null;
   const { places, towns } = await regionTowns(r);
-  const want = town.trim();
   const place = places.find((p) => p.label === want || p.names.includes(want));
   if (!place) return null;
   const slug = townSlug(place.label);
-  return towns.find((x) => x.slug === slug && x.page) ? { name: place.label, slug } : null;
+  return towns.find((x) => x.slug === slug && x.page)
+    ? { name: place.label, slug, region: r.key }
+    : null;
 }
 
 export interface TypePageData {
@@ -251,7 +265,7 @@ export async function townTypePage(
   return memo(`area:${r.key}:${slug}:${type}:${locale}`, 10 * 60_000, async () => {
     const { places } = await regionTowns(r);
     const place = places.find((p) => townSlug(p.label) === slug);
-    const scope = { _towns: place?.names ?? [town.name], _types: TYPE_CODES[type] };
+    const scope = { ...placeScope(r, place?.names ?? [town.name]), _types: TYPE_CODES[type] };
     const rows = await rpc<Row[]>("search_properties", {
       _locale: locale,
       _country: "es",

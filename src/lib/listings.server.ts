@@ -294,7 +294,7 @@ export interface PropertyDetail {
   /** Video (PMS field "Video-URL"): YouTube, Vimeo or a shared Google Drive file (db/pms/056). */
   video?: string;
   /** The page of the home's town (src/components/areas), when there is one. */
-  areaTown?: { name: string; slug: string };
+  areaTown?: { name: string; slug: string; region: string };
   /** Floor plans and garage plan with their texts (db/pms/060), in the page's language. */
   plans?: PropertyPlan[];
   /** Upright (YouTube Shorts) or landscape (src/lib/video-shape.server.ts). */
@@ -399,7 +399,9 @@ export async function propertyDetail(reference: string, locale: string) {
       images[0] ? mainPhotosFor([images[0]]) : Promise.resolve(new Map<string, string>()),
       dubai ? offersFor([raw.id]) : Promise.resolve(new Map<number, Offer>()),
       video ? videoShape(video) : Promise.resolve(null),
-      import("./areas.server").then((m) => m.townPageFor(raw.region, raw.town)).catch(() => null),
+      import("./areas.server")
+        .then((m) => m.townPageFor(raw.region, raw.town, raw.area, dubai))
+        .catch(() => null),
     ]);
     // The first photo (top of the page) from the ready-made files when there is one.
     if (images[0]) images[0] = mainPhoto(ready, images[0]);

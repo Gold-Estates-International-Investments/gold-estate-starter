@@ -63,7 +63,7 @@ export function areasHead(code: Locale) {
 
 export function regionHead(code: Locale, r: Region, d: RegionPageData | null) {
   const t = dictionaries[code].areas;
-  const title = t.regionTitle(r.name[code]);
+  const title = r.city ? t.cityTitle(r.name[code]) : t.regionTitle(r.name[code]);
   const description = d?.text?.metaDescription ?? t.overviewIntro;
   const path = regionPath(code, r);
   return {
@@ -246,14 +246,14 @@ export function RegionView({ r, data }: { r: Region; data: RegionPageData }) {
               { name },
             ]}
           />
-          <h1>{t.areas.regionTitle(name)}</h1>
+          <h1>{r.city ? t.areas.cityTitle(name) : t.areas.regionTitle(name)}</h1>
           <Figures f={data.figures} />
           <Intro html={data.text?.intro} />
         </section>
         {withPage.length > 0 && (
           <section className="wrap area-towns" aria-labelledby="area-towns-title">
             <h2 id="area-towns-title" className="label">
-              {t.areas.townsIn(name)}
+              {r.city ? t.areas.cityTownsIn(name) : t.areas.townsIn(name)}
             </h2>
             <ul>
               {withPage.map((x) => (
@@ -273,8 +273,11 @@ export function RegionView({ r, data }: { r: Region; data: RegionPageData }) {
           </div>
           <ListingGrid list={data.homes} filters={null} query="" searchId={0} />
           <p className="area-more">
-            <a className="btn btn-ink" href={searchHref(code, r.db)}>
-              {t.areas.seeRegion(name)} <Icon name="arrow" />
+            <a
+              className="btn btn-ink"
+              href={r.city ? `${listingsPath(code)}?scope=ae` : searchHref(code, r.db)}
+            >
+              {r.city ? t.areas.citySeeAll(name) : t.areas.seeRegion(name)} <Icon name="arrow" />
             </a>
           </p>
         </section>
@@ -348,7 +351,8 @@ export function TownView({ r, data }: { r: Region; data: TownPageData }) {
             </ul>
             <p className="area-more">
               <Link to={regionPath(code, r) as never} className="area-region-link">
-                {t.areas.seeRegion(r.name[code])} <Icon name="arrow" />
+                {r.city ? t.areas.citySeeAll(r.name[code]) : t.areas.seeRegion(r.name[code])}{" "}
+                <Icon name="arrow" />
               </Link>
             </p>
           </section>
