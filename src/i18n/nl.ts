@@ -214,8 +214,10 @@ export const nl: Dict = {
   listings: {
     slug: "aanbod",
     title: "Volledig aanbod",
-    intro:
-      "Alle woningen die we in Spanje aanbieden, elke nacht bijgewerkt. Beschrijf in je eigen woorden wat je zoekt, of blader op prijs.",
+    intro: (scope: "es" | "ae" | "both") => {
+      const where = { es: "Spanje", ae: "Dubai", both: "Spanje en Dubai" }[scope];
+      return `Alle woningen die we in ${where} aanbieden, elke nacht bijgewerkt. Beschrijf in je eigen woorden wat je zoekt, of blader op prijs.`;
+    },
     prev: "Vorige",
     next: "Volgende",
     page: (p: number, n: number) => `Pagina ${p} van ${n}`,

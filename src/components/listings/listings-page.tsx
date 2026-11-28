@@ -178,7 +178,7 @@ export function ListingsView({ initial }: { initial: ListingResult }) {
         )}
         <section className="listings-head wrap">
           <h1>{t.listings.title}</h1>
-          <p className="listings-intro">{t.listings.intro}</p>
+          <p className="listings-intro">{t.listings.intro(scope)}</p>
           <form className="ask ask-inline" role="search" autoComplete="off" onSubmit={onSubmit}>
             <div className="ask-scope" role="group" aria-label={t.search.searchIn}>
               {scopes.map((b) => (
