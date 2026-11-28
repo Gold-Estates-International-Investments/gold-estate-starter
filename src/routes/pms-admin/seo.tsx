@@ -1,8 +1,10 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { z } from "zod";
 import { db } from "@/lib/pms/db";
+import { AREAS_WORD, REGIONS } from "@/lib/areas";
+import { locales } from "@/i18n/locales";
 import { SchemaHint } from "@/lib/pms/schema-hint";
 
 /**
@@ -15,7 +17,7 @@ import { SchemaHint } from "@/lib/pms/schema-hint";
 const searchSchema = z.object({
   days: z.number().int().min(7).max(500).optional().catch(undefined),
   tab: z
-    .enum(["queries", "chances", "questions", "pages", "kinds", "langs", "countries"])
+    .enum(["content", "queries", "chances", "questions", "pages", "kinds", "langs", "countries"])
     .optional()
     .catch(undefined),
 });
@@ -48,6 +50,11 @@ const pos = (n: number | null) =>
   n ? n.toLocaleString("nl-BE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "–";
 
 const TABS: Array<[NonNullable<Search["tab"]>, string, string]> = [
+  [
+    "content",
+    "Nieuwe pagina's",
+    "De regio- en gemeentepagina's (sinds 28/11/2026): of Google ze toont, wat ze aan klikken en aanvragen opleveren. Per pagina alle taalversies samen; klik op een pagina voor de talen apart.",
+  ],
   ["queries", "Zoekwoorden", "Waarop mensen zochten toen ze ons zagen."],
   [
     "chances",
@@ -64,7 +71,7 @@ const TABS: Array<[NonNullable<Search["tab"]>, string, string]> = [
   ["langs", "Talen", "Per taalversie van de site."],
   ["countries", "Landen", "Waar de zoekers wonen."],
 ];
-const GROUP: Record<NonNullable<Search["tab"]>, Record<string, unknown>> = {
+const GROUP: Record<Exclude<NonNullable<Search["tab"]>, "content">, Record<string, unknown>> = {
   queries: { _by: "query" },
   chances: { _by: "query", _min_pos: 8, _max_pos: 15 },
   questions: { _by: "query", _questions: true },
@@ -101,7 +108,9 @@ function SeoPage() {
   const table = useQuery({
     queryKey: ["pms", "seo", "group", tab, from, to],
     placeholderData: keepPreviousData,
+    enabled: tab !== "content",
     queryFn: async () => {
+      if (tab === "content") return [];
       const r = await db.rpc("seo_group", { _from: from, _to: to, _limit: 100, ...GROUP[tab] });
       if (r.error) throw r.error;
       return (r.data ?? []) as Row[];
@@ -231,19 +240,23 @@ function SeoPage() {
             ))}
           </nav>
           <p className="mt-3 text-xs text-muted-foreground">{TABS.find((t) => t[0] === tab)![2]}</p>
-          <FigureTable
-            rows={table.data ?? []}
-            loading={table.isLoading}
-            keyLabel={TABS.find((t) => t[0] === tab)![1]}
-            onPick={
-              tab === "pages"
-                ? (key) => setDrill({ page: key })
-                : ["queries", "chances", "questions"].includes(tab)
-                  ? (key) => setDrill({ query: key })
-                  : undefined
-            }
-            link={tab === "pages"}
-          />
+          {tab === "content" ? (
+            <ContentPanel from={from} to={to} />
+          ) : (
+            <FigureTable
+              rows={table.data ?? []}
+              loading={table.isLoading}
+              keyLabel={TABS.find((t) => t[0] === tab)![1]}
+              onPick={
+                tab === "pages"
+                  ? (key) => setDrill({ page: key })
+                  : ["queries", "chances", "questions"].includes(tab)
+                    ? (key) => setDrill({ query: key })
+                    : undefined
+              }
+              link={tab === "pages"}
+            />
+          )}
         </section>
 
         <aside className="space-y-6 xl:sticky xl:top-[96px] xl:self-start">
@@ -458,6 +471,219 @@ function FigureTable({
           ))}
         </tbody>
       </table>
+    </div>
+  );
+}
+
+interface ContentRow {
+  page: string;
+  clicks: number;
+  impressions: number;
+  avg_position: number | null;
+  first_seen: string | null;
+  leads: number;
+  google_leads: number;
+}
+
+/** "/nl-be/regios/costa-blanca-noord/javea" → region and town (any language), or null. */
+function areaOf(path: string): { key: string; label: string; lang: string } | null {
+  const parts = path.split("?")[0]!.split("/").filter(Boolean);
+  const loc = locales.find((l) => l.path && l.path === parts[0]);
+  const code = loc?.code ?? "en";
+  const rest = loc ? parts.slice(1) : parts;
+  if (rest[0] !== AREAS_WORD[code]) return null;
+  if (rest.length === 1) return { key: "overview", label: "Overzicht regio's", lang: code };
+  const r = REGIONS.find((x) => x.slug[code] === rest[1]);
+  if (!r) return null;
+  if (rest.length === 2) return { key: r.key, label: r.name["nl-be"], lang: code };
+  const town = rest[2]!;
+  const name = town.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  return { key: `${r.key}/${town}`, label: `${name} · ${r.name["nl-be"]}`, lang: code };
+}
+
+/** What the region and town pages bring: all published pages, merged per page over languages. */
+function ContentPanel({ from, to }: { from: string; to: string }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const live = useQuery({
+    queryKey: ["pms", "seo", "areas-sitemap"],
+    staleTime: 10 * 60_000,
+    queryFn: async () => {
+      const xml = await (await fetch("/sitemaps/areas.xml")).text();
+      return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) =>
+        m[1]!.replace(/^https?:\/\/[^/]+/, ""),
+      );
+    },
+  });
+  const figures = useQuery({
+    queryKey: ["pms", "seo", "content", from, to],
+    queryFn: async () => {
+      const r = await db.rpc("seo_content", { _from: from, _to: to, _kind: "regio" });
+      if (r.error) throw r.error;
+      return (r.data ?? []) as ContentRow[];
+    },
+  });
+  if (figures.error) return <SchemaHint error={figures.error} />;
+  if (live.isLoading || figures.isLoading)
+    return <p className="mt-4 text-sm text-muted-foreground">Laden…</p>;
+
+  type Agg = {
+    key: string;
+    label: string;
+    langs: number;
+    seen: number;
+    clicks: number;
+    impressions: number;
+    posSum: number;
+    leads: number;
+    googleLeads: number;
+    first: string | null;
+    rows: Array<ContentRow & { lang: string }>;
+  };
+  const byKey = new Map<string, Agg>();
+  const get = (path: string) => {
+    const a = areaOf(path);
+    if (!a) return null;
+    let x = byKey.get(a.key);
+    if (!x) {
+      x = {
+        key: a.key,
+        label: a.label,
+        langs: 0,
+        seen: 0,
+        clicks: 0,
+        impressions: 0,
+        posSum: 0,
+        leads: 0,
+        googleLeads: 0,
+        first: null,
+        rows: [],
+      };
+      byKey.set(a.key, x);
+    }
+    return { x, lang: a.lang };
+  };
+  for (const path of live.data ?? []) {
+    const g = get(path);
+    if (g) g.x.langs++;
+  }
+  for (const r of figures.data ?? []) {
+    const g = get(r.page);
+    if (!g) continue;
+    const x = g.x;
+    x.rows.push({ ...r, lang: g.lang });
+    if (r.impressions > 0) x.seen++;
+    x.clicks += r.clicks;
+    x.impressions += r.impressions;
+    x.posSum += (r.avg_position ?? 0) * r.impressions;
+    x.leads += r.leads;
+    x.googleLeads += r.google_leads;
+    if (r.first_seen && (!x.first || r.first_seen < x.first)) x.first = r.first_seen;
+  }
+  const list = [...byKey.values()].sort(
+    (a, b) =>
+      b.leads - a.leads ||
+      b.clicks - a.clicks ||
+      b.impressions - a.impressions ||
+      a.label.localeCompare(b.label),
+  );
+  const total = list.reduce(
+    (t, x) => ({
+      pages: t.pages + 1,
+      seen: t.seen + (x.impressions > 0 ? 1 : 0),
+      clicks: t.clicks + x.clicks,
+      impressions: t.impressions + x.impressions,
+      leads: t.leads + x.leads,
+    }),
+    { pages: 0, seen: 0, clicks: 0, impressions: 0, leads: 0 },
+  );
+
+  return (
+    <div className="mt-4">
+      <div className="grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-5">
+        <Tile
+          label="Pagina's online"
+          value={nf(total.pages)}
+          hint={`${nf(live.data?.length ?? 0)} taalversies`}
+        />
+        <Tile
+          label="Getoond door Google"
+          value={nf(total.seen)}
+          hint={`van ${nf(total.pages)} pagina's`}
+        />
+        <Tile label="Vertoningen" value={nf(total.impressions)} />
+        <Tile label="Klikken" value={nf(total.clicks)} />
+        <Tile label="Aanvragen" value={nf(total.leads)} hint="via deze pagina's" />
+      </div>
+      <div className="mt-3 overflow-x-auto bg-white">
+        <table className="w-full min-w-[760px] text-sm">
+          <thead className="text-left text-xs text-muted-foreground">
+            <tr className="border-b border-line">
+              <th className="px-3 py-2 font-medium">Pagina</th>
+              <th className="px-3 py-2 text-right font-medium">Talen</th>
+              <th className="px-3 py-2 text-right font-medium">In Google</th>
+              <th className="px-3 py-2 text-right font-medium">Vertoningen</th>
+              <th className="px-3 py-2 text-right font-medium">Klikken</th>
+              <th className="px-3 py-2 text-right font-medium">Positie</th>
+              <th className="px-3 py-2 text-right font-medium">Aanvragen</th>
+              <th className="px-3 py-2 font-medium">Eerst getoond</th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((x) => (
+              <Fragment key={x.key}>
+                <tr className="border-b border-line hover:bg-paper">
+                  <td className="px-3 py-2">
+                    <button
+                      type="button"
+                      className="text-left underline decoration-line underline-offset-4 hover:decoration-gold"
+                      onClick={() => setOpen(open === x.key ? null : x.key)}
+                    >
+                      {x.label}
+                    </button>
+                  </td>
+                  <td className="num px-3 py-2 text-right">{x.langs}</td>
+                  <td className="num px-3 py-2 text-right">
+                    {x.seen ? `${x.seen} talen` : "nog niet"}
+                  </td>
+                  <td className="num px-3 py-2 text-right">{nf(x.impressions)}</td>
+                  <td className="num px-3 py-2 text-right">{nf(x.clicks)}</td>
+                  <td className="num px-3 py-2 text-right">
+                    {pos(x.impressions ? x.posSum / x.impressions : null)}
+                  </td>
+                  <td className="num px-3 py-2 text-right">
+                    {x.leads
+                      ? `${x.leads}${x.googleLeads ? ` (${x.googleLeads} Google)` : ""}`
+                      : "–"}
+                  </td>
+                  <td className="px-3 py-2 text-xs text-muted-foreground">
+                    {x.first ? new Date(x.first).toLocaleDateString("nl-BE") : "–"}
+                  </td>
+                </tr>
+                {open === x.key &&
+                  x.rows.map((r) => (
+                    <tr key={r.page} className="border-b border-line bg-paper text-xs">
+                      <td className="px-3 py-1.5 pl-8" colSpan={3}>
+                        <a
+                          href={`https://gold-estates.com${r.page}`}
+                          target="_blank"
+                          rel="noopener"
+                          className="break-all hover:underline"
+                        >
+                          {r.page}
+                        </a>
+                      </td>
+                      <td className="num px-3 py-1.5 text-right">{nf(r.impressions)}</td>
+                      <td className="num px-3 py-1.5 text-right">{nf(r.clicks)}</td>
+                      <td className="num px-3 py-1.5 text-right">{pos(r.avg_position)}</td>
+                      <td className="num px-3 py-1.5 text-right">{r.leads || "–"}</td>
+                      <td />
+                    </tr>
+                  ))}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

@@ -352,7 +352,7 @@ export const contact = {
 
 /** The company's own social profiles: footer and the "sameAs" of the company in structured data. */
 export const socialProfiles = [
-  { name: "Facebook", url: "https://www.facebook.com/share/18eETVKerG/" },
+  { name: "Facebook", url: "https://www.facebook.com/goldestatesspain" },
   { name: "Instagram", url: "https://www.instagram.com/goldestatesspain/" },
   { name: "LinkedIn", url: "https://www.linkedin.com/company/gold-estates-investments/" },
   { name: "TikTok", url: "https://www.tiktok.com/@gold_estates" },
