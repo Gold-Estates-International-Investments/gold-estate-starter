@@ -362,6 +362,27 @@ export const fr: Dict = {
     contact: "Nous contacter",
   },
   areas: {
+    villaTitle: (name: string) => `Villas neuves à vendre à ${name}`,
+    villaKind: "villas",
+    apartmentTitle: (name: string) => `Appartements neufs à vendre à ${name}`,
+    apartmentKind: "appartements",
+    penthouseTitle: (name: string) => `Penthouses neufs à vendre à ${name}`,
+    penthouseKind: "penthouses",
+    typeSummary: (
+      n: number,
+      name: string,
+      kind: string,
+      min: string,
+      max: string,
+      bmin: number,
+      bmax: number,
+    ) =>
+      `Actuellement ${n} ${kind} à vendre à ${name}, de ${min} à ${max}, avec ${bmin} à ${bmax} chambres.`,
+    typeSea: (n: number) => `Dont ${n} avec vue sur la mer.`,
+    typeBack: (name: string) => `Tous les biens à ${name}`,
+    typeByType: "Par type de bien",
+    typeIntro: (name: string, kind: string) =>
+      `Toutes les ${kind} que nous proposons actuellement à ${name}, avec les prix à jour. Voyez aussi les autres biens à ${name} ou demandez à un conseiller les biens qui ne sont pas en ligne.`,
     nav: "Régions",
     overviewTitle: "Biens neufs à vendre par région",
     overviewIntro:

@@ -362,6 +362,27 @@ export const es: Dict = {
     contact: "Contacto",
   },
   areas: {
+    villaTitle: (name: string) => `Villas de obra nueva en venta en ${name}`,
+    villaKind: "villas",
+    apartmentTitle: (name: string) => `Apartamentos de obra nueva en venta en ${name}`,
+    apartmentKind: "apartamentos",
+    penthouseTitle: (name: string) => `Áticos de obra nueva en venta en ${name}`,
+    penthouseKind: "áticos",
+    typeSummary: (
+      n: number,
+      name: string,
+      kind: string,
+      min: string,
+      max: string,
+      bmin: number,
+      bmax: number,
+    ) =>
+      `Ahora ${n} ${kind} en venta en ${name}, de ${min} a ${max}, con ${bmin} a ${bmax} dormitorios.`,
+    typeSea: (n: number) => `De ellos, ${n} con vistas al mar.`,
+    typeBack: (name: string) => `Todas las viviendas en ${name}`,
+    typeByType: "Por tipo de vivienda",
+    typeIntro: (name: string, kind: string) =>
+      `Todos los ${kind} que tenemos ahora en venta en ${name}, con precios actualizados. Vea también las demás viviendas en ${name} o pregunte a un asesor por viviendas que no están en línea.`,
     nav: "Regiones",
     overviewTitle: "Obra nueva y viviendas en venta por región",
     overviewIntro:

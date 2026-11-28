@@ -58,6 +58,7 @@ records it under `supabase/migrations/` and regenerates
 | `061_seo_drill.sql` | PMS → SEO & Content: `seo_drill()` (pages per search term, search terms per page); region and town pages as kind "regio" | no |
 | `062_seo_content.sql` | PMS → SEO & Content → Nieuwe pagina's: `seo_content()` per region/town page (Google figures, first day shown, leads) | no |
 | `063_content_ideas.sql` | Content engine step 1: `content_ideas` (chosen and rejected chances for new pages, status up to online) | no |
+| `064_istan.sql` | Three homes of feed 4 with town "Istanbul" are in Istán (the import corrects it from now on) | no |
 
 ## Notes
 

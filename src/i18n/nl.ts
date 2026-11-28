@@ -361,6 +361,27 @@ export const nl: Dict = {
     contact: "Contacteer ons",
   },
   areas: {
+    villaTitle: (name: string) => `Nieuwbouwvilla's te koop in ${name}`,
+    villaKind: "villa's",
+    apartmentTitle: (name: string) => `Nieuwbouwappartementen te koop in ${name}`,
+    apartmentKind: "appartementen",
+    penthouseTitle: (name: string) => `Nieuwbouwpenthouses te koop in ${name}`,
+    penthouseKind: "penthouses",
+    typeSummary: (
+      n: number,
+      name: string,
+      kind: string,
+      min: string,
+      max: string,
+      bmin: number,
+      bmax: number,
+    ) =>
+      `Nu ${n} ${kind} te koop in ${name}, van ${min} tot ${max}, met ${bmin} tot ${bmax} slaapkamers.`,
+    typeSea: (n: number) => `Daarvan ${n} met zeezicht.`,
+    typeBack: (name: string) => `Alle woningen in ${name}`,
+    typeByType: "Per soort woning",
+    typeIntro: (name: string, kind: string) =>
+      `Alle ${kind} die we nu te koop hebben in ${name}, met actuele prijzen. Bekijk ook de andere woningen in ${name} of vraag een raadgever naar woningen die niet online staan.`,
     nav: "Regio's",
     overviewTitle: "Nieuwbouw en woningen te koop per regio",
     overviewIntro:

@@ -2,7 +2,7 @@
  * Sitemaps for search engines: /sitemap.xml (index) → /sitemaps/pages.xml, /sitemaps/blog.xml
  * and /sitemaps/homes-<language>.xml (one per language; each well under the 50,000 limit).
  */
-import { areasPath, REGIONS, regionPath, townPath } from "./areas";
+import { areasPath, REGIONS, regionPath, townPath, typePath } from "./areas";
 import { postPath, postVersions } from "@/data/blog";
 import {
   blogPath,
@@ -164,11 +164,12 @@ async function buildSitemap(name: string): Promise<string | null> {
   }
   if (name === "areas") {
     // Region and town pages (src/components/areas), in every language.
-    const { areaTownsForSitemap } = await import("./areas.server");
-    const towns = await areaTownsForSitemap();
+    const { areaTownsForSitemap, areaTypesForSitemap } = await import("./areas.server");
+    const [towns, types] = await Promise.all([areaTownsForSitemap(), areaTypesForSitemap()]);
     return urlset([
       ...REGIONS.flatMap((r) => group(ALL(), (c) => regionPath(c, r))),
       ...towns.flatMap((x) => group(ALL(), (c) => townPath(c, x.region, x.name))),
+      ...types.flatMap((x) => group(ALL(), (c) => typePath(c, x.region, x.name, x.type))),
     ]);
   }
   if (name === "guides") {

@@ -46,3 +46,22 @@ export const getTownPage = createServerFn({ method: "GET" })
     if (out) setResponseHeaders(new Headers({ "cache-control": CACHE }));
     return out;
   });
+
+export const getTownTypePage = createServerFn({ method: "GET" })
+  .validator((d: { code: Locale; key: string; slug: string; type: string }) =>
+    z
+      .object({
+        code,
+        key: z.enum(REGIONS.map((r) => r.key) as [string, ...string[]]),
+        slug: z.string().regex(/^[a-z0-9-]{2,60}$/),
+        type: z.enum(["villa", "apartment", "penthouse"]),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { townTypePage } = await import("./areas.server");
+    const r = REGIONS.find((x) => x.key === data.key)!;
+    const out = await townTypePage(data.code, r, data.slug, data.type);
+    if (out) setResponseHeaders(new Headers({ "cache-control": CACHE }));
+    return out;
+  });
