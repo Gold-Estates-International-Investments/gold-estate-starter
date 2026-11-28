@@ -706,11 +706,21 @@ export type Database = {
           market: string
           name: string
           notes: string | null
+          page_body: string | null
+          page_intro: string | null
+          page_locale: string | null
+          page_logo_url: string | null
+          page_slug: string | null
+          page_status: string
+          page_title: string | null
+          page_token: string
           status: string
           target_url: string | null
+          their_text: string | null
           updated_at: string
           url: string
           why: string | null
+          youtube: boolean
         }
         Insert: {
           contact?: string | null
@@ -726,11 +736,21 @@ export type Database = {
           market?: string
           name: string
           notes?: string | null
+          page_body?: string | null
+          page_intro?: string | null
+          page_locale?: string | null
+          page_logo_url?: string | null
+          page_slug?: string | null
+          page_status?: string
+          page_title?: string | null
+          page_token?: string
           status?: string
           target_url?: string | null
+          their_text?: string | null
           updated_at?: string
           url: string
           why?: string | null
+          youtube?: boolean
         }
         Update: {
           contact?: string | null
@@ -746,11 +766,21 @@ export type Database = {
           market?: string
           name?: string
           notes?: string | null
+          page_body?: string | null
+          page_intro?: string | null
+          page_locale?: string | null
+          page_logo_url?: string | null
+          page_slug?: string | null
+          page_status?: string
+          page_title?: string | null
+          page_token?: string
           status?: string
           target_url?: string | null
+          their_text?: string | null
           updated_at?: string
           url?: string
           why?: string | null
+          youtube?: boolean
         }
         Relationships: []
       }
@@ -2006,6 +2036,21 @@ export type Database = {
       log_not_found: {
         Args: { _path: string; _referrer?: string }
         Returns: undefined
+      }
+      partner_page: { Args: { _slug: string; _token?: string }; Returns: Json }
+      partner_pages: {
+        Args: never
+        Returns: {
+          intro: string
+          kind: string
+          locale: string
+          logo: string
+          market: string
+          name: string
+          slug: string
+          title: string
+          updated: string
+        }[]
       }
       photo_main_sources: {
         Args: never
