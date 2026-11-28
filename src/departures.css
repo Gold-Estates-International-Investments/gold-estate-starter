@@ -5870,3 +5870,52 @@
     text-align: left;
   }
 }
+
+/* ---- Blog article: the adviser's question halfway and the form at the end (db/pms/070) -- */
+@layer components {
+  .article-body.article-body-a {
+    padding-bottom: 8px;
+  }
+  .article-body.article-body-b {
+    padding-top: 8px;
+  }
+  .article-body-ask {
+    max-width: calc(720px + 2 * var(--pad));
+    margin: 0 auto;
+    padding: 24px var(--pad);
+  }
+  .ask-inline-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding: 24px 28px;
+    border-left: 3px solid var(--gold);
+    background: var(--paper);
+  }
+  .ask-inline-box p {
+    flex: 1 1 320px;
+    margin: 0;
+    color: var(--ink);
+    font-size: 19px;
+    line-height: 1.5;
+  }
+  .ask-inline-box .btn {
+    flex: 0 0 auto;
+  }
+  .ask-section h2 {
+    font-size: clamp(30px, 3.4vw, 46px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .ask-section .consent + .consent {
+    padding-top: 0;
+  }
+  /* Only the very first paragraph of the article is the larger introduction. */
+  .article-body.article-body-b > p:first-child {
+    color: var(--ink-2);
+    font-size: inherit;
+    line-height: inherit;
+  }
+}

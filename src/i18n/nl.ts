@@ -625,6 +625,24 @@ export const nl: Dict = {
     again: "Nog een aanvraag versturen",
     errSend: "Er ging iets mis bij het versturen. Probeer het opnieuw of bel ons.",
   },
+  ask: {
+    question: {
+      es: "Heb je een vraag over kopen in Spanje? Onze adviseur helpt je persoonlijk verder.",
+      ae: "Heb je een vraag over kopen in Dubai? Onze adviseur in Dubai helpt je persoonlijk verder.",
+      both: "Twijfel je tussen Spanje en Dubai? Onze adviseur kent beide markten en helpt je verder.",
+    },
+    prefill: {
+      es: "Ik las jullie artikel en heb een vraag over kopen in Spanje: ",
+      ae: "Ik las jullie artikel en heb een vraag over kopen in Dubai: ",
+      both: "Ik las jullie artikel en heb een vraag: ",
+    },
+    button: "Stel je vraag",
+    lead: "Onze adviseur antwoordt binnen één werkdag, persoonlijk en vrijblijvend.",
+    yourQuestion: "Je vraag",
+    marketing: "Stuur me ook nieuwe gidsen en geselecteerde woningen (afmelden kan met één klik).",
+    homes: "Woningen die hierbij passen",
+    allHomes: "Bekijk alle woningen",
+  },
   journal: {
     title: "Weetjes & nieuws",
     all: "Alle artikelen",

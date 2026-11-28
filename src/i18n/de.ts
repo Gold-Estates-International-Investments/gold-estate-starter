@@ -630,6 +630,25 @@ export const de: Dict = {
     errSend:
       "Beim Senden Ihrer Anfrage ist etwas schiefgegangen. Bitte versuchen Sie es erneut oder rufen Sie uns an.",
   },
+  ask: {
+    question: {
+      es: "Eine Frage zum Kauf in Spanien? Unser Berater hilft Ihnen persönlich weiter.",
+      ae: "Eine Frage zum Kauf in Dubai? Unser Berater in Dubai hilft Ihnen persönlich weiter.",
+      both: "Unentschlossen zwischen Spanien und Dubai? Unser Berater kennt beide Märkte und hilft Ihnen.",
+    },
+    prefill: {
+      es: "Ich habe Ihren Artikel gelesen und eine Frage zum Kauf in Spanien: ",
+      ae: "Ich habe Ihren Artikel gelesen und eine Frage zum Kauf in Dubai: ",
+      both: "Ich habe Ihren Artikel gelesen und eine Frage: ",
+    },
+    button: "Frage stellen",
+    lead: "Unser Berater antwortet innerhalb eines Werktags, persönlich und unverbindlich.",
+    yourQuestion: "Ihre Frage",
+    marketing:
+      "Senden Sie mir auch neue Ratgeber und ausgewählte Immobilien (Abmeldung mit einem Klick).",
+    homes: "Passende Immobilien",
+    allHomes: "Alle Immobilien ansehen",
+  },
   journal: {
     title: "Wissenswertes & News",
     all: "Alle Artikel",

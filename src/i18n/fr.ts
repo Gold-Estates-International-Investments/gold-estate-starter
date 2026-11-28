@@ -627,6 +627,25 @@ export const fr: Dict = {
     errSend:
       "Une erreur s’est produite lors de l’envoi de votre demande. Veuillez réessayer ou nous appeler.",
   },
+  ask: {
+    question: {
+      es: "Une question sur l’achat en Espagne ? Notre conseiller vous aide personnellement.",
+      ae: "Une question sur l’achat à Dubaï ? Notre conseiller à Dubaï vous aide personnellement.",
+      both: "Vous hésitez entre l’Espagne et Dubaï ? Notre conseiller connaît les deux marchés et vous aide.",
+    },
+    prefill: {
+      es: "J’ai lu votre article et j’ai une question sur l’achat en Espagne : ",
+      ae: "J’ai lu votre article et j’ai une question sur l’achat à Dubaï : ",
+      both: "J’ai lu votre article et j’ai une question : ",
+    },
+    button: "Posez votre question",
+    lead: "Notre conseiller répond dans un jour ouvrable, personnellement et sans engagement.",
+    yourQuestion: "Votre question",
+    marketing:
+      "Envoyez-moi aussi les nouveaux guides et une sélection de biens (désinscription en un clic).",
+    homes: "Des biens qui correspondent",
+    allHomes: "Voir tous les biens",
+  },
   journal: {
     title: "Bon à savoir & actualités",
     all: "Tous les articles",

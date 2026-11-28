@@ -204,6 +204,26 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("leads_check") }),
   z.object({ action: z.literal("guide_brief") }),
   z.object({
+    action: z.literal("blog_cta_todo"),
+    limit: z.number().int().min(1).max(400).optional(),
+  }),
+  z.object({
+    action: z.literal("blog_cta_save"),
+    rows: z
+      .array(
+        z.object({
+          post_id: z.number().int(),
+          locale: z.enum(["nl", "nl-be", "en", "fr", "es", "de", "pl"]),
+          question: z.string().min(10).max(300),
+          prefill: z.string().max(300),
+          country: z.enum(["es", "ae", "both"]),
+          place: z.string().max(80).nullable(),
+        }),
+      )
+      .min(1)
+      .max(200),
+  }),
+  z.object({
     action: z.literal("weekly_mail"),
     dryRun: z.boolean().optional(),
     batch: z.number().int().min(1).max(100).optional(),
@@ -579,6 +599,17 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       // Are the leads that were not sent in HighLevel and GOAT after all (db/pms/065)?
       const { checkLeads } = await import("@/lib/pms/lead-check.server");
       return checkLeads();
+    }
+
+    case "blog_cta_todo": {
+      // Blog articles without a question for the adviser yet (db/pms/070).
+      const { blogCtaTodo } = await import("@/lib/pms/blog-cta.server");
+      return blogCtaTodo(req.limit ?? 50);
+    }
+
+    case "blog_cta_save": {
+      const { blogCtaSave } = await import("@/lib/pms/blog-cta.server");
+      return blogCtaSave(req.rows);
     }
 
     case "guide_brief": {

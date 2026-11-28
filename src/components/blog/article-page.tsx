@@ -10,9 +10,9 @@ import {
   SITE_ORIGIN,
 } from "@/lib/seo";
 import { Icon } from "@/components/icons";
-import { contact } from "@/data/gold-estates";
-import { usePhone } from "@/lib/phone";
 import { postLocale, postPath, postText, postVersions, type BlogPost } from "@/data/blog";
+import type { ArticleCta } from "@/lib/blog-cta.server";
+import { AskInline, AskSection, splitArticle } from "@/components/blog/article-ask";
 import {
   blogPath,
   dictionaries,
@@ -31,6 +31,8 @@ export interface ArticleData {
   /** The article and up to three related ones (from the database, see lib/blog-route). */
   post: BlogPost;
   related: BlogPost[];
+  /** The adviser's question and matching homes (db/pms/070); null when it could not be read. */
+  cta?: ArticleCta | null;
 }
 
 /** Title, description, social image and language alternates of an article. */
@@ -93,7 +95,6 @@ export function articleHead(code: Locale, data: ArticleData | undefined) {
 }
 
 export function ArticleView({ data }: { data: ArticleData }) {
-  const phone = usePhone();
   const { t, locale } = useI18n();
   const formatDate = usePostDate();
   const post = data.post;
@@ -104,7 +105,7 @@ export function ArticleView({ data }: { data: ArticleData }) {
     data.lang !== locale.code &&
     !(locale.code === "nl-be" && data.lang === "nl") &&
     !(locale.code === "fr-be" && data.lang === "fr");
-  const home = localeHome(locale.code);
+  const [first, second] = splitArticle(data.html);
 
   return (
     <main id="top" className="article-page">
@@ -127,25 +128,26 @@ export function ArticleView({ data }: { data: ArticleData }) {
         <figure className="article-hero wrap">
           <img {...largePhoto(post.image)} alt="" fetchPriority="high" />
         </figure>
-        <div className="article-body" dangerouslySetInnerHTML={{ __html: data.html }} />
+        {second ? (
+          <>
+            <div
+              className="article-body article-body-a"
+              dangerouslySetInnerHTML={{ __html: first }}
+            />
+            <div className="article-body-ask">
+              <AskInline cta={data.cta} />
+            </div>
+            <div
+              className="article-body article-body-b"
+              dangerouslySetInnerHTML={{ __html: second }}
+            />
+          </>
+        ) : (
+          <div className="article-body" dangerouslySetInnerHTML={{ __html: data.html }} />
+        )}
       </article>
 
-      <aside className="article-cta">
-        <div className="wrap article-cta-inner">
-          <div>
-            <h2>{t.journal.ctaTitle}</h2>
-            <p>{t.journal.ctaText}</p>
-          </div>
-          <div className="article-cta-actions">
-            <a className="btn btn-gold" href={`${home}#talk`}>
-              {t.nav.letsTalk} <Icon name="arrow" />
-            </a>
-            <a className="num" href={phone.href}>
-              {phone.display}
-            </a>
-          </div>
-        </div>
-      </aside>
+      <AskSection cta={data.cta} articleTitle={text.title} />
 
       <section className="journal wrap" aria-labelledby="related-title">
         <div className="results-bar">
