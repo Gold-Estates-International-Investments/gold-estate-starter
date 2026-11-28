@@ -360,6 +360,9 @@ export const pl: Dict = {
     contact: "Kontakt",
   },
   areas: {
+    cityTitle: (name: string) => `Nowe nieruchomości na sprzedaż w ${name}`,
+    cityTownsIn: (name: string) => `Dzielnice: ${name}`,
+    citySeeAll: (name: string) => `Wszystkie nieruchomości w ${name}`,
     villaTitle: (name: string) => `Nowe wille na sprzedaż w ${name}`,
     villaKind: "wille",
     apartmentTitle: (name: string) => `Nowe apartamenty na sprzedaż w ${name}`,

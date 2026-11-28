@@ -361,6 +361,9 @@ export const nl: Dict = {
     contact: "Contacteer ons",
   },
   areas: {
+    cityTitle: (name: string) => `Nieuwbouw en woningen te koop in ${name}`,
+    cityTownsIn: (name: string) => `Wijken in ${name}`,
+    citySeeAll: (name: string) => `Alle woningen in ${name}`,
     villaTitle: (name: string) => `Nieuwbouwvilla's te koop in ${name}`,
     villaKind: "villa's",
     apartmentTitle: (name: string) => `Nieuwbouwappartementen te koop in ${name}`,

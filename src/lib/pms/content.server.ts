@@ -134,8 +134,7 @@ export async function pageChances(days = 90): Promise<PageChance[]> {
     const m = index ? findPlace(index, q.key) : null;
     if (m) {
       const p = m.place;
-      if (p.country !== "es") continue; // Dubai comes later
-      if (p.town && withPage.has(p.label)) {
+      if (withPage.has(p.label)) {
         // A community or residence inside a town with a page ("cerros del aguila mijas").
         const rest = nameWords(m.rest);
         if (rest.split(" ").length >= 2)

@@ -27,6 +27,8 @@ export interface Region {
   country: "es" | "ae";
   slug: Record<Locale, string>;
   name: Record<Locale, string>;
+  /** A city whose places are communities (Dubai): "in Dubai", "Wijken", not "aan de Costa". */
+  city?: boolean;
 }
 
 const same = (s: string): Record<Locale, string> => ({
@@ -118,6 +120,15 @@ export const REGIONS: Region[] = [
     country: "es",
     slug: same("tenerife"),
     name: same("Tenerife"),
+  },
+  {
+    // Every Dubai home has town "Dubai"; its places are the communities (Business Bay, JVC …).
+    key: "dubai",
+    db: "",
+    country: "ae",
+    slug: same("dubai"),
+    name: same("Dubai"),
+    city: true,
   },
 ];
 

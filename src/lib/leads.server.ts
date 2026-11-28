@@ -167,6 +167,8 @@ export async function retryLeads(limit = 25) {
   if (error) throw new Error(error.message);
   let sent = 0;
   let failed = 0;
+  // Why sending failed (for the log of the GitHub Action), without names or addresses.
+  const reasons = new Map<string, number>();
   for (const row of (data ?? []) as unknown as Array<{
     id: number;
     name: string;
@@ -193,7 +195,21 @@ export async function retryLeads(limit = 25) {
     ]);
     await mark(row.id, result, row.attempts + 1);
     if (result.ok) sent++;
-    else failed++;
+    else {
+      failed++;
+      const why = (
+        process.env["CRM_API_KEY"] ? (result.detail ?? result.error ?? "unknown") : "CRM_API_KEY ontbreekt"
+      )
+        .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "<e-mail>")
+        .replace(/\+?\d[\d\s-]{6,}\d/g, "<nummer>")
+        .slice(0, 160);
+      reasons.set(why, (reasons.get(why) ?? 0) + 1);
+    }
   }
-  return { checked: (data ?? []).length, sent, failed };
+  return {
+    checked: (data ?? []).length,
+    sent,
+    failed,
+    ...(reasons.size ? { reasons: Object.fromEntries(reasons) } : {}),
+  };
 }

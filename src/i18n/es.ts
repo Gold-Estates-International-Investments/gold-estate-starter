@@ -362,6 +362,9 @@ export const es: Dict = {
     contact: "Contacto",
   },
   areas: {
+    cityTitle: (name: string) => `Obra nueva y viviendas en venta en ${name}`,
+    cityTownsIn: (name: string) => `Zonas de ${name}`,
+    citySeeAll: (name: string) => `Todas las viviendas en ${name}`,
     villaTitle: (name: string) => `Villas de obra nueva en venta en ${name}`,
     villaKind: "villas",
     apartmentTitle: (name: string) => `Apartamentos de obra nueva en venta en ${name}`,

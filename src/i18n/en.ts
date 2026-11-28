@@ -363,6 +363,9 @@ export const en = {
     contact: "Contact us",
   },
   areas: {
+    cityTitle: (name: string) => `New build homes for sale in ${name}`,
+    cityTownsIn: (name: string) => `Communities in ${name}`,
+    citySeeAll: (name: string) => `All homes in ${name}`,
     villaTitle: (name: string) => `New build villas for sale in ${name}`,
     villaKind: "villas",
     apartmentTitle: (name: string) => `New build apartments for sale in ${name}`,

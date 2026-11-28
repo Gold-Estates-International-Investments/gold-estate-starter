@@ -78,6 +78,11 @@ export const PLACE_ALIASES: Record<string, string> = {
   Benijofar: "Benijófar",
   "Los Alcazares": "Los Alcázares",
   Denia: "Dénia",
+  // Dubai communities
+  "Jumeirah Lakes Towers": "Jumeirah Lake Towers (JLT)",
+  "Maritime city": "Dubai Maritime City",
+  "Dubai Hills": "Dubai Hills Estate",
+  "Ras Al Khor Ind. First": "Ras Al Khor Industrial First",
 };
 /** Names in the data that are no place on the coast (feed errors): never a page of their own. */
 export const NOT_A_PLACE = new Set(["istanbul"]);
