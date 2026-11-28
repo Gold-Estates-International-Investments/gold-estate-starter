@@ -357,3 +357,6 @@ export const socialProfiles = [
   { name: "LinkedIn", url: "https://www.linkedin.com/company/gold-estates-investments/" },
   { name: "TikTok", url: "https://www.tiktok.com/@gold_estates" },
 ] as const;
+
+/** The Google Business Profile (Google Maps: reviews). Also in the company's "sameAs". */
+export const googleProfile = "https://maps.app.goo.gl/shSqLSYRcEKhd32ZA";

@@ -2,7 +2,7 @@ import { legalPath, privacyPath, useI18n } from "@/i18n";
 import { openConsentSettings } from "@/lib/consent";
 import { Certifications } from "@/components/legal/legal-page";
 import { GuideLinks } from "@/components/guides/guides-page";
-import { socialProfiles } from "@/data/gold-estates";
+import { googleProfile, socialProfiles } from "@/data/gold-estates";
 
 /** Simple outline marks of the networks (no brand colours), in the footer's own colour. */
 function SocialIcon({ name }: { name: string }) {
@@ -69,6 +69,9 @@ export function SiteFooter() {
                 </li>
               ))}
             </ul>
+            <a className="foot-reviews" href={googleProfile} target="_blank" rel="noopener">
+              <span aria-hidden="true">★★★★★</span> {t.voice.reviews}
+            </a>
           </div>
           <div>
             <h4 className="label">{t.footer.spainOffice}</h4>

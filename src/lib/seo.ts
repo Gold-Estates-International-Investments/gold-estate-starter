@@ -5,7 +5,7 @@
  * SITE_ORIGIN is the live domain. Other hosts (AI Studio previews) get "noindex" in
  * src/server.ts, so only gold-estates.com is ever indexed.
  */
-import { contact, socialProfiles } from "@/data/gold-estates";
+import { contact, googleProfile, socialProfiles } from "@/data/gold-estates";
 import { dictionaries, getLocale, locales, localeHome, type Locale } from "@/i18n";
 
 export const SITE_ORIGIN = "https://gold-estates.com";
@@ -94,7 +94,7 @@ export function organizationLd(code: Locale) {
         alternateName: "Gold Estates",
         url: abs(localeHome(code)),
         // The company's own profiles: helps Google see the site as the brand's home.
-        sameAs: socialProfiles.map((p) => p.url),
+        sameAs: [...socialProfiles.map((p) => p.url), googleProfile],
         logo: `${SITE_ORIGIN}/assets/logo-positive.svg`,
         image: DEFAULT_IMAGE,
         description: t.meta.description,

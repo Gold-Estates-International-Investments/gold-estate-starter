@@ -5520,12 +5520,18 @@
 
 /* Social profiles in the footer. */
 @layer components {
-  .foot-social {
+  .foot-social,
+  .site-footer .foot-grid ul.foot-social {
     display: flex;
+    flex-direction: row;
     gap: 8px;
     margin: 20px 0 0;
     padding: 0;
     list-style: none;
+  }
+  .site-footer .foot-grid .foot-social li {
+    margin: 0;
+    padding: 0;
   }
   .foot-social a {
     display: grid;
@@ -5705,5 +5711,38 @@
       flex: 1 1 100%;
       justify-content: space-between;
     }
+  }
+}
+
+/* "Read our reviews on Google" (testimonials and footer). */
+@layer components {
+  .voice-reviews,
+  .foot-reviews {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+    text-underline-offset: 4px;
+  }
+  .voice-reviews {
+    margin-top: 18px;
+  }
+  .voice-reviews span,
+  .foot-reviews span {
+    color: var(--gold);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+  .voice-reviews .icon {
+    width: 14px;
+    height: 14px;
+  }
+  .foot-reviews {
+    margin-top: 14px;
+    font-weight: 400;
   }
 }
