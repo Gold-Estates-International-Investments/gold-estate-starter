@@ -202,6 +202,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
   z.object({ action: z.literal("leads_retry") }),
   z.object({ action: z.literal("leads_check") }),
+  z.object({ action: z.literal("guide_brief") }),
   z.object({
     action: z.literal("weekly_mail"),
     dryRun: z.boolean().optional(),
@@ -578,6 +579,12 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       // Are the leads that were not sent in HighLevel and GOAT after all (db/pms/065)?
       const { checkLeads } = await import("@/lib/pms/lead-check.server");
       return checkLeads();
+    }
+
+    case "guide_brief": {
+      // What buyers ask per market, anonymous (scripts/pms-import/write-guide.mjs).
+      const { guideBrief } = await import("@/lib/pms/guide-brief.server");
+      return guideBrief();
     }
 
     case "settings": {

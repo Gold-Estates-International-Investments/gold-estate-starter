@@ -1,0 +1,85 @@
+# Automatic guides: twice a month Claude writes a new guide for Dubai and one for Spain, from
+# what buyers ask (Search Console, website leads, GOAT, HighLevel; all anonymous). They are
+# translated into all site languages and stored as concepts ("review") in PMS → Blog.
+# Nothing goes online without a person's approval. See scripts/pms-import/write-guide.mjs.
+# Secrets: IMPORT_TOKEN, ANTHROPIC_API_KEY (as for the PMS import). Light on the database
+# (a few calls), but it still runs at night.
+name: Automatic guides
+
+on:
+  schedule:
+    # 1st and 15th of the month, 23:41 Brussels in winter (22:41 UTC).
+    - cron: "41 22 1,15 * *"
+  workflow_dispatch:
+    inputs:
+      markets:
+        description: "Markets: ae = Dubai, es = Spain (space-separated)"
+        required: false
+        default: "ae es"
+      target:
+        description: "Site (default: the IMPORT_TARGET variable, else gold-estates.com when live)"
+        type: choice
+        options: ["default", "dev", "prod"]
+        default: "default"
+      dry_run:
+        description: "Only write the Dutch text (download it from the run), do not translate or store"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
+
+concurrency:
+  group: guides-auto
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/pms-import/package-lock.json
+      - name: Install
+        working-directory: scripts/pms-import
+        run: npm ci
+      - name: Choose site
+        id: site
+        env:
+          INPUT_TARGET: ${{ inputs.target }}
+          DEFAULT_TARGET: ${{ vars.IMPORT_TARGET || secrets.IMPORT_TARGET }}
+          DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
+        run: |
+          target="$INPUT_TARGET"
+          if [ -z "$target" ] || [ "$target" = "default" ]; then target="$DEFAULT_TARGET"; fi
+          if [ -z "$target" ]; then
+            target=dev
+            if [ -n "$PROD" ] && curl -fsS --max-time 20 "${PROD%/}/api/mail/me?v=probe" | grep -q '"favorites"'; then target=prod; fi
+          fi
+          if [ "$target" = "prod" ]; then url="$PROD"; else url="$DEV"; fi
+          if [ -z "$url" ]; then echo "::error::No URL configured for target '$target'"; exit 1; fi
+          echo "Writing guides for $target: ${url%/}"
+          echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+      - name: Write, translate and store as concepts
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
+          MARKETS: ${{ inputs.markets || 'ae es' }}
+          DRY_RUN: ${{ inputs.dry_run == 'yes' && '1' || '' }}
+        run: node write-guide.mjs $MARKETS
+      - name: Keep the Dutch source texts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: guides-nl
+          path: scripts/pms-import/guides/*.json
+          retention-days: 90
