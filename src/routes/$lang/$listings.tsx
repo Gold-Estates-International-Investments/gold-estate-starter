@@ -19,6 +19,9 @@ import {
   type Locale,
 } from "@/i18n";
 import { getGuides } from "@/lib/guides.functions";
+import { AreasView, areasHead } from "@/components/areas/area-page";
+import { localeForAreas } from "@/lib/areas";
+import { getAreasOverview } from "@/lib/areas.functions";
 import { getProjects } from "@/lib/projects.functions";
 
 /**
@@ -27,6 +30,7 @@ import { getProjects } from "@/lib/projects.functions";
  * - projects: /nl-be/projecten, /fr-be/projets, /es/proyectos, …
  * - guides:   /nl/gidsen, /es/guias, /de/ratgeber, …
  * - legal:    /nl/wettelijke-informatie, /fr/informations-legales, …
+ * - regions:  /nl-be/regios, /fr/regions, /es/regiones, … (src/components/areas)
  */
 export const Route = createFileRoute("/$lang/$listings")({
   validateSearch: searchSchema,
@@ -37,6 +41,7 @@ export const Route = createFileRoute("/$lang/$listings")({
         !localeForProjects(params.lang, params.listings) &&
         !localeForGuides(params.lang, params.listings) &&
         !localeForLegal(params.lang, params.listings) &&
+        !localeForAreas(params.lang, params.listings) &&
         !localeForPrivacy(params.lang, params.listings))
     )
       throw notFound();
@@ -44,6 +49,9 @@ export const Route = createFileRoute("/$lang/$listings")({
   loaderDeps: ({ search }) => search,
   loader: async ({ params, deps }) => {
     if (localeForLegal(params.lang, params.listings)) return { kind: "legal" as const };
+    const areas = localeForAreas(params.lang, params.listings);
+    if (areas)
+      return { kind: "areas" as const, areas: await getAreasOverview({ data: { code: areas } }) };
     if (localeForPrivacy(params.lang, params.listings)) return { kind: "privacy" as const };
     if (localeForGuides(params.lang, params.listings))
       return { kind: "guides" as const, guides: await getGuides() };
@@ -64,6 +72,8 @@ export const Route = createFileRoute("/$lang/$listings")({
   head: ({ params, match }) => {
     const legal = localeForLegal(params.lang, params.listings);
     if (legal) return legalHead(legal);
+    const areas = localeForAreas(params.lang, params.listings);
+    if (areas) return areasHead(areas);
     const privacy = localeForPrivacy(params.lang, params.listings);
     if (privacy) return privacyHead(privacy);
     const guides = localeForGuides(params.lang, params.listings);
@@ -79,6 +89,7 @@ function Page() {
   const data = Route.useLoaderData();
   if (data.kind === "guides") return <GuidesView guides={data.guides} />;
   if (data.kind === "legal") return <LegalView />;
+  if (data.kind === "areas") return <AreasView data={data.areas} />;
   if (data.kind === "privacy") return <PrivacyView />;
   return data.kind === "projects" ? (
     <ProjectsView projects={data.projects} />

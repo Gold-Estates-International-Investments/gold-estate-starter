@@ -201,6 +201,24 @@ for (const path of overviews) {
   cardsChecked += cards.length;
 }
 
+// Region and town pages (src/components/areas): in the sitemap, answering 200, with a
+// canonical to themselves and a title.
+const areasXml = await (await get(`${SITE}/sitemaps/areas.xml`)).text().catch(() => "");
+const areaUrls = [...areasXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => onSite(m[1]));
+if (!areaUrls.length) problems.push("Sitemap areas.xml: no region or town pages");
+const areaSample = areaUrls.sort(() => Math.random() - 0.5).slice(0, 15);
+const areaChecks = await pool(areaSample, 5, async (u) => {
+  const res = await get(u);
+  const html = res.status === 200 ? await res.text() : "";
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  return { u, s: res.status, canonical: canonical && onSite(canonical), title: /<title>[^<]{10,}/.test(html) };
+});
+for (const c of areaChecks) {
+  if (c.s !== 200) problems.push(`Area page ${c.u}: ${c.s}`);
+  else if (c.canonical !== c.u) problems.push(`Area page ${c.u}: canonical ${c.canonical}`);
+  else if (!c.title) problems.push(`Area page ${c.u}: no title`);
+}
+
 // Search by town (the buttons on sold homes link to ?q=<town>): never 0 results and never
 // every home; the town's own homes, or the nearest towns with the note "… wel in de buurt".
 const TOWNS = [
@@ -228,6 +246,7 @@ console.log(
 console.log(
   `hreflang checked on ${hreflangChecked} pages (${pageCache.size} pages loaded for reciprocity)`,
 );
+console.log(`Region and town pages in the sitemap: ${areaUrls.length}, sample checked: ${areaChecks.length}`);
 console.log(
   `Town searches: ${townChecks.map((c) => `${c.town} ${c.n}${c.near ? " (in de buurt)" : ""}`).join(", ")}`,
 );

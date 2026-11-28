@@ -1,0 +1,786 @@
+{
+  "costa-del-sol": {
+    "region": {
+      "nl-be": {
+        "intro": "<p>De Costa del Sol strekt zich uit langs de Middellandse Zeekust van de provincie Málaga in het zuiden van Andalusië, met aan de westkant, vlak bij Gibraltar, ook San Roque en La Línea de la Concepción in de provincie Cádiz. Tussen zee en bergen vind je levendige badplaatsen, de stad Málaga, witte bergdorpen en heel wat golfbanen. De regio is in trek bij wie een vakantiewoning zoekt, wie zich er definitief wil vestigen, golfers en investeerders.</p><p>Nieuwbouw aan de Costa del Sol gaat van appartementen en penthouses met zeezicht tot rijwoningen en villa's in de heuvels. Bekijk het aanbod hieronder of vraag een van onze adviseurs om je wegwijs te maken.</p>",
+        "metaDescription": "Ontdek nieuwbouw aan de Costa del Sol, van Málaga tot Estepona en Sotogrande. Bekijk appartementen en villa's en spreek met een adviseur van Gold Estates."
+      },
+      "nl": {
+        "intro": "<p>De Costa del Sol strekt zich uit langs de Middellandse Zeekust van de provincie Málaga in het zuiden van Andalusië, met aan de westkant, dicht bij Gibraltar, ook San Roque en La Línea de la Concepción in de provincie Cádiz. Tussen zee en bergen vind je levendige badplaatsen, de stad Málaga, witte bergdorpen en talloze golfbanen. De regio is in trek bij wie een vakantiewoning zoekt, wie zich er definitief wil vestigen, golfers en investeerders.</p><p>Nieuwbouw aan de Costa del Sol gaat van appartementen en penthouses met zeezicht tot geschakelde woningen en villa's in de heuvels. Bekijk het aanbod hieronder of vraag een van onze adviseurs om je op weg te helpen.</p>",
+        "metaDescription": "Ontdek nieuwbouw aan de Costa del Sol, van Málaga tot Estepona en Sotogrande. Bekijk appartementen en villa's en spreek een adviseur van Gold Estates."
+      },
+      "en": {
+        "intro": "<p>The Costa del Sol runs along the Mediterranean coast of the province of Málaga in southern Andalusia, with the Cádiz towns of San Roque and La Línea de la Concepción at its western end near Gibraltar. Between the sea and the mountains you find lively resorts, the city of Málaga, whitewashed hill villages and a wide choice of golf courses. The region suits holiday-home owners, people moving south for good, golfers and investors alike.</p><p>New build homes on the Costa del Sol range from apartments and penthouses with sea views to townhouses and villas in the hills. Browse the homes listed below or ask one of our advisors to help you narrow down the right area.</p>",
+        "metaDescription": "Discover new build homes on the Costa del Sol, from Málaga to Estepona and Sotogrande. Browse apartments and villas and talk to a Gold Estates advisor."
+      },
+      "fr": {
+        "intro": "<p>La Costa del Sol s'étend le long de la côte méditerranéenne de la province de Málaga, au sud de l'Andalousie, et rejoint à l'ouest, près de Gibraltar, San Roque et La Línea de la Concepción dans la province de Cadix. Entre mer et montagnes se succèdent stations balnéaires animées, la ville de Málaga, villages blancs perchés et nombreux parcours de golf. La région séduit aussi bien les acheteurs d'une résidence secondaire que ceux qui s'y installent, les golfeurs et les investisseurs.</p><p>Les biens neufs sur la Costa del Sol vont des appartements et penthouses avec vue mer aux maisons mitoyennes et villas dans les collines. Parcourez les biens ci-dessous ou demandez conseil à l'un de nos conseillers.</p>",
+        "metaDescription": "Découvrez des biens neufs sur la Costa del Sol, de Málaga à Estepona et Sotogrande. Appartements et villas : parlez-en à un conseiller Gold Estates."
+      },
+      "es": {
+        "intro": "<p>La Costa del Sol recorre el litoral mediterráneo de la provincia de Málaga, en el sur de Andalucía, y en su extremo occidental, junto a Gibraltar, incluye también San Roque y La Línea de la Concepción, en la provincia de Cádiz. Entre el mar y la montaña se suceden localidades costeras animadas, la ciudad de Málaga, pueblos blancos y numerosos campos de golf. Atrae a quienes buscan una segunda residencia o quieren instalarse de forma permanente, a golfistas e inversores.</p><p>La obra nueva en la Costa del Sol abarca desde apartamentos y áticos con vistas al mar hasta adosados y villas en las colinas. Consulte las viviendas a continuación o pida orientación a uno de nuestros asesores.</p>",
+        "metaDescription": "Descubra obra nueva en la Costa del Sol, de Málaga a Estepona y Sotogrande. Apartamentos y villas: consulte la oferta y hable con un asesor."
+      },
+      "de": {
+        "intro": "<p>Die Costa del Sol erstreckt sich entlang der Mittelmeerküste der Provinz Málaga im Süden Andalusiens und reicht im Westen, nahe Gibraltar, bis San Roque und La Línea de la Concepción in der Provinz Cádiz. Zwischen Meer und Bergen wechseln sich lebendige Badeorte, die Stadt Málaga, weiße Bergdörfer und zahlreiche Golfplätze ab. Die Region spricht Käufer eines Ferienhauses ebenso an wie Menschen, die dauerhaft in den Süden ziehen, Golfer und Investoren.</p><p>Neubau an der Costa del Sol reicht von Apartments und Penthäusern mit Meerblick bis zu Reihenhäusern und Villen in den Hügeln. Sehen Sie sich die Immobilien unten an oder lassen Sie sich von einem unserer Berater orientieren.</p>",
+        "metaDescription": "Entdecken Sie Neubau an der Costa del Sol, von Málaga bis Estepona und Sotogrande. Apartments und Villen: Sprechen Sie mit einem Gold Estates Berater."
+      },
+      "pl": {
+        "intro": "<p>Costa del Sol ciągnie się wzdłuż śródziemnomorskiego wybrzeża prowincji Málaga na południu Andaluzji, a na zachodnim krańcu, w pobliżu Gibraltaru, obejmuje także San Roque i La Línea de la Concepción w prowincji Kadyks. Między morzem a górami leżą tętniące życiem kurorty, miasto Málaga, białe górskie wioski i liczne pola golfowe. Region przyciąga zarówno kupujących dom wakacyjny, jak i osoby przeprowadzające się na stałe, golfistów oraz inwestorów.</p><p>Nowe mieszkania na Costa del Sol to apartamenty i penthouse'y z widokiem na morze, a także szeregowce i wille na wzgórzach. Zapoznaj się z ofertami poniżej lub poproś jednego z naszych doradców o pomoc w wyborze okolicy.</p>",
+        "metaDescription": "Odkryj nowe mieszkania na Costa del Sol, od Málagi po Esteponę i Sotogrande. Apartamenty i wille: porozmawiaj z doradcą Gold Estates."
+      }
+    },
+    "towns": {
+      "estepona": {
+        "nl-be": {
+          "intro": "<p>Estepona ligt aan de westelijke Costa del Sol, in de provincie Málaga, met de Sierra Bermeja als decor. De oude stad staat bekend om haar witte straatjes vol bloempotten, en een lange zeedijk verbindt de stranden met de jachthaven. Het stadje heeft een authentiek Andalusisch karakter en is geschikt als vakantiestek én om er het hele jaar te wonen, met veel golfmogelijkheden in de omgeving.</p><p>Wie nieuwbouw in Estepona zoekt, vindt moderne appartementen en penthouses dicht bij de kust, maar ook rijwoningen en villa's op de hellingen. Bekijk de woningen hieronder of vraag een adviseur om meer informatie.</p>",
+          "metaDescription": "Nieuwbouw in Estepona aan de westelijke Costa del Sol: appartementen, penthouses en villa's dicht bij zee. Bekijk het aanbod of vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Estepona ligt aan de westelijke Costa del Sol, in de provincie Málaga, met de Sierra Bermeja als decor. De oude stad staat bekend om haar witte straatjes vol bloempotten, en een lange boulevard verbindt de stranden met de jachthaven. Het stadje heeft een authentiek Andalusisch karakter en is geschikt als vakantieadres én om er het hele jaar te wonen, met veel golfmogelijkheden in de omgeving.</p><p>Wie nieuwbouw in Estepona zoekt, vindt moderne appartementen en penthouses dicht bij de kust, maar ook geschakelde woningen en villa's op de hellingen. Bekijk de woningen hieronder of vraag een adviseur om meer informatie.</p>",
+          "metaDescription": "Nieuwbouw in Estepona aan de westelijke Costa del Sol: appartementen, penthouses en villa's dicht bij zee. Bekijk het aanbod of vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Estepona lies on the western Costa del Sol in the province of Málaga, with the Sierra Bermeja rising behind it. Its old town is known for whitewashed streets decorated with flower pots, and a long seafront promenade links the beaches with the marina. The town keeps an authentic Andalusian feel and works well both as a holiday base and for living year-round, with plenty of golf in the surrounding area.</p><p>Looking for new build homes in Estepona? Expect modern apartments and penthouses near the coast, as well as townhouses and villas on the hillsides. Take a look at the homes below or ask an advisor for more information.</p>",
+          "metaDescription": "Find new build homes in Estepona on the western Costa del Sol: apartments, penthouses and villas near the sea. View the listings or ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Estepona se trouve sur la Costa del Sol occidentale, dans la province de Málaga, adossée à la Sierra Bermeja. Sa vieille ville est réputée pour ses ruelles blanchies à la chaux ornées de pots de fleurs, et une longue promenade relie les plages au port de plaisance. La ville a gardé une âme andalouse authentique et convient aussi bien aux vacances qu'à une vie à l'année, avec de nombreux golfs aux alentours.</p><p>Parmi les biens neufs à Estepona, on trouve des appartements et penthouses modernes près de la côte, ainsi que des maisons mitoyennes et des villas sur les coteaux. Découvrez les biens ci-dessous ou interrogez un conseiller.</p>",
+          "metaDescription": "Biens neufs à Estepona, sur la Costa del Sol occidentale : appartements, penthouses et villas près de la mer. Contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>Estepona se encuentra en la Costa del Sol occidental, en la provincia de Málaga, con Sierra Bermeja a sus espaldas. Su casco antiguo es conocido por sus calles encaladas adornadas con macetas, y un largo paseo marítimo une las playas con el puerto deportivo. La ciudad conserva un carácter andaluz auténtico y resulta adecuada tanto para las vacaciones como para vivir todo el año, con mucho golf en los alrededores.</p><p>Quien busca obra nueva en Estepona encontrará apartamentos y áticos modernos cerca de la costa, además de adosados y villas en las laderas. Vea las viviendas a continuación o consulte a un asesor.</p>",
+          "metaDescription": "Obra nueva en Estepona, en la Costa del Sol occidental: apartamentos, áticos y villas cerca del mar. Vea la oferta o consulte a un asesor de Gold Estates."
+        },
+        "de": {
+          "intro": "<p>Estepona liegt an der westlichen Costa del Sol in der Provinz Málaga, mit der Sierra Bermeja im Hintergrund. Die Altstadt ist bekannt für ihre weiß gekalkten Gassen voller Blumentöpfe, und eine lange Strandpromenade verbindet die Strände mit dem Jachthafen. Die Stadt hat ihren authentischen andalusischen Charakter bewahrt und eignet sich für Urlaub wie für ganzjähriges Wohnen, mit viel Golf in der Umgebung.</p><p>Wer Neubau in Estepona sucht, findet moderne Apartments und Penthäuser nahe der Küste sowie Reihenhäuser und Villen an den Hängen. Sehen Sie sich die Immobilien unten an oder fragen Sie einen Berater.</p>",
+          "metaDescription": "Neubau in Estepona an der westlichen Costa del Sol: Apartments, Penthäuser und Villen nahe am Meer. Angebote ansehen oder einen Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Estepona leży na zachodniej Costa del Sol w prowincji Málaga, u stóp pasma Sierra Bermeja. Jej stare miasto słynie z bielonych uliczek ozdobionych doniczkami z kwiatami, a długa promenada łączy plaże z mariną. Miasto zachowało autentyczny andaluzyjski charakter i sprawdza się zarówno na wakacje, jak i do życia przez cały rok, a w okolicy nie brakuje pól golfowych.</p><p>Jeśli interesują Cię nowe mieszkania w Esteponie, znajdziesz nowoczesne apartamenty i penthouse'y blisko wybrzeża, a także szeregowce i wille na zboczach. Zobacz oferty poniżej lub zapytaj doradcę o szczegóły.</p>",
+          "metaDescription": "Nowe mieszkania w Esteponie na zachodniej Costa del Sol: apartamenty, penthouse'y i wille blisko morza. Zobacz oferty lub zapytaj doradcę."
+        }
+      },
+      "mijas": {
+        "nl-be": {
+          "intro": "<p>Mijas verenigt twee werelden in de provincie Málaga: Mijas Pueblo, een wit dorp op de flanken van de Sierra de Mijas met een weids uitzicht over de kust, en Mijas Costa, de strook stranden en woonwijken tussen Fuengirola en Marbella. De gemeente is bekend om haar golfbanen en trekt gezinnen, gepensioneerden en kopers van een vakantiewoning aan.</p><p>Nieuwbouw in Mijas omvat appartementen en penthouses met terras, rijwoningen en vrijstaande villa's, vaak in groene residenties met gemeenschappelijk zwembad. Ontdek de woningen hieronder of neem contact op met een van onze adviseurs om je wensen te bespreken.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Mijas, van Mijas Pueblo tot Mijas Costa. Appartementen, rijwoningen en villa's aan de Costa del Sol. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Mijas verenigt twee werelden in de provincie Málaga: Mijas Pueblo, een wit dorp op de flanken van de Sierra de Mijas met een weids uitzicht over de kust, en Mijas Costa, de strook stranden en woonwijken tussen Fuengirola en Marbella. De gemeente is bekend om haar golfbanen en trekt gezinnen, gepensioneerden en kopers van een vakantiewoning aan.</p><p>Nieuwbouw in Mijas omvat appartementen en penthouses met terras, geschakelde woningen en vrijstaande villa's, vaak in groene complexen met gemeenschappelijk zwembad. Ontdek de woningen hieronder of neem contact op met een van onze adviseurs om je wensen te bespreken.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Mijas, van Mijas Pueblo tot Mijas Costa. Appartementen, geschakelde woningen en villa's aan de Costa del Sol. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Mijas combines two worlds in the province of Málaga: Mijas Pueblo, a whitewashed village on the slopes of the Sierra de Mijas with sweeping views over the coast, and Mijas Costa, the stretch of beaches and residential areas between Fuengirola and Marbella. The municipality is well known for its golf courses and attracts families, retirees and holiday-home buyers.</p><p>New build homes in Mijas include apartments and penthouses with terraces, townhouses and detached villas, often in green residential developments with communal pools. Explore the homes below or contact one of our advisors to talk through your wishes.</p>",
+          "metaDescription": "Explore new build homes in Mijas, from Mijas Pueblo to Mijas Costa. Apartments, townhouses and villas on the Costa del Sol. Ask a Gold Estates advisor."
+        },
+        "fr": {
+          "intro": "<p>Mijas réunit deux univers dans la province de Málaga : Mijas Pueblo, village blanc accroché aux pentes de la Sierra de Mijas avec une vue panoramique sur la côte, et Mijas Costa, bande de plages et de quartiers résidentiels entre Fuengirola et Marbella. La commune est connue pour ses parcours de golf et attire familles, retraités et acheteurs de résidences secondaires.</p><p>Les biens neufs à Mijas comprennent des appartements et penthouses avec terrasse, des maisons mitoyennes et des villas individuelles, souvent dans des résidences verdoyantes avec piscine commune. Découvrez les biens ci-dessous ou contactez un conseiller pour parler de votre projet.</p>",
+          "metaDescription": "Explorez les biens neufs à Mijas, de Mijas Pueblo à Mijas Costa. Appartements, maisons mitoyennes et villas sur la Costa del Sol. Parlez à un conseiller."
+        },
+        "es": {
+          "intro": "<p>Mijas reúne dos mundos en la provincia de Málaga: Mijas Pueblo, un pueblo blanco en las laderas de la Sierra de Mijas con amplias vistas a la costa, y Mijas Costa, la franja de playas y urbanizaciones entre Fuengirola y Marbella. El municipio es conocido por sus campos de golf y atrae a familias, jubilados y compradores de segunda residencia.</p><p>La obra nueva en Mijas incluye apartamentos y áticos con terraza, adosados y villas independientes, a menudo en urbanizaciones con zonas verdes y piscina comunitaria. Descubra las viviendas a continuación o póngase en contacto con uno de nuestros asesores para hablar de lo que busca.</p>",
+          "metaDescription": "Explore obra nueva en Mijas, de Mijas Pueblo a Mijas Costa. Apartamentos, adosados y villas en la Costa del Sol. Consulte a un asesor de Gold Estates."
+        },
+        "de": {
+          "intro": "<p>Mijas vereint in der Provinz Málaga zwei Welten: Mijas Pueblo, ein weißes Dorf an den Hängen der Sierra de Mijas mit weitem Blick über die Küste, und Mijas Costa, den Küstenstreifen mit Stränden und Wohngebieten zwischen Fuengirola und Marbella. Die Gemeinde ist für ihre Golfplätze bekannt und zieht Familien, Ruheständler und Käufer von Ferienimmobilien an.</p><p>Neubau in Mijas umfasst Apartments und Penthäuser mit Terrasse, Reihenhäuser und freistehende Villen, oft in grünen Wohnanlagen mit Gemeinschaftspool. Entdecken Sie die Immobilien unten oder kontaktieren Sie einen unserer Berater, um Ihre Wünsche zu besprechen.</p>",
+          "metaDescription": "Entdecken Sie Neubau in Mijas, von Mijas Pueblo bis Mijas Costa. Apartments, Reihenhäuser und Villen an der Costa del Sol. Fragen Sie einen Berater."
+        },
+        "pl": {
+          "intro": "<p>Mijas łączy w prowincji Málaga dwa światy: Mijas Pueblo, białą wioskę na zboczach Sierra de Mijas z szerokim widokiem na wybrzeże, oraz Mijas Costa, pas plaż i osiedli między Fuengirolą a Marbellą. Gmina słynie z pól golfowych i przyciąga rodziny, emerytów oraz osoby szukające domu wakacyjnego.</p><p>Nowe mieszkania w Mijas to apartamenty i penthouse'y z tarasami, a obok nich szeregowce i wolnostojące wille, często na zielonych osiedlach ze wspólnym basenem. Przejrzyj nieruchomości poniżej lub skontaktuj się z jednym z naszych doradców, aby omówić swoje oczekiwania.</p>",
+          "metaDescription": "Poznaj nowe mieszkania w Mijas, od Mijas Pueblo po Mijas Costa. Apartamenty, szeregowce i wille na Costa del Sol. Zapytaj doradcę Gold Estates."
+        }
+      },
+      "fuengirola": {
+        "nl-be": {
+          "intro": "<p>Fuengirola is een levendige, compacte kustplaats aan de Costa del Sol in de provincie Málaga, tussen Mijas en Benalmádena. De lange zeedijk, zandstranden, jachthaven en het Moorse kasteel Sohail geven de stad karakter, en de voorstadstrein verbindt haar met Málaga. Met winkels en diensten die het hele jaar open zijn, is het een praktische keuze om er vast te wonen of een vakantiewoning te hebben.</p><p>Nieuwbouw in Fuengirola bestaat vooral uit appartementen en penthouses, vaak vlak bij het strand of met zicht op zee. Bekijk de woningen hieronder of vraag een adviseur om raad.</p>",
+          "metaDescription": "Bekijk nieuwbouw in Fuengirola, een levendige badplaats aan de Costa del Sol. Appartementen en penthouses dicht bij zee. Neem contact op met een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Fuengirola is een levendige, compacte kustplaats aan de Costa del Sol in de provincie Málaga, tussen Mijas en Benalmádena. De lange boulevard, zandstranden, jachthaven en het Moorse kasteel Sohail geven de stad karakter, en de forensentrein verbindt haar met Málaga. Met winkels en diensten die het hele jaar open zijn, is het een praktische keuze om er vast te wonen of een vakantiewoning te hebben.</p><p>Nieuwbouw in Fuengirola bestaat vooral uit appartementen en penthouses, vaak dicht bij het strand of met zicht op zee. Bekijk de woningen hieronder of vraag een adviseur om raad.</p>",
+          "metaDescription": "Bekijk nieuwbouw in Fuengirola, een levendige badplaats aan de Costa del Sol. Appartementen en penthouses dicht bij zee. Neem contact op met een adviseur."
+        },
+        "en": {
+          "intro": "<p>Fuengirola is a lively, compact coastal town on the Costa del Sol in the province of Málaga, set between Mijas and Benalmádena. Its long promenade, sandy beaches, marina and the Moorish Sohail Castle give it plenty of character, and the suburban train connects it with Málaga. With shops and services open all year, it is a practical choice for living year-round as well as for a holiday home.</p><p>New build homes in Fuengirola are mostly apartments and penthouses, many close to the beach or with views over the sea. Have a look at the homes listed below or ask an advisor for guidance.</p>",
+          "metaDescription": "Browse new build homes in Fuengirola, a lively beach town on the Costa del Sol. Apartments and penthouses near the sea. Contact a Gold Estates advisor."
+        },
+        "fr": {
+          "intro": "<p>Fuengirola est une station balnéaire animée et compacte de la Costa del Sol, dans la province de Málaga, entre Mijas et Benalmádena. Sa longue promenade, ses plages de sable, son port de plaisance et le château mauresque de Sohail lui donnent beaucoup de caractère, et le train de banlieue la relie à Málaga. Avec des commerces et services ouverts toute l'année, elle convient à une vie à l'année comme à une résidence secondaire.</p><p>Les biens neufs à Fuengirola sont surtout des appartements et des penthouses, souvent proches de la plage ou avec vue mer. Consultez les biens ci-dessous ou demandez conseil à un conseiller.</p>",
+          "metaDescription": "Parcourez les biens neufs à Fuengirola, station animée de la Costa del Sol. Appartements et penthouses près de la mer. Contactez un conseiller."
+        },
+        "es": {
+          "intro": "<p>Fuengirola es una localidad costera animada y compacta de la Costa del Sol, en la provincia de Málaga, situada entre Mijas y Benalmádena. Su largo paseo marítimo, sus playas de arena, el puerto deportivo y el castillo de Sohail le dan mucha personalidad, y el tren de Cercanías la conecta con Málaga. Con comercios y servicios abiertos todo el año, es una opción práctica para vivir de forma permanente o tener una segunda residencia.</p><p>La obra nueva en Fuengirola se compone sobre todo de apartamentos y áticos, muchos cerca de la playa o con vistas al mar. Vea las viviendas a continuación o pida consejo a un asesor.</p>",
+          "metaDescription": "Vea obra nueva en Fuengirola, animada localidad de playa de la Costa del Sol. Apartamentos y áticos cerca del mar. Contacte con un asesor de Gold Estates."
+        },
+        "de": {
+          "intro": "<p>Fuengirola ist ein lebendiger, kompakter Küstenort an der Costa del Sol in der Provinz Málaga, zwischen Mijas und Benalmádena gelegen. Die lange Promenade, Sandstrände, der Jachthafen und die maurische Burg Sohail verleihen dem Ort Charakter, und die Vorortbahn verbindet ihn mit Málaga. Da Geschäfte und Dienstleistungen das ganze Jahr geöffnet sind, eignet er sich zum dauerhaften Wohnen ebenso wie für ein Feriendomizil.</p><p>Neubau in Fuengirola besteht vor allem aus Apartments und Penthäusern, viele nahe am Strand oder mit Meerblick. Sehen Sie sich die Immobilien unten an oder lassen Sie sich beraten.</p>",
+          "metaDescription": "Neubau in Fuengirola, einem lebendigen Badeort an der Costa del Sol. Apartments und Penthäuser nahe am Meer. Kontaktieren Sie einen Gold Estates Berater."
+        },
+        "pl": {
+          "intro": "<p>Fuengirola to żywe, zwarte miasto nadmorskie na Costa del Sol w prowincji Málaga, położone między Mijas a Benalmádeną. Długa promenada, piaszczyste plaże, marina i mauretański zamek Sohail nadają mu charakteru, a kolej podmiejska łączy je z Málagą. Sklepy i usługi działają przez cały rok, dlatego to praktyczny wybór zarówno do stałego zamieszkania, jak i na dom wakacyjny.</p><p>Nowe mieszkania w Fuengiroli to przede wszystkim apartamenty i penthouse'y, często blisko plaży lub z widokiem na morze. Zobacz nieruchomości poniżej lub poproś doradcę o radę.</p>",
+          "metaDescription": "Zobacz nowe mieszkania w Fuengiroli, tętniącym życiem kurorcie Costa del Sol. Apartamenty i penthouse'y blisko morza. Skontaktuj się z doradcą."
+        }
+      },
+      "marbella": {
+        "nl-be": {
+          "intro": "<p>Marbella is een van de bekendste namen aan de Costa del Sol, in de provincie Málaga, beschut door de Sierra Blanca en de bergtop La Concha. De historische oude stad rond de Plaza de los Naranjos contrasteert met de glamour van Puerto Banús en de Golden Mile. Stranden, golf, restaurants en internationale scholen maken de stad populair bij gezinnen, golfers en kopers die er het hele jaar willen genieten.</p><p>Nieuwbouw in Marbella gaat van eigentijdse appartementen en penthouses tot rijwoningen en ruime villa's. Ontdek het aanbod hieronder of vraag een adviseur je te helpen de juiste wijk te vinden.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Marbella: appartementen, penthouses en villa's tussen de Sierra Blanca en de zee. Bekijk het aanbod of spreek met een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Marbella is een van de bekendste namen aan de Costa del Sol, in de provincie Málaga, beschut door de Sierra Blanca en de bergtop La Concha. De historische oude stad rond de Plaza de los Naranjos contrasteert met de glamour van Puerto Banús en de Golden Mile. Stranden, golf, restaurants en internationale scholen maken de stad populair bij gezinnen, golfers en kopers die er het hele jaar willen genieten.</p><p>Nieuwbouw in Marbella gaat van eigentijdse appartementen en penthouses tot geschakelde woningen en ruime villa's. Ontdek het aanbod hieronder of vraag een adviseur je te helpen de juiste wijk te vinden.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Marbella: appartementen, penthouses en villa's tussen de Sierra Blanca en de zee. Bekijk het aanbod of spreek een adviseur."
+        },
+        "en": {
+          "intro": "<p>Marbella is one of the best-known names on the Costa del Sol, in the province of Málaga, sheltered by the Sierra Blanca and the peak of La Concha. Its historic old town around the Plaza de los Naranjos contrasts with the glamour of Puerto Banús and the Golden Mile. Beaches, golf, restaurants and international schools make it popular with families, golfers and buyers looking for a home to enjoy all year.</p><p>New build homes in Marbella range from contemporary apartments and penthouses to townhouses and spacious villas. Discover the properties below or ask an advisor to help you find the area that suits you.</p>",
+          "metaDescription": "Discover new build homes in Marbella: apartments, penthouses and villas between the Sierra Blanca and the sea. View listings or talk to an advisor."
+        },
+        "fr": {
+          "intro": "<p>Marbella est l'un des noms les plus connus de la Costa del Sol, dans la province de Málaga, abritée par la Sierra Blanca et le sommet de La Concha. Sa vieille ville historique autour de la Plaza de los Naranjos contraste avec le glamour de Puerto Banús et de la Golden Mile. Plages, golf, restaurants et écoles internationales attirent familles, golfeurs et acheteurs souhaitant profiter de leur logement toute l'année.</p><p>Les biens neufs à Marbella vont des appartements et penthouses contemporains aux maisons mitoyennes et aux villas spacieuses. Découvrez les biens ci-dessous ou demandez à un conseiller de vous aider à choisir le bon quartier.</p>",
+          "metaDescription": "Découvrez des biens neufs à Marbella : appartements, penthouses et villas entre la Sierra Blanca et la mer. Voyez les annonces ou parlez à un conseiller."
+        },
+        "es": {
+          "intro": "<p>Marbella es uno de los nombres más conocidos de la Costa del Sol, en la provincia de Málaga, protegida por Sierra Blanca y el pico de La Concha. Su casco histórico en torno a la Plaza de los Naranjos contrasta con el glamour de Puerto Banús y la Milla de Oro. Playas, golf, restaurantes y colegios internacionales la hacen popular entre familias, golfistas y compradores que quieren disfrutar de su vivienda todo el año.</p><p>La obra nueva en Marbella va desde apartamentos y áticos contemporáneos hasta adosados y amplias villas. Descubra las viviendas a continuación o pida a un asesor que le ayude a encontrar la zona adecuada.</p>",
+          "metaDescription": "Descubra obra nueva en Marbella: apartamentos, áticos y villas entre Sierra Blanca y el mar. Vea la oferta o hable con un asesor de Gold Estates."
+        },
+        "de": {
+          "intro": "<p>Marbella ist einer der bekanntesten Namen der Costa del Sol in der Provinz Málaga, geschützt von der Sierra Blanca und dem Gipfel La Concha. Die historische Altstadt rund um die Plaza de los Naranjos bildet einen Kontrast zum Glamour von Puerto Banús und der Goldenen Meile. Strände, Golf, Restaurants und internationale Schulen machen die Stadt beliebt bei Familien, Golfern und Käufern, die ihr Zuhause das ganze Jahr genießen möchten.</p><p>Neubau in Marbella reicht von zeitgemäßen Apartments und Penthäusern bis zu Reihenhäusern und großzügigen Villen. Entdecken Sie die Immobilien unten oder lassen Sie sich bei der Wahl der passenden Lage beraten.</p>",
+          "metaDescription": "Entdecken Sie Neubau in Marbella: Apartments, Penthäuser und Villen zwischen Sierra Blanca und Meer. Angebote ansehen oder mit einem Berater sprechen."
+        },
+        "pl": {
+          "intro": "<p>Marbella to jedna z najbardziej znanych nazw na Costa del Sol, w prowincji Málaga, osłonięta przez Sierra Blanca i szczyt La Concha. Historyczne stare miasto wokół Plaza de los Naranjos kontrastuje z blaskiem Puerto Banús i Złotej Mili. Plaże, golf, restauracje i szkoły międzynarodowe sprawiają, że miasto cieszy się popularnością wśród rodzin, golfistów i kupujących, którzy chcą korzystać ze swojego domu przez cały rok.</p><p>Nowe mieszkania w Marbelli to nowoczesne apartamenty i penthouse'y, a także szeregowce i przestronne wille. Poznaj oferty poniżej lub poproś doradcę o pomoc w wyborze odpowiedniej okolicy.</p>",
+          "metaDescription": "Odkryj nowe mieszkania w Marbelli: apartamenty, penthouse'y i wille między Sierra Blanca a morzem. Zobacz oferty lub porozmawiaj z doradcą."
+        }
+      },
+      "casares": {
+        "nl-be": {
+          "intro": "<p>Casares is een wit dorp op een heuveltop in het westen van de provincie Málaga, gekroond door de resten van een Moorse burcht. Daaronder ligt Casares Costa, langs de Middellandse Zee tussen Estepona en Manilva, met stranden, golfbanen en rustige woonwijken. Het past bij kopers die een kalmere omgeving zoeken aan de westelijke Costa del Sol, voor de vakantie of voor langere tijd.</p><p>Nieuwbouw in Casares vind je vooral aan de kust en op de groene hellingen erachter: appartementen, penthouses en rijwoningen, soms met zicht op de golf of de zee. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Nieuwbouw in Casares, van het dorp op de heuvel tot Casares Costa. Appartementen en rijwoningen aan de westelijke Costa del Sol. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Casares is een wit dorp op een heuveltop in het westen van de provincie Málaga, gekroond door de resten van een Moorse burcht. Daaronder ligt Casares Costa, langs de Middellandse Zee tussen Estepona en Manilva, met stranden, golfbanen en rustige woonwijken. Het is geschikt voor kopers die een kalmere omgeving zoeken aan de westelijke Costa del Sol, voor de vakantie of voor langere tijd.</p><p>Nieuwbouw in Casares vind je vooral aan de kust en op de groene hellingen erachter: appartementen, penthouses en geschakelde woningen, soms met zicht op de golf of de zee. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Nieuwbouw in Casares, van het dorp op de heuvel tot Casares Costa. Appartementen en geschakelde woningen aan de westelijke Costa del Sol. Vraag advies."
+        },
+        "en": {
+          "intro": "<p>Casares is a whitewashed village perched on a hilltop in the west of the province of Málaga, crowned by the remains of a Moorish castle. Below it, Casares Costa stretches along the Mediterranean between Estepona and Manilva, with beaches, golf courses and quiet residential areas. It suits buyers who want a calmer setting on the western Costa del Sol, whether for holidays or a more permanent stay.</p><p>New build homes in Casares are mainly found on the coast and the green slopes behind it: apartments, penthouses and townhouses, sometimes with golf or sea views. See the homes below or ask an advisor.</p>",
+          "metaDescription": "New build homes in Casares, from the hilltop village to Casares Costa. Apartments and townhouses on the western Costa del Sol. Ask a Gold Estates advisor."
+        },
+        "fr": {
+          "intro": "<p>Casares est un village blanc perché sur une colline à l'ouest de la province de Málaga, couronné par les vestiges d'un château mauresque. En contrebas, Casares Costa longe la Méditerranée entre Estepona et Manilva, avec des plages, des golfs et des quartiers résidentiels paisibles. La commune convient aux acheteurs qui recherchent un cadre plus calme sur la Costa del Sol occidentale, pour les vacances ou pour un séjour plus durable.</p><p>Les biens neufs à Casares se trouvent surtout sur la côte et les collines verdoyantes qui la dominent : appartements, penthouses et maisons mitoyennes, parfois avec vue golf ou mer. Consultez les biens ci-dessous ou interrogez un conseiller.</p>",
+          "metaDescription": "Biens neufs à Casares, du village perché à Casares Costa. Appartements et maisons mitoyennes sur la Costa del Sol occidentale. Demandez conseil."
+        },
+        "es": {
+          "intro": "<p>Casares es un pueblo blanco encaramado en lo alto de una colina en el oeste de la provincia de Málaga, coronado por los restos de un castillo de origen árabe. A sus pies, Casares Costa se extiende junto al Mediterráneo entre Estepona y Manilva, con playas, campos de golf y urbanizaciones tranquilas. Encaja con compradores que buscan un entorno más sosegado en la Costa del Sol occidental, para vacaciones o estancias largas.</p><p>La obra nueva en Casares se concentra sobre todo en la costa y en las verdes laderas cercanas: apartamentos, áticos y adosados, a veces con vistas al golf o al mar. Vea las viviendas a continuación o consulte a un asesor.</p>",
+          "metaDescription": "Obra nueva en Casares, del pueblo blanco a Casares Costa. Apartamentos y adosados en la Costa del Sol occidental. Consulte a un asesor de Gold Estates."
+        },
+        "de": {
+          "intro": "<p>Casares ist ein weißes Dorf auf einem Hügel im Westen der Provinz Málaga, gekrönt von den Resten einer maurischen Burg. Unterhalb erstreckt sich Casares Costa am Mittelmeer zwischen Estepona und Manilva, mit Stränden, Golfplätzen und ruhigen Wohngebieten. Der Ort passt zu Käufern, die an der westlichen Costa del Sol eine ruhigere Umgebung suchen, ob für den Urlaub oder für längere Aufenthalte.</p><p>Neubau in Casares findet sich vor allem an der Küste und an den grünen Hängen dahinter: Apartments, Penthäuser und Reihenhäuser, teils mit Golf- oder Meerblick. Sehen Sie sich die Immobilien unten an oder fragen Sie einen Berater.</p>",
+          "metaDescription": "Neubau in Casares, vom Dorf auf dem Hügel bis Casares Costa. Apartments und Reihenhäuser an der westlichen Costa del Sol. Fragen Sie einen Berater."
+        },
+        "pl": {
+          "intro": "<p>Casares to biała wioska na szczycie wzgórza w zachodniej części prowincji Málaga, zwieńczona ruinami mauretańskiego zamku. Poniżej, nad Morzem Śródziemnym między Esteponą a Manilvą, rozciąga się Casares Costa z plażami, polami golfowymi i spokojnymi osiedlami. To miejsce dla osób szukających cichszej okolicy na zachodniej Costa del Sol, na wakacje lub dłuższe pobyty.</p><p>Nowe mieszkania w Casares powstają głównie na wybrzeżu i na zielonych zboczach za nim: apartamenty, penthouse'y i szeregowce, czasem z widokiem na pole golfowe lub morze. Zobacz oferty poniżej lub zapytaj doradcę.</p>",
+          "metaDescription": "Nowe mieszkania w Casares, od wioski na wzgórzu po Casares Costa. Apartamenty i szeregowce na zachodniej Costa del Sol. Zapytaj doradcę Gold Estates."
+        }
+      },
+      "malaga": {
+        "nl-be": {
+          "intro": "<p>Málaga is de hoofdstad van de gelijknamige provincie en het bruisende hart van de Costa del Sol. De geboortestad van Picasso combineert musea, de Alcazaba en het kasteel van Gibralfaro met een levendige havenbuurt, stadsstranden en een rijk cultureel leven. Dankzij de internationale luchthaven en de hogesnelheidstrein trekt de stad mensen aan die het hele jaar in een stedelijke omgeving willen wonen, telewerkers en investeerders.</p><p>Nieuwbouw in Málaga bestaat vooral uit moderne appartementen en penthouses, in de stad zelf en in nieuwere wijken richting kust en rand. Bekijk de woningen hieronder of vraag een adviseur om hulp.</p>",
+          "metaDescription": "Vind nieuwbouw in Málaga, de levendige hoofdstad van de Costa del Sol. Moderne appartementen en penthouses in de stad. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Málaga is de hoofdstad van de gelijknamige provincie en het bruisende hart van de Costa del Sol. De geboortestad van Picasso combineert musea, de Alcazaba en het kasteel van Gibralfaro met een levendige havenbuurt, stadsstranden en een rijk cultureel leven. Dankzij de internationale luchthaven en de hogesnelheidstrein trekt de stad mensen aan die het hele jaar in een stedelijke omgeving willen wonen, thuiswerkers en investeerders.</p><p>Nieuwbouw in Málaga bestaat vooral uit moderne appartementen en penthouses, in de stad zelf en in nieuwere wijken richting kust en rand. Bekijk de woningen hieronder of vraag een adviseur om hulp.</p>",
+          "metaDescription": "Vind nieuwbouw in Málaga, de levendige hoofdstad van de Costa del Sol. Moderne appartementen en penthouses in de stad. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Málaga is the capital of its province and the vibrant heart of the Costa del Sol. The birthplace of Picasso combines museums, the Alcazaba and Gibralfaro castle with a lively port area, city beaches and a busy cultural calendar. With its international airport and high-speed rail link, the city appeals to people who want to live year-round in an urban setting, to remote workers and to investors.</p><p>New build homes in Málaga are mostly modern apartments and penthouses, in the city itself and in newer neighbourhoods towards the coast and the outskirts. Browse the homes below or ask an advisor for help.</p>",
+          "metaDescription": "Find new build homes in Málaga, the lively capital of the Costa del Sol. Modern apartments and penthouses in the city. View listings or ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Málaga est la capitale de sa province et le cœur vibrant de la Costa del Sol. Ville natale de Picasso, elle associe musées, Alcazaba et château de Gibralfaro à un quartier portuaire animé, des plages urbaines et une vie culturelle riche. Grâce à son aéroport international et à la ligne à grande vitesse, elle attire ceux qui veulent vivre à l'année en ville, les télétravailleurs et les investisseurs.</p><p>Les biens neufs à Málaga sont surtout des appartements et penthouses modernes, dans la ville même et dans des quartiers plus récents vers la côte et la périphérie. Parcourez les biens ci-dessous ou demandez l'aide d'un conseiller.</p>",
+          "metaDescription": "Trouvez des biens neufs à Málaga, capitale animée de la Costa del Sol. Appartements et penthouses modernes en ville. Parlez à un conseiller."
+        },
+        "es": {
+          "intro": "<p>Málaga es la capital de su provincia y el corazón vibrante de la Costa del Sol. La ciudad natal de Picasso combina museos, la Alcazaba y el castillo de Gibralfaro con una animada zona portuaria, playas urbanas y una intensa vida cultural. Gracias a su aeropuerto internacional y a la alta velocidad, atrae a quienes quieren vivir todo el año en un entorno urbano, a teletrabajadores y a inversores.</p><p>La obra nueva en Málaga se compone principalmente de apartamentos y áticos modernos, en la propia ciudad y en barrios más recientes hacia la costa y las afueras. Consulte las viviendas a continuación o pida ayuda a un asesor.</p>",
+          "metaDescription": "Encuentre obra nueva en Málaga, la animada capital de la Costa del Sol. Apartamentos y áticos modernos en la ciudad. Vea la oferta o consulte a un asesor."
+        },
+        "de": {
+          "intro": "<p>Málaga ist die Hauptstadt der gleichnamigen Provinz und das pulsierende Herz der Costa del Sol. Die Geburtsstadt Picassos verbindet Museen, die Alcazaba und die Burg Gibralfaro mit einem lebhaften Hafenviertel, Stadtstränden und einem reichen Kulturleben. Dank internationalem Flughafen und Hochgeschwindigkeitszug zieht sie Menschen an, die ganzjährig städtisch leben möchten, ebenso Remote-Arbeiter und Investoren.</p><p>Neubau in Málaga besteht vor allem aus modernen Apartments und Penthäusern, in der Stadt selbst und in neueren Vierteln Richtung Küste und Stadtrand. Sehen Sie sich die Immobilien unten an oder lassen Sie sich von einem Berater helfen.</p>",
+          "metaDescription": "Neubau in Málaga, der lebendigen Hauptstadt der Costa del Sol. Moderne Apartments und Penthäuser in der Stadt. Angebote ansehen oder Berater fragen."
+        },
+        "pl": {
+          "intro": "<p>Málaga jest stolicą prowincji o tej samej nazwie i tętniącym sercem Costa del Sol. Rodzinne miasto Picassa łączy muzea, Alcazabę i zamek Gibralfaro z ożywioną okolicą portu, miejskimi plażami i bogatym życiem kulturalnym. Dzięki międzynarodowemu lotnisku i kolei dużych prędkości przyciąga osoby chcące mieszkać w mieście przez cały rok, pracowników zdalnych i inwestorów.</p><p>Nowe mieszkania w Maladze to głównie nowoczesne apartamenty i penthouse'y, zarówno w samym mieście, jak i w nowszych dzielnicach w stronę wybrzeża i obrzeży. Przejrzyj oferty poniżej lub poproś doradcę o pomoc.</p>",
+          "metaDescription": "Znajdź nowe mieszkania w Maladze, tętniącej życiem stolicy Costa del Sol. Nowoczesne apartamenty i penthouse'y. Zobacz oferty lub zapytaj doradcę."
+        }
+      },
+      "benahavis": {
+        "nl-be": {
+          "intro": "<p>Benahavís is een klein wit dorp in de heuvels achter Marbella en Estepona, in de provincie Málaga, langs de rivier Guadalmina. Het dorp staat bekend om zijn vele restaurants, en de gemeente omvat ook exclusieve residentiële domeinen en verschillende golfbanen, op korte afstand van de kust. Het spreekt kopers aan die privacy, natuur en ruimte belangrijk vinden, voor een vakantiewoning of om er vast te wonen.</p><p>Nieuwbouw in Benahavís omvat eigentijdse villa's, rijwoningen en appartementen, vaak met uitzicht over de valleien richting zee. Bekijk de woningen hieronder of neem contact op met een adviseur.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Benahavís, een groene plek in de heuvels bij Marbella. Villa's, rijwoningen en appartementen met uitzicht. Spreek met een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Benahavís is een klein wit dorp in de heuvels achter Marbella en Estepona, in de provincie Málaga, langs de rivier Guadalmina. Het dorp staat bekend om zijn vele restaurants, en de gemeente omvat ook exclusieve villawijken en verschillende golfbanen, op korte afstand van de kust. Het spreekt kopers aan die privacy, natuur en ruimte belangrijk vinden, voor een vakantiewoning of om er vast te wonen.</p><p>Nieuwbouw in Benahavís omvat eigentijdse villa's, geschakelde woningen en appartementen, vaak met uitzicht over de valleien richting zee. Bekijk de woningen hieronder of neem contact op met een adviseur.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Benahavís, een groene plek in de heuvels bij Marbella. Villa's, geschakelde woningen en appartementen met uitzicht. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Benahavís is a small white village in the hills behind Marbella and Estepona, in the province of Málaga, set beside the Guadalmina river. Known for its many restaurants, the municipality also covers exclusive residential estates and several golf courses, all within easy reach of the coast. It appeals to buyers who value privacy, nature and space, whether for a holiday home or a permanent residence.</p><p>New build homes in Benahavís include contemporary villas, townhouses and apartments, often with views over the valleys towards the sea. Take a look at the homes below or contact one of our advisors.</p>",
+          "metaDescription": "Explore new build homes in Benahavís, a green hillside retreat near Marbella. Villas, townhouses and apartments with views. Talk to a Gold Estates advisor."
+        },
+        "fr": {
+          "intro": "<p>Benahavís est un petit village blanc niché dans les collines derrière Marbella et Estepona, dans la province de Málaga, au bord du río Guadalmina. Le village est réputé pour ses nombreux restaurants, et la commune abrite aussi des domaines résidentiels exclusifs et plusieurs parcours de golf, à proximité de la côte. Elle séduit les acheteurs qui privilégient l'intimité, la nature et l'espace, pour une résidence secondaire ou principale.</p><p>Les biens neufs à Benahavís comprennent des villas contemporaines, des maisons mitoyennes et des appartements, souvent avec vue sur les vallées jusqu'à la mer. Découvrez les biens ci-dessous ou contactez un conseiller.</p>",
+          "metaDescription": "Explorez les biens neufs à Benahavís, havre de verdure près de Marbella. Villas, maisons mitoyennes et appartements avec vue. Parlez à un conseiller."
+        },
+        "es": {
+          "intro": "<p>Benahavís es un pequeño pueblo blanco en las colinas detrás de Marbella y Estepona, en la provincia de Málaga, junto al río Guadalmina. El pueblo es conocido por sus numerosos restaurantes, y el municipio incluye además urbanizaciones exclusivas y varios campos de golf, cerca de la costa. Atrae a compradores que valoran la privacidad, la naturaleza y el espacio, tanto para una segunda residencia como para vivir de forma permanente.</p><p>La obra nueva en Benahavís incluye villas contemporáneas, adosados y apartamentos, a menudo con vistas a los valles y al mar. Vea las viviendas a continuación o contacte con uno de nuestros asesores.</p>",
+          "metaDescription": "Explore obra nueva en Benahavís, un entorno verde en las colinas junto a Marbella. Villas, adosados y apartamentos con vistas. Hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Benahavís ist ein kleines weißes Dorf in den Hügeln hinter Marbella und Estepona, in der Provinz Málaga, am Fluss Guadalmina. Das Dorf ist für seine vielen Restaurants bekannt, und zur Gemeinde gehören auch exklusive Wohnanlagen und mehrere Golfplätze, nicht weit von der Küste. Benahavís spricht Käufer an, denen Privatsphäre, Natur und Raum wichtig sind, ob als Feriendomizil oder als fester Wohnsitz.</p><p>Neubau in Benahavís umfasst moderne Villen, Reihenhäuser und Apartments, oft mit Blick über die Täler bis zum Meer. Sehen Sie sich die Immobilien unten an oder wenden Sie sich an einen unserer Berater.</p>",
+          "metaDescription": "Entdecken Sie Neubau in Benahavís, einem grünen Rückzugsort bei Marbella. Villen, Reihenhäuser und Apartments mit Aussicht. Sprechen Sie mit einem Berater."
+        },
+        "pl": {
+          "intro": "<p>Benahavís to niewielka biała wioska na wzgórzach za Marbellą i Esteponą, w prowincji Málaga, nad rzeką Guadalmina. Słynie z licznych restauracji, a w granicach gminy znajdują się też ekskluzywne osiedla i kilka pól golfowych, niedaleko wybrzeża. Przyciąga kupujących, którzy cenią prywatność, naturę i przestrzeń, zarówno jako dom wakacyjny, jak i miejsce stałego zamieszkania.</p><p>Nowe mieszkania w Benahavís to apartamenty, a także nowoczesne wille i szeregowce, często z widokiem na doliny aż po morze. Zobacz nieruchomości poniżej lub skontaktuj się z jednym z naszych doradców.</p>",
+          "metaDescription": "Poznaj nowe mieszkania w Benahavís, zielonej okolicy na wzgórzach koło Marbelli. Apartamenty, szeregowce i wille z widokiem. Porozmawiaj z doradcą."
+        }
+      },
+      "torremolinos": {
+        "nl-be": {
+          "intro": "<p>Torremolinos is een van de klassieke badplaatsen van de Costa del Sol, net ten westen van Málaga in de provincie Málaga. Brede stranden zoals La Carihuela, met zijn wortels als vissersdorp, een lange wandeldijk en een levendig centrum maken het er het hele jaar aangenaam. De luchthaven en de voorstadstrein zijn dichtbij, handig voor eigenaars van een vakantiewoning, vaste bewoners en wie wil verhuren.</p><p>Nieuwbouw in Torremolinos bestaat vooral uit appartementen en penthouses, vaak op wandelafstand van het strand of met zicht op de baai. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Torremolinos, een klassieke badplaats vlak bij Málaga. Appartementen en penthouses dicht bij zee. Vraag een adviseur van Gold Estates."
+        },
+        "nl": {
+          "intro": "<p>Torremolinos is een van de klassieke badplaatsen van de Costa del Sol, net ten westen van Málaga in de provincie Málaga. Brede stranden zoals La Carihuela, met zijn wortels als vissersdorp, een lange boulevard en een levendig centrum maken het er het hele jaar aangenaam. De luchthaven en de forensentrein zijn dichtbij, handig voor eigenaars van een vakantiewoning, vaste bewoners en wie wil verhuren.</p><p>Nieuwbouw in Torremolinos bestaat vooral uit appartementen en penthouses, vaak op wandelafstand van het strand of met zicht op de baai. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Torremolinos, een klassieke badplaats dicht bij Málaga. Appartementen en penthouses dicht bij zee. Vraag advies bij Gold Estates."
+        },
+        "en": {
+          "intro": "<p>Torremolinos is one of the classic resorts of the Costa del Sol, just west of Málaga in the province of Málaga. Its wide beaches, such as La Carihuela with its fishing-village roots, a long promenade and a lively centre make it easy to enjoy all year. The airport and the suburban train are close by, which suits holiday-home owners, people living here year-round and buyers looking to let.</p><p>New build homes in Torremolinos are mainly apartments and penthouses, often within walking distance of the beach or with views over the bay. Have a look at the homes below or ask an advisor.</p>",
+          "metaDescription": "Discover new build homes in Torremolinos, a classic beach resort near Málaga. Apartments and penthouses close to the sea. Ask a Gold Estates advisor."
+        },
+        "fr": {
+          "intro": "<p>Torremolinos est l'une des stations classiques de la Costa del Sol, juste à l'ouest de Málaga, dans la province de Málaga. Ses larges plages, comme La Carihuela et son passé de village de pêcheurs, sa longue promenade et son centre animé en font un lieu agréable toute l'année. L'aéroport et le train de banlieue sont tout proches, un atout pour les propriétaires de résidences secondaires, les résidents permanents et les acheteurs qui souhaitent louer.</p><p>Les biens neufs à Torremolinos sont surtout des appartements et penthouses, souvent à quelques pas de la plage ou avec vue sur la baie. Consultez les biens ci-dessous ou interrogez un conseiller.</p>",
+          "metaDescription": "Découvrez des biens neufs à Torremolinos, station balnéaire classique près de Málaga. Appartements et penthouses proches de la mer. Contactez-nous."
+        },
+        "es": {
+          "intro": "<p>Torremolinos es uno de los destinos clásicos de la Costa del Sol, justo al oeste de Málaga, en la provincia de Málaga. Sus amplias playas, como La Carihuela con su origen de barrio marinero, su largo paseo marítimo y su animado centro hacen que se disfrute todo el año. El aeropuerto y el tren de Cercanías están muy cerca, algo práctico para propietarios de segunda residencia, residentes permanentes y quienes desean alquilar.</p><p>La obra nueva en Torremolinos consiste sobre todo en apartamentos y áticos, muchos a poca distancia a pie de la playa o con vistas a la bahía. Vea las viviendas a continuación o consulte a un asesor.</p>",
+          "metaDescription": "Descubra obra nueva en Torremolinos, destino de playa clásico junto a Málaga. Apartamentos y áticos cerca del mar. Consulte a un asesor de Gold Estates."
+        },
+        "de": {
+          "intro": "<p>Torremolinos ist einer der klassischen Badeorte der Costa del Sol, direkt westlich von Málaga in der Provinz Málaga. Breite Strände wie La Carihuela mit ihren Wurzeln als Fischerviertel, eine lange Promenade und ein lebhaftes Zentrum machen den Ort das ganze Jahr über angenehm. Flughafen und Vorortbahn liegen in der Nähe, praktisch für Ferienhausbesitzer, ganzjährige Bewohner und Käufer, die vermieten möchten.</p><p>Neubau in Torremolinos besteht vor allem aus Apartments und Penthäusern, oft fußläufig zum Strand oder mit Blick auf die Bucht. Sehen Sie sich die Immobilien unten an oder fragen Sie einen Berater.</p>",
+          "metaDescription": "Entdecken Sie Neubau in Torremolinos, einem klassischen Badeort bei Málaga. Apartments und Penthäuser nahe am Meer. Fragen Sie einen Gold Estates Berater."
+        },
+        "pl": {
+          "intro": "<p>Torremolinos to jeden z klasycznych kurortów Costa del Sol, położony tuż na zachód od Málagi w prowincji Málaga. Szerokie plaże, takie jak La Carihuela o rybackich korzeniach, długa promenada i ożywione centrum sprawiają, że dobrze się tu żyje przez cały rok. Lotnisko i kolej podmiejska są blisko, co jest wygodne dla właścicieli domów wakacyjnych, stałych mieszkańców i osób planujących wynajem.</p><p>Nowe mieszkania w Torremolinos to głównie apartamenty i penthouse'y, często w zasięgu krótkiego spaceru od plaży lub z widokiem na zatokę. Zobacz oferty poniżej lub zapytaj doradcę.</p>",
+          "metaDescription": "Odkryj nowe mieszkania w Torremolinos, klasycznym kurorcie nad morzem koło Málagi. Apartamenty i penthouse'y blisko plaży. Zapytaj doradcę."
+        }
+      },
+      "manilva": {
+        "nl-be": {
+          "intro": "<p>Manilva is de meest westelijke gemeente van de Costa del Sol in de provincie Málaga, vlak bij de grens met Cádiz. Ze combineert het dorp in het binnenland, omringd door wijngaarden, met de kustkernen Sabinillas en de jachthaven Puerto de la Duquesa. De ontspannen sfeer, de stranden en de golf in de buurt maken het een fijne keuze voor een vakantiewoning of voor een rustiger leven aan zee.</p><p>Nieuwbouw in Manilva bestaat vooral uit appartementen en penthouses met terras en uit rijwoningen, vaak met uitzicht op zee of de kust. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Vind nieuwbouw in Manilva, bij Puerto de la Duquesa aan de westelijke Costa del Sol. Appartementen en rijwoningen aan zee. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Manilva is de meest westelijke gemeente van de Costa del Sol in de provincie Málaga, dicht bij de grens met Cádiz. Ze combineert het dorp in het binnenland, omringd door wijngaarden, met de kustkernen Sabinillas en de jachthaven Puerto de la Duquesa. De ontspannen sfeer, de stranden en de golf in de buurt maken het een prettige keuze voor een vakantiewoning of voor een rustiger leven aan zee.</p><p>Nieuwbouw in Manilva bestaat vooral uit appartementen en penthouses met terras en uit geschakelde woningen, vaak met uitzicht op zee of de kust. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Vind nieuwbouw in Manilva, bij Puerto de la Duquesa aan de westelijke Costa del Sol. Appartementen en geschakelde woningen aan zee. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Manilva is the westernmost municipality on the Costa del Sol in the province of Málaga, close to the border with Cádiz. It combines the inland village surrounded by vineyards with the coastal areas of Sabinillas and the Puerto de la Duquesa marina. The relaxed atmosphere, beaches and golf in the area make it a pleasant choice for holiday-home owners and for people who want a quieter life by the sea.</p><p>New build homes in Manilva are mostly apartments and penthouses with terraces, as well as townhouses, often with views over the sea or the coast. Browse the homes below or ask an advisor.</p>",
+          "metaDescription": "Find new build homes in Manilva, near Puerto de la Duquesa on the western Costa del Sol. Apartments and townhouses by the sea. Contact an advisor."
+        },
+        "fr": {
+          "intro": "<p>Manilva est la commune la plus occidentale de la Costa del Sol dans la province de Málaga, près de la limite avec Cadix. Elle associe le village de l'intérieur, entouré de vignes, aux quartiers côtiers de Sabinillas et au port de plaisance de Puerto de la Duquesa. Son ambiance détendue, ses plages et les golfs voisins en font un choix agréable pour une résidence secondaire ou une vie plus paisible au bord de la mer.</p><p>Les biens neufs à Manilva sont surtout des appartements et penthouses avec terrasse ainsi que des maisons mitoyennes, souvent avec vue mer. Parcourez les biens ci-dessous ou demandez conseil.</p>",
+          "metaDescription": "Trouvez des biens neufs à Manilva, près de Puerto de la Duquesa, sur la Costa del Sol occidentale. Appartements et maisons près de la mer. Contactez-nous."
+        },
+        "es": {
+          "intro": "<p>Manilva es el municipio más occidental de la Costa del Sol en la provincia de Málaga, junto al límite con Cádiz. Combina el pueblo del interior, rodeado de viñedos, con los núcleos costeros de Sabinillas y el puerto deportivo de Puerto de la Duquesa. Su ambiente relajado, sus playas y el golf de la zona lo convierten en una opción agradable para una segunda residencia o para una vida más tranquila junto al mar.</p><p>La obra nueva en Manilva se compone principalmente de apartamentos y áticos con terraza, además de adosados, a menudo con vistas al mar. Vea las viviendas a continuación o pida consejo a un asesor.</p>",
+          "metaDescription": "Encuentre obra nueva en Manilva, junto a Puerto de la Duquesa, en la Costa del Sol occidental. Apartamentos y adosados junto al mar. Consulte a un asesor."
+        },
+        "de": {
+          "intro": "<p>Manilva ist die westlichste Gemeinde der Costa del Sol in der Provinz Málaga, nahe der Grenze zu Cádiz. Sie verbindet das von Weinbergen umgebene Dorf im Hinterland mit den Küstenorten Sabinillas und dem Jachthafen Puerto de la Duquesa. Die entspannte Atmosphäre, die Strände und Golf in der Umgebung machen Manilva zu einer angenehmen Wahl für ein Ferienhaus oder ein ruhigeres Leben am Meer.</p><p>Neubau in Manilva besteht vor allem aus Apartments und Penthäusern mit Terrasse sowie Reihenhäusern, oft mit Blick auf das Meer. Sehen Sie sich die Immobilien unten an oder lassen Sie sich beraten.</p>",
+          "metaDescription": "Neubau in Manilva bei Puerto de la Duquesa an der westlichen Costa del Sol. Apartments und Reihenhäuser am Meer. Kontaktieren Sie einen Berater."
+        },
+        "pl": {
+          "intro": "<p>Manilva to najdalej na zachód wysunięta gmina Costa del Sol w prowincji Málaga, tuż przy granicy z prowincją Kadyks. Łączy położoną w głębi lądu wioskę otoczoną winnicami z nadmorskimi częściami Sabinillas i mariną Puerto de la Duquesa. Swobodna atmosfera, plaże i golf w okolicy czynią ją przyjemnym wyborem na dom wakacyjny lub spokojniejsze życie nad morzem.</p><p>Nowe mieszkania w Manilvie to przede wszystkim apartamenty i penthouse'y z tarasami oraz szeregowce, często z widokiem na morze. Zobacz nieruchomości poniżej lub poproś doradcę o radę.</p>",
+          "metaDescription": "Znajdź nowe mieszkania w Manilvie, przy Puerto de la Duquesa na zachodniej Costa del Sol. Apartamenty i szeregowce nad morzem. Zapytaj doradcę."
+        }
+      },
+      "benalmadena": {
+        "nl-be": {
+          "intro": "<p>Benalmádena ligt tussen Torremolinos en Fuengirola in de provincie Málaga en heeft drie gezichten: het traditionele bergdorp Benalmádena Pueblo, het levendige centrum Arroyo de la Miel en de kust met de opvallende jachthaven Puerto Marina. Een kabelbaan brengt je naar de berg Calamorro, en de luchthaven en Málaga liggen dichtbij. Het past bij gezinnen, gepensioneerden en eigenaars van een vakantiewoning.</p><p>Nieuwbouw in Benalmádena omvat appartementen en penthouses met zeezicht, rijwoningen en villa's op de hellingen. Ontdek de woningen hieronder of vraag een van onze adviseurs om meer informatie.</p>",
+          "metaDescription": "Bekijk nieuwbouw in Benalmádena, van Puerto Marina tot het bergdorp. Appartementen en villa's met zeezicht aan de Costa del Sol. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Benalmádena ligt tussen Torremolinos en Fuengirola in de provincie Málaga en heeft drie gezichten: het traditionele bergdorp Benalmádena Pueblo, het levendige centrum Arroyo de la Miel en de kust met de opvallende jachthaven Puerto Marina. Een kabelbaan brengt je naar de berg Calamorro, en de luchthaven en Málaga liggen dichtbij. Het is geschikt voor gezinnen, gepensioneerden en eigenaars van een vakantiewoning.</p><p>Nieuwbouw in Benalmádena omvat appartementen en penthouses met zeezicht, geschakelde woningen en villa's op de hellingen. Ontdek de woningen hieronder of vraag een van onze adviseurs om meer informatie.</p>",
+          "metaDescription": "Bekijk nieuwbouw in Benalmádena, van Puerto Marina tot het bergdorp. Appartementen en villa's met zeezicht aan de Costa del Sol. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Benalmádena lies between Torremolinos and Fuengirola in the province of Málaga and has three faces: the traditional hill village of Benalmádena Pueblo, the lively centre of Arroyo de la Miel and the coast with its distinctive Puerto Marina. A cable car climbs to Mount Calamorro, and the airport and Málaga are close by. It suits families, retirees and holiday-home owners alike.</p><p>New build homes in Benalmádena include apartments and penthouses with sea views, townhouses and villas on the hillsides. Discover the homes listed below or ask one of our advisors for more information.</p>",
+          "metaDescription": "Browse new build homes in Benalmádena, from Puerto Marina to the hill village. Apartments and villas with sea views on the Costa del Sol. Ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Benalmádena se situe entre Torremolinos et Fuengirola, dans la province de Málaga, et présente trois visages : le village traditionnel de Benalmádena Pueblo, le centre animé d'Arroyo de la Miel et la côte avec le port original de Puerto Marina. Un téléphérique monte au mont Calamorro, et l'aéroport comme Málaga sont proches. La commune convient aux familles, aux retraités et aux propriétaires de résidences secondaires.</p><p>Les biens neufs à Benalmádena comprennent des appartements et penthouses avec vue mer, des maisons mitoyennes et des villas sur les hauteurs. Découvrez les biens ci-dessous ou demandez plus d'informations à un conseiller.</p>",
+          "metaDescription": "Parcourez les biens neufs à Benalmádena, de Puerto Marina au village perché. Appartements et villas avec vue mer sur la Costa del Sol. Contactez-nous."
+        },
+        "es": {
+          "intro": "<p>Benalmádena se sitúa entre Torremolinos y Fuengirola, en la provincia de Málaga, y tiene tres caras: el pueblo tradicional de Benalmádena Pueblo, el animado centro de Arroyo de la Miel y la costa con el singular Puerto Marina. Un teleférico sube al monte Calamorro, y el aeropuerto y Málaga quedan cerca. Es adecuada para familias, jubilados y propietarios de segunda residencia.</p><p>La obra nueva en Benalmádena incluye apartamentos y áticos con vistas al mar, adosados y villas en las laderas. Descubra las viviendas a continuación o pida más información a uno de nuestros asesores.</p>",
+          "metaDescription": "Vea obra nueva en Benalmádena, de Puerto Marina al pueblo. Apartamentos y villas con vistas al mar en la Costa del Sol. Consulte a un asesor."
+        },
+        "de": {
+          "intro": "<p>Benalmádena liegt zwischen Torremolinos und Fuengirola in der Provinz Málaga und hat drei Gesichter: das traditionelle Bergdorf Benalmádena Pueblo, das lebhafte Zentrum Arroyo de la Miel und die Küste mit dem markanten Puerto Marina. Eine Seilbahn führt auf den Berg Calamorro, und Flughafen sowie Málaga sind nah. Der Ort passt zu Familien, Ruheständlern und Ferienhausbesitzern.</p><p>Neubau in Benalmádena umfasst Apartments und Penthäuser mit Meerblick, Reihenhäuser und Villen an den Hängen. Entdecken Sie die Immobilien unten oder bitten Sie einen unserer Berater um weitere Informationen.</p>",
+          "metaDescription": "Neubau in Benalmádena, von Puerto Marina bis zum Bergdorf. Apartments und Villen mit Meerblick an der Costa del Sol. Fragen Sie einen Berater."
+        },
+        "pl": {
+          "intro": "<p>Benalmádena leży między Torremolinos a Fuengirolą w prowincji Málaga i ma trzy oblicza: tradycyjną górską wioskę Benalmádena Pueblo, ożywione centrum Arroyo de la Miel oraz wybrzeże z charakterystyczną mariną Puerto Marina. Kolejka linowa wjeżdża na górę Calamorro, a lotnisko i Málaga są niedaleko. To dobre miejsce dla rodzin, emerytów i właścicieli domów wakacyjnych.</p><p>Nowe mieszkania w Benalmádenie to apartamenty i penthouse'y z widokiem na morze, a także szeregowce i wille na zboczach. Poznaj oferty poniżej lub poproś jednego z naszych doradców o więcej informacji.</p>",
+          "metaDescription": "Zobacz nowe mieszkania w Benalmádenie, od Puerto Marina po górską wioskę. Apartamenty i wille z widokiem na morze. Zapytaj doradcę Gold Estates."
+        }
+      },
+      "las-lagunas-de-mijas": {
+        "nl-be": {
+          "intro": "<p>Las Lagunas de Mijas is een woon- en winkelzone van de gemeente Mijas, in de provincie Málaga, net landinwaarts van Fuengirola. Het is geen toeristische badplaats maar een praktische plek om te wonen, met winkels, diensten en scholen voor het dagelijkse leven en de stranden van Fuengirola vlakbij. Het is vooral geschikt voor gezinnen en voor wie het hele jaar aan de Costa del Sol woont.</p><p>Nieuwbouw in Las Lagunas de Mijas bestaat vooral uit appartementen en penthouses in moderne residenties, vaak met gemeenschappelijke tuinen en zwembaden. Bekijk de woningen hieronder of vraag een adviseur meer over de buurt.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Las Lagunas de Mijas, een praktische woonwijk naast Fuengirola. Moderne appartementen en penthouses. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Las Lagunas de Mijas is een woon- en winkelgebied van de gemeente Mijas, in de provincie Málaga, net landinwaarts van Fuengirola. Het is geen toeristische badplaats maar een praktische plek om te wonen, met winkels, diensten en scholen voor het dagelijkse leven en de stranden van Fuengirola vlakbij. Het is vooral geschikt voor gezinnen en voor wie het hele jaar aan de Costa del Sol woont.</p><p>Nieuwbouw in Las Lagunas de Mijas bestaat vooral uit appartementen en penthouses in moderne complexen, vaak met gemeenschappelijke tuinen en zwembaden. Bekijk de woningen hieronder of vraag een adviseur meer over de buurt.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Las Lagunas de Mijas, een praktische woonwijk naast Fuengirola. Moderne appartementen en penthouses. Vraag advies bij Gold Estates."
+        },
+        "en": {
+          "intro": "<p>Las Lagunas de Mijas is a residential and commercial area of the municipality of Mijas, in the province of Málaga, lying just inland from Fuengirola. Rather than a tourist resort, it is a practical place to live, with everyday shops, services and schools, and the beaches of Fuengirola within easy reach. It particularly suits families and people living on the Costa del Sol year-round.</p><p>New build homes in Las Lagunas de Mijas are mainly apartments and penthouses in modern developments, often with communal gardens and pools. Look through the homes below or ask an advisor to tell you more about the area.</p>",
+          "metaDescription": "Discover new build homes in Las Lagunas de Mijas, a practical residential area next to Fuengirola. Modern apartments and penthouses. Ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Las Lagunas de Mijas est un quartier résidentiel et commerçant de la commune de Mijas, dans la province de Málaga, situé juste à l'intérieur des terres derrière Fuengirola. Plutôt qu'une station touristique, c'est un lieu de vie pratique, avec commerces, services et écoles au quotidien, et les plages de Fuengirola à portée de main. Il convient particulièrement aux familles et à ceux qui vivent à l'année sur la Costa del Sol.</p><p>Les biens neufs à Las Lagunas de Mijas sont surtout des appartements et penthouses dans des résidences modernes, souvent avec jardins et piscines communs. Consultez les biens ci-dessous ou interrogez un conseiller sur le quartier.</p>",
+          "metaDescription": "Découvrez des biens neufs à Las Lagunas de Mijas, quartier pratique voisin de Fuengirola. Appartements et penthouses modernes. Parlez à un conseiller."
+        },
+        "es": {
+          "intro": "<p>Las Lagunas de Mijas es una zona residencial y comercial del municipio de Mijas, en la provincia de Málaga, situada justo hacia el interior de Fuengirola. Más que un destino turístico, es un lugar práctico para vivir, con comercios, servicios y colegios para el día a día, y las playas de Fuengirola muy a mano. Resulta especialmente adecuada para familias y para quienes viven todo el año en la Costa del Sol.</p><p>La obra nueva en Las Lagunas de Mijas consiste sobre todo en apartamentos y áticos en residenciales modernos, a menudo con jardines y piscinas comunitarias. Vea las viviendas a continuación o pregunte a un asesor por la zona.</p>",
+          "metaDescription": "Descubra obra nueva en Las Lagunas de Mijas, zona residencial práctica junto a Fuengirola. Apartamentos y áticos modernos. Consulte a un asesor."
+        },
+        "de": {
+          "intro": "<p>Las Lagunas de Mijas ist ein Wohn- und Geschäftsviertel der Gemeinde Mijas in der Provinz Málaga, direkt landeinwärts von Fuengirola. Statt eines Touristenortes ist es ein praktischer Wohnort mit Geschäften, Dienstleistungen und Schulen für den Alltag, die Strände von Fuengirola sind schnell erreicht. Besonders geeignet ist es für Familien und für Menschen, die ganzjährig an der Costa del Sol leben.</p><p>Neubau in Las Lagunas de Mijas besteht vor allem aus Apartments und Penthäusern in modernen Wohnanlagen, oft mit Gemeinschaftsgärten und Pools. Sehen Sie sich die Immobilien unten an oder fragen Sie einen Berater nach dem Viertel.</p>",
+          "metaDescription": "Entdecken Sie Neubau in Las Lagunas de Mijas, einem praktischen Wohnviertel neben Fuengirola. Moderne Apartments und Penthäuser. Fragen Sie einen Berater."
+        },
+        "pl": {
+          "intro": "<p>Las Lagunas de Mijas to mieszkaniowo-handlowa część gminy Mijas w prowincji Málaga, położona tuż w głębi lądu za Fuengirolą. Nie jest to kurort turystyczny, lecz praktyczne miejsce do życia, ze sklepami, usługami i szkołami na co dzień oraz plażami Fuengiroli w zasięgu ręki. Szczególnie dobrze sprawdza się dla rodzin i osób mieszkających na Costa del Sol przez cały rok.</p><p>Nowe mieszkania w Las Lagunas de Mijas to głównie apartamenty i penthouse'y w nowoczesnych kompleksach, często ze wspólnymi ogrodami i basenami. Zobacz oferty poniżej lub zapytaj doradcę o tę okolicę.</p>",
+          "metaDescription": "Odkryj nowe mieszkania w Las Lagunas de Mijas, praktycznej dzielnicy obok Fuengiroli. Nowoczesne apartamenty i penthouse'y. Zapytaj doradcę."
+        }
+      },
+      "velez-malaga": {
+        "nl-be": {
+          "intro": "<p>Vélez-Málaga is de hoofdstad van de Axarquía, aan de oostelijke Costa del Sol in de provincie Málaga. De historische stad ligt iets landinwaarts onder haar Moorse vesting, terwijl de gemeente de zee bereikt in Torre del Mar, Caleta de Vélez en kleinere dorpen zoals Lagos. Omringd door subtropische boomgaarden en de heuvels van de Axarquía, past ze bij wie het hele jaar authentiek Andalusisch wil leven.</p><p>Nieuwbouw in Vélez-Málaga gaat van appartementen bij de kust tot rijwoningen en villa's op het platteland. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Vélez-Málaga, hoofdstad van de Axarquía aan de oostelijke Costa del Sol. Appartementen, rijwoningen en villa's. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Vélez-Málaga is de hoofdstad van de Axarquía, aan de oostelijke Costa del Sol in de provincie Málaga. De historische stad ligt iets landinwaarts onder haar Moorse vesting, terwijl de gemeente de zee bereikt in Torre del Mar, Caleta de Vélez en kleinere dorpen zoals Lagos. Omringd door subtropische boomgaarden en de heuvels van de Axarquía, past ze bij wie het hele jaar authentiek Andalusisch wil leven.</p><p>Nieuwbouw in Vélez-Málaga gaat van appartementen bij de kust tot geschakelde woningen en villa's op het platteland. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Vélez-Málaga, hoofdstad van de Axarquía aan de oostelijke Costa del Sol. Appartementen, woningen en villa's. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Vélez-Málaga is the capital of the Axarquía, on the eastern Costa del Sol in the province of Málaga. The historic town lies slightly inland, overlooked by its Moorish fortress, while the municipality reaches the sea at Torre del Mar, Caleta de Vélez and smaller villages such as Lagos. Surrounded by subtropical orchards and the hills of the Axarquía, it suits people looking for authentic Andalusian life all year round.</p><p>New build homes in Vélez-Málaga range from apartments near the coast to townhouses and villas in the surrounding countryside. See the homes below or ask an advisor.</p>",
+          "metaDescription": "Explore new build homes in Vélez-Málaga, capital of the Axarquía on the eastern Costa del Sol. Apartments, townhouses and villas. Ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Vélez-Málaga est la capitale de l'Axarquía, sur la Costa del Sol orientale, dans la province de Málaga. La ville historique se trouve légèrement à l'intérieur des terres, dominée par sa forteresse mauresque, tandis que la commune rejoint la mer à Torre del Mar, Caleta de Vélez et dans de plus petits villages comme Lagos. Entourée de vergers subtropicaux et des collines de l'Axarquía, elle convient à ceux qui recherchent une vie andalouse authentique toute l'année.</p><p>Les biens neufs à Vélez-Málaga vont des appartements près de la côte aux maisons et villas dans la campagne. Consultez les biens ci-dessous ou demandez conseil.</p>",
+          "metaDescription": "Explorez les biens neufs à Vélez-Málaga, capitale de l'Axarquía sur la Costa del Sol orientale. Appartements, maisons et villas. Parlez à un conseiller."
+        },
+        "es": {
+          "intro": "<p>Vélez-Málaga es la capital de la Axarquía, en la Costa del Sol oriental, provincia de Málaga. El casco histórico se encuentra algo hacia el interior, bajo su fortaleza árabe, mientras que el municipio llega al mar en Torre del Mar, Caleta de Vélez y núcleos más pequeños como Lagos. Rodeada de cultivos subtropicales y de las colinas de la Axarquía, encaja con quienes buscan una vida andaluza auténtica durante todo el año.</p><p>La obra nueva en Vélez-Málaga abarca desde apartamentos cerca de la costa hasta adosados y villas en el campo. Vea las viviendas a continuación o consulte a un asesor.</p>",
+          "metaDescription": "Explore obra nueva en Vélez-Málaga, capital de la Axarquía en la Costa del Sol oriental. Apartamentos, adosados y villas. Consulte a un asesor."
+        },
+        "de": {
+          "intro": "<p>Vélez-Málaga ist die Hauptstadt der Axarquía an der östlichen Costa del Sol in der Provinz Málaga. Die historische Stadt liegt etwas landeinwärts unterhalb ihrer maurischen Festung, während die Gemeinde in Torre del Mar, Caleta de Vélez und kleineren Orten wie Lagos ans Meer reicht. Umgeben von subtropischen Obstplantagen und den Hügeln der Axarquía passt sie zu allen, die das ganze Jahr ein authentisches andalusisches Leben suchen.</p><p>Neubau in Vélez-Málaga reicht von Apartments nahe der Küste bis zu Reihenhäusern und Villen im Umland. Sehen Sie sich die Immobilien unten an oder fragen Sie einen Berater.</p>",
+          "metaDescription": "Neubau in Vélez-Málaga, Hauptstadt der Axarquía an der östlichen Costa del Sol. Apartments, Reihenhäuser und Villen. Fragen Sie einen Berater."
+        },
+        "pl": {
+          "intro": "<p>Vélez-Málaga jest stolicą regionu Axarquía na wschodniej Costa del Sol w prowincji Málaga. Historyczne miasto leży nieco w głębi lądu, pod mauretańską twierdzą, a gmina sięga morza w Torre del Mar, Caleta de Vélez i mniejszych miejscowościach, takich jak Lagos. Otoczona subtropikalnymi sadami i wzgórzami Axarquíi, odpowiada osobom szukającym autentycznego andaluzyjskiego życia przez cały rok.</p><p>Nowe mieszkania w Vélez-Málaga powstają blisko wybrzeża, a w okolicy znajdziesz też szeregowce i wille na terenach wiejskich. Zobacz oferty poniżej lub zapytaj doradcę.</p>",
+          "metaDescription": "Poznaj nowe mieszkania w Vélez-Málaga, stolicy Axarquíi na wschodniej Costa del Sol. Apartamenty, szeregowce i wille. Zapytaj doradcę."
+        }
+      },
+      "rincon-de-la-victoria": {
+        "nl-be": {
+          "intro": "<p>Rincón de la Victoria is een kustplaats net ten oosten van Málaga, in de provincie Málaga, aan het begin van de oostelijke Costa del Sol. Er is een lange kustlijn met zandstranden, een wandelpad door oude spoorwegtunnels en de Cueva del Tesoro, een grot vlak aan zee. Door de nabijheid van de stad is het aantrekkelijk voor gezinnen en vaste bewoners, maar ook als vakantiestek.</p><p>Nieuwbouw in Rincón de la Victoria bestaat vooral uit appartementen en penthouses, vaak met zeezicht, en rijwoningen op de hellingen. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Vind nieuwbouw in Rincón de la Victoria, een kustplaats net ten oosten van Málaga. Appartementen en penthouses met zeezicht. Spreek met een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Rincón de la Victoria is een kustplaats net ten oosten van Málaga, in de provincie Málaga, aan het begin van de oostelijke Costa del Sol. Er is een lange kustlijn met zandstranden, een wandelpad door oude spoorwegtunnels en de Cueva del Tesoro, een grot vlak aan zee. Door de nabijheid van de stad is het aantrekkelijk voor gezinnen en vaste bewoners, maar ook als vakantieadres.</p><p>Nieuwbouw in Rincón de la Victoria bestaat vooral uit appartementen en penthouses, vaak met zeezicht, en geschakelde woningen op de hellingen. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Vind nieuwbouw in Rincón de la Victoria, een kustplaats net ten oosten van Málaga. Appartementen en penthouses met zeezicht. Spreek een adviseur."
+        },
+        "en": {
+          "intro": "<p>Rincón de la Victoria is a coastal town just east of Málaga, in the province of Málaga, at the start of the eastern Costa del Sol. It has a long seafront with sandy beaches, a coastal path through old railway tunnels and the Cueva del Tesoro, a cave right by the sea. Its closeness to the city makes it attractive for families and people living here year-round, as well as for holiday homes.</p><p>New build homes in Rincón de la Victoria are mostly apartments and penthouses, many with sea views, alongside townhouses on the slopes. Browse the homes below or ask an advisor.</p>",
+          "metaDescription": "Find new build homes in Rincón de la Victoria, a seaside town just east of Málaga. Apartments and penthouses with sea views. Talk to an advisor."
+        },
+        "fr": {
+          "intro": "<p>Rincón de la Victoria est une ville côtière juste à l'est de Málaga, dans la province de Málaga, à l'entrée de la Costa del Sol orientale. Elle offre un long front de mer bordé de plages de sable, un sentier littoral traversant d'anciens tunnels ferroviaires et la Cueva del Tesoro, une grotte au bord de la mer. Sa proximité avec la ville attire les familles et les résidents à l'année, mais aussi les acheteurs d'une résidence secondaire.</p><p>Les biens neufs à Rincón de la Victoria sont surtout des appartements et penthouses, souvent avec vue mer, ainsi que des maisons mitoyennes sur les coteaux. Parcourez les biens ci-dessous ou interrogez un conseiller.</p>",
+          "metaDescription": "Trouvez des biens neufs à Rincón de la Victoria, ville balnéaire juste à l'est de Málaga. Appartements et penthouses avec vue mer. Parlez à un conseiller."
+        },
+        "es": {
+          "intro": "<p>Rincón de la Victoria es una localidad costera justo al este de Málaga, en la provincia de Málaga, al inicio de la Costa del Sol oriental. Cuenta con un largo frente marítimo de playas de arena, una senda litoral que atraviesa antiguos túneles del ferrocarril y la Cueva del Tesoro, una cueva junto al mar. Su cercanía a la capital la hace atractiva para familias y residentes permanentes, y también como segunda residencia.</p><p>La obra nueva en Rincón de la Victoria se compone sobre todo de apartamentos y áticos, muchos con vistas al mar, además de adosados en las laderas. Vea las viviendas a continuación o consulte a un asesor.</p>",
+          "metaDescription": "Encuentre obra nueva en Rincón de la Victoria, localidad costera junto a Málaga. Apartamentos y áticos con vistas al mar. Hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>Rincón de la Victoria ist ein Küstenort direkt östlich von Málaga, in der Provinz Málaga, am Beginn der östlichen Costa del Sol. Der Ort bietet eine lange Küstenlinie mit Sandstränden, einen Küstenweg durch alte Eisenbahntunnel und die Cueva del Tesoro, eine Höhle direkt am Meer. Die Nähe zur Stadt macht ihn attraktiv für Familien und ganzjährige Bewohner, aber auch für Ferienimmobilien.</p><p>Neubau in Rincón de la Victoria besteht vor allem aus Apartments und Penthäusern, viele mit Meerblick, sowie Reihenhäusern an den Hängen. Sehen Sie sich die Immobilien unten an oder fragen Sie einen Berater.</p>",
+          "metaDescription": "Neubau in Rincón de la Victoria, einem Küstenort direkt östlich von Málaga. Apartments und Penthäuser mit Meerblick. Sprechen Sie mit einem Berater."
+        },
+        "pl": {
+          "intro": "<p>Rincón de la Victoria to nadmorska miejscowość tuż na wschód od Málagi, w prowincji Málaga, na początku wschodniej Costa del Sol. Ma długie wybrzeże z piaszczystymi plażami, ścieżkę nadmorską biegnącą przez dawne tunele kolejowe oraz Cueva del Tesoro, jaskinię tuż nad morzem. Bliskość miasta sprawia, że jest atrakcyjna dla rodzin i stałych mieszkańców, a także jako miejsce na dom wakacyjny.</p><p>Nowe mieszkania w Rincón de la Victoria to głównie apartamenty i penthouse'y, często z widokiem na morze, a także szeregowce na zboczach. Zobacz oferty poniżej lub zapytaj doradcę.</p>",
+          "metaDescription": "Znajdź nowe mieszkania w Rincón de la Victoria, nadmorskiej miejscowości tuż przy Maladze. Apartamenty z widokiem na morze. Porozmawiaj z doradcą."
+        }
+      },
+      "torrox": {
+        "nl-be": {
+          "intro": "<p>Torrox ligt in de Axarquía aan de oostelijke Costa del Sol, in de provincie Málaga. Het witte dorp Torrox Pueblo ligt wat landinwaarts tussen de heuvels, terwijl Torrox Costa stranden, een wandeldijk en een vuurtoren biedt. Het zachte klimaat en het rustige tempo maken het populair bij gepensioneerden, vaste bewoners en kopers die een vakantiewoning zoeken weg van de drukkere westkust.</p><p>Nieuwbouw in Torrox omvat appartementen en penthouses bij het strand en rijwoningen of villa's op de hellingen met zicht op zee. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Torrox, tussen het witte dorp en de stranden van Torrox Costa. Appartementen en villa's in de Axarquía. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Torrox ligt in de Axarquía aan de oostelijke Costa del Sol, in de provincie Málaga. Het witte dorp Torrox Pueblo ligt wat landinwaarts tussen de heuvels, terwijl Torrox Costa stranden, een boulevard en een vuurtoren biedt. Het zachte klimaat en het rustige tempo maken het populair bij gepensioneerden, vaste bewoners en kopers die een vakantiewoning zoeken weg van de drukkere westkust.</p><p>Nieuwbouw in Torrox omvat appartementen en penthouses bij het strand en geschakelde woningen of villa's op de hellingen met zicht op zee. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Torrox, tussen het witte dorp en de stranden van Torrox Costa. Appartementen en villa's in de Axarquía. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Torrox lies in the Axarquía on the eastern Costa del Sol, in the province of Málaga. The whitewashed village of Torrox Pueblo sits a little inland among the hills, while Torrox Costa offers beaches, a promenade and a lighthouse. Its mild climate and relaxed pace make it popular with retirees, people living here year-round and buyers looking for a holiday home away from the busier western coast.</p><p>New build homes in Torrox include apartments and penthouses near the beach and townhouses or villas on the hillsides with views of the sea. Take a look at the homes below or ask an advisor.</p>",
+          "metaDescription": "Discover new build homes in Torrox, between the white village and the beaches of Torrox Costa. Apartments and villas in the Axarquía. Ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Torrox se trouve dans l'Axarquía, sur la Costa del Sol orientale, dans la province de Málaga. Le village blanc de Torrox Pueblo est niché un peu à l'intérieur, au milieu des collines, tandis que Torrox Costa offre plages, promenade et phare. Son climat doux et son rythme tranquille plaisent aux retraités, aux résidents à l'année et aux acheteurs d'une résidence secondaire à l'écart de la côte ouest, plus animée.</p><p>Les biens neufs à Torrox comprennent des appartements et penthouses près de la plage, ainsi que des maisons mitoyennes ou villas sur les hauteurs avec vue sur la mer. Découvrez les biens ci-dessous ou demandez conseil.</p>",
+          "metaDescription": "Découvrez des biens neufs à Torrox, entre le village blanc et les plages de Torrox Costa. Appartements et villas dans l'Axarquía. Parlez à un conseiller."
+        },
+        "es": {
+          "intro": "<p>Torrox está en la Axarquía, en la Costa del Sol oriental, provincia de Málaga. El pueblo blanco de Torrox Pueblo se asienta algo hacia el interior entre colinas, mientras que Torrox Costa ofrece playas, paseo marítimo y faro. Su clima suave y su ritmo tranquilo lo hacen popular entre jubilados, residentes permanentes y compradores de una segunda residencia lejos de la costa occidental, más concurrida.</p><p>La obra nueva en Torrox incluye apartamentos y áticos cerca de la playa, así como adosados o villas en las laderas con vistas al mar. Descubra las viviendas a continuación o consulte a un asesor.</p>",
+          "metaDescription": "Descubra obra nueva en Torrox, entre el pueblo blanco y las playas de Torrox Costa. Apartamentos y villas en la Axarquía. Consulte a un asesor."
+        },
+        "de": {
+          "intro": "<p>Torrox liegt in der Axarquía an der östlichen Costa del Sol in der Provinz Málaga. Das weiße Dorf Torrox Pueblo liegt etwas landeinwärts zwischen den Hügeln, während Torrox Costa Strände, eine Promenade und einen Leuchtturm bietet. Das milde Klima und das ruhige Tempo machen den Ort beliebt bei Ruheständlern, ganzjährigen Bewohnern und Käufern eines Ferienhauses abseits der belebteren Westküste.</p><p>Neubau in Torrox umfasst Apartments und Penthäuser nahe am Strand sowie Reihenhäuser oder Villen an den Hängen mit Blick auf das Meer. Entdecken Sie die Immobilien unten oder fragen Sie einen Berater.</p>",
+          "metaDescription": "Entdecken Sie Neubau in Torrox, zwischen dem weißen Dorf und den Stränden von Torrox Costa. Apartments und Villen in der Axarquía. Beratung anfragen."
+        },
+        "pl": {
+          "intro": "<p>Torrox leży w regionie Axarquía na wschodniej Costa del Sol, w prowincji Málaga. Biała wioska Torrox Pueblo położona jest nieco w głębi lądu wśród wzgórz, a Torrox Costa oferuje plaże, promenadę i latarnię morską. Łagodny klimat i spokojne tempo życia przyciągają emerytów, stałych mieszkańców i osoby szukające domu wakacyjnego z dala od ruchliwszego zachodniego wybrzeża.</p><p>Nowe mieszkania w Torrox to apartamenty i penthouse'y blisko plaży, a na zboczach także szeregowce i wille z widokiem na morze. Poznaj oferty poniżej lub zapytaj doradcę.</p>",
+          "metaDescription": "Odkryj nowe mieszkania w Torrox, między białą wioską a plażami Torrox Costa. Apartamenty i wille w regionie Axarquía. Zapytaj doradcę."
+        }
+      },
+      "alhaurin-de-la-torre": {
+        "nl-be": {
+          "intro": "<p>Alhaurín de la Torre is een stad in het binnenland van de provincie Málaga, aan de voet van de Sierra de Mijas en dicht bij de stad Málaga en de luchthaven. Het is vooral een woonplaats met een echte lokale gemeenschap, een groene omgeving en goede voorzieningen voor het dagelijkse leven, terwijl de stranden binnen handbereik blijven. Het past bij gezinnen en wie het hele jaar in Andalusië wil wonen.</p><p>Nieuwbouw in Alhaurín de la Torre bestaat vaak uit rijwoningen en villa's, maar ook uit appartementen in kleinere residenties, dikwijls met zicht op de bergen. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Alhaurín de la Torre, een groene woonplaats bij Málaga. Rijwoningen, villa's en appartementen. Vraag een adviseur van Gold Estates."
+        },
+        "nl": {
+          "intro": "<p>Alhaurín de la Torre is een stad in het binnenland van de provincie Málaga, aan de voet van de Sierra de Mijas en dicht bij de stad Málaga en de luchthaven. Het is vooral een woonplaats met een echte lokale gemeenschap, een groene omgeving en goede voorzieningen voor het dagelijkse leven, terwijl de stranden binnen handbereik blijven. Het is geschikt voor gezinnen en wie het hele jaar in Andalusië wil wonen.</p><p>Nieuwbouw in Alhaurín de la Torre bestaat vaak uit geschakelde woningen en villa's, maar ook uit appartementen in kleinere complexen, vaak met zicht op de bergen. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Alhaurín de la Torre, een groene woonplaats bij Málaga. Geschakelde woningen, villa's en appartementen. Vraag advies bij Gold Estates."
+        },
+        "en": {
+          "intro": "<p>Alhaurín de la Torre is an inland town in the province of Málaga, at the foot of the Sierra de Mijas and close to the city of Málaga and its airport. It is mainly a residential place with a real local community, green surroundings and good everyday facilities, while the beaches remain within easy reach. It suits families and people who want to live in Andalusia year-round.</p><p>New build homes in Alhaurín de la Torre are often townhouses and villas, as well as apartments in smaller developments, many with views of the mountains. See the homes below or ask an advisor for more information.</p>",
+          "metaDescription": "Explore new build homes in Alhaurín de la Torre, a green residential town near Málaga. Townhouses, villas and apartments. Ask a Gold Estates advisor."
+        },
+        "fr": {
+          "intro": "<p>Alhaurín de la Torre est une ville de l'intérieur de la province de Málaga, au pied de la Sierra de Mijas, proche de la ville de Málaga et de son aéroport. C'est avant tout une ville résidentielle avec une vraie vie locale, un environnement verdoyant et de bons équipements au quotidien, tandis que les plages restent facilement accessibles. Elle convient aux familles et à ceux qui souhaitent vivre en Andalousie toute l'année.</p><p>Les biens neufs à Alhaurín de la Torre sont souvent des maisons mitoyennes et des villas, ainsi que des appartements dans de petites résidences, fréquemment avec vue sur les montagnes. Consultez les biens ci-dessous ou interrogez un conseiller.</p>",
+          "metaDescription": "Explorez les biens neufs à Alhaurín de la Torre, ville résidentielle verdoyante près de Málaga. Maisons, villas et appartements. Parlez à un conseiller."
+        },
+        "es": {
+          "intro": "<p>Alhaurín de la Torre es un municipio del interior de la provincia de Málaga, al pie de la Sierra de Mijas y cerca de la ciudad de Málaga y su aeropuerto. Es sobre todo un lugar residencial con verdadera vida local, un entorno verde y buenos servicios para el día a día, mientras que las playas quedan a mano. Encaja con familias y con quienes desean vivir en Andalucía todo el año.</p><p>La obra nueva en Alhaurín de la Torre consiste a menudo en adosados y villas, además de apartamentos en residenciales pequeños, muchas veces con vistas a la sierra. Vea las viviendas a continuación o consulte a un asesor.</p>",
+          "metaDescription": "Explore obra nueva en Alhaurín de la Torre, municipio residencial y verde junto a Málaga. Adosados, villas y apartamentos. Consulte a un asesor."
+        },
+        "de": {
+          "intro": "<p>Alhaurín de la Torre ist eine Stadt im Hinterland der Provinz Málaga, am Fuß der Sierra de Mijas und nahe der Stadt Málaga und ihrem Flughafen. Sie ist vor allem ein Wohnort mit echtem lokalem Leben, grüner Umgebung und guter Versorgung für den Alltag, während die Strände gut erreichbar bleiben. Sie passt zu Familien und zu allen, die ganzjährig in Andalusien leben möchten.</p><p>Neubau in Alhaurín de la Torre besteht häufig aus Reihenhäusern und Villen sowie Apartments in kleineren Wohnanlagen, oft mit Blick auf die Berge. Sehen Sie sich die Immobilien unten an oder fragen Sie einen Berater.</p>",
+          "metaDescription": "Neubau in Alhaurín de la Torre, einem grünen Wohnort bei Málaga. Reihenhäuser, Villen und Apartments. Fragen Sie einen Gold Estates Berater."
+        },
+        "pl": {
+          "intro": "<p>Alhaurín de la Torre to miasto w głębi lądu prowincji Málaga, u stóp Sierra de Mijas, w pobliżu Málagi i lotniska. To przede wszystkim miejsce do mieszkania, z prawdziwą lokalną społecznością, zielonym otoczeniem i dobrym zapleczem na co dzień, a plaże pozostają łatwo dostępne. Odpowiada rodzinom i osobom, które chcą mieszkać w Andaluzji przez cały rok.</p><p>Nowe mieszkania w Alhaurín de la Torre powstają w mniejszych kompleksach, a obok nich często szeregowce i wille, wiele z widokiem na góry. Zobacz oferty poniżej lub zapytaj doradcę o więcej informacji.</p>",
+          "metaDescription": "Poznaj nowe mieszkania w Alhaurín de la Torre, zielonym mieście koło Málagi. Apartamenty, szeregowce i wille. Zapytaj doradcę Gold Estates."
+        }
+      },
+      "la-cala-de-mijas": {
+        "nl-be": {
+          "intro": "<p>La Cala de Mijas is een kustdorp binnen de gemeente Mijas, aan de Costa del Sol in de provincie Málaga, tussen Fuengirola en Marbella. Het zandstrand, de oude wachttoren en het houten wandelpad langs de kust geven het een ontspannen badsfeer, met golfbanen in de heuvels erachter. Het past bij eigenaars van een vakantiewoning, gezinnen en gepensioneerden die een dorpse sfeer aan zee zoeken.</p><p>Nieuwbouw in La Cala de Mijas omvat appartementen en penthouses bij het strand, en rijwoningen en villa's op de hellingen met zeezicht. Ontdek de woningen hieronder of vraag een van onze adviseurs.</p>",
+          "metaDescription": "Vind nieuwbouw in La Cala de Mijas, een ontspannen stranddorp aan de Costa del Sol. Appartementen, rijwoningen en villa's. Spreek met een adviseur."
+        },
+        "nl": {
+          "intro": "<p>La Cala de Mijas is een kustdorp binnen de gemeente Mijas, aan de Costa del Sol in de provincie Málaga, tussen Fuengirola en Marbella. Het zandstrand, de oude wachttoren en het houten wandelpad langs de kust geven het een ontspannen badsfeer, met golfbanen in de heuvels erachter. Het is geschikt voor eigenaars van een vakantiewoning, gezinnen en gepensioneerden die een dorpse sfeer aan zee zoeken.</p><p>Nieuwbouw in La Cala de Mijas omvat appartementen en penthouses bij het strand, en geschakelde woningen en villa's op de hellingen met zeezicht. Ontdek de woningen hieronder of vraag een van onze adviseurs.</p>",
+          "metaDescription": "Vind nieuwbouw in La Cala de Mijas, een ontspannen stranddorp aan de Costa del Sol. Appartementen, geschakelde woningen en villa's. Spreek een adviseur."
+        },
+        "en": {
+          "intro": "<p>La Cala de Mijas is a coastal village within the municipality of Mijas, on the Costa del Sol in the province of Málaga, between Fuengirola and Marbella. Its sandy beach, old watchtower and wooden coastal boardwalk give it a relaxed seaside feel, with golf courses in the hills behind. It suits holiday-home owners, families and retirees who want a village atmosphere by the sea.</p><p>New build homes in La Cala de Mijas include apartments and penthouses near the beach, as well as townhouses and villas on the slopes with sea views. Explore the homes below or ask one of our advisors.</p>",
+          "metaDescription": "Find new build homes in La Cala de Mijas, a relaxed beach village on the Costa del Sol. Apartments, townhouses and villas. Talk to an advisor."
+        },
+        "fr": {
+          "intro": "<p>La Cala de Mijas est un village côtier de la commune de Mijas, sur la Costa del Sol, dans la province de Málaga, entre Fuengirola et Marbella. Sa plage de sable, sa vieille tour de guet et sa promenade en bois le long du littoral lui donnent une ambiance balnéaire détendue, avec des golfs dans les collines en arrière-plan. Il convient aux propriétaires de résidences secondaires, aux familles et aux retraités en quête d'une atmosphère de village au bord de la mer.</p><p>Les biens neufs à La Cala de Mijas comprennent des appartements et penthouses près de la plage, ainsi que des maisons et villas sur les coteaux avec vue mer. Découvrez les biens ci-dessous ou interrogez un conseiller.</p>",
+          "metaDescription": "Trouvez des biens neufs à La Cala de Mijas, village balnéaire détendu de la Costa del Sol. Appartements, maisons et villas. Parlez à un conseiller."
+        },
+        "es": {
+          "intro": "<p>La Cala de Mijas es un núcleo costero del municipio de Mijas, en la Costa del Sol, provincia de Málaga, entre Fuengirola y Marbella. Su playa de arena, su antigua torre vigía y la senda litoral de madera le dan un ambiente playero relajado, con campos de golf en las colinas cercanas. Es adecuada para propietarios de segunda residencia, familias y jubilados que buscan ambiente de pueblo junto al mar.</p><p>La obra nueva en La Cala de Mijas incluye apartamentos y áticos cerca de la playa, además de adosados y villas en las laderas con vistas al mar. Descubra las viviendas a continuación o consulte a uno de nuestros asesores.</p>",
+          "metaDescription": "Encuentre obra nueva en La Cala de Mijas, relajado núcleo de playa en la Costa del Sol. Apartamentos, adosados y villas. Hable con un asesor."
+        },
+        "de": {
+          "intro": "<p>La Cala de Mijas ist ein Küstenort innerhalb der Gemeinde Mijas an der Costa del Sol in der Provinz Málaga, zwischen Fuengirola und Marbella. Der Sandstrand, der alte Wachturm und der hölzerne Küstenweg verleihen ihm eine entspannte Badeort-Atmosphäre, mit Golfplätzen in den Hügeln dahinter. Er passt zu Ferienhausbesitzern, Familien und Ruheständlern, die Dorfcharakter am Meer suchen.</p><p>Neubau in La Cala de Mijas umfasst Apartments und Penthäuser nahe am Strand sowie Reihenhäuser und Villen an den Hängen mit Meerblick. Entdecken Sie die Immobilien unten oder fragen Sie einen unserer Berater.</p>",
+          "metaDescription": "Neubau in La Cala de Mijas, einem entspannten Strandort an der Costa del Sol. Apartments, Reihenhäuser und Villen. Sprechen Sie mit einem Berater."
+        },
+        "pl": {
+          "intro": "<p>La Cala de Mijas to nadmorska miejscowość w gminie Mijas, na Costa del Sol w prowincji Málaga, między Fuengirolą a Marbellą. Piaszczysta plaża, dawna wieża strażnicza i drewniana ścieżka wzdłuż wybrzeża tworzą swobodną, plażową atmosferę, a na wzgórzach za miejscowością leżą pola golfowe. To miejsce dla właścicieli domów wakacyjnych, rodzin i emerytów szukających wiejskiego klimatu nad morzem.</p><p>Nowe mieszkania w La Cala de Mijas to apartamenty i penthouse'y blisko plaży, a także szeregowce i wille na zboczach z widokiem na morze. Poznaj oferty poniżej lub zapytaj jednego z naszych doradców.</p>",
+          "metaDescription": "Znajdź nowe mieszkania w La Cala de Mijas, spokojnej miejscowości plażowej na Costa del Sol. Apartamenty, szeregowce i wille. Zapytaj doradcę."
+        }
+      },
+      "ojen": {
+        "nl-be": {
+          "intro": "<p>Ojén is een traditioneel wit dorp in de heuvels net landinwaarts van Marbella, in de provincie Málaga, tegen de Sierra Blanca aan. Smalle straatjes, een rustig tempo en een groen berglandschap geven het een heel andere sfeer dan de kust, die toch dichtbij blijft. Het spreekt natuurliefhebbers aan en kopers die een rustige woning met uitzicht zoeken, voor de vakantie of om er vast te wonen.</p><p>Nieuwbouw in Ojén en omgeving bestaat vooral uit villa's, rijwoningen en appartementen in kleine residenties, vaak met uitzicht op de bergen en de zee. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Ojén, een rustig wit dorp in de heuvels boven Marbella. Villa's, rijwoningen en appartementen met uitzicht. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Ojén is een traditioneel wit dorp in de heuvels net landinwaarts van Marbella, in de provincie Málaga, tegen de Sierra Blanca aan. Smalle straatjes, een rustig tempo en een groen berglandschap geven het een heel andere sfeer dan de kust, die toch dichtbij blijft. Het spreekt natuurliefhebbers aan en kopers die een rustige woning met uitzicht zoeken, voor de vakantie of om er vast te wonen.</p><p>Nieuwbouw in Ojén en omgeving bestaat vooral uit villa's, geschakelde woningen en appartementen in kleine complexen, vaak met uitzicht op de bergen en de zee. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Ojén, een rustig wit dorp in de heuvels boven Marbella. Villa's, woningen en appartementen met uitzicht. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Ojén is a traditional white village in the hills just inland from Marbella, in the province of Málaga, set against the Sierra Blanca. Narrow streets, a peaceful pace and green mountain scenery give it a very different feel from the coast, which remains close by. It appeals to nature lovers and to buyers who want a quiet home with views, for holidays or for living year-round.</p><p>New build homes in Ojén and its surroundings are mainly villas, townhouses and apartments in small developments, often with views over the mountains and the sea. Browse the homes below or ask an advisor.</p>",
+          "metaDescription": "Discover new build homes in Ojén, a peaceful white village in the hills above Marbella. Villas, townhouses and apartments with views. Ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Ojén est un village blanc traditionnel situé dans les collines juste derrière Marbella, dans la province de Málaga, au pied de la Sierra Blanca. Ruelles étroites, rythme paisible et paysages de montagne verdoyants lui donnent une atmosphère très différente de la côte, pourtant toute proche. Il séduit les amoureux de la nature et les acheteurs à la recherche d'un logement calme avec vue, pour les vacances ou pour y vivre à l'année.</p><p>Les biens neufs à Ojén et dans ses environs sont surtout des villas, des maisons mitoyennes et des appartements dans de petites résidences, souvent avec vue sur les montagnes et la mer. Parcourez les biens ci-dessous ou demandez conseil.</p>",
+          "metaDescription": "Découvrez des biens neufs à Ojén, village blanc paisible dans les collines au-dessus de Marbella. Villas, maisons et appartements avec vue. Contactez-nous."
+        },
+        "es": {
+          "intro": "<p>Ojén es un pueblo blanco tradicional en las colinas justo al interior de Marbella, en la provincia de Málaga, al abrigo de Sierra Blanca. Calles estrechas, un ritmo pausado y un paisaje de montaña verde le dan un ambiente muy distinto al de la costa, que sigue estando cerca. Atrae a amantes de la naturaleza y a compradores que buscan una vivienda tranquila con vistas, para vacaciones o para vivir todo el año.</p><p>La obra nueva en Ojén y alrededores consiste sobre todo en villas, adosados y apartamentos en pequeños residenciales, a menudo con vistas a la sierra y al mar. Vea las viviendas a continuación o consulte a un asesor.</p>",
+          "metaDescription": "Descubra obra nueva en Ojén, tranquilo pueblo blanco en las colinas sobre Marbella. Villas, adosados y apartamentos con vistas. Consulte a un asesor."
+        },
+        "de": {
+          "intro": "<p>Ojén ist ein traditionelles weißes Dorf in den Hügeln direkt landeinwärts von Marbella, in der Provinz Málaga, am Fuß der Sierra Blanca. Enge Gassen, ein ruhiges Tempo und grüne Berglandschaft geben ihm eine ganz andere Atmosphäre als die Küste, die dennoch nah bleibt. Es spricht Naturliebhaber an und Käufer, die ein ruhiges Zuhause mit Aussicht suchen, für den Urlaub oder zum ganzjährigen Wohnen.</p><p>Neubau in Ojén und Umgebung besteht vor allem aus Villen, Reihenhäusern und Apartments in kleinen Anlagen, oft mit Blick auf Berge und Meer. Sehen Sie sich die Immobilien unten an oder fragen Sie einen Berater.</p>",
+          "metaDescription": "Entdecken Sie Neubau in Ojén, einem ruhigen weißen Dorf in den Hügeln über Marbella. Villen, Reihenhäuser und Apartments mit Aussicht. Beratung anfragen."
+        },
+        "pl": {
+          "intro": "<p>Ojén to tradycyjna biała wioska na wzgórzach tuż w głębi lądu od Marbelli, w prowincji Málaga, u stóp Sierra Blanca. Wąskie uliczki, spokojne tempo i zielony górski krajobraz nadają jej zupełnie inny klimat niż wybrzeże, które wciąż jest blisko. Przyciąga miłośników przyrody i kupujących szukających cichego domu z widokiem, na wakacje lub do życia przez cały rok.</p><p>Nowe mieszkania w Ojén i okolicy powstają w małych kompleksach, obok willi i szeregowców, często z widokiem na góry i morze. Zobacz oferty poniżej lub zapytaj doradcę.</p>",
+          "metaDescription": "Odkryj nowe mieszkania w Ojén, spokojnej białej wiosce na wzgórzach nad Marbellą. Apartamenty, szeregowce i wille z widokiem. Zapytaj doradcę."
+        }
+      },
+      "caleta-de-velez": {
+        "nl-be": {
+          "intro": "<p>Caleta de Vélez is een kustdorp in de gemeente Vélez-Málaga, aan de oostelijke Costa del Sol in de provincie Málaga. De actieve vissershaven en de jachthaven geven het een authentiek maritiem karakter, en een wandeldijk verbindt het met de stranden richting Torre del Mar. Het past bij kopers die een echt Spaans dorp aan zee zoeken, voor de vakantie of om er het hele jaar te wonen.</p><p>Nieuwbouw in Caleta de Vélez bestaat vooral uit appartementen en penthouses dicht bij zee, soms met uitzicht op de haven. Bekijk de woningen hieronder of vraag een adviseur om meer informatie.</p>",
+          "metaDescription": "Bekijk nieuwbouw in Caleta de Vélez, een vissersdorp aan zee aan de oostelijke Costa del Sol. Appartementen en penthouses. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Caleta de Vélez is een kustdorp in de gemeente Vélez-Málaga, aan de oostelijke Costa del Sol in de provincie Málaga. De actieve vissershaven en de jachthaven geven het een authentiek maritiem karakter, en een boulevard verbindt het met de stranden richting Torre del Mar. Het is geschikt voor kopers die een echt Spaans dorp aan zee zoeken, voor de vakantie of om er het hele jaar te wonen.</p><p>Nieuwbouw in Caleta de Vélez bestaat vooral uit appartementen en penthouses dicht bij zee, soms met uitzicht op de haven. Bekijk de woningen hieronder of vraag een adviseur om meer informatie.</p>",
+          "metaDescription": "Bekijk nieuwbouw in Caleta de Vélez, een vissersdorp aan zee aan de oostelijke Costa del Sol. Appartementen en penthouses. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Caleta de Vélez is a coastal village in the municipality of Vélez-Málaga, on the eastern Costa del Sol in the province of Málaga. Its working fishing port and marina give it an authentic maritime character, and a promenade connects it with the beaches towards Torre del Mar. It suits buyers who want a genuine Spanish village by the sea, for holidays or for living year-round.</p><p>New build homes in Caleta de Vélez are mostly apartments and penthouses close to the sea, sometimes with views over the harbour. Have a look at the homes below or ask an advisor for more information.</p>",
+          "metaDescription": "Browse new build homes in Caleta de Vélez, a fishing village by the sea on the eastern Costa del Sol. Apartments and penthouses. Ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Caleta de Vélez est un village côtier de la commune de Vélez-Málaga, sur la Costa del Sol orientale, dans la province de Málaga. Son port de pêche actif et son port de plaisance lui confèrent un caractère maritime authentique, et une promenade le relie aux plages en direction de Torre del Mar. Il convient aux acheteurs qui recherchent un vrai village espagnol au bord de la mer, pour les vacances ou pour une vie à l'année.</p><p>Les biens neufs à Caleta de Vélez sont surtout des appartements et penthouses proches de la mer, parfois avec vue sur le port. Consultez les biens ci-dessous ou demandez plus d'informations à un conseiller.</p>",
+          "metaDescription": "Parcourez les biens neufs à Caleta de Vélez, village de pêcheurs sur la Costa del Sol orientale. Appartements et penthouses près de la mer. Contactez-nous."
+        },
+        "es": {
+          "intro": "<p>Caleta de Vélez es un núcleo costero del municipio de Vélez-Málaga, en la Costa del Sol oriental, provincia de Málaga. Su activo puerto pesquero y deportivo le da un carácter marinero auténtico, y un paseo marítimo lo une con las playas en dirección a Torre del Mar. Encaja con compradores que buscan un pueblo español genuino junto al mar, para vacaciones o para vivir todo el año.</p><p>La obra nueva en Caleta de Vélez se compone sobre todo de apartamentos y áticos cerca del mar, a veces con vistas al puerto. Vea las viviendas a continuación o pida más información a un asesor.</p>",
+          "metaDescription": "Vea obra nueva en Caleta de Vélez, pueblo marinero de la Costa del Sol oriental. Apartamentos y áticos cerca del mar. Consulte a un asesor de Gold Estates."
+        },
+        "de": {
+          "intro": "<p>Caleta de Vélez ist ein Küstenort in der Gemeinde Vélez-Málaga an der östlichen Costa del Sol in der Provinz Málaga. Der aktive Fischerei- und Sporthafen verleiht ihm einen authentischen maritimen Charakter, und eine Promenade verbindet ihn mit den Stränden Richtung Torre del Mar. Er passt zu Käufern, die ein echtes spanisches Dorf am Meer suchen, für den Urlaub oder zum ganzjährigen Wohnen.</p><p>Neubau in Caleta de Vélez besteht vor allem aus Apartments und Penthäusern nahe am Meer, teils mit Blick auf den Hafen. Sehen Sie sich die Immobilien unten an oder bitten Sie einen Berater um weitere Informationen.</p>",
+          "metaDescription": "Neubau in Caleta de Vélez, einem Fischerort am Meer an der östlichen Costa del Sol. Apartments und Penthäuser. Fragen Sie einen Gold Estates Berater."
+        },
+        "pl": {
+          "intro": "<p>Caleta de Vélez to nadmorska miejscowość w gminie Vélez-Málaga, na wschodniej Costa del Sol w prowincji Málaga. Działający port rybacki i marina nadają jej autentyczny, morski charakter, a promenada łączy ją z plażami w kierunku Torre del Mar. To dobry wybór dla osób szukających prawdziwej hiszpańskiej miejscowości nad morzem, na wakacje lub do życia przez cały rok.</p><p>Nowe mieszkania w Caleta de Vélez to głównie apartamenty i penthouse'y blisko morza, czasem z widokiem na port. Zobacz oferty poniżej lub poproś doradcę o więcej informacji.</p>",
+          "metaDescription": "Zobacz nowe mieszkania w Caleta de Vélez, rybackiej miejscowości na wschodniej Costa del Sol. Apartamenty i penthouse'y nad morzem. Zapytaj doradcę."
+        }
+      },
+      "la-linea-de-la-concepcion": {
+        "nl-be": {
+          "intro": "<p>La Línea de la Concepción ligt in de provincie Cádiz, op de smalle landengte die Spanje met Gibraltar verbindt. De stad heeft stranden aan zowel de Middellandse Zee als de baai van Algeciras, en ten noorden ligt Alcaidesa met golf en een mooie kustlijn. Het past bij wie in of rond Gibraltar werkt, en bij kopers die een woning zoeken aan de westrand van de Costa del Sol.</p><p>Nieuwbouw in La Línea de la Concepción omvat appartementen en penthouses in de stad en rijwoningen of villa's in Alcaidesa. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Vind nieuwbouw in La Línea de la Concepción, naast Gibraltar. Appartementen en villa's bij zee en in Alcaidesa. Spreek met een adviseur van Gold Estates."
+        },
+        "nl": {
+          "intro": "<p>La Línea de la Concepción ligt in de provincie Cádiz, op de smalle landengte die Spanje met Gibraltar verbindt. De stad heeft stranden aan zowel de Middellandse Zee als de baai van Algeciras, en ten noorden ligt Alcaidesa met golf en een fraaie kustlijn. Het is geschikt voor wie in of rond Gibraltar werkt, en bij kopers die een woning zoeken aan de westrand van de Costa del Sol.</p><p>Nieuwbouw in La Línea de la Concepción omvat appartementen en penthouses in de stad en geschakelde woningen of villa's in Alcaidesa. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Vind nieuwbouw in La Línea de la Concepción, naast Gibraltar. Appartementen en villa's bij zee en in Alcaidesa. Spreek een adviseur van Gold Estates."
+        },
+        "en": {
+          "intro": "<p>La Línea de la Concepción lies in the province of Cádiz, on the narrow isthmus that connects Spain with Gibraltar. The town has beaches on both the Mediterranean and the Bay of Algeciras side, and to the north lies the Alcaidesa area with its golf and coastline. It suits people who work in or near Gibraltar, as well as buyers looking for a home at the western edge of the Costa del Sol.</p><p>New build homes in La Línea de la Concepción include apartments and penthouses in the town and townhouses or villas in Alcaidesa. See the homes below or ask an advisor.</p>",
+          "metaDescription": "Find new build homes in La Línea de la Concepción, next to Gibraltar. Apartments and villas near the sea and Alcaidesa. Talk to a Gold Estates advisor."
+        },
+        "fr": {
+          "intro": "<p>La Línea de la Concepción se trouve dans la province de Cadix, sur l'étroit isthme qui relie l'Espagne à Gibraltar. La ville possède des plages à la fois côté Méditerranée et côté baie d'Algésiras, et au nord s'étend le secteur d'Alcaidesa avec son golf et son littoral. Elle convient à ceux qui travaillent à Gibraltar ou dans ses environs, ainsi qu'aux acheteurs cherchant un logement à l'extrémité ouest de la Costa del Sol.</p><p>Les biens neufs à La Línea de la Concepción comprennent des appartements et penthouses en ville et des maisons ou villas à Alcaidesa. Consultez les biens ci-dessous ou interrogez un conseiller.</p>",
+          "metaDescription": "Trouvez des biens neufs à La Línea de la Concepción, à côté de Gibraltar. Appartements et villas près de la mer et à Alcaidesa. Parlez à un conseiller."
+        },
+        "es": {
+          "intro": "<p>La Línea de la Concepción se encuentra en la provincia de Cádiz, en el estrecho istmo que une España con Gibraltar. La ciudad tiene playas tanto en el lado mediterráneo como en la bahía de Algeciras, y al norte se extiende Alcaidesa, con su golf y su litoral. Encaja con quienes trabajan en Gibraltar o en sus alrededores, y con compradores que buscan vivienda en el extremo occidental de la Costa del Sol.</p><p>La obra nueva en La Línea de la Concepción incluye apartamentos y áticos en la ciudad y adosados o villas en Alcaidesa. Vea las viviendas a continuación o consulte a un asesor.</p>",
+          "metaDescription": "Encuentre obra nueva en La Línea de la Concepción, junto a Gibraltar. Apartamentos y villas cerca del mar y en Alcaidesa. Consulte a un asesor."
+        },
+        "de": {
+          "intro": "<p>La Línea de la Concepción liegt in der Provinz Cádiz auf der schmalen Landenge, die Spanien mit Gibraltar verbindet. Die Stadt hat Strände sowohl am Mittelmeer als auch an der Bucht von Algeciras, und im Norden liegt Alcaidesa mit Golf und Küste. Sie passt zu Menschen, die in oder um Gibraltar arbeiten, sowie zu Käufern, die ein Zuhause am westlichen Rand der Costa del Sol suchen.</p><p>Neubau in La Línea de la Concepción umfasst Apartments und Penthäuser in der Stadt sowie Reihenhäuser oder Villen in Alcaidesa. Sehen Sie sich die Immobilien unten an oder fragen Sie einen Berater.</p>",
+          "metaDescription": "Neubau in La Línea de la Concepción, direkt neben Gibraltar. Apartments und Villen am Meer und in Alcaidesa. Sprechen Sie mit einem Gold Estates Berater."
+        },
+        "pl": {
+          "intro": "<p>La Línea de la Concepción leży w prowincji Kadyks, na wąskim przesmyku łączącym Hiszpanię z Gibraltarem. Miasto ma plaże zarówno od strony Morza Śródziemnego, jak i Zatoki Algeciras, a na północy rozciąga się Alcaidesa z polem golfowym i wybrzeżem. Odpowiada osobom pracującym w Gibraltarze lub w jego okolicy, a także kupującym szukającym domu na zachodnim krańcu Costa del Sol.</p><p>Nowe mieszkania w La Línea de la Concepción to apartamenty i penthouse'y w mieście, a w Alcaidesie także szeregowce i wille. Zobacz oferty poniżej lub zapytaj doradcę.</p>",
+          "metaDescription": "Znajdź nowe mieszkania w La Línea de la Concepción, tuż przy Gibraltarze. Apartamenty i wille nad morzem i w Alcaidesie. Zapytaj doradcę."
+        }
+      },
+      "torre-del-mar": {
+        "nl-be": {
+          "intro": "<p>Torre del Mar is de belangrijkste kustplaats van de gemeente Vélez-Málaga, aan de oostelijke Costa del Sol in de provincie Málaga. Een lange wandeldijk met strandrestaurants, brede zandstranden en een levendig centrum zorgen voor leven het hele jaar door, niet alleen in de zomer. Het past bij gezinnen, gepensioneerden en wie aan zee wil wonen met alle voorzieningen binnen handbereik.</p><p>Nieuwbouw in Torre del Mar bestaat vooral uit appartementen en penthouses, vaak op korte wandelafstand van het strand. Ontdek de woningen hieronder of vraag een van onze adviseurs om meer uitleg.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Torre del Mar, een levendige badplaats aan de oostelijke Costa del Sol. Appartementen en penthouses bij het strand. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Torre del Mar is de belangrijkste kustplaats van de gemeente Vélez-Málaga, aan de oostelijke Costa del Sol in de provincie Málaga. Een lange boulevard met strandrestaurants, brede zandstranden en een levendig centrum zorgen voor leven het hele jaar door, niet alleen in de zomer. Het is geschikt voor gezinnen, gepensioneerden en wie aan zee wil wonen met alle voorzieningen binnen handbereik.</p><p>Nieuwbouw in Torre del Mar bestaat vooral uit appartementen en penthouses, vaak op korte wandelafstand van het strand. Ontdek de woningen hieronder of vraag een van onze adviseurs om meer uitleg.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Torre del Mar, een levendige badplaats aan de oostelijke Costa del Sol. Appartementen en penthouses bij het strand. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Torre del Mar is the main coastal town of the municipality of Vélez-Málaga, on the eastern Costa del Sol in the province of Málaga. A long promenade lined with beach restaurants, wide sandy beaches and a lively centre keep it busy throughout the year, not only in summer. It suits families, retirees and people who want to live by the sea with all services close at hand.</p><p>New build homes in Torre del Mar are mostly apartments and penthouses, many a short walk from the beach. Explore the homes listed below or ask one of our advisors to tell you more.</p>",
+          "metaDescription": "Discover new build homes in Torre del Mar, a lively seaside town on the eastern Costa del Sol. Apartments and penthouses near the beach. Ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Torre del Mar est la principale localité côtière de la commune de Vélez-Málaga, sur la Costa del Sol orientale, dans la province de Málaga. Une longue promenade bordée de restaurants de plage, de larges plages de sable et un centre animé la font vivre toute l'année, et pas seulement en été. Elle convient aux familles, aux retraités et à ceux qui veulent vivre au bord de la mer avec tous les services à proximité.</p><p>Les biens neufs à Torre del Mar sont surtout des appartements et penthouses, souvent tout près de la plage. Découvrez les biens ci-dessous ou demandez à l'un de nos conseillers de vous en dire plus.</p>",
+          "metaDescription": "Découvrez des biens neufs à Torre del Mar, station animée de la Costa del Sol orientale. Appartements et penthouses près de la plage. Contactez-nous."
+        },
+        "es": {
+          "intro": "<p>Torre del Mar es el principal núcleo costero del municipio de Vélez-Málaga, en la Costa del Sol oriental, provincia de Málaga. Un largo paseo marítimo con chiringuitos, amplias playas de arena y un centro animado le dan vida durante todo el año, no solo en verano. Es adecuada para familias, jubilados y quienes quieren vivir junto al mar con todos los servicios al alcance.</p><p>La obra nueva en Torre del Mar consiste sobre todo en apartamentos y áticos, muchos a poca distancia a pie de la playa. Descubra las viviendas a continuación o pida a uno de nuestros asesores que le cuente más.</p>",
+          "metaDescription": "Descubra obra nueva en Torre del Mar, animada localidad de la Costa del Sol oriental. Apartamentos y áticos cerca de la playa. Consulte a un asesor."
+        },
+        "de": {
+          "intro": "<p>Torre del Mar ist der wichtigste Küstenort der Gemeinde Vélez-Málaga an der östlichen Costa del Sol in der Provinz Málaga. Eine lange Promenade mit Strandlokalen, breite Sandstrände und ein lebhaftes Zentrum sorgen das ganze Jahr für Leben, nicht nur im Sommer. Der Ort passt zu Familien, Ruheständlern und allen, die am Meer wohnen möchten und alles Nötige in der Nähe haben wollen.</p><p>Neubau in Torre del Mar besteht vor allem aus Apartments und Penthäusern, viele nur einen kurzen Spaziergang vom Strand entfernt. Entdecken Sie die Immobilien unten oder lassen Sie sich von einem unserer Berater mehr erzählen.</p>",
+          "metaDescription": "Entdecken Sie Neubau in Torre del Mar, einem lebhaften Badeort an der östlichen Costa del Sol. Apartments und Penthäuser am Strand. Beratung anfragen."
+        },
+        "pl": {
+          "intro": "<p>Torre del Mar to główna nadmorska miejscowość gminy Vélez-Málaga, na wschodniej Costa del Sol w prowincji Málaga. Długa promenada z plażowymi restauracjami, szerokie piaszczyste plaże i ożywione centrum sprawiają, że życie toczy się tu przez cały rok, nie tylko latem. To dobre miejsce dla rodzin, emerytów i osób, które chcą mieszkać nad morzem, mając wszystkie usługi pod ręką.</p><p>Nowe mieszkania w Torre del Mar to głównie apartamenty i penthouse'y, wiele z nich niedaleko plaży. Poznaj oferty poniżej lub poproś jednego z naszych doradców o więcej szczegółów.</p>",
+          "metaDescription": "Odkryj nowe mieszkania w Torre del Mar, ożywionym kurorcie na wschodniej Costa del Sol. Apartamenty i penthouse'y przy plaży. Zapytaj doradcę."
+        }
+      },
+      "san-roque": {
+        "nl-be": {
+          "intro": "<p>San Roque is een historische stad in de provincie Cádiz, in de Campo de Gibraltar, met uitzicht over de baai en de Rots. Tot de gemeente behoort ook Sotogrande, een exclusief residentieel oord dat bekend is om zijn jachthaven, golf en polo. Het spreekt golfers, zeilliefhebbers en kopers aan die een rustige, groene omgeving zoeken aan het westelijke uiteinde van de Costa del Sol.</p><p>Nieuwbouw in San Roque omvat appartementen en penthouses, vaak met zicht op zee of de golfbaan, en rijwoningen en villa's. Bekijk de woningen hieronder of vraag een adviseur om raad.</p>",
+          "metaDescription": "Ontdek nieuwbouw in San Roque en Sotogrande, vlak bij Gibraltar. Appartementen, rijwoningen en villa's bij zee en golf. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>San Roque is een historische stad in de provincie Cádiz, in de Campo de Gibraltar, met uitzicht over de baai en de Rots. Tot de gemeente behoort ook Sotogrande, een exclusief woonresort dat bekend is om zijn jachthaven, golf en polo. Het spreekt golfers, zeilliefhebbers en kopers aan die een rustige, groene omgeving zoeken aan het westelijke uiteinde van de Costa del Sol.</p><p>Nieuwbouw in San Roque omvat appartementen en penthouses, vaak met zicht op zee of de golfbaan, en geschakelde woningen en villa's. Bekijk de woningen hieronder of vraag een adviseur om raad.</p>",
+          "metaDescription": "Ontdek nieuwbouw in San Roque en Sotogrande, dicht bij Gibraltar. Appartementen, geschakelde woningen en villa's bij zee en golf. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>San Roque is a historic town in the province of Cádiz, in the Campo de Gibraltar, looking out over the bay and the Rock. The municipality also includes Sotogrande, an upmarket residential resort known for its marina, golf and polo. It appeals to golfers, sailing enthusiasts and buyers looking for a calm, green setting at the western end of the Costa del Sol.</p><p>New build homes in San Roque include apartments and penthouses, often with views of the sea or the fairways, as well as townhouses and villas. Browse the homes below or ask an advisor for guidance.</p>",
+          "metaDescription": "Explore new build homes in San Roque and Sotogrande, near Gibraltar. Apartments, townhouses and villas by the sea and golf. Ask a Gold Estates advisor."
+        },
+        "fr": {
+          "intro": "<p>San Roque est une ville historique de la province de Cadix, dans le Campo de Gibraltar, qui domine la baie et le Rocher. La commune comprend aussi Sotogrande, station résidentielle haut de gamme connue pour son port de plaisance, son golf et son polo. Elle attire les golfeurs, les amateurs de voile et les acheteurs en quête d'un cadre calme et verdoyant à l'extrémité ouest de la Costa del Sol.</p><p>Les biens neufs à San Roque comprennent des appartements et penthouses, souvent avec vue sur la mer ou les fairways, ainsi que des maisons mitoyennes et des villas. Parcourez les biens ci-dessous ou demandez conseil à un conseiller.</p>",
+          "metaDescription": "Explorez les biens neufs à San Roque et Sotogrande, près de Gibraltar. Appartements, maisons et villas entre mer et golf. Parlez à un conseiller."
+        },
+        "es": {
+          "intro": "<p>San Roque es una ciudad histórica de la provincia de Cádiz, en el Campo de Gibraltar, con vistas sobre la bahía y el Peñón. El municipio incluye también Sotogrande, una zona residencial de alto nivel conocida por su puerto deportivo, su golf y su polo. Atrae a golfistas, aficionados a la vela y compradores que buscan un entorno tranquilo y verde en el extremo occidental de la Costa del Sol.</p><p>La obra nueva en San Roque incluye apartamentos y áticos, a menudo con vistas al mar o al campo de golf, además de adosados y villas. Vea las viviendas a continuación o pida consejo a un asesor.</p>",
+          "metaDescription": "Explore obra nueva en San Roque y Sotogrande, junto a Gibraltar. Apartamentos, adosados y villas entre mar y golf. Consulte a un asesor de Gold Estates."
+        },
+        "de": {
+          "intro": "<p>San Roque ist eine historische Stadt in der Provinz Cádiz, im Campo de Gibraltar, mit Blick über die Bucht und den Felsen. Zur Gemeinde gehört auch Sotogrande, ein gehobenes Wohnresort, das für seinen Jachthafen, Golf und Polo bekannt ist. San Roque spricht Golfer, Segler und Käufer an, die am westlichen Ende der Costa del Sol eine ruhige, grüne Umgebung suchen.</p><p>Neubau in San Roque umfasst Apartments und Penthäuser, oft mit Blick auf das Meer oder die Fairways, sowie Reihenhäuser und Villen. Sehen Sie sich die Immobilien unten an oder lassen Sie sich von einem Berater beraten.</p>",
+          "metaDescription": "Entdecken Sie Neubau in San Roque und Sotogrande bei Gibraltar. Apartments, Reihenhäuser und Villen zwischen Meer und Golf. Fragen Sie einen Berater."
+        },
+        "pl": {
+          "intro": "<p>San Roque to historyczne miasto w prowincji Kadyks, w regionie Campo de Gibraltar, z widokiem na zatokę i Skałę Gibraltarską. Do gminy należy także Sotogrande, ekskluzywne osiedle znane z mariny, golfa i polo. Przyciąga golfistów, miłośników żeglarstwa i kupujących szukających spokojnego, zielonego otoczenia na zachodnim krańcu Costa del Sol.</p><p>Nowe mieszkania w San Roque to apartamenty i penthouse'y, często z widokiem na morze lub pole golfowe, a obok nich szeregowce i wille. Zobacz oferty poniżej lub poproś doradcę o radę.</p>",
+          "metaDescription": "Poznaj nowe mieszkania w San Roque i Sotogrande koło Gibraltaru. Apartamenty, szeregowce i wille między morzem a golfem. Zapytaj doradcę."
+        }
+      },
+      "lagos": {
+        "nl-be": {
+          "intro": "<p>Lagos is een klein kustdorp in de gemeente Vélez-Málaga, aan de oostelijke Costa del Sol in de provincie Málaga, tussen Mezquitilla en El Morche. Boven het strand staat een historische wachttoren, en het leven verloopt er rustig en zonder haast. Het past bij kopers die een vredige plek aan zee zoeken, met de voorzieningen van Torre del Mar en Vélez-Málaga in de buurt.</p><p>Nieuwbouw in Lagos bestaat vooral uit appartementen en rijwoningen, vaak op de hellingen met uitzicht over de Middellandse Zee. Bekijk de woningen hieronder of vraag een adviseur meer over dit dorp.</p>",
+          "metaDescription": "Vind nieuwbouw in Lagos, een rustig kustdorp in Vélez-Málaga aan de oostelijke Costa del Sol. Appartementen met zeezicht. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Lagos is een klein kustdorp in de gemeente Vélez-Málaga, aan de oostelijke Costa del Sol in de provincie Málaga, tussen Mezquitilla en El Morche. Boven het strand staat een historische wachttoren, en het leven verloopt er rustig en zonder haast. Het is geschikt voor kopers die een vredige plek aan zee zoeken, met de voorzieningen van Torre del Mar en Vélez-Málaga in de buurt.</p><p>Nieuwbouw in Lagos bestaat vooral uit appartementen en geschakelde woningen, vaak op de hellingen met uitzicht over de Middellandse Zee. Bekijk de woningen hieronder of vraag een adviseur meer over dit dorp.</p>",
+          "metaDescription": "Vind nieuwbouw in Lagos, een rustig kustdorp in Vélez-Málaga aan de oostelijke Costa del Sol. Appartementen met zeezicht. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Lagos is a small coastal village in the municipality of Vélez-Málaga, on the eastern Costa del Sol in the province of Málaga, between Mezquitilla and El Morche. A historic watchtower stands above its beach, and the pace of life is quiet and unhurried. It suits buyers who want a peaceful place by the sea, with the services of Torre del Mar and Vélez-Málaga nearby.</p><p>New build homes in Lagos are mainly apartments and townhouses, often on the slopes with views over the Mediterranean. Take a look at the homes below or ask an advisor for more information about this village.</p>",
+          "metaDescription": "Find new build homes in Lagos, a quiet coastal village in Vélez-Málaga on the eastern Costa del Sol. Apartments with sea views. Ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Lagos est un petit village côtier de la commune de Vélez-Málaga, sur la Costa del Sol orientale, dans la province de Málaga, entre Mezquitilla et El Morche. Une tour de guet historique domine sa plage, et la vie y suit un rythme calme et sans hâte. Il convient aux acheteurs qui cherchent un endroit paisible au bord de la mer, avec les services de Torre del Mar et de Vélez-Málaga à proximité.</p><p>Les biens neufs à Lagos sont surtout des appartements et des maisons mitoyennes, souvent sur les hauteurs avec vue sur la Méditerranée. Consultez les biens ci-dessous ou interrogez un conseiller sur ce village.</p>",
+          "metaDescription": "Trouvez des biens neufs à Lagos, village côtier paisible de Vélez-Málaga, sur la Costa del Sol orientale. Appartements avec vue mer. Demandez conseil."
+        },
+        "es": {
+          "intro": "<p>Lagos es un pequeño núcleo costero del municipio de Vélez-Málaga, en la Costa del Sol oriental, provincia de Málaga, entre Mezquitilla y El Morche. Sobre su playa se alza una torre vigía histórica, y la vida transcurre con calma y sin prisas. Encaja con compradores que buscan un lugar tranquilo junto al mar, con los servicios de Torre del Mar y Vélez-Málaga cerca.</p><p>La obra nueva en Lagos se compone principalmente de apartamentos y adosados, a menudo en las laderas con vistas al Mediterráneo. Vea las viviendas a continuación o pregunte a un asesor por este pequeño pueblo.</p>",
+          "metaDescription": "Encuentre obra nueva en Lagos, tranquilo núcleo costero de Vélez-Málaga en la Costa del Sol oriental. Apartamentos con vistas al mar. Consulte a un asesor."
+        },
+        "de": {
+          "intro": "<p>Lagos ist ein kleiner Küstenort in der Gemeinde Vélez-Málaga an der östlichen Costa del Sol in der Provinz Málaga, zwischen Mezquitilla und El Morche. Über dem Strand steht ein historischer Wachturm, und das Leben verläuft ruhig und ohne Eile. Der Ort passt zu Käufern, die einen friedlichen Platz am Meer suchen, mit den Angeboten von Torre del Mar und Vélez-Málaga in der Nähe.</p><p>Neubau in Lagos besteht vor allem aus Apartments und Reihenhäusern, oft an den Hängen mit Blick über das Mittelmeer. Sehen Sie sich die Immobilien unten an oder fragen Sie einen Berater nach diesem Ort.</p>",
+          "metaDescription": "Neubau in Lagos, einem ruhigen Küstenort in Vélez-Málaga an der östlichen Costa del Sol. Apartments mit Meerblick. Fragen Sie einen Berater."
+        },
+        "pl": {
+          "intro": "<p>Lagos to niewielka nadmorska miejscowość w gminie Vélez-Málaga, na wschodniej Costa del Sol w prowincji Málaga, między Mezquitillą a El Morche. Nad plażą wznosi się historyczna wieża strażnicza, a życie płynie tu spokojnie i bez pośpiechu. To miejsce dla osób szukających cichego zakątka nad morzem, z usługami Torre del Mar i Vélez-Málaga w pobliżu.</p><p>Nowe mieszkania w Lagos to głównie apartamenty, a także szeregowce, często na zboczach z widokiem na Morze Śródziemne. Zobacz oferty poniżej lub zapytaj doradcę o tę miejscowość.</p>",
+          "metaDescription": "Znajdź nowe mieszkania w Lagos, spokojnej miejscowości nadmorskiej w gminie Vélez-Málaga na wschodniej Costa del Sol. Widok na morze. Zapytaj doradcę."
+        }
+      },
+      "alhaurin-el-grande": {
+        "nl-be": {
+          "intro": "<p>Alhaurín el Grande is een traditionele Andalusische stad in het binnenland van de provincie Málaga, op de hellingen van de Sierra de Mijas met zicht over de vallei van de Guadalhorce. Omringd door boomgaarden en platteland biedt het een echt lokaal leven, terwijl Málaga en de kust bereikbaar blijven. Het past bij wie ruimte en rust zoekt, vooral om er het hele jaar te wonen.</p><p>Nieuwbouw in Alhaurín el Grande bestaat vaak uit villa's en rijwoningen met tuin, en uit appartementen in kleinere residenties, dikwijls met zicht op vallei en bergen. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Alhaurín el Grande, een authentieke stad in de vallei van de Guadalhorce. Villa's en rijwoningen met uitzicht. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Alhaurín el Grande is een traditionele Andalusische stad in het binnenland van de provincie Málaga, op de hellingen van de Sierra de Mijas met zicht over de vallei van de Guadalhorce. Omringd door boomgaarden en platteland biedt het een echt lokaal leven, terwijl Málaga en de kust bereikbaar blijven. Het is geschikt voor wie ruimte en rust zoekt, vooral om er het hele jaar te wonen.</p><p>Nieuwbouw in Alhaurín el Grande bestaat vaak uit villa's en geschakelde woningen met tuin, en uit appartementen in kleinere complexen, vaak met zicht op vallei en bergen. Bekijk de woningen hieronder of vraag een adviseur.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Alhaurín el Grande, een authentieke stad in de vallei van de Guadalhorce. Villa's en woningen met uitzicht. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Alhaurín el Grande is a traditional Andalusian town inland in the province of Málaga, on the slopes of the Sierra de Mijas overlooking the Guadalhorce valley. Surrounded by orchards and countryside, it offers a genuine local way of life, while Málaga and the coast are within reach. It suits people looking for space and tranquillity, especially for living year-round.</p><p>New build homes in Alhaurín el Grande are often villas and townhouses with gardens, as well as apartments in smaller developments, many with views of the valley and mountains. See the homes below or ask an advisor.</p>",
+          "metaDescription": "Discover new build homes in Alhaurín el Grande, an authentic inland town in the Guadalhorce valley. Villas and townhouses with views. Ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Alhaurín el Grande est une ville andalouse traditionnelle de l'intérieur de la province de Málaga, sur les pentes de la Sierra de Mijas, face à la vallée du Guadalhorce. Entourée de vergers et de campagne, elle offre une vraie vie locale, tandis que Málaga et la côte restent accessibles. Elle convient à ceux qui recherchent espace et tranquillité, surtout pour y vivre à l'année.</p><p>Les biens neufs à Alhaurín el Grande sont souvent des villas et des maisons mitoyennes avec jardin, ainsi que des appartements dans de petites résidences, fréquemment avec vue sur la vallée et les montagnes. Découvrez les biens ci-dessous ou demandez conseil.</p>",
+          "metaDescription": "Découvrez des biens neufs à Alhaurín el Grande, ville authentique de la vallée du Guadalhorce. Villas et maisons avec vue. Parlez à un conseiller."
+        },
+        "es": {
+          "intro": "<p>Alhaurín el Grande es un pueblo andaluz tradicional del interior de la provincia de Málaga, en las laderas de la Sierra de Mijas, frente al valle del Guadalhorce. Rodeado de huertas y campo, ofrece una vida local auténtica, mientras que Málaga y la costa siguen al alcance. Encaja con quienes buscan espacio y tranquilidad, sobre todo para vivir todo el año.</p><p>La obra nueva en Alhaurín el Grande consiste a menudo en villas y adosados con jardín, además de apartamentos en residenciales pequeños, muchas veces con vistas al valle y a la sierra. Vea las viviendas a continuación o consulte a un asesor.</p>",
+          "metaDescription": "Descubra obra nueva en Alhaurín el Grande, pueblo auténtico del valle del Guadalhorce. Villas y adosados con vistas. Consulte a un asesor de Gold Estates."
+        },
+        "de": {
+          "intro": "<p>Alhaurín el Grande ist eine traditionelle andalusische Kleinstadt im Hinterland der Provinz Málaga, an den Hängen der Sierra de Mijas mit Blick über das Tal des Guadalhorce. Umgeben von Obstgärten und Landschaft bietet sie ein echtes lokales Leben, während Málaga und die Küste erreichbar bleiben. Sie passt zu Menschen, die Raum und Ruhe suchen, vor allem zum ganzjährigen Wohnen.</p><p>Neubau in Alhaurín el Grande besteht häufig aus Villen und Reihenhäusern mit Garten sowie Apartments in kleineren Anlagen, oft mit Blick auf Tal und Berge. Sehen Sie sich die Immobilien unten an oder fragen Sie einen Berater.</p>",
+          "metaDescription": "Entdecken Sie Neubau in Alhaurín el Grande, einer authentischen Stadt im Tal des Guadalhorce. Villen und Reihenhäuser mit Aussicht. Beratung anfragen."
+        },
+        "pl": {
+          "intro": "<p>Alhaurín el Grande to tradycyjne andaluzyjskie miasteczko w głębi lądu prowincji Málaga, na zboczach Sierra de Mijas, z widokiem na dolinę rzeki Guadalhorce. Otoczone sadami i wiejskim krajobrazem, oferuje prawdziwe lokalne życie, a Málaga i wybrzeże pozostają w zasięgu. Odpowiada osobom szukającym przestrzeni i spokoju, zwłaszcza do życia przez cały rok.</p><p>Nowe mieszkania w Alhaurín el Grande powstają w mniejszych kompleksach, a popularne są też wille i szeregowce z ogrodem, często z widokiem na dolinę i góry. Zobacz oferty poniżej lub zapytaj doradcę.</p>",
+          "metaDescription": "Odkryj nowe mieszkania w Alhaurín el Grande, autentycznym miasteczku w dolinie Guadalhorce. Wille i szeregowce z widokiem. Zapytaj doradcę."
+        }
+      },
+      "monda": {
+        "nl-be": {
+          "intro": "<p>Monda is een klein wit dorp in het binnenland van de provincie Málaga, in de heuvels tussen Coín en Ojén, aan de rand van de Sierra de las Nieves. Een kasteel op de heuvel kijkt uit over het dorp, en het leven volgt er een rustig, landelijk ritme. Het spreekt kopers aan die rust, natuur en een traditionele omgeving zoeken, met Marbella en de kust nog bereikbaar met de wagen.</p><p>Nieuwbouw in Monda en omgeving bestaat vooral uit villa's en rijwoningen, vaak met tuin en uitzicht over het platteland. Bekijk de woningen hieronder of vraag een van onze adviseurs om meer informatie.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Monda, een rustig wit dorp bij de Sierra de las Nieves. Villa's en rijwoningen in een groene omgeving. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Monda is een klein wit dorp in het binnenland van de provincie Málaga, in de heuvels tussen Coín en Ojén, aan de rand van de Sierra de las Nieves. Een kasteel op de heuvel kijkt uit over het dorp, en het leven volgt er een rustig, landelijk ritme. Het spreekt kopers aan die rust, natuur en een traditionele omgeving zoeken, met Marbella en de kust nog bereikbaar met de auto.</p><p>Nieuwbouw in Monda en omgeving bestaat vooral uit villa's en geschakelde woningen, vaak met tuin en uitzicht over het platteland. Bekijk de woningen hieronder of vraag een van onze adviseurs om meer informatie.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Monda, een rustig wit dorp bij de Sierra de las Nieves. Villa's en geschakelde woningen in een groene omgeving. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Monda is a small white village inland in the province of Málaga, in the hills between Coín and Ojén, on the edge of the Sierra de las Nieves. A castle on the hill overlooks the village, and life follows a calm, rural rhythm. It appeals to buyers who want peace, nature and a traditional setting, with Marbella and the coast still within reach by car.</p><p>New build homes in Monda and the surrounding area are mostly villas and townhouses, often with gardens and views over the countryside. Browse the homes below or ask one of our advisors for more information.</p>",
+          "metaDescription": "Explore new build homes in Monda, a peaceful white village near the Sierra de las Nieves. Villas and townhouses in green surroundings. Ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Monda est un petit village blanc de l'intérieur de la province de Málaga, dans les collines entre Coín et Ojén, en bordure de la Sierra de las Nieves. Un château perché domine le village, où la vie suit un rythme calme et rural. Il séduit les acheteurs en quête de tranquillité, de nature et d'un cadre traditionnel, avec Marbella et la côte encore accessibles en voiture.</p><p>Les biens neufs à Monda et dans les environs sont surtout des villas et des maisons mitoyennes, souvent avec jardin et vue sur la campagne. Parcourez les biens ci-dessous ou demandez plus d'informations à l'un de nos conseillers.</p>",
+          "metaDescription": "Explorez les biens neufs à Monda, village blanc paisible près de la Sierra de las Nieves. Villas et maisons dans un cadre verdoyant. Contactez-nous."
+        },
+        "es": {
+          "intro": "<p>Monda es un pequeño pueblo blanco del interior de la provincia de Málaga, en las colinas entre Coín y Ojén, en el entorno de la Sierra de las Nieves. Un castillo en lo alto domina el pueblo, y la vida sigue un ritmo tranquilo y rural. Atrae a compradores que buscan calma, naturaleza y un entorno tradicional, con Marbella y la costa todavía al alcance en coche.</p><p>La obra nueva en Monda y alrededores consiste sobre todo en villas y adosados, a menudo con jardín y vistas al campo. Vea las viviendas a continuación o pida más información a uno de nuestros asesores.</p>",
+          "metaDescription": "Explore obra nueva en Monda, tranquilo pueblo blanco junto a la Sierra de las Nieves. Villas y adosados en un entorno verde. Consulte a un asesor."
+        },
+        "de": {
+          "intro": "<p>Monda ist ein kleines weißes Dorf im Hinterland der Provinz Málaga, in den Hügeln zwischen Coín und Ojén, am Rand der Sierra de las Nieves. Eine Burg auf dem Hügel überragt das Dorf, und das Leben folgt einem ruhigen, ländlichen Rhythmus. Monda spricht Käufer an, die Ruhe, Natur und ein traditionelles Umfeld suchen, während Marbella und die Küste mit dem Auto erreichbar bleiben.</p><p>Neubau in Monda und Umgebung besteht vor allem aus Villen und Reihenhäusern, oft mit Garten und Blick über die Landschaft. Sehen Sie sich die Immobilien unten an oder bitten Sie einen unserer Berater um weitere Informationen.</p>",
+          "metaDescription": "Neubau in Monda, einem ruhigen weißen Dorf an der Sierra de las Nieves. Villen und Reihenhäuser im Grünen. Fragen Sie einen Gold Estates Berater."
+        },
+        "pl": {
+          "intro": "<p>Monda to mała biała wioska w głębi lądu prowincji Málaga, na wzgórzach między Coín a Ojén, na skraju Sierra de las Nieves. Nad wioską góruje zamek na wzgórzu, a życie płynie w spokojnym, wiejskim rytmie. Przyciąga kupujących, którzy szukają ciszy, przyrody i tradycyjnego otoczenia, a Marbella i wybrzeże wciąż są w zasięgu samochodem.</p><p>Na nowe mieszkania w Mondzie i okolicy składają się przede wszystkim wille i szeregowce, często z ogrodem i widokiem na okolicę. Zobacz oferty poniżej lub poproś jednego z naszych doradców o więcej informacji.</p>",
+          "metaDescription": "Poznaj nowe mieszkania w Mondzie, spokojnej białej wiosce przy Sierra de las Nieves. Wille i szeregowce w zielonej okolicy. Zapytaj doradcę."
+        }
+      },
+      "istan": {
+        "nl-be": {
+          "intro": "<p>Istán is een klein bergdorp boven Marbella, in de provincie Málaga, aan de rand van de Sierra de las Nieves en vlak bij het stuwmeer La Concepción. Bronnen, irrigatiekanaaltjes en groene hellingen geven het een fris, landelijk karakter. Het past bij natuurliefhebbers en kopers die een afgelegen woning in de heuvels willen, zonder de kust uit het oog te verliezen.</p><p>Nieuwbouw in Istán en omgeving bestaat vooral uit villa's of woningen in kleine residenties, vaak met een weids uitzicht over de bergen. Bekijk de woningen hieronder of vraag een adviseur om meer informatie.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Istán, een rustig bergdorp boven Marbella. Villa's en woningen met zicht op de Sierra de las Nieves. Vraag een adviseur."
+        },
+        "nl": {
+          "intro": "<p>Istán is een klein bergdorp boven Marbella, in de provincie Málaga, aan de rand van de Sierra de las Nieves en dicht bij het stuwmeer La Concepción. Bronnen, irrigatiekanaaltjes en groene hellingen geven het een fris, landelijk karakter. Het is geschikt voor natuurliefhebbers en kopers die een afgelegen woning in de heuvels willen, zonder de kust uit het oog te verliezen.</p><p>Nieuwbouw in Istán en omgeving bestaat vooral uit villa's of woningen in kleine complexen, vaak met een weids uitzicht over de bergen. Bekijk de woningen hieronder of vraag een adviseur om meer informatie.</p>",
+          "metaDescription": "Ontdek nieuwbouw in Istán, een rustig bergdorp boven Marbella. Villa's en woningen met zicht op de Sierra de las Nieves. Vraag een adviseur."
+        },
+        "en": {
+          "intro": "<p>Istán is a small mountain village above Marbella, in the province of Málaga, on the edge of the Sierra de las Nieves and close to the La Concepción reservoir. Springs, irrigation channels and green slopes give it a fresh, rural character. It suits nature lovers and buyers who want a secluded home in the hills while staying within reach of the coast.</p><p>New build homes in Istán and its surroundings are mostly villas or houses in small developments, often with wide views over the mountains. Have a look at the homes below or ask an advisor for more information.</p>",
+          "metaDescription": "Discover new build homes in Istán, a quiet mountain village above Marbella. Villas and houses with views of the Sierra de las Nieves. Ask an advisor."
+        },
+        "fr": {
+          "intro": "<p>Istán est un petit village de montagne au-dessus de Marbella, dans la province de Málaga, en bordure de la Sierra de las Nieves et près du lac de barrage de La Concepción. Sources, canaux d'irrigation et pentes verdoyantes lui donnent un caractère frais et rural. Il convient aux amoureux de la nature et aux acheteurs qui souhaitent un logement retiré dans les collines tout en restant proches de la côte.</p><p>Les biens neufs à Istán et alentour sont surtout des villas ou des maisons dans de petites résidences, souvent avec une large vue sur les montagnes. Consultez les biens ci-dessous ou demandez plus d'informations à un conseiller.</p>",
+          "metaDescription": "Découvrez des biens neufs à Istán, village de montagne paisible au-dessus de Marbella. Villas et maisons face à la Sierra de las Nieves. Contactez-nous."
+        },
+        "es": {
+          "intro": "<p>Istán es un pequeño pueblo de montaña sobre Marbella, en la provincia de Málaga, en el entorno de la Sierra de las Nieves y cerca del embalse de La Concepción. Sus manantiales, acequias y laderas verdes le dan un carácter fresco y rural. Encaja con amantes de la naturaleza y con compradores que desean una vivienda apartada en la montaña sin alejarse demasiado de la costa.</p><p>La obra nueva en Istán y alrededores consiste sobre todo en villas o viviendas en pequeños residenciales, a menudo con amplias vistas a la sierra. Vea las viviendas a continuación o pida más información a un asesor.</p>",
+          "metaDescription": "Descubra obra nueva en Istán, tranquilo pueblo de montaña sobre Marbella. Villas y viviendas con vistas a la Sierra de las Nieves. Consulte a un asesor."
+        },
+        "de": {
+          "intro": "<p>Istán ist ein kleines Bergdorf oberhalb von Marbella in der Provinz Málaga, am Rand der Sierra de las Nieves und nahe dem Stausee La Concepción. Quellen, Bewässerungskanäle und grüne Hänge verleihen ihm einen frischen, ländlichen Charakter. Es passt zu Naturliebhabern und Käufern, die ein abgeschiedenes Zuhause in den Bergen wünschen, ohne sich weit von der Küste zu entfernen.</p><p>Neubau in Istán und Umgebung besteht vor allem aus Villen oder Häusern in kleinen Anlagen, oft mit weitem Blick über die Berge. Sehen Sie sich die Immobilien unten an oder bitten Sie einen Berater um weitere Informationen.</p>",
+          "metaDescription": "Entdecken Sie Neubau in Istán, einem ruhigen Bergdorf über Marbella. Villen und Häuser mit Blick auf die Sierra de las Nieves. Fragen Sie einen Berater."
+        },
+        "pl": {
+          "intro": "<p>Istán to mała górska wioska nad Marbellą, w prowincji Málaga, na skraju Sierra de las Nieves i w pobliżu zbiornika La Concepción. Źródła, kanały nawadniające i zielone zbocza nadają jej świeży, wiejski charakter. To miejsce dla miłośników przyrody i kupujących, którzy chcą mieć ustronny dom w górach, nie oddalając się zbytnio od wybrzeża.</p><p>Nowe mieszkania w Istán i okolicy to przede wszystkim wille lub domy w małych kompleksach, często z szerokim widokiem na góry. Zobacz oferty poniżej lub poproś doradcę o więcej informacji.</p>",
+          "metaDescription": "Odkryj nowe mieszkania w Istán, spokojnej górskiej wiosce nad Marbellą. Wille i domy z widokiem na Sierra de las Nieves. Zapytaj doradcę."
+        }
+      }
+    }
+  }
+}

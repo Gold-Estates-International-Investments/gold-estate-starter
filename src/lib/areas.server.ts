@@ -1,0 +1,209 @@
+/**
+ * Data for the region and town pages (src/components/areas/area-page.tsx): the towns of a
+ * region from the homes in the database (src/lib/places.ts), live figures and homes per town,
+ * and the written introductions (src/data/areas/<region>.json). Kept 10 minutes in memory.
+ */
+import type { Listing, PropertyType } from "@/data/gold-estates";
+import { contentLocale, type Locale } from "@/i18n";
+import { MIN_HOMES, REGIONS, townSlug, type Region } from "./areas";
+import { finishCards, rpc, toListing, TYPE_CODES, type Row } from "./listings.server";
+import { memo } from "./memo.server";
+import { NOT_A_PLACE, nearbyPlaces, norm, type Place } from "./places";
+import { placeIndex } from "./places.server";
+
+type Text = { intro: string; metaDescription: string };
+type AreaFile = Record<
+  string,
+  { region: Record<string, Text>; towns: Record<string, Record<string, Text>> }
+>;
+
+// The texts, per region, loaded only when a page of that region is asked.
+const files = import.meta.glob<AreaFile>("../data/areas/*.json", { import: "default" });
+
+async function texts(r: Region) {
+  const load = files[`../data/areas/${r.key}.json`];
+  if (!load) return null;
+  try {
+    return (await load())[r.key] ?? null;
+  } catch {
+    return null;
+  }
+}
+const pick = (m: Record<string, Text> | undefined, code: Locale): Text | null =>
+  m?.[contentLocale(code)] ?? m?.["en"] ?? null;
+
+export interface AreaTown {
+  name: string;
+  slug: string;
+  homes: number;
+  /** Has a page of its own (enough homes and a written text). */
+  page: boolean;
+}
+
+export interface AreaFigures {
+  homes: number;
+  fromPrice: number | null;
+  types: Partial<Record<PropertyType, number>>;
+}
+
+async function figures(locale: string, scope: Record<string, unknown>): Promise<AreaFigures> {
+  const base = { _locale: locale, _country: "es", _limit: 1, ...scope };
+  const [all, cheap, ...types] = await Promise.all([
+    rpc<Row[]>("search_properties", base),
+    rpc<Row[]>("search_properties", { ...base, _sort: "price_asc" }),
+    ...(Object.keys(TYPE_CODES) as PropertyType[]).map((t) =>
+      rpc<Row[]>("search_properties", { ...base, _types: TYPE_CODES[t] }).then(
+        (r) => [t, Number(r[0]?.total ?? 0)] as const,
+      ),
+    ),
+  ]);
+  return {
+    homes: Number(all[0]?.total ?? 0),
+    fromPrice: cheap[0]?.price ? Number(cheap[0].price) : null,
+    types: Object.fromEntries(types.filter(([, n]) => n > 0)),
+  };
+}
+
+async function homes(locale: string, scope: Record<string, unknown>, n = 12) {
+  const rows = await rpc<Row[]>("search_properties", {
+    _locale: locale,
+    _country: "es",
+    _limit: n,
+    _sort: "match",
+    ...scope,
+  });
+  const items: Listing[] = rows.map(toListing);
+  await finishCards(items);
+  return items;
+}
+
+/** The towns of a region with homes for sale, biggest first. */
+async function regionTowns(r: Region) {
+  const [index, t] = await Promise.all([placeIndex(), texts(r)]);
+  const places = (index?.places ?? []).filter(
+    (p) => p.town && p.region === r.db && p.available > 0 && !NOT_A_PLACE.has(norm(p.label)),
+  );
+  places.sort((a, b) => b.available - a.available);
+  return {
+    index,
+    texts: t,
+    places,
+    towns: places.map((p): AreaTown => ({
+      name: p.label,
+      slug: townSlug(p.label),
+      homes: p.available,
+      page: p.available >= MIN_HOMES && Boolean(t?.towns[townSlug(p.label)]),
+    })),
+  };
+}
+
+export interface AreasOverview {
+  regions: Array<{ key: string; homes: number; towns: number; fromPrice: number | null }>;
+}
+
+export function areasOverview(code: Locale): Promise<AreasOverview> {
+  const locale = contentLocale(code);
+  return memo(`areas:${locale}`, 10 * 60_000, async () => ({
+    regions: await Promise.all(
+      REGIONS.map(async (r) => {
+        const [{ towns }, f] = await Promise.all([
+          regionTowns(r),
+          figures(locale, { _region: r.db }),
+        ]);
+        return {
+          key: r.key,
+          homes: f.homes,
+          towns: towns.filter((x) => x.page).length,
+          fromPrice: f.fromPrice,
+        };
+      }),
+    ),
+  }));
+}
+
+export interface RegionPageData {
+  key: string;
+  text: Text | null;
+  figures: AreaFigures;
+  towns: AreaTown[];
+  homes: Listing[];
+}
+
+export function regionPage(code: Locale, r: Region): Promise<RegionPageData> {
+  const locale = contentLocale(code);
+  return memo(`area:${r.key}:${locale}`, 10 * 60_000, async () => {
+    const [{ texts: t, towns }, f, list] = await Promise.all([
+      regionTowns(r),
+      figures(locale, { _region: r.db }),
+      homes(locale, { _region: r.db }),
+    ]);
+    return { key: r.key, text: pick(t?.region, code), figures: f, towns, homes: list };
+  });
+}
+
+export interface TownPageData {
+  key: string;
+  name: string;
+  slug: string;
+  text: Text | null;
+  figures: AreaFigures;
+  homes: Listing[];
+  nearby: AreaTown[];
+}
+
+export async function townPage(
+  code: Locale,
+  r: Region,
+  slug: string,
+): Promise<TownPageData | null> {
+  const locale = contentLocale(code);
+  return memo(`area:${r.key}:${slug}:${locale}`, 10 * 60_000, async () => {
+    const { index, texts: t, places, towns } = await regionTowns(r);
+    const place = places.find((p) => townSlug(p.label) === slug);
+    const text = pick(t?.towns[slug], code);
+    // Only towns with a written text get a page (a town without homes for a while keeps it).
+    if (!text) return null;
+    const names = place?.names ?? [];
+    const scope = names.length ? { _towns: names } : { _region: r.db };
+    const [f, list] = await Promise.all([figures(locale, scope), homes(locale, scope)]);
+    const near: Place[] = place && index ? nearbyPlaces(index, place, 40) : [];
+    const pages = new Map(towns.map((x) => [x.slug, x]));
+    const nearby = near
+      .map((p) => pages.get(townSlug(p.label)))
+      .filter((x): x is AreaTown => Boolean(x));
+    return {
+      key: r.key,
+      name: place?.label ?? slug,
+      slug,
+      text,
+      figures: f,
+      homes: list,
+      nearby,
+    };
+  });
+}
+
+/** Every town with a page, per region (sitemap). */
+export async function areaTownsForSitemap() {
+  const out: Array<{ region: Region; name: string }> = [];
+  for (const r of REGIONS) {
+    const { towns } = await regionTowns(r);
+    for (const x of towns) if (x.page) out.push({ region: r, name: x.name });
+  }
+  return out;
+}
+
+/** The town page of a home's town (for the links on a property page), or null. */
+export async function townPageFor(
+  regionDb: string | null,
+  town: string | null,
+): Promise<{ name: string; slug: string } | null> {
+  const r = REGIONS.find((x) => x.db === regionDb);
+  if (!r || !town) return null;
+  const { places, towns } = await regionTowns(r);
+  const want = town.trim();
+  const place = places.find((p) => p.label === want || p.names.includes(want));
+  if (!place) return null;
+  const slug = townSlug(place.label);
+  return towns.find((x) => x.slug === slug && x.page) ? { name: place.label, slug } : null;
+}

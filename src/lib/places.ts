@@ -51,8 +51,47 @@ const ARTICLE = /^(la|el|els|les|l|los|las|es|sa|s)\s+/;
 const TOO_WIDE =
   /^(costa( .*)?|spain|espana|dubai|uae|united arab emirates|campo|centro|center|centre|canceled|pueblo|puerto|playa|beach|golf|urbanizaciones|country club|starfish|\d+|(sector|pau|poligono|urb) ?\d*)$/;
 
+/**
+ * Names in the feeds that belong to one place: other spellings, English translations from
+ * the feeds ("Tower of the Sea"), and the name to show. Key and value as typed; matched
+ * without accents or capitals.
+ */
+export const PLACE_ALIASES: Record<string, string> = {
+  "Alfas del Pi": "Alfaz del Pi",
+  "Jávea Xàbia": "Jávea",
+  "Jávea/Xàbia": "Jávea",
+  Xàbia: "Jávea",
+  "Port of Mazarrón": "Puerto de Mazarrón",
+  "Puerto de Mazarron": "Puerto de Mazarrón",
+  "The Marina": "La Marina",
+  "Tower of the Sea": "Torre del Mar",
+  "The Mijas Lagoons": "Las Lagunas de Mijas",
+  Moraira_Teulada: "Moraira",
+  "Pilar de La Horadada": "Pilar de la Horadada",
+  "Alhama De Murcia": "Alhama de Murcia",
+  "Santiago De La Ribera": "Santiago de la Ribera",
+  "La Linea De La Concepcion": "La Línea de la Concepción",
+  Ojen: "Ojén",
+  "Caleta de Velez": "Caleta de Vélez",
+  Pulpi: "Pulpí",
+  Benejuzar: "Benejúzar",
+  Benijofar: "Benijófar",
+  "Los Alcazares": "Los Alcázares",
+  Denia: "Dénia",
+};
+/** Names in the data that are no place on the coast (feed errors): never a page of their own. */
+export const NOT_A_PLACE = new Set(["istanbul"]);
+const ALIAS_BY_KEY = new Map(Object.entries(PLACE_ALIASES).map(([k, v]) => [norm(k), v]));
+
 /** Ways a name is typed: "La Villajoyosa / Vila Joiosa" → villajoyosa, vila joiosa, ... */
 export function spellings(name: string): string[] {
+  // The shown name of an alias joins the same place ("Tower of the Sea" ↔ "Torre del Mar").
+  const alias = ALIAS_BY_KEY.get(norm(name));
+  const own = plainSpellings(name);
+  return alias ? [...new Set([...own, ...plainSpellings(alias)])] : own;
+}
+
+function plainSpellings(name: string): string[] {
   const out = new Set<string>();
   for (const part of [name, ...name.split(/[/_(),]| - /)]) {
     const n = norm(part);
@@ -142,12 +181,16 @@ export function buildIndex(dbRows: PlaceRow[]): PlaceIndex {
     if (!keys.size) continue;
     const top = [...rs].sort((a, b) => Number(b.available) - Number(a.available))[0]!;
     const located = rs.filter((r) => r.lat != null && r.lng != null);
+    const aliasLabel = rs.map((r) => ALIAS_BY_KEY.get(norm(r.name))).find(Boolean);
     const p: Place = {
-      // Without slashes when a plain spelling exists ("Villajoyosa" over "La Villajoyosa / ...").
+      // The shown name of an alias, else the plain spelling with the most homes ("Villajoyosa"
+      // over "La Villajoyosa / Vila Joiosa").
       label:
+        aliasLabel ??
         rs
           .filter((r) => !/[/_]/.test(r.name))
-          .sort((a, b) => Number(b.available) - Number(a.available))[0]?.name ?? top.name,
+          .sort((a, b) => Number(b.available) - Number(a.available))[0]?.name ??
+        top.name,
       country: top.country_code === "ae" ? "ae" : "es",
       region: top.region,
       names: [...new Set(rs.map((r) => r.name))],
