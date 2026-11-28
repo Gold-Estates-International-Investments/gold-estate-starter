@@ -7,6 +7,7 @@ import {
   Rss,
   ShieldCheck,
   Sparkles,
+  TrendingUp,
   UserCog,
   Users,
   type LucideIcon,
@@ -63,6 +64,13 @@ export const PMS_NAV: PmsNavItem[] = [
     to: "/pms-admin/blog",
     label: "Blog",
     icon: Newspaper,
+    motion: "pop",
+  },
+  {
+    key: "seo",
+    to: "/pms-admin/seo",
+    label: "SEO & Content",
+    icon: TrendingUp,
     motion: "pop",
   },
   {

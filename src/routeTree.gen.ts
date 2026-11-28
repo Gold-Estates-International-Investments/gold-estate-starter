@@ -32,6 +32,7 @@ import { Route as PmsAdminFeedsRouteImport } from './routes/pms-admin/feeds'
 import { Route as PmsAdminGebruikersRouteImport } from './routes/pms-admin/gebruikers'
 import { Route as PmsAdminLoginRouteImport } from './routes/pms-admin/login'
 import { Route as PmsAdminOntwikkelaarsRouteImport } from './routes/pms-admin/ontwikkelaars'
+import { Route as PmsAdminSeoRouteImport } from './routes/pms-admin/seo'
 import { Route as ProjectsSlugRouteImport } from './routes/projects_.$slug'
 import { Route as PropertiesSlugRouteImport } from './routes/properties_.$slug'
 import { Route as RegionsSlugRouteImport } from './routes/regions_.$slug'
@@ -173,6 +174,11 @@ const PmsAdminLoginRoute = PmsAdminLoginRouteImport.update({
 const PmsAdminOntwikkelaarsRoute = PmsAdminOntwikkelaarsRouteImport.update({
   id: '/ontwikkelaars',
   path: '/ontwikkelaars',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
+const PmsAdminSeoRoute = PmsAdminSeoRouteImport.update({
+  id: '/seo',
+  path: '/seo',
   getParentRoute: () => PmsAdminRouteRoute,
 } as any)
 const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
@@ -336,6 +342,7 @@ export interface FileRoutesByFullPath {
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
   '/pms-admin/ontwikkelaars': typeof PmsAdminOntwikkelaarsRoute
+  '/pms-admin/seo': typeof PmsAdminSeoRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/properties/$slug': typeof PropertiesSlugRoute
   '/regions/$slug': typeof RegionsSlugRoute
@@ -387,6 +394,7 @@ export interface FileRoutesByTo {
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
   '/pms-admin/ontwikkelaars': typeof PmsAdminOntwikkelaarsRoute
+  '/pms-admin/seo': typeof PmsAdminSeoRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/properties/$slug': typeof PropertiesSlugRoute
   '/regions/$slug': typeof RegionsSlugRoute
@@ -440,6 +448,7 @@ export interface FileRoutesById {
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
   '/pms-admin/ontwikkelaars': typeof PmsAdminOntwikkelaarsRoute
+  '/pms-admin/seo': typeof PmsAdminSeoRoute
   '/projects_/$slug': typeof ProjectsSlugRoute
   '/properties_/$slug': typeof PropertiesSlugRoute
   '/regions_/$slug': typeof RegionsSlugRoute
@@ -494,6 +503,7 @@ export interface FileRouteTypes {
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
     | '/pms-admin/ontwikkelaars'
+    | '/pms-admin/seo'
     | '/projects/$slug'
     | '/properties/$slug'
     | '/regions/$slug'
@@ -545,6 +555,7 @@ export interface FileRouteTypes {
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
     | '/pms-admin/ontwikkelaars'
+    | '/pms-admin/seo'
     | '/projects/$slug'
     | '/properties/$slug'
     | '/regions/$slug'
@@ -597,6 +608,7 @@ export interface FileRouteTypes {
     | '/pms-admin/gebruikers'
     | '/pms-admin/login'
     | '/pms-admin/ontwikkelaars'
+    | '/pms-admin/seo'
     | '/projects_/$slug'
     | '/properties_/$slug'
     | '/regions_/$slug'
@@ -826,6 +838,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PmsAdminOntwikkelaarsRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
+    '/pms-admin/seo': {
+      id: '/pms-admin/seo'
+      path: '/seo'
+      fullPath: '/pms-admin/seo'
+      preLoaderRoute: typeof PmsAdminSeoRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
     '/projects_/$slug': {
       id: '/projects_/$slug'
       path: '/projects/$slug'
@@ -1026,6 +1045,7 @@ interface PmsAdminRouteRouteChildren {
   PmsAdminGebruikersRoute: typeof PmsAdminGebruikersRoute
   PmsAdminLoginRoute: typeof PmsAdminLoginRoute
   PmsAdminOntwikkelaarsRoute: typeof PmsAdminOntwikkelaarsRoute
+  PmsAdminSeoRoute: typeof PmsAdminSeoRoute
   PmsAdminIndexRoute: typeof PmsAdminIndexRoute
   PmsAdminBlogPostIdRoute: typeof PmsAdminBlogPostIdRoute
   PmsAdminBlogNieuwRoute: typeof PmsAdminBlogNieuwRoute
@@ -1046,6 +1066,7 @@ const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
   PmsAdminGebruikersRoute: PmsAdminGebruikersRoute,
   PmsAdminLoginRoute: PmsAdminLoginRoute,
   PmsAdminOntwikkelaarsRoute: PmsAdminOntwikkelaarsRoute,
+  PmsAdminSeoRoute: PmsAdminSeoRoute,
   PmsAdminIndexRoute: PmsAdminIndexRoute,
   PmsAdminBlogPostIdRoute: PmsAdminBlogPostIdRoute,
   PmsAdminBlogNieuwRoute: PmsAdminBlogNieuwRoute,
