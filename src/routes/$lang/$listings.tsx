@@ -23,6 +23,8 @@ import { AreasView, areasHead } from "@/components/areas/area-page";
 import { localeForAreas } from "@/lib/areas";
 import { getAreasOverview } from "@/lib/areas.functions";
 import { getProjects } from "@/lib/projects.functions";
+import { localeForPartners, partnersHead, PartnersView } from "@/components/partners/partner-page";
+import { getPartners } from "@/lib/partners.functions";
 
 /**
  * Second-level pages in the other languages (English lives at /properties and /projects):
@@ -42,6 +44,7 @@ export const Route = createFileRoute("/$lang/$listings")({
         !localeForGuides(params.lang, params.listings) &&
         !localeForLegal(params.lang, params.listings) &&
         !localeForAreas(params.lang, params.listings) &&
+        !localeForPartners(params.lang, params.listings) &&
         !localeForPrivacy(params.lang, params.listings))
     )
       throw notFound();
@@ -49,6 +52,8 @@ export const Route = createFileRoute("/$lang/$listings")({
   loaderDeps: ({ search }) => search,
   loader: async ({ params, deps }) => {
     if (localeForLegal(params.lang, params.listings)) return { kind: "legal" as const };
+    if (localeForPartners(params.lang, params.listings))
+      return { kind: "partners" as const, partners: await getPartners() };
     const areas = localeForAreas(params.lang, params.listings);
     if (areas)
       return { kind: "areas" as const, areas: await getAreasOverview({ data: { code: areas } }) };
@@ -72,6 +77,8 @@ export const Route = createFileRoute("/$lang/$listings")({
   head: ({ params, match }) => {
     const legal = localeForLegal(params.lang, params.listings);
     if (legal) return legalHead(legal);
+    const partners = localeForPartners(params.lang, params.listings);
+    if (partners) return partnersHead(partners);
     const areas = localeForAreas(params.lang, params.listings);
     if (areas) return areasHead(areas);
     const privacy = localeForPrivacy(params.lang, params.listings);
@@ -89,6 +96,7 @@ function Page() {
   const data = Route.useLoaderData();
   if (data.kind === "guides") return <GuidesView guides={data.guides} />;
   if (data.kind === "legal") return <LegalView />;
+  if (data.kind === "partners") return <PartnersView partners={data.partners} />;
   if (data.kind === "areas") return <AreasView data={data.areas} />;
   if (data.kind === "privacy") return <PrivacyView />;
   return data.kind === "projects" ? (

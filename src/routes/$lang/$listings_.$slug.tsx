@@ -20,6 +20,14 @@ import { getRegionPage } from "@/lib/areas.functions";
 import { getProperty } from "@/lib/listings.functions";
 import { projectHrefFor } from "@/lib/project-link";
 import { getProject, getProjects } from "@/lib/projects.functions";
+import {
+  localeForPartners,
+  partnerHead,
+  partnerLocale,
+  partnerPath,
+  PartnerView,
+} from "@/components/partners/partner-page";
+import { getPartner } from "@/lib/partners.functions";
 
 /**
  * Detail pages in the other languages:
@@ -29,8 +37,24 @@ import { getProject, getProjects } from "@/lib/projects.functions";
  * - a region:   /nl-be/regios/costa-blanca-noord
  */
 export const Route = createFileRoute("/$lang/$listings_/$slug")({
-  loader: async ({ params }) => {
+  loader: async ({ params, location }) => {
     const current = `/${params.lang}/${params.listings}/${params.slug}`;
+    const partnerSite = localeForPartners(params.lang, params.listings);
+    if (partnerSite) {
+      // A concept opens only with its preview token (?voorbeeld=…, from the proposal mail).
+      const raw = (location.search as { voorbeeld?: unknown }).voorbeeld;
+      const token = typeof raw === "string" ? raw : undefined;
+      const partner = await getPartner({ data: { slug: params.slug, token } });
+      if (!partner) throw notFound();
+      const code = partnerLocale(partner);
+      const canonical = partnerPath(code, partner.slug);
+      if (current !== canonical)
+        throw redirect({
+          href: `${canonical}${token ? `?voorbeeld=${token}` : ""}`,
+          statusCode: 301,
+        });
+      return { kind: "partner" as const, partner, locale: code };
+    }
     const guideLocale = localeForGuides(params.lang, params.listings);
     if (guideLocale) {
       const [g, others] = await Promise.all([
@@ -82,6 +106,7 @@ export const Route = createFileRoute("/$lang/$listings_/$slug")({
   },
   head: ({ loaderData, params }) => {
     if (loaderData?.kind === "guide") return guideHead(loaderData.locale, loaderData.g);
+    if (loaderData?.kind === "partner") return partnerHead(loaderData.locale, loaderData.partner);
     if (loaderData?.kind === "region")
       return regionHead(loaderData.locale, loaderData.r, loaderData.region);
     if (loaderData?.kind === "project") return projectHead(loaderData.locale, loaderData.project);
@@ -97,6 +122,7 @@ export const Route = createFileRoute("/$lang/$listings_/$slug")({
 function Page() {
   const data = Route.useLoaderData();
   if (data.kind === "guide") return <GuideView g={data.g} others={data.others} />;
+  if (data.kind === "partner") return <PartnerView p={data.partner} />;
   if (data.kind === "region") return <RegionView r={data.r} data={data.region} />;
   return data.kind === "project" ? (
     <ProjectView p={data.project} />

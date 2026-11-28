@@ -61,6 +61,8 @@ records it under `supabase/migrations/` and regenerates
 | `064_istan.sql` | Three homes of feed 4 with town "Istanbul" are in Istán (the import corrects it from now on) | no |
 | `065_lead_checks.sql` | Leads checked in HighLevel (status "found") and GOAT; staff mark leads handled | no |
 | `066_link_prospects.sql` | PMS → SEO & Content → Links: sites that could link to us, status, link check | no |
+| `067_partner_pages.sql` | Partner pages (/nl/partners/…): concept with a secret preview link, live, text for their site | no |
+| `068_link_prospects_seed.sql` | First list of 62 sites for Links (media, expat, clubs, lawyers, developers); needs 066 | no |
 
 ## Notes
 

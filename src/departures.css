@@ -5782,3 +5782,91 @@
     font-weight: 400;
   }
 }
+
+/* ---- Partner pages (/nl/partners, /partners/<slug>; db/pms/067) ------------------------ */
+@layer components {
+  .partners-lead {
+    margin-top: 20px;
+    max-width: 62ch;
+    color: var(--ink-2);
+    font-size: 18px;
+    line-height: 1.65;
+  }
+  .partners-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 1px;
+    max-width: calc(1120px + 2 * var(--pad));
+    margin: clamp(40px, 5vw, 64px) auto clamp(64px, 8vw, 112px);
+    background: var(--line);
+    border: 1px solid var(--line);
+  }
+  .partners-list > p {
+    grid-column: 1 / -1;
+    padding: 32px;
+    background: var(--paper);
+    color: var(--ink-2);
+  }
+  .partner-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 28px;
+    background: var(--white);
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.3s var(--ease);
+  }
+  .partner-card:hover {
+    background: var(--paper);
+  }
+  .partner-card img {
+    height: 40px;
+    width: auto;
+    max-width: 160px;
+    object-fit: contain;
+    object-position: left center;
+  }
+  .partner-card strong {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .partner-kind {
+    color: var(--gold-ink);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .partner-intro {
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .partner-logo {
+    display: block;
+    height: 56px;
+    width: auto;
+    max-width: 220px;
+    margin-top: 24px;
+    object-fit: contain;
+  }
+  .partner-draft {
+    position: sticky;
+    top: 72px;
+    z-index: 5;
+    padding: 12px var(--pad);
+    background: var(--ink);
+    color: #fff;
+    font-size: 14px;
+    text-align: center;
+  }
+}
+@layer components {
+  .partner-visit {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+}
