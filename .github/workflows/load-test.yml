@@ -1,0 +1,45 @@
+# Careful load test of the live site (scripts/load-test/run.mjs). Only started by hand, at
+# night (22:00-06:59 Brussels), after agreement: it loads the site and the database for a few
+# minutes. It stops at once when the site gets slow (p95 over 3 s) or fails (over 3% errors).
+name: Load test
+
+on:
+  workflow_dispatch:
+    inputs:
+      steps:
+        description: "Requests per second per step (comma-separated)"
+        default: "2,5,10,20"
+      step_seconds:
+        description: "Seconds per step"
+        default: "60"
+
+concurrency:
+  group: load-test
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Night window
+        run: |
+          hour=$(TZ=Europe/Brussels date +%-H)
+          if [ "$hour" -ge 7 ] && [ "$hour" -lt 22 ]; then
+            echo "::error::Started at ${hour}h Brussels. The load test only runs at night (22:00-06:59)."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run
+        env:
+          STEPS: ${{ inputs.steps }}
+          STEP_S: ${{ inputs.step_seconds }}
+        run: |
+          set -a; . ./.env; set +a
+          node scripts/load-test/run.mjs
