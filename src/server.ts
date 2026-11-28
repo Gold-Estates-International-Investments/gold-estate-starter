@@ -9,6 +9,7 @@ import { legacyTarget, type LegacyLookup, type ProjectLookup } from "./lib/legac
 import { contentLocale } from "./i18n/locales";
 import { projectPath } from "./i18n";
 import { PRODUCTION_HOSTS } from "./lib/seo";
+import { countRequest, flushTraffic } from "./lib/traffic.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -233,29 +234,45 @@ function canonicalHostRedirect(request: Request): Response | null {
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    // Our own traffic figures (db/pms/069): count every answer, send the counters now and then.
+    const started = Date.now();
+    let status = 500;
     try {
-      const canonical = canonicalHostRedirect(request);
-      if (canonical) return canonical;
-      const moved = await legacyRedirect(request);
-      if (moved) return withSecurityHeaders(request, moved);
-      const language = languageRedirect(request);
-      if (language) return withSecurityHeaders(request, language);
-      const handler = await getServerEntry();
-      // Public pages come from the edge cache when possible (src/lib/edge-cache.ts).
-      const response = await withEdgeCache(request, ctx, async () =>
-        normalizeCatastrophicSsrResponse(await handler.fetch(request, env, ctx)),
-      );
-      logNotFound(request, response, ctx);
-      return withSecurityHeaders(request, response);
-    } catch (error) {
-      console.error(error);
-      return withSecurityHeaders(
-        request,
-        new Response(renderErrorPage(), {
-          status: 500,
-          headers: { "content-type": "text/html; charset=utf-8" },
-        }),
-      );
+      const response = await handle(request, env, ctx);
+      status = response.status;
+      return response;
+    } finally {
+      if (PRODUCTION_HOSTS.includes(new URL(request.url).hostname)) {
+        countRequest(request, status, Date.now() - started);
+        await flushTraffic(ctx).catch(() => {});
+      }
     }
   },
 };
+
+async function handle(request: Request, env: unknown, ctx: unknown): Promise<Response> {
+  try {
+    const canonical = canonicalHostRedirect(request);
+    if (canonical) return canonical;
+    const moved = await legacyRedirect(request);
+    if (moved) return withSecurityHeaders(request, moved);
+    const language = languageRedirect(request);
+    if (language) return withSecurityHeaders(request, language);
+    const handler = await getServerEntry();
+    // Public pages come from the edge cache when possible (src/lib/edge-cache.ts).
+    const response = await withEdgeCache(request, ctx, async () =>
+      normalizeCatastrophicSsrResponse(await handler.fetch(request, env, ctx)),
+    );
+    logNotFound(request, response, ctx);
+    return withSecurityHeaders(request, response);
+  } catch (error) {
+    console.error(error);
+    return withSecurityHeaders(
+      request,
+      new Response(renderErrorPage(), {
+        status: 500,
+        headers: { "content-type": "text/html; charset=utf-8" },
+      }),
+    );
+  }
+}
