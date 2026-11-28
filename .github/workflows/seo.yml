@@ -1,6 +1,7 @@
 # SEO & Content (PMS → SEO & Content): Search Console figures and the weekly content list.
 # Every night: the last 5 days again (Google is 2–3 days behind). Mondays also: "Wat maken we?"
-# (Claude proposes 5 topics). Once by hand: mode "history" (16 months).
+# (Claude proposes 5 topics). Once by hand: mode "history" (16 months). Mode "report":
+# the summary of the last 8 weeks, readable in the run's log.
 # The site fetches from Google itself (secret GSC_SERVICE_ACCOUNT_JSON in AI Studio).
 # Secrets: IMPORT_TOKEN, ANTHROPIC_API_KEY (as for "PMS import").
 name: SEO
@@ -14,7 +15,7 @@ on:
       mode:
         description: "What to do"
         type: choice
-        options: ["nightly", "history", "ideas"]
+        options: ["nightly", "history", "ideas", "report"]
         default: "nightly"
 
 concurrency:
@@ -51,12 +52,19 @@ jobs:
           echo "SEO on $target: $url"
           echo "url=${url%/}" >> "$GITHUB_OUTPUT"
       - name: Search Console figures
-        if: ${{ inputs.mode != 'ideas' }}
+        if: ${{ inputs.mode != 'ideas' && inputs.mode != 'report' }}
         working-directory: scripts/seo
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
         run: node run.mjs ${{ inputs.mode == 'history' && 'history' || 'nightly' }}
+      - name: Report (by hand; the figures of the last 8 weeks in the log)
+        if: ${{ inputs.mode == 'report' }}
+        working-directory: scripts/seo
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+        run: node run.mjs report
       - name: Wat maken we? (Mondays, or by hand)
         if: ${{ inputs.mode == 'ideas' || github.event_name == 'schedule' }}
         working-directory: scripts/seo

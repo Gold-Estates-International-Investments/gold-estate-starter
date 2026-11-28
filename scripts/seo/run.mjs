@@ -106,6 +106,30 @@ Per item: a concrete title in the target language, format, the main target keywo
   for (const i of items) console.log(`- [${i.format}/${i.language}] ${i.title} — ${i.keyword}`);
 }
 
+/** The summary of the last 8 weeks as readable tables in the log. */
+async function report() {
+  const s = await api({ action: "seo_summary" });
+  const n = (x) => Math.round(Number(x ?? 0)).toLocaleString("nl-BE");
+  const table = (title, rows, key) => {
+    console.log(`\n== ${title} ==`);
+    if (!rows?.length) return console.log("(geen)");
+    console.log("klikken  vertoningen  CTR    positie  " + key);
+    for (const r of rows) {
+      const ctr = r.impressions ? ((100 * r.clicks) / r.impressions).toFixed(1) + "%" : "-";
+      console.log(
+        `${n(r.clicks).padStart(7)}  ${n(r.impressions).padStart(11)}  ${ctr.padStart(5)}  ${Number(r.avg_position ?? r.position ?? 0).toFixed(1).padStart(7)}  ${r.key ?? r.label ?? JSON.stringify(r)}`,
+      );
+    }
+  };
+  console.log(`Periode: ${s.period.from} t/m ${s.period.to}`);
+  table("Talen", s.languages, "taal");
+  table("Soort pagina", s.kinds, "soort");
+  table("Landen", s.countries, "land");
+  table("Top-zoekwoorden", s.topQueries, "zoekwoord");
+  table("Kansen (positie 8-15)", s.opportunities, "zoekwoord");
+  table("Vragen", s.questions, "vraag");
+}
+
 const mode = process.argv[2] ?? "nightly";
 if (mode === "nightly") await syncDays([5, 4, 3, 2, 1].map(day));
 else if (mode === "history") {
@@ -114,4 +138,5 @@ else if (mode === "history") {
   for (let i = 486; i >= 1; i--) days.push(day(i));
   await syncDays(days);
 } else if (mode === "ideas") await ideas();
+else if (mode === "report") await report();
 else throw new Error(`Unknown mode ${mode}`);
