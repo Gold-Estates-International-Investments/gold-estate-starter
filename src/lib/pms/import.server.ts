@@ -225,7 +225,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     compact: z.boolean().optional(),
   }),
-  z.object({ action: z.literal("seo_summary") }),
+  z.object({ action: z.literal("seo_summary"), limit: z.number().int().min(10).max(500).optional() }),
   z.object({
     action: z.literal("photo_main_todo"),
     limit: z.number().int().min(1).max(500).optional(),
@@ -547,7 +547,7 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
 
     case "seo_summary": {
       const { seoSummary } = await import("@/lib/gsc.server");
-      return seoSummary();
+      return seoSummary(req.limit);
     }
 
     case "seo_ideas_save": {

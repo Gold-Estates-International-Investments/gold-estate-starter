@@ -108,7 +108,14 @@ Per item: a concrete title in the target language, format, the main target keywo
 
 /** The summary of the last 8 weeks as readable tables in the log. */
 async function report() {
-  const s = await api({ action: "seo_summary" });
+  // REPORT_FILTER (optional): only search terms and pages matching this, e.g. "dubai|palm|jvc".
+  const filter = process.env.REPORT_FILTER ? new RegExp(process.env.REPORT_FILTER, "i") : null;
+  const s = await api({ action: "seo_summary", ...(filter ? { limit: 500 } : {}) });
+  if (filter) {
+    for (const k of ["topQueries", "topPages", "opportunities", "questions"])
+      s[k] = (s[k] ?? []).filter((r) => filter.test(r.key ?? ""));
+    console.log(`Filter: /${filter.source}/i`);
+  }
   const n = (x) => Math.round(Number(x ?? 0)).toLocaleString("nl-BE");
   const table = (title, rows, key) => {
     console.log(`\n== ${title} ==`);
@@ -126,6 +133,7 @@ async function report() {
   table("Soort pagina", s.kinds, "soort");
   table("Landen", s.countries, "land");
   table("Top-zoekwoorden", s.topQueries, "zoekwoord");
+  if (s.topPages) table("Pagina's", s.topPages, "pagina");
   table("Kansen (positie 8-15)", s.opportunities, "zoekwoord");
   table("Vragen", s.questions, "vraag");
 }
