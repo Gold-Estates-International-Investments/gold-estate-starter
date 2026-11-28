@@ -108,6 +108,9 @@ export async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Pr
     method: "POST",
     headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify(args),
+    // Never wait minutes on a stuck database: the page then fails fast and the edge cache
+    // serves its safety copy (src/lib/edge-cache.ts).
+    signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`${fn} failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
   return (await res.json()) as T;
