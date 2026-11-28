@@ -1,4 +1,4 @@
-import type { PlaceResult } from "@/lib/listings.server";
+import type { PlaceResult, RelaxKey } from "@/lib/listings.server";
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode, useEffect } from "react";
 import { OfferChips } from "@/components/listings/offer";
@@ -168,6 +168,35 @@ export function PlaceNote({ place }: { place: PlaceResult | undefined }) {
   );
 }
 
+/** The filters that still apply after the search was widened (src/lib/listings.server.ts). */
+export function withoutRelaxed(filters: Filters, relaxed: RelaxKey[] | undefined): Filters {
+  if (!relaxed?.length) return filters;
+  const out = { ...filters } as Record<string, unknown>;
+  for (const k of relaxed) delete out[k];
+  return out as unknown as Filters;
+}
+
+/** "No exact match. These come closest, without: penthouse." */
+export function RelaxNote({
+  filters,
+  relaxed,
+}: {
+  filters: Filters;
+  relaxed: RelaxKey[] | undefined;
+}) {
+  const { t, formatPrice } = useI18n();
+  if (!relaxed?.length) return null;
+  const labels = filterChips(filters, t, formatPrice)
+    .filter(([key]) => (relaxed as string[]).includes(key))
+    .map(([, label]) => label.toLowerCase());
+  if (!labels.length) return null;
+  return (
+    <p className="place-note" role="status">
+      {t.results.relaxed(labels.join(", "))}
+    </p>
+  );
+}
+
 export function UnderstoodBar({
   filters,
   query,
@@ -265,8 +294,9 @@ export function Results({ initial }: { initial?: ListingResult | undefined }) {
   const list = data.data?.items ?? [];
   const total = data.data?.total ?? 0;
 
+  const relaxed = data.data?.relaxed;
   const title = filters
-    ? list.length
+    ? list.length && !relaxed?.length
       ? t.results.fits
       : t.results.widen
     : scope === "both"
@@ -295,6 +325,7 @@ export function Results({ initial }: { initial?: ListingResult | undefined }) {
         />
       )}
       {filters && <PlaceNote place={data.data?.place} />}
+      {filters && <RelaxNote filters={filters} relaxed={relaxed} />}
       <div className="results-bar">
         <h2>{title}</h2>
         <div>
@@ -313,7 +344,12 @@ export function Results({ initial }: { initial?: ListingResult | undefined }) {
           </label>
         </div>
       </div>
-      <ListingGrid list={list} filters={filters} query={query} searchId={searchId} />
+      <ListingGrid
+        list={list}
+        filters={filters && withoutRelaxed(filters, relaxed)}
+        query={query}
+        searchId={searchId}
+      />
       <div className="results-more">
         <a className="btn btn-line" href={allHref}>
           {filters && total > list.length

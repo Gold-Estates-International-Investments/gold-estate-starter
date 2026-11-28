@@ -77,7 +77,7 @@ export const nl: Dict = {
     find: "Zoeken",
     hint: "Beschrijf het in je eigen woorden en in je eigen taal. Wij maken er filters van die je kunt aanpassen.",
     tryLabel: "Probeer:",
-    suggestions: ["Penthouse in Dubai voor huurinkomsten", "Villa met golf in de buurt"],
+    suggestions: ["Appartement in Dubai voor huurinkomsten", "Villa met golf in de buurt"],
     understood: "Begrepen",
     remove: (label) => `${label} verwijderen`,
     everythingIn: (place) => `Alles in ${place}`,
@@ -507,6 +507,8 @@ export const nl: Dict = {
     selectedIn: (country) => `Geselecteerd in ${country}`,
     fits: "Dit past bij je",
     widen: "Laten we breder zoeken",
+    relaxed: (labels: string) =>
+      `Geen exact resultaat. Dit komt het dichtst in de buurt, zonder: ${labels}.`,
     placeNear: (place: string, near: string) =>
       `Niets meer te koop in ${place}, wel in de buurt: ${near}.`,
     placeRegion: (place: string, region: string) =>

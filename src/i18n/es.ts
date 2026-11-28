@@ -77,7 +77,7 @@ export const es: Dict = {
     find: "Buscar",
     hint: "Descríbalo con sus propias palabras, en su idioma. Lo convertimos en filtros que puede ajustar.",
     tryLabel: "Pruebe:",
-    suggestions: ["Ático en Dubái para alquilar", "Villa con golf cerca"],
+    suggestions: ["Apartamento en Dubái para alquilar", "Villa con golf cerca"],
     understood: "Entendido",
     remove: (label) => `Quitar ${label}`,
     everythingIn: (place) => `Todo en ${place}`,
@@ -509,6 +509,8 @@ export const es: Dict = {
     selectedIn: (country) => `Selección en ${country}`,
     fits: "Esto es lo que encaja",
     widen: "Ampliemos la búsqueda",
+    relaxed: (labels: string) =>
+      `Ningún resultado exacto. Estos son los más cercanos, sin: ${labels}.`,
     placeNear: (place: string, near: string) =>
       `Ya no queda nada en venta en ${place}, pero sí muy cerca: ${near}.`,
     placeRegion: (place: string, region: string) =>

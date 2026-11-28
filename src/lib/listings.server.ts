@@ -38,7 +38,13 @@ export interface ListingPage {
   total: number;
   /** The place the search named: in that town, in the nearest towns, or in its region. */
   place?: PlaceResult;
+  /** Filters left out because the full search found nothing (closest homes instead). */
+  relaxed?: RelaxKey[];
 }
+
+export type RelaxKey = "type" | "beds" | "status" | "sea" | "golf" | "pool" | "max" | "region";
+/** Dropped one by one, most specific first, until homes are found. */
+const RELAX_ORDER: RelaxKey[] = ["type", "beds", "status", "sea", "golf", "pool", "max", "region"];
 
 export interface PlaceResult {
   name: string;
@@ -212,7 +218,29 @@ export async function finishCards(items: Listing[]) {
   for (const l of items) l.img = mainPhoto(ready, l.img);
 }
 
+/**
+ * A search; when it finds nothing, the closest homes: the most specific filters are left out
+ * one by one ("Penthouse in Dubai": no penthouses there now, so the Dubai apartments), and the
+ * page says which ones. Never an empty page when there are homes in the chosen country.
+ */
 export async function searchListings(q: ListingQuery): Promise<ListingPage> {
+  const first = await searchOnce(q);
+  if (!first.ok || first.total > 0 || q.page !== 1) return first;
+  let cur: ListingQuery = q;
+  const relaxed: RelaxKey[] = [];
+  for (const key of RELAX_ORDER) {
+    const v = cur[key];
+    if (v === undefined || v === null || v === false) continue;
+    cur = { ...cur, [key]: undefined };
+    relaxed.push(key);
+    const next = await searchOnce(cur);
+    if (!next.ok) return first;
+    if (next.total > 0) return { ...next, relaxed };
+  }
+  return first;
+}
+
+async function searchOnce(q: ListingQuery): Promise<ListingPage> {
   try {
     const args: Record<string, unknown> = {
       _locale: q.locale,

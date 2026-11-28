@@ -8,7 +8,7 @@ import { board, type Listing, type Scope } from "@/data/gold-estates";
 import { contentLocale, type Locale } from "@/i18n";
 import { getListings, type ListingQueryInput } from "./listings.functions";
 import type { Filters } from "./property-search";
-import type { PlaceResult } from "./listings.server";
+import type { PlaceResult, RelaxKey } from "./listings.server";
 
 export type Sort = "match" | "asc" | "desc";
 
@@ -27,6 +27,8 @@ export interface ListingResult {
   total: number;
   /** The town the search named (src/lib/listings.server.ts searchInPlace). */
   place?: PlaceResult | undefined;
+  /** Filters left out because the full search found nothing (src/lib/listings.server.ts). */
+  relaxed?: RelaxKey[] | undefined;
 }
 
 const dubaiRegions = new Set(board.filter((b) => b.c === "ae").map((b) => b.region));
@@ -69,7 +71,9 @@ export async function loadListings(req: ListingRequest): Promise<ListingResult> 
   // Dubai only.
   if (!wantsSpain) {
     const page = await fetchPage({ ...query, country: "ae" });
-    return page ? { items: page.items, total: page.total, place: page.place } : empty;
+    return page
+      ? { items: page.items, total: page.total, place: page.place, relaxed: page.relaxed }
+      : empty;
   }
 
   // Curated selection on the homepage: featured Spanish homes, with two Dubai projects for "both".
@@ -101,7 +105,9 @@ export async function loadListings(req: ListingRequest): Promise<ListingResult> 
   // Search.
   const country = scope === "both" ? undefined : scope;
   const page = await fetchPage(country ? { ...query, country } : query);
-  return page ? { items: page.items, total: page.total, place: page.place } : empty;
+  return page
+    ? { items: page.items, total: page.total, place: page.place, relaxed: page.relaxed }
+    : empty;
 }
 
 export function listingKey(req: ListingRequest) {
