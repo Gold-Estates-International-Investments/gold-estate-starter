@@ -540,6 +540,7 @@ export const pl: Dict = {
     ],
   },
   voice: {
+    reviews: "Przeczytaj nasze opinie w Google",
     aria: "Co mówią klienci",
     alt: "Kobieta siedząca na kamiennej ławce na promenadzie, patrząca na morze",
     prev: "Poprzednia opinia",

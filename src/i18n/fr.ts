@@ -542,6 +542,7 @@ export const fr: Dict = {
     ],
   },
   voice: {
+    reviews: "Lire nos avis sur Google",
     aria: "Ce que disent nos clients",
     alt: "Une femme assise sur un banc en pierre de la promenade, face à la mer",
     prev: "Témoignage précédent",

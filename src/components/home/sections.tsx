@@ -3,7 +3,7 @@ import { behaviourFields, rememberVisitor } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { useEffect, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
-import { contact, team, testimonials, type Country } from "@/data/gold-estates";
+import { contact, team, testimonials, type Country, googleProfile } from "@/data/gold-estates";
 import { usePhone } from "@/lib/phone";
 import { useReveal } from "@/hooks/use-departures";
 import { useI18n } from "@/i18n";
@@ -121,6 +121,9 @@ export function Voice() {
             {person.town}, {t.countries.belgium}
           </span>
         </cite>
+        <a className="voice-reviews" href={googleProfile} target="_blank" rel="noopener">
+          <span aria-hidden="true">★★★★★</span> {t.voice.reviews} <Icon name="arrow" />
+        </a>
         <div className="voice-nav">
           <button type="button" aria-label={t.voice.prev} onClick={() => go(-1)}>
             <Icon name="left" />

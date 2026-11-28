@@ -543,6 +543,7 @@ export const en = {
     ],
   },
   voice: {
+    reviews: "Read our reviews on Google",
     aria: "What clients say",
     alt: "A woman sitting on a stone bench on the promenade, looking out over the sea",
     prev: "Previous testimonial",

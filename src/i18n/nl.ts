@@ -541,6 +541,7 @@ export const nl: Dict = {
     ],
   },
   voice: {
+    reviews: "Lees onze reviews op Google",
     aria: "Wat klanten zeggen",
     alt: "Een vrouw op een stenen bank aan de boulevard, met uitzicht op zee",
     prev: "Vorige review",

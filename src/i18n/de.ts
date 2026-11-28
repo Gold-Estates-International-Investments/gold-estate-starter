@@ -545,6 +545,7 @@ export const de: Dict = {
     ],
   },
   voice: {
+    reviews: "Unsere Bewertungen auf Google",
     aria: "Was Kunden sagen",
     alt: "Eine Frau auf einer Steinbank an der Promenade mit Blick aufs Meer",
     prev: "Vorherige Bewertung",
