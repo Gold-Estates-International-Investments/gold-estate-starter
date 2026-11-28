@@ -25,3 +25,15 @@ export const resendLeads = createServerFn({ method: "POST" })
     await assertStaff(context.userId);
     return retryLeads(25);
   });
+
+/** PMS → SEO & Content → "Kansen voor pagina's" (src/lib/pms/content.server.ts). */
+export const getPageChances = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((data: { days: number }) =>
+    z.object({ days: z.number().int().min(7).max(500) }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertStaff(context.userId);
+    const { pageChances } = await import("./content.server");
+    return pageChances(data.days);
+  });

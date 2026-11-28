@@ -57,6 +57,7 @@ records it under `supabase/migrations/` and regenerates
 | `060_property_plans.sql` | Floor plans and garage block on property pages (`property_plans`); Pure Sea 3.07 plans, aerial photos, garage door 4.2 m wide | no |
 | `061_seo_drill.sql` | PMS → SEO & Content: `seo_drill()` (pages per search term, search terms per page); region and town pages as kind "regio" | no |
 | `062_seo_content.sql` | PMS → SEO & Content → Nieuwe pagina's: `seo_content()` per region/town page (Google figures, first day shown, leads) | no |
+| `063_content_ideas.sql` | Content engine step 1: `content_ideas` (chosen and rejected chances for new pages, status up to online) | no |
 
 ## Notes
 
