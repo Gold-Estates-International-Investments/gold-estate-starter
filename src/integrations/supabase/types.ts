@@ -1940,6 +1940,36 @@ export type Database = {
         }
         Relationships: []
       }
+      site_traffic: {
+        Row: {
+          bucket: string
+          errors: number
+          hits: number
+          kind: string
+          ms_total: number
+          section: string
+          slow: number
+        }
+        Insert: {
+          bucket: string
+          errors?: number
+          hits?: number
+          kind: string
+          ms_total?: number
+          section: string
+          slow?: number
+        }
+        Update: {
+          bucket?: string
+          errors?: number
+          hits?: number
+          kind?: string
+          ms_total?: number
+          section?: string
+          slow?: number
+        }
+        Relationships: []
+      }
       sitemap_files: {
         Row: {
           built_at: string
@@ -2260,6 +2290,29 @@ export type Database = {
           reference: string
           titles: Json
           updated_at: string
+        }[]
+      }
+      traffic_add: { Args: { _rows: Json }; Returns: undefined }
+      traffic_hours: {
+        Args: { _hours?: number }
+        Returns: {
+          avg_ms: number
+          errors: number
+          hits: number
+          hour: string
+          kind: string
+          slow: number
+        }[]
+      }
+      traffic_sections: {
+        Args: { _hours?: number }
+        Returns: {
+          avg_ms: number
+          errors: number
+          hits: number
+          kind: string
+          section: string
+          slow: number
         }[]
       }
     }
