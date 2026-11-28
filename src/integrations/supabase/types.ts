@@ -186,6 +186,57 @@ export type Database = {
           },
         ]
       }
+      content_ideas: {
+        Row: {
+          created_at: string
+          decided_at: string
+          decided_by: string | null
+          homes: number
+          id: number
+          impressions: number
+          kind: string
+          note: string | null
+          position: number | null
+          queries: string[]
+          region: string | null
+          status: string
+          subject: string
+          texts: Json | null
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string
+          decided_by?: string | null
+          homes?: number
+          id?: number
+          impressions?: number
+          kind: string
+          note?: string | null
+          position?: number | null
+          queries?: string[]
+          region?: string | null
+          status?: string
+          subject: string
+          texts?: Json | null
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string
+          decided_by?: string | null
+          homes?: number
+          id?: number
+          impressions?: number
+          kind?: string
+          note?: string | null
+          position?: number | null
+          queries?: string[]
+          region?: string | null
+          status?: string
+          subject?: string
+          texts?: Json | null
+        }
+        Relationships: []
+      }
       developers: {
         Row: {
           created_at: string
