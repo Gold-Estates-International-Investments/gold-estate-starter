@@ -80,7 +80,7 @@ export const en = {
     find: "Find it",
     hint: "Describe it in your own words, in your own language. We turn it into filters you can adjust.",
     tryLabel: "Try:",
-    suggestions: ["Penthouse in Dubai for rental income", "Villa with golf nearby"],
+    suggestions: ["Apartment in Dubai for rental income", "Villa with golf nearby"],
     understood: "Understood",
     remove: (label: string) => `Remove ${label}`,
     everythingIn: (place: string) => `Everything in ${place}`,
@@ -509,6 +509,7 @@ export const en = {
     selectedIn: (country: string) => `Selected in ${country}`,
     fits: "Here’s what fits",
     widen: "Let’s widen the search",
+    relaxed: (labels: string) => `No exact match. These come closest, without: ${labels}.`,
     placeNear: (place: string, near: string) =>
       `Nothing left for sale in ${place}, but there is nearby: ${near}.`,
     placeRegion: (place: string, region: string) =>

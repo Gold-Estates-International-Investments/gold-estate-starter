@@ -4,7 +4,14 @@ import { languageLinks, shareMeta } from "@/lib/seo";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { Icon } from "@/components/icons";
-import { ListingGrid, PlaceNote, UnderstoodBar, withPlace } from "@/components/home/results";
+import {
+  ListingGrid,
+  PlaceNote,
+  RelaxNote,
+  UnderstoodBar,
+  withPlace,
+  withoutRelaxed,
+} from "@/components/home/results";
 import { Talk } from "@/components/home/sections";
 import type { Scope } from "@/data/gold-estates";
 import { dictionaries, listingsPath, locales, useI18n, type Locale } from "@/i18n";
@@ -217,8 +224,15 @@ export function ListingsView({ initial }: { initial: ListingResult }) {
             />
           )}
           {search.q && <PlaceNote place={data.data?.place} />}
+          {search.q && filters && <RelaxNote filters={filters} relaxed={data.data?.relaxed} />}
           <div className="results-bar">
-            <h2>{search.q ? (list.length ? t.results.fits : t.results.widen) : ""}</h2>
+            <h2>
+              {search.q
+                ? list.length && !data.data?.relaxed?.length
+                  ? t.results.fits
+                  : t.results.widen
+                : ""}
+            </h2>
             <div>
               <span className="count num">{t.results.count(total)}</span> ·{" "}
               <label>
@@ -238,7 +252,7 @@ export function ListingsView({ initial }: { initial: ListingResult }) {
           </div>
           <ListingGrid
             list={list}
-            filters={search.q ? filters : null}
+            filters={search.q && filters ? withoutRelaxed(filters, data.data?.relaxed) : null}
             query={search.q ?? ""}
             searchId={0}
           />
