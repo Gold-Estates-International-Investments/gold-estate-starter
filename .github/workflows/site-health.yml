@@ -1,11 +1,13 @@
-# Site health: every 15 minutes, is gold-estates.com fast and does the database answer?
+# Site health: every hour, is gold-estates.com fast and does the database answer?
+# Hourly, not more often: GitHub bills each run as at least one minute (private repository),
+# every 15 minutes would use ~2,900 of the monthly Actions minutes.
 # A failed run (red) means the site or the database is stuck: GitHub e-mails a failure notice.
 # Fix: restart the Cloud project in AI Studio (More → Cloud → Restart). Read-only, no load.
 name: Site health
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7 * * * *"
   workflow_dispatch:
 
 permissions:
