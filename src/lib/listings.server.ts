@@ -101,19 +101,57 @@ function dbConfig() {
   return { url, key };
 }
 
-export async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+/**
+ * Answers of public database reads, kept in this server's memory: the same question within
+ * 2 minutes is not asked again, simultaneous visitors share one query, and when the database
+ * does not answer (or fails) the last answer of up to 24 hours is used, so pages keep working.
+ * (The host does not allow Cloudflare's page cache, so this is the layer that protects the
+ * database.) Partner previews (with a token) are never cached.
+ */
+const RPC_FRESH_MS = 120_000;
+const RPC_KEEP_MS = 24 * 60 * 60_000;
+const RPC_MAX = 600;
+const rpcCache = new Map<string, { value: unknown; at: number }>();
+const rpcFlight = new Map<string, Promise<unknown>>();
+
+async function rpcFetch<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const { url, key } = dbConfig();
   if (!url || !key) throw new Error("Database URL or key missing");
   const res = await fetch(`${url}/rest/v1/rpc/${fn}`, {
     method: "POST",
     headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify(args),
-    // Never wait minutes on a stuck database: the page then fails fast and the edge cache
-    // serves its safety copy (src/lib/edge-cache.ts).
+    // Never wait minutes on a stuck database.
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`${fn} failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
   return (await res.json()) as T;
+}
+
+export async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
+  if (args["_token"]) return rpcFetch<T>(fn, args);
+  const k = `${fn}:${JSON.stringify(args)}`;
+  const hit = rpcCache.get(k);
+  const now = Date.now();
+  if (hit && now - hit.at < RPC_FRESH_MS) return hit.value as T;
+  let flight = rpcFlight.get(k) as Promise<T> | undefined;
+  if (!flight) {
+    flight = rpcFetch<T>(fn, args).finally(() => rpcFlight.delete(k));
+    rpcFlight.set(k, flight);
+  }
+  try {
+    const value = await flight;
+    rpcCache.delete(k);
+    rpcCache.set(k, { value, at: Date.now() });
+    while (rpcCache.size > RPC_MAX) rpcCache.delete(rpcCache.keys().next().value as string);
+    return value;
+  } catch (err) {
+    if (hit && now - hit.at < RPC_KEEP_MS) {
+      console.warn(`${fn}: database did not answer, last answer used`);
+      return hit.value as T;
+    }
+    throw err;
+  }
 }
 
 export function toListing(r: Row): Listing {
