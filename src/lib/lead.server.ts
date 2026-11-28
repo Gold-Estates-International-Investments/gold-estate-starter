@@ -62,7 +62,7 @@ const INTEREST_LABEL: Record<LeadInput["interest"], string> = {
   both: "Spain & Dubai",
 };
 
-async function crmFetch(path: string, init: RequestInit, apiKey: string) {
+export async function crmFetch(path: string, init: RequestInit, apiKey: string) {
   return fetch(`${CRM_BASE}${path}`, {
     ...init,
     headers: {

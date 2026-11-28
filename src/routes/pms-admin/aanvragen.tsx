@@ -6,9 +6,10 @@ import { Fragment, useMemo, useState } from "react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { CLOUDFLARE_ACCOUNT_ID } from "@/lib/cloudflare";
+import { usePmsAuth } from "@/lib/pms/auth";
 import { db, formatDate } from "@/lib/pms/db";
 import { SchemaHint } from "@/lib/pms/schema-hint";
-import { getTurnstileStats, resendLeads } from "@/lib/pms/security.functions";
+import { checkLeadsNow, getTurnstileStats, resendLeads } from "@/lib/pms/security.functions";
 
 const PERIODS = [
   { days: 1, label: "24 uur" },
@@ -40,9 +41,12 @@ interface Lead {
   message: string | null;
   language: string | null;
   verified: boolean | null;
-  crm_status: "pending" | "sent" | "failed";
+  crm_status: "pending" | "sent" | "failed" | "found";
   crm_error: string | null;
   attempts: number;
+  goat_status?: "found" | "missing" | "error" | null;
+  goat_note?: string | null;
+  handled_at?: string | null;
 }
 
 interface Block {
@@ -93,8 +97,16 @@ const TURNSTILE_EVENTS: Record<string, string> = {
 const CRM: Record<Lead["crm_status"], { label: string; cls: string }> = {
   sent: { label: "In CRM", cls: "bg-emerald-50 text-emerald-800" },
   pending: { label: "Wacht", cls: "bg-amber-50 text-amber-800" },
-  failed: { label: "Mislukt", cls: "bg-red-50 text-red-800" },
+  failed: { label: "Niet gevonden", cls: "bg-red-50 text-red-800" },
+  found: { label: "In CRM (gevonden)", cls: "bg-emerald-50 text-emerald-800" },
 };
+const GOAT: Record<string, { label: string; cls: string }> = {
+  found: { label: "In GOAT", cls: "bg-emerald-50 text-emerald-800" },
+  missing: { label: "Niet in GOAT", cls: "bg-red-50 text-red-800" },
+  error: { label: "GOAT: fout", cls: "bg-amber-50 text-amber-800" },
+};
+/** Really missed: not in HighLevel (sent or found) and not handled by hand. */
+const missed = (l: Lead) => l.crm_status !== "sent" && l.crm_status !== "found" && !l.handled_at;
 
 const nf = (n: number | undefined) => (n == null ? "…" : n.toLocaleString("nl-BE"));
 
@@ -126,8 +138,12 @@ function RequestsPage() {
           .gte("created_at", since)
           .order("created_at", { ascending: false })
           .limit(500);
-      let { data, error } = await load(", airport, airport_chosen");
-      // Before db/pms/054 there are no airport columns.
+      let { data, error } = await load(
+        ", airport, airport_chosen, goat_status, goat_note, handled_at",
+      );
+      // Before db/pms/065 (checks) and 054 (airport columns).
+      if (error && /goat|handled/.test(error.message))
+        ({ data, error } = await load(", airport, airport_chosen"));
       if (error && /airport/.test(error.message)) ({ data, error } = await load(""));
       if (error) throw error;
       return (data ?? []) as unknown as Lead[];
@@ -185,7 +201,35 @@ function RequestsPage() {
   const blocked = useMemo(() => blocks.data ?? [], [blocks.data]);
   const verified = list.filter((l) => l.verified === true).length;
   const unverified = list.filter((l) => l.verified !== true).length;
-  const notInCrm = list.filter((l) => l.crm_status !== "sent").length;
+  const notInCrm = list.filter(missed).length;
+  const [onlyMissed, setOnlyMissed] = useState(false);
+  const shown = onlyMissed ? list.filter(missed) : list;
+  const auth = usePmsAuth();
+  const checkNow = useServerFn(checkLeadsNow);
+  const check = useMutation({
+    mutationFn: () => checkNow(),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["pms", "leads"] }),
+  });
+  const handle = useMutation({
+    mutationFn: async (id: number) => {
+      const r = await db
+        .from("leads")
+        .update({ handled_at: new Date().toISOString(), handled_by: auth.session?.user.id ?? null })
+        .eq("id", id);
+      if (r.error) throw r.error;
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ["pms", "leads"] }),
+  });
+  const [copied, setCopied] = useState<number | null>(null);
+  const copy = async (id: number, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(id);
+      setTimeout(() => setCopied(null), 1500);
+    } catch {
+      window.prompt("Kopieer met Ctrl+C / Cmd+C:", text);
+    }
+  };
 
   const perLayer = (Object.keys(LAYERS) as Layer[]).map((layer) => ({
     layer,
@@ -450,6 +494,34 @@ function RequestsPage() {
           <h2 id="requests" className="label text-muted-foreground">
             Aanvragen
           </h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                className="pms-check"
+                checked={onlyMissed}
+                onChange={(e) => setOnlyMissed(e.target.checked)}
+              />
+              Enkel echt gemist ({notInCrm})
+            </label>
+            {check.data && (
+              <span className="text-xs text-muted-foreground" role="status">
+                {check.data.checked} nagekeken: {check.data.foundInHighLevel} gevonden in HighLevel,{" "}
+                {check.data.missingInHighLevel} niet · GOAT: {check.data.foundInGoat} gevonden,{" "}
+                {check.data.missingInGoat} niet
+                {check.data.errors.length ? ` · fout: ${check.data.errors[0]}` : ""}
+              </span>
+            )}
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={check.isPending}
+              onClick={() => check.mutate()}
+            >
+              <RefreshCw className={`size-4 ${check.isPending ? "animate-spin" : ""}`} />
+              {check.isPending ? "Bezig met nakijken…" : "Controleer in HighLevel en GOAT"}
+            </Button>
+          </div>
           {notInCrm > 0 && (
             <div className="flex items-center gap-3">
               {retry.data && (
@@ -487,10 +559,12 @@ function RequestsPage() {
                 <th className="px-3 py-2 font-medium">Luchthaven</th>
                 <th className="px-3 py-2 font-medium">Cloudflare</th>
                 <th className="px-3 py-2 font-medium">CRM</th>
+                <th className="px-3 py-2 font-medium">GOAT</th>
+                <th className="px-3 py-2" />
               </tr>
             </thead>
             <tbody>
-              {list.map((l) => (
+              {shown.map((l) => (
                 <Fragment key={l.id}>
                   <tr
                     className="cursor-pointer border-b border-line last:border-0 hover:bg-paper"
@@ -509,7 +583,18 @@ function RequestsPage() {
                         onClick={(e) => e.stopPropagation()}
                       >
                         {l.email}
-                      </a>
+                      </a>{" "}
+                      <button
+                        type="button"
+                        className="text-xs text-gold-ink hover:text-ink"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void copy(l.id, l.email);
+                        }}
+                        aria-label={`E-mail van ${l.name} kopiëren`}
+                      >
+                        {copied === l.id ? "gekopieerd" : "kopieer"}
+                      </button>
                       {l.phone && <div className="text-xs text-muted-foreground">{l.phone}</div>}
                     </td>
                     <td className="px-3 py-2">{INTEREST[l.interest ?? ""] ?? "—"}</td>
@@ -540,15 +625,51 @@ function RequestsPage() {
                       >
                         {CRM[l.crm_status].label}
                       </span>
+                      {l.handled_at && (
+                        <div className="mt-1 text-xs text-muted-foreground">afgehandeld</div>
+                      )}
+                    </td>
+                    <td className="px-3 py-2">
+                      {l.goat_status ? (
+                        <span
+                          className={`inline-block px-2 py-0.5 text-xs ${GOAT[l.goat_status]!.cls}`}
+                          title={l.goat_note ?? undefined}
+                        >
+                          {GOAT[l.goat_status]!.label}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-2 text-right">
+                      {missed(l) && auth.isEditor && (
+                        <button
+                          type="button"
+                          className="border border-line px-2 py-1 text-xs hover:bg-white disabled:opacity-50"
+                          disabled={handle.isPending}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handle.mutate(l.id);
+                          }}
+                          title="In HighLevel gevonden of anders opgevolgd: uit de lijst van gemiste aanvragen"
+                        >
+                          Gevonden, afhandelen
+                        </button>
+                      )}
                     </td>
                   </tr>
                   {open === l.id && (
                     <tr className="border-b border-line bg-paper/60">
-                      <td colSpan={9} className="px-3 py-3">
+                      <td colSpan={11} className="px-3 py-3">
                         <p className="max-w-3xl whitespace-pre-line text-sm">
                           {l.message || "Geen bericht."}
                         </p>
-                        {l.crm_status !== "sent" && l.crm_error && (
+                        {l.goat_note && (
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            Antwoord van GOAT: {l.goat_note}
+                          </p>
+                        )}
+                        {missed(l) && l.crm_error && (
                           <p className="mt-2 text-xs text-red-700">
                             CRM-fout na {l.attempts} poging(en): {l.crm_error}
                           </p>
@@ -560,7 +681,7 @@ function RequestsPage() {
               ))}
               {leads.data && list.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-8 text-center text-muted-foreground">
+                  <td colSpan={11} className="px-4 py-8 text-center text-muted-foreground">
                     Geen aanvragen in deze periode.
                   </td>
                 </tr>
