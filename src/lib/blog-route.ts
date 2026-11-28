@@ -4,9 +4,16 @@
  */
 import { notFound, redirect } from "@tanstack/react-router";
 import type { ArticleData } from "@/components/blog/article-page";
-import { postIdFromSlug, postLocale, postPath, postsForLocale, type BlogPost } from "@/data/blog";
+import {
+  postIdFromSlug,
+  postLocale,
+  postPath,
+  postsForLocale,
+  postText,
+  type BlogPost,
+} from "@/data/blog";
 import { blogPath, type Locale } from "@/i18n";
-import { getArticle, getBlogIndex } from "./blog.functions";
+import { getArticle, getArticleCta, getBlogIndex } from "./blog.functions";
 
 /**
  * Up to three other articles: in the reader's language before fallbacks, same topic before
@@ -35,7 +42,12 @@ export async function loadArticle(locale: Locale, slug: string): Promise<Article
   const canonical = postPath(locale, post);
   if (canonical.split("/").pop() !== slug) throw redirect({ href: canonical, statusCode: 301 });
   const lang = postLocale(post, locale);
-  const html = await getArticle({ data: { id: post.id, lang } });
+  const [html, cta] = await Promise.all([
+    getArticle({ data: { id: post.id, lang } }),
+    getArticleCta({
+      data: { id: post.id, lang: locale, title: postText(post, locale).title },
+    }).catch(() => null),
+  ]);
   if (!html) throw notFound();
-  return { id: post.id, lang, html, post, related: related(all, post, locale) };
+  return { id: post.id, lang, html, post, related: related(all, post, locale), cta };
 }

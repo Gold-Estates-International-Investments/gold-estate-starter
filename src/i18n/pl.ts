@@ -623,6 +623,25 @@ export const pl: Dict = {
     again: "Wyślij kolejne zapytanie",
     errSend: "Coś poszło nie tak przy wysyłaniu zapytania. Spróbuj ponownie lub zadzwoń do nas.",
   },
+  ask: {
+    question: {
+      es: "Masz pytanie o zakup w Hiszpanii? Nasz doradca pomoże Ci osobiście.",
+      ae: "Masz pytanie o zakup w Dubaju? Nasz doradca w Dubaju pomoże Ci osobiście.",
+      both: "Wahasz się między Hiszpanią a Dubajem? Nasz doradca zna oba rynki i pomoże Ci.",
+    },
+    prefill: {
+      es: "Przeczytałem/am Wasz artykuł i mam pytanie o zakup w Hiszpanii: ",
+      ae: "Przeczytałem/am Wasz artykuł i mam pytanie o zakup w Dubaju: ",
+      both: "Przeczytałem/am Wasz artykuł i mam pytanie: ",
+    },
+    button: "Zadaj pytanie",
+    lead: "Nasz doradca odpowie w ciągu jednego dnia roboczego, osobiście i bez zobowiązań.",
+    yourQuestion: "Twoje pytanie",
+    marketing:
+      "Wysyłaj mi też nowe poradniki i wybrane nieruchomości (rezygnacja jednym kliknięciem).",
+    homes: "Pasujące nieruchomości",
+    allHomes: "Zobacz wszystkie nieruchomości",
+  },
   journal: {
     title: "Porady i aktualności",
     all: "Wszystkie artykuły",

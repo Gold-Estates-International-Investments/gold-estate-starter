@@ -54,6 +54,11 @@ const leadSchema = z.object({
     .optional(),
   /** Browser time zone of the visitor, for the XMS Messenger notification. */
   timezone: z.string().max(60).optional(),
+  /**
+   * The separate "also send me news" box (blog and guide forms). false: the visitor did not
+   * tick it, so no weekly mail. Absent (other forms): as before.
+   */
+  marketing: z.boolean().optional(),
   /** Honeypot field: always empty for real visitors. */
   website: z.string().max(500).optional().default(""),
   /** Cloudflare Turnstile token from the form. */
@@ -90,6 +95,7 @@ export const sendLead = createServerFn({ method: "POST" })
       behaviour,
       property,
       airport,
+      marketing,
       ...lead
     } = data;
     // A filled honeypot means a bot: pretend it worked, but never touch the CRM.
@@ -125,7 +131,7 @@ export const sendLead = createServerFn({ method: "POST" })
     // Weekly matching homes for everyone who sent a form (agreed to the policies; one-click
     // unsubscribe in every mail). Profile from what they looked at, searched and saved.
     let ids: { token: string; visitorId: string } | null = null;
-    {
+    if (marketing !== false) {
       const { subscribe } = await import("./weekly-mail.server");
       ids = await subscribe({
         email: lead.email,

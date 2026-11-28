@@ -64,6 +64,7 @@ records it under `supabase/migrations/` and regenerates
 | `067_partner_pages.sql` | Partner pages (/nl/partners/…): concept with a secret preview link, live, text for their site | no |
 | `068_link_prospects_seed.sql` | First list of 62 sites for Links (media, expat, clubs, lawyers, developers); needs 066 | no |
 | `069_site_traffic.sql` | Own traffic figures per 5 minutes (people, Google, bots; slow, errors), PMS → SEO → Verkeer | no |
+| `070_blog_cta.sql` | Blog: the adviser's question per article and language (Claude, mode "blogcta"), country and place for matching homes | no |
 
 ## Notes
 

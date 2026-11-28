@@ -26,7 +26,7 @@ on:
       mode:
         description: "What to import"
         type: choice
-        options: ["feeds", "projects", "rewrite", "blog", "dubai", "images", "guides", "photos"]
+        options: ["feeds", "projects", "rewrite", "blog", "dubai", "images", "guides", "photos", "blogcta"]
         default: "feeds"
       target:
         description: "Site to import into (default: the IMPORT_TARGET variable, else dev)"
@@ -180,6 +180,16 @@ jobs:
         # Only the given guides (space-separated keys), else all.
         run: node guides.mjs $GUIDE_KEYS
 
+      - name: "Blog CTAs (Claude writes the adviser's question under each blog article, db/pms/070)"
+        if: ${{ inputs.mode == 'blogcta' }}
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
+        run: node blog-cta.mjs
+
       - name: Dubai (projects from Alnair)
         if: ${{ inputs.mode == 'dubai' || github.event_name == 'schedule' }}
         working-directory: scripts/dubai-import
@@ -190,7 +200,7 @@ jobs:
         run: node alnair.mjs
 
       - name: Import feeds
-        if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' && inputs.mode != 'blog' && inputs.mode != 'dubai' && inputs.mode != 'images' && inputs.mode != 'guides' && inputs.mode != 'photos' }}
+        if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' && inputs.mode != 'blog' && inputs.mode != 'dubai' && inputs.mode != 'images' && inputs.mode != 'guides' && inputs.mode != 'photos' && inputs.mode != 'blogcta' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
@@ -212,7 +222,7 @@ jobs:
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
         run: node main-photos.mjs || echo "Main photos not finished, continues next night"
       - name: Sitemaps (rebuild the stored copies Google reads)
-        if: ${{ inputs.mode != 'blog' && inputs.mode != 'images' && inputs.mode != 'guides' }}
+        if: ${{ inputs.mode != 'blog' && inputs.mode != 'images' && inputs.mode != 'guides' && inputs.mode != 'blogcta' }}
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
@@ -224,7 +234,7 @@ jobs:
       # Collects finished rewrites; sends new ones only if the PMS allows it (Teksten page),
       # or always in mode "rewrite" started by hand in GitHub.
       - name: Unique texts (collect finished batches, submit new ones)
-        if: ${{ inputs.mode != 'projects' && inputs.mode != 'blog' && inputs.mode != 'images' && inputs.mode != 'guides' && inputs.mode != 'photos' }}
+        if: ${{ inputs.mode != 'projects' && inputs.mode != 'blog' && inputs.mode != 'images' && inputs.mode != 'guides' && inputs.mode != 'photos' && inputs.mode != 'blogcta' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}

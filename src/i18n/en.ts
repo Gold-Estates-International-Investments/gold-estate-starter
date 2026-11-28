@@ -630,6 +630,24 @@ export const en = {
    * Header slot for temporary actions (open days, events, offers). Leave null to show the
    * VIP line instead. Example: { label: "Event", text: "Dubai evening in Brussels", href: "#talk" }
    */
+  ask: {
+    question: {
+      es: "Have a question about buying in Spain? Our adviser will help you personally.",
+      ae: "Have a question about buying in Dubai? Our adviser in Dubai will help you personally.",
+      both: "Torn between Spain and Dubai? Our adviser knows both markets and will help you.",
+    },
+    prefill: {
+      es: "I read your article and have a question about buying in Spain: ",
+      ae: "I read your article and have a question about buying in Dubai: ",
+      both: "I read your article and have a question: ",
+    },
+    button: "Ask your question",
+    lead: "Our adviser replies within one working day, personally and without obligation.",
+    yourQuestion: "Your question",
+    marketing: "Also send me new guides and selected homes (unsubscribe with one click).",
+    homes: "Homes that fit this",
+    allHomes: "See all homes",
+  },
   journal: {
     title: "Insights & news",
     all: "All articles",

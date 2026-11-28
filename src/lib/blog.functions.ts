@@ -39,3 +39,19 @@ export const getArticle = createServerFn({ method: "GET" })
     if (html) setResponseHeaders(new Headers({ "cache-control": CACHE }));
     return html;
   });
+
+/** The article's question for the adviser, and three matching homes (db/pms/070). */
+export const getArticleCta = createServerFn({ method: "GET" })
+  .validator((data: { id: number; lang: string; title: string }) =>
+    z
+      .object({
+        id: z.number().int().min(1).max(999999),
+        lang: z.enum(["nl", "nl-be", "en", "fr", "fr-be", "es", "pl", "de"]),
+        title: z.string().max(400),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    const { articleCta } = await import("./blog-cta.server");
+    return articleCta(data.id, data.lang, data.title);
+  });

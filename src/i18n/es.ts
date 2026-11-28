@@ -628,6 +628,24 @@ export const es: Dict = {
     again: "Enviar otra solicitud",
     errSend: "Algo salió mal al enviar su solicitud. Inténtelo de nuevo o llámenos.",
   },
+  ask: {
+    question: {
+      es: "¿Tienes una pregunta sobre comprar en España? Nuestro asesor te ayuda personalmente.",
+      ae: "¿Tienes una pregunta sobre comprar en Dubái? Nuestro asesor en Dubái te ayuda personalmente.",
+      both: "¿Dudas entre España y Dubái? Nuestro asesor conoce ambos mercados y te ayuda.",
+    },
+    prefill: {
+      es: "He leído vuestro artículo y tengo una pregunta sobre comprar en España: ",
+      ae: "He leído vuestro artículo y tengo una pregunta sobre comprar en Dubái: ",
+      both: "He leído vuestro artículo y tengo una pregunta: ",
+    },
+    button: "Haz tu pregunta",
+    lead: "Nuestro asesor responde en un día laborable, de forma personal y sin compromiso.",
+    yourQuestion: "Tu pregunta",
+    marketing: "Envíame también nuevas guías y viviendas seleccionadas (baja con un clic).",
+    homes: "Viviendas que encajan",
+    allHomes: "Ver todas las viviendas",
+  },
   journal: {
     title: "Consejos y noticias",
     all: "Todos los artículos",
