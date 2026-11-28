@@ -5746,3 +5746,28 @@
     font-weight: 400;
   }
 }
+
+/* Links to the type pages of a town ("Nieuwbouwvilla's in Calpe (12)"). */
+@layer components {
+  .area-types {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    margin-top: 28px;
+  }
+  .area-types .label {
+    color: var(--ink-3);
+  }
+  .area-types a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--gold);
+    text-underline-offset: 4px;
+  }
+  .area-types a .num {
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+}

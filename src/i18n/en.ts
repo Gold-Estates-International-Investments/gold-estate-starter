@@ -363,6 +363,27 @@ export const en = {
     contact: "Contact us",
   },
   areas: {
+    villaTitle: (name: string) => `New build villas for sale in ${name}`,
+    villaKind: "villas",
+    apartmentTitle: (name: string) => `New build apartments for sale in ${name}`,
+    apartmentKind: "apartments",
+    penthouseTitle: (name: string) => `New build penthouses for sale in ${name}`,
+    penthouseKind: "penthouses",
+    typeSummary: (
+      n: number,
+      name: string,
+      kind: string,
+      min: string,
+      max: string,
+      bmin: number,
+      bmax: number,
+    ) =>
+      `${n} ${kind} for sale in ${name} right now, from ${min} to ${max}, with ${bmin} to ${bmax} bedrooms.`,
+    typeSea: (n: number) => `${n} of them with sea views.`,
+    typeBack: (name: string) => `All homes in ${name}`,
+    typeByType: "By type of home",
+    typeIntro: (name: string, kind: string) =>
+      `Every ${kind} we currently have for sale in ${name}, with live prices. Also see the other homes in ${name} or ask an advisor for homes not shown online.`,
     nav: "Regions",
     overviewTitle: "New build homes for sale by region",
     overviewIntro:

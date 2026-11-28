@@ -147,3 +147,46 @@ export const localeForAreas = (lang: string | undefined, word: string): Locale |
   const code = localeFromSegment(lang);
   return code && AREAS_WORD[code] === word ? code : undefined;
 };
+
+/** Type pages ("Nieuwbouwvilla's in Calpe"): from this many homes of the type in the town. */
+export const MIN_TYPE_HOMES = 5;
+export type AreaType = "villa" | "apartment" | "penthouse";
+export const AREA_TYPES: AreaType[] = ["apartment", "penthouse", "villa"];
+
+export const TYPE_SLUG: Record<AreaType, Record<Locale, string>> = {
+  villa: {
+    nl: "villas",
+    "nl-be": "villas",
+    en: "villas",
+    fr: "villas",
+    "fr-be": "villas",
+    es: "villas",
+    pl: "wille",
+    de: "villen",
+  },
+  apartment: {
+    nl: "appartementen",
+    "nl-be": "appartementen",
+    en: "apartments",
+    fr: "appartements",
+    "fr-be": "appartements",
+    es: "apartamentos",
+    pl: "apartamenty",
+    de: "wohnungen",
+  },
+  penthouse: {
+    nl: "penthouses",
+    "nl-be": "penthouses",
+    en: "penthouses",
+    fr: "penthouses",
+    "fr-be": "penthouses",
+    es: "aticos",
+    pl: "penthouse",
+    de: "penthaeuser",
+  },
+};
+
+export const typePath = (code: Locale, r: Region, town: string, type: AreaType) =>
+  `${townPath(code, r, town)}/${TYPE_SLUG[type][code]}`;
+export const typeBySlug = (code: Locale, slug: string) =>
+  AREA_TYPES.find((t) => TYPE_SLUG[t][code] === slug);

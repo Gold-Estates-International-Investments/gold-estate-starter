@@ -363,6 +363,27 @@ export const de: Dict = {
     contact: "Kontakt",
   },
   areas: {
+    villaTitle: (name: string) => `Neubau-Villen zum Kauf in ${name}`,
+    villaKind: "Villen",
+    apartmentTitle: (name: string) => `Neubau-Wohnungen zum Kauf in ${name}`,
+    apartmentKind: "Wohnungen",
+    penthouseTitle: (name: string) => `Neubau-Penthäuser zum Kauf in ${name}`,
+    penthouseKind: "Penthäuser",
+    typeSummary: (
+      n: number,
+      name: string,
+      kind: string,
+      min: string,
+      max: string,
+      bmin: number,
+      bmax: number,
+    ) =>
+      `Aktuell ${n} ${kind} zum Kauf in ${name}, von ${min} bis ${max}, mit ${bmin} bis ${bmax} Schlafzimmern.`,
+    typeSea: (n: number) => `Davon ${n} mit Meerblick.`,
+    typeBack: (name: string) => `Alle Immobilien in ${name}`,
+    typeByType: "Nach Art der Immobilie",
+    typeIntro: (name: string, kind: string) =>
+      `Alle ${kind}, die wir derzeit in ${name} anbieten, mit aktuellen Preisen. Sehen Sie auch die anderen Immobilien in ${name} oder fragen Sie einen Berater nach Angeboten, die nicht online sind.`,
     nav: "Regionen",
     overviewTitle: "Neubau und Immobilien zum Kauf nach Region",
     overviewIntro:

@@ -5,7 +5,15 @@
  */
 import type { Listing, PropertyType } from "@/data/gold-estates";
 import { contentLocale, type Locale } from "@/i18n";
-import { MIN_HOMES, REGIONS, townSlug, type Region } from "./areas";
+import {
+  AREA_TYPES,
+  MIN_HOMES,
+  MIN_TYPE_HOMES,
+  REGIONS,
+  townSlug,
+  type AreaType,
+  type Region,
+} from "./areas";
 import { finishCards, rpc, toListing, TYPE_CODES, type Row } from "./listings.server";
 import { memo } from "./memo.server";
 import { NOT_A_PLACE, nearbyPlaces, norm, type Place } from "./places";
@@ -142,6 +150,8 @@ export function regionPage(code: Locale, r: Region): Promise<RegionPageData> {
 }
 
 export interface TownPageData {
+  /** Type pages of this town (enough homes of that type). */
+  types: Array<{ type: AreaType; homes: number }>;
   key: string;
   name: string;
   slug: string;
@@ -179,6 +189,10 @@ export async function townPage(
       figures: f,
       homes: list,
       nearby,
+      types: AREA_TYPES.filter((ty) => (f.types[ty] ?? 0) >= MIN_TYPE_HOMES).map((ty) => ({
+        type: ty,
+        homes: f.types[ty]!,
+      })),
     };
   });
 }
@@ -206,4 +220,80 @@ export async function townPageFor(
   if (!place) return null;
   const slug = townSlug(place.label);
   return towns.find((x) => x.slug === slug && x.page) ? { name: place.label, slug } : null;
+}
+
+export interface TypePageData {
+  key: string;
+  name: string;
+  slug: string;
+  type: AreaType;
+  homes: Listing[];
+  total: number;
+  minPrice: number | null;
+  maxPrice: number | null;
+  minBeds: number | null;
+  maxBeds: number | null;
+  sea: number;
+  /** The other type pages of the town. */
+  types: Array<{ type: AreaType; homes: number }>;
+}
+
+/** "Nieuwbouwvilla's in Calpe": the homes of one type in a town, with live figures. */
+export async function townTypePage(
+  code: Locale,
+  r: Region,
+  slug: string,
+  type: AreaType,
+): Promise<TypePageData | null> {
+  const locale = contentLocale(code);
+  const town = await townPage(code, r, slug);
+  if (!town || !town.types.some((t) => t.type === type)) return null;
+  return memo(`area:${r.key}:${slug}:${type}:${locale}`, 10 * 60_000, async () => {
+    const { places } = await regionTowns(r);
+    const place = places.find((p) => townSlug(p.label) === slug);
+    const scope = { _towns: place?.names ?? [town.name], _types: TYPE_CODES[type] };
+    const rows = await rpc<Row[]>("search_properties", {
+      _locale: locale,
+      _country: "es",
+      _limit: 100,
+      _sort: "match",
+      ...scope,
+    });
+    const items = rows.map(toListing);
+    const shown = items.slice(0, 24);
+    await finishCards(shown);
+    const prices = rows.map((x) => Number(x.price ?? 0)).filter((n) => n > 0);
+    const beds = rows.map((x) => Number(x.bedrooms ?? 0)).filter((n) => n > 0);
+    return {
+      key: r.key,
+      name: town.name,
+      slug,
+      type,
+      homes: shown,
+      total: Number(rows[0]?.total ?? 0),
+      minPrice: prices.length ? Math.min(...prices) : null,
+      maxPrice: prices.length ? Math.max(...prices) : null,
+      minBeds: beds.length ? Math.min(...beds) : null,
+      maxBeds: beds.length ? Math.max(...beds) : null,
+      sea: rows.filter((x) => x.sea).length,
+      types: town.types,
+    };
+  });
+}
+
+/** Every type page (sitemap): the towns with a page and enough homes of a type. */
+export async function areaTypesForSitemap() {
+  const towns = await areaTownsForSitemap();
+  const out: Array<{ region: Region; name: string; type: AreaType }> = [];
+  // A few towns at a time: three small questions per town.
+  for (let i = 0; i < towns.length; i += 8) {
+    const batch = await Promise.all(
+      towns.slice(i, i + 8).map(async (t) => {
+        const page = await townPage("en", t.region, townSlug(t.name));
+        return (page?.types ?? []).map((x) => ({ region: t.region, name: t.name, type: x.type }));
+      }),
+    );
+    out.push(...batch.flat());
+  }
+  return out;
 }

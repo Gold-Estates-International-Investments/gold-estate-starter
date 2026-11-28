@@ -3,8 +3,22 @@ import { ListingGrid } from "@/components/home/results";
 import { Talk } from "@/components/home/sections";
 import { Icon } from "@/components/icons";
 import { dictionaries, listingsPath, localeHome, useI18n, type Locale } from "@/i18n";
-import { areasPath, REGIONS, regionPath, townPath, type Region } from "@/lib/areas";
-import type { AreaFigures, AreasOverview, RegionPageData, TownPageData } from "@/lib/areas.server";
+import {
+  areasPath,
+  REGIONS,
+  regionPath,
+  townPath,
+  typePath,
+  type AreaType,
+  type Region,
+} from "@/lib/areas";
+import type {
+  AreaFigures,
+  AreasOverview,
+  RegionPageData,
+  TownPageData,
+  TypePageData,
+} from "@/lib/areas.server";
 import { breadcrumbLd, jsonLd, languageLinks, shareMeta } from "@/lib/seo";
 
 /**
@@ -91,6 +105,46 @@ export function townHead(code: Locale, r: Region, d: TownPageData | null) {
           { name: t.regions, path: areasPath(code) },
           { name: r.name[code], path: regionPath(code, r) },
           { name: d.name, path },
+        ]),
+      ),
+    ],
+  };
+}
+
+const typeTitle = (code: Locale, type: AreaType, name: string) => {
+  const a = dictionaries[code].areas;
+  return type === "villa"
+    ? a.villaTitle(name)
+    : type === "penthouse"
+      ? a.penthouseTitle(name)
+      : a.apartmentTitle(name);
+};
+const typeKind = (code: Locale, type: AreaType) => {
+  const a = dictionaries[code].areas;
+  return type === "villa" ? a.villaKind : type === "penthouse" ? a.penthouseKind : a.apartmentKind;
+};
+
+export function typeHead(code: Locale, r: Region, d: TypePageData | null) {
+  const t = dictionaries[code].areas;
+  if (!d) return { meta: [{ title: "Gold Estates" }, { name: "robots", content: "noindex" }] };
+  const title = typeTitle(code, d.type, d.name);
+  const description = t.typeIntro(typeKind(code, d.type), d.name).slice(0, 155);
+  const path = typePath(code, r, d.name, d.type);
+  return {
+    meta: [
+      { title: `${title} | Gold Estates` },
+      { name: "description", content: description },
+      ...shareMeta({ code, title, description, path, image: d.homes[0]?.img ?? null }),
+    ],
+    links: languageLinks(code, (c) => typePath(c, r, d.name, d.type)),
+    scripts: [
+      jsonLd(
+        breadcrumbLd([
+          { name: t.home, path: localeHome(code) },
+          { name: t.regions, path: areasPath(code) },
+          { name: r.name[code], path: regionPath(code, r) },
+          { name: d.name, path: townPath(code, r, d.name) },
+          { name: title, path },
         ]),
       ),
     ],
@@ -258,6 +312,16 @@ export function TownView({ r, data }: { r: Region; data: TownPageData }) {
               {t.areas.ask}
             </a>
           </p>
+          {data.types.length > 0 && (
+            <nav className="area-types" aria-label={t.areas.typeByType}>
+              <span className="label">{t.areas.typeByType}</span>
+              {data.types.map((x) => (
+                <Link key={x.type} to={typePath(code, r, data.name, x.type) as never}>
+                  {typeTitle(code, x.type, data.name)} <span className="num">({x.homes})</span>
+                </Link>
+              ))}
+            </nav>
+          )}
         </section>
         {data.homes.length > 0 && (
           <section className="results wrap" aria-labelledby="area-homes-title">
@@ -289,6 +353,72 @@ export function TownView({ r, data }: { r: Region; data: TownPageData }) {
             </p>
           </section>
         )}
+      </main>
+      <Talk />
+    </>
+  );
+}
+
+export function TypeView({ r, data }: { r: Region; data: TypePageData }) {
+  const { t, locale } = useI18n();
+  const code = locale.code;
+  const kind = typeKind(code, data.type);
+  return (
+    <>
+      <main className="area-page">
+        <section className="area-head wrap">
+          <Crumbs
+            items={[
+              { name: t.areas.home, href: localeHome(code) },
+              { name: t.areas.regions, href: areasPath(code) },
+              { name: r.name[code], href: regionPath(code, r) },
+              { name: data.name, href: townPath(code, r, data.name) },
+              { name: typeTitle(code, data.type, data.name) },
+            ]}
+          />
+          <h1>{typeTitle(code, data.type, data.name)}</h1>
+          <p className="area-figures">
+            {data.minPrice && data.maxPrice && data.minBeds && data.maxBeds
+              ? t.areas.typeSummary(
+                  data.total,
+                  data.name,
+                  kind,
+                  price(code, data.minPrice),
+                  price(code, data.maxPrice),
+                  data.minBeds,
+                  data.maxBeds,
+                )
+              : t.areas.homes(data.total)}
+            {data.sea > 0 && <> {t.areas.typeSea(data.sea)}</>}
+          </p>
+          <p className="area-lead">{t.areas.typeIntro(kind, data.name)}</p>
+          <p className="area-actions">
+            <Link className="btn btn-line" to={townPath(code, r, data.name) as never}>
+              {t.areas.typeBack(data.name)} <Icon name="arrow" />
+            </Link>
+            <a className="btn btn-line" href="#talk">
+              {t.areas.ask}
+            </a>
+          </p>
+          {data.types.length > 1 && (
+            <nav className="area-types" aria-label={t.areas.typeByType}>
+              <span className="label">{t.areas.typeByType}</span>
+              {data.types
+                .filter((x) => x.type !== data.type)
+                .map((x) => (
+                  <Link key={x.type} to={typePath(code, r, data.name, x.type) as never}>
+                    {typeTitle(code, x.type, data.name)} <span className="num">({x.homes})</span>
+                  </Link>
+                ))}
+            </nav>
+          )}
+        </section>
+        <section className="results wrap" aria-labelledby="area-homes-title">
+          <div className="results-bar">
+            <h2 id="area-homes-title">{typeTitle(code, data.type, data.name)}</h2>
+          </div>
+          <ListingGrid list={data.homes} filters={null} query="" searchId={0} />
+        </section>
       </main>
       <Talk />
     </>

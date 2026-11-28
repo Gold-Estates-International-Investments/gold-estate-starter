@@ -66,6 +66,25 @@ const itemSchema = z.object({
     .record(z.string(), z.union([z.string().max(40), z.number(), z.boolean()]))
     .optional(),
 });
+
+/**
+ * Known errors in the partners' place names, corrected at every import so the nightly import
+ * never brings them back. [province, wrong name, right name]; matched without capitals.
+ * Example: feed 4 sends "Istanbul" for homes in Istán (above Marbella, province of Málaga).
+ */
+const PLACE_FIXES: Array<[RegExp, string, string]> = [[/m[aá]laga/i, "istanbul", "Istán"]];
+
+function placeFix(i: { province: string | null; town: string | null; area: string | null }) {
+  const fix = (name: string | null) => {
+    if (!name) return name;
+    const hit = PLACE_FIXES.find(
+      ([prov, wrong]) => prov.test(i.province ?? "") && name.trim().toLowerCase() === wrong,
+    );
+    return hit ? hit[2] : name;
+  };
+  return { town: fix(i.town), area: fix(i.area) };
+}
+
 export type ImportItem = z.infer<typeof itemSchema>;
 
 const i18n = z.record(z.enum(LOCALES), z.string().max(30000));
@@ -782,6 +801,7 @@ async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportI
 
   const now = new Date().toISOString();
   const base = (i: ImportItem) => ({
+    ...placeFix(i),
     feed_id: feedId,
     external_ref: i.external_ref,
     source: "feed",
@@ -790,8 +810,6 @@ async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportI
     type_id: i.type_code ? (typeIds.get(i.type_code) ?? null) : null,
     country_code: i.country_code,
     province: i.province,
-    town: i.town,
-    area: i.area,
     costa: i.costa,
     postal_code: i.postal_code,
     lat: i.lat,
