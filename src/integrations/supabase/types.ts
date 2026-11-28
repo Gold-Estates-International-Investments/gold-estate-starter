@@ -1964,6 +1964,19 @@ export type Database = {
           type_code: string
         }[]
       }
+      seo_content: {
+        Args: { _from: string; _kind?: string; _to: string }
+        Returns: {
+          avg_position: number
+          clicks: number
+          ctr: number
+          first_seen: string
+          google_leads: number
+          impressions: number
+          leads: number
+          page: string
+        }[]
+      }
       seo_daily: {
         Args: { _from: string; _to: string }
         Returns: {
