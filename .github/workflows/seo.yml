@@ -17,6 +17,10 @@ on:
         type: choice
         options: ["nightly", "history", "ideas", "report"]
         default: "nightly"
+      filter:
+        description: "Report only: search terms and pages matching this (e.g. dubai|palm|marina)"
+        required: false
+        default: ""
 
 concurrency:
   group: seo
@@ -64,6 +68,7 @@ jobs:
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          REPORT_FILTER: ${{ inputs.filter }}
         run: node run.mjs report
       - name: Wat maken we? (Mondays, or by hand)
         if: ${{ inputs.mode == 'ideas' || github.event_name == 'schedule' }}

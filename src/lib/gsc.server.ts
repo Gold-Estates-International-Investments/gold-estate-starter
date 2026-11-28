@@ -145,7 +145,8 @@ export async function gscSyncDay(date: string, compact = false) {
 }
 
 /** A compact summary of the last 8 weeks for the weekly "Wat maken we?" (Claude). */
-export async function seoSummary() {
+/** `limit`: rows per list (default 40; the report mode asks for more, to filter on a topic). */
+export async function seoSummary(limit = 40) {
   const client = await db();
   const to = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
   const from = new Date(Date.now() - 58 * 864e5).toISOString().slice(0, 10);
@@ -167,8 +168,9 @@ export async function seoSummary() {
     .limit(4);
   return {
     period: { from, to },
-    topQueries: await group("query"),
-    opportunities: await group("query", { _min_pos: 8, _max_pos: 15 }),
+    topQueries: await group("query", {}, limit),
+    topPages: await group("page", {}, limit),
+    opportunities: await group("query", { _min_pos: 8, _max_pos: 15 }, limit),
     questions: await group("query", { _questions: true }),
     languages: await group("lang", {}, 10),
     kinds: await group("kind", {}, 10),
