@@ -6,7 +6,7 @@
  * Texts edited by hand in the PMS are never overwritten. GitHub Action, mode "guides".
  * Env: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY (optional ANTHROPIC_WORKSPACE_ID).
  *   node guides.mjs                 all guides
- *   node guides.mjs buying-in-spain one guide
+ *   node guides.mjs buying-in-spain one guide (or several keys)
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -114,12 +114,13 @@ async function translate(src, lang) {
   return out;
 }
 
-const only = process.argv[2];
+// One or more guide keys (node guides.mjs dubai-buying dubai-costs), else every guide.
+const only = process.argv.slice(2).filter(Boolean);
 const dir = join(here, "guides");
 const files = readdirSync(dir).filter(
-  (f) => f.endsWith(".json") && (!only || f === `${only}.json`),
+  (f) => f.endsWith(".json") && (!only.length || only.includes(f.replace(/\.json$/, ""))),
 );
-if (!files.length) throw new Error(`No guides found${only ? ` for ${only}` : ""}.`);
+if (!files.length) throw new Error(`No guides found${only.length ? ` for ${only.join(", ")}` : ""}.`);
 
 let failed = 0;
 for (const file of files) {
