@@ -7,6 +7,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { getPageChances } from "@/lib/pms/security.functions";
 import { db } from "@/lib/pms/db";
+import { LinksPanel } from "@/components/pms/links-panel";
 import { AREAS_WORD, REGIONS } from "@/lib/areas";
 import { locales } from "@/i18n/locales";
 import { SchemaHint } from "@/lib/pms/schema-hint";
@@ -24,6 +25,7 @@ const searchSchema = z.object({
     .enum([
       "content",
       "chances-pages",
+      "links",
       "queries",
       "chances",
       "questions",
@@ -65,6 +67,11 @@ const pos = (n: number | null) =>
 
 const TABS: Array<[NonNullable<Search["tab"]>, string, string]> = [
   [
+    "links",
+    "Links",
+    "Sites die naar gold-estates.com kunnen linken: wie we contacteren, waar elke site staat, en of een geplaatste link er nog staat.",
+  ],
+  [
     "chances-pages",
     "Kansen voor pagina's",
     "Zoektermen uit Search Console met een gemeente, wijk of regio waarvoor we nog geen pagina hebben. Kies wat geschreven wordt; afgewezen kansen komen 3 maanden niet terug.",
@@ -91,7 +98,7 @@ const TABS: Array<[NonNullable<Search["tab"]>, string, string]> = [
   ["countries", "Landen", "Waar de zoekers wonen."],
 ];
 const GROUP: Record<
-  Exclude<NonNullable<Search["tab"]>, "content" | "chances-pages">,
+  Exclude<NonNullable<Search["tab"]>, "content" | "chances-pages" | "links">,
   Record<string, unknown>
 > = {
   queries: { _by: "query" },
@@ -130,9 +137,9 @@ function SeoPage() {
   const table = useQuery({
     queryKey: ["pms", "seo", "group", tab, from, to],
     placeholderData: keepPreviousData,
-    enabled: tab !== "content" && tab !== "chances-pages",
+    enabled: tab !== "content" && tab !== "chances-pages" && tab !== "links",
     queryFn: async () => {
-      if (tab === "content" || tab === "chances-pages") return [];
+      if (tab === "content" || tab === "chances-pages" || tab === "links") return [];
       const r = await db.rpc("seo_group", { _from: from, _to: to, _limit: 100, ...GROUP[tab] });
       if (r.error) throw r.error;
       return (r.data ?? []) as Row[];
@@ -266,6 +273,8 @@ function SeoPage() {
             <ContentPanel from={from} to={to} />
           ) : tab === "chances-pages" ? (
             <ChancesPanel days={days} />
+          ) : tab === "links" ? (
+            <LinksPanel />
           ) : (
             <FigureTable
               rows={table.data ?? []}

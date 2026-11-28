@@ -60,6 +60,7 @@ records it under `supabase/migrations/` and regenerates
 | `063_content_ideas.sql` | Content engine step 1: `content_ideas` (chosen and rejected chances for new pages, status up to online) | no |
 | `064_istan.sql` | Three homes of feed 4 with town "Istanbul" are in Istán (the import corrects it from now on) | no |
 | `065_lead_checks.sql` | Leads checked in HighLevel (status "found") and GOAT; staff mark leads handled | no |
+| `066_link_prospects.sql` | PMS → SEO & Content → Links: sites that could link to us, status, link check | no |
 
 ## Notes
 

@@ -46,3 +46,15 @@ export const checkLeadsNow = createServerFn({ method: "POST" })
     const { checkLeads } = await import("./lead-check.server");
     return checkLeads();
   });
+
+/** PMS → SEO & Content → Links: is our link still there (src/lib/pms/links.server.ts)? */
+export const checkProspectLinks = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data: { id?: number }) =>
+    z.object({ id: z.number().int().positive().optional() }).parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertStaff(context.userId);
+    const { checkLinks } = await import("./links.server");
+    return checkLinks(data.id);
+  });
