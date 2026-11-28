@@ -75,6 +75,8 @@ export interface LeadCheckResult {
   foundInGoat: number;
   missingInGoat: number;
   errors: string[];
+  /** One answer of GOAT (without addresses or numbers), to see what find-contact returns. */
+  goatSample?: string;
 }
 
 /** Checks the leads not (yet) known as sent, newest first (max. `limit`). */
@@ -113,6 +115,7 @@ export async function checkLeads(limit = 200): Promise<LeadCheckResult> {
           if (out.errors.length < 5) out.errors.push(String(err).slice(0, 160));
         }
         const goat = await findInGoat(l.email, l.phone);
+        out.goatSample ??= goat.note;
         if (goat.status === "found") out.foundInGoat++;
         if (goat.status === "missing") out.missingInGoat++;
         if (goat.status === "error" && out.errors.length < 5) out.errors.push(goat.note);
