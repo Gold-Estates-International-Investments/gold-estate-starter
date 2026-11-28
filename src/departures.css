@@ -5919,3 +5919,349 @@
     line-height: inherit;
   }
 }
+
+/* ---- Guides library: books, download block, form dialog, reading bar (db/pms/071) ------ */
+@layer components {
+  .bookshelf {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: clamp(32px, 4vw, 56px) clamp(24px, 3vw, 40px);
+    padding-block: clamp(24px, 3vw, 40px) clamp(64px, 8vw, 112px);
+  }
+  .book {
+    display: grid;
+    grid-template-columns: 132px 1fr;
+    gap: 22px;
+    align-items: start;
+  }
+  .book-cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background: var(--board);
+    color: var(--white);
+    text-align: left;
+    cursor: pointer;
+    box-shadow:
+      inset 6px 0 0 rgba(0, 0, 0, 0.35),
+      0 14px 28px -12px rgba(14, 15, 17, 0.45);
+    transition:
+      transform 0.4s var(--ease),
+      box-shadow 0.4s var(--ease);
+  }
+  .book-cover:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 6px 0 0 rgba(0, 0, 0, 0.35),
+      0 22px 36px -14px rgba(14, 15, 17, 0.5);
+  }
+  .book-cover img {
+    position: absolute;
+    inset: 0 0 45% 0;
+    width: 100%;
+    height: 55%;
+    object-fit: cover;
+    opacity: 0.85;
+  }
+  .book-cover::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 55%;
+    height: 3px;
+    background: var(--gold);
+  }
+  .book-title {
+    position: absolute;
+    left: 12px;
+    right: 10px;
+    bottom: 26px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .book-brand {
+    position: absolute;
+    left: 12px;
+    bottom: 9px;
+    color: var(--gold-hi);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .book-body h3 {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  .book-body h3 a {
+    text-decoration: none;
+  }
+  .book-body h3 a:hover {
+    color: var(--gold-ink);
+  }
+  .book-body .post-excerpt {
+    margin-top: 8px;
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .book-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin-top: 16px;
+  }
+  .book-read {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .book-read:hover {
+    color: var(--gold-ink);
+  }
+
+  /* The guide page: the book and the download first, the online text below. */
+  .guide-get {
+    display: grid;
+    grid-template-columns: minmax(160px, 240px) 1fr;
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+    max-width: calc(860px + 2 * var(--pad));
+    margin-top: clamp(32px, 4vw, 56px);
+  }
+  .book-cover-lg .book-title {
+    -webkit-line-clamp: 4;
+    font-size: clamp(14px, 1.6vw, 18px);
+    left: 16px;
+    right: 14px;
+    bottom: 34px;
+  }
+  .book-cover-lg .book-brand {
+    left: 16px;
+    bottom: 13px;
+    font-size: 9px;
+  }
+  .guide-get-text .label {
+    color: var(--gold-ink);
+  }
+  .guide-get-lead {
+    margin: 10px 0 22px;
+    color: var(--ink);
+    font-size: 20px;
+    line-height: 1.5;
+    max-width: 36ch;
+  }
+  .guide-get-read {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    color: var(--ink-2);
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .guide-get-read .icon {
+    transform: rotate(90deg);
+  }
+  .guide-get-read:hover {
+    color: var(--gold-ink);
+  }
+  .dl-box p strong {
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* Slim bar at the bottom while reading. */
+  .dl-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px 24px;
+    padding: 10px var(--pad);
+    background: var(--board);
+    color: var(--white);
+    font-size: 14px;
+    transform: translateY(110%);
+    transition: transform 0.35s var(--ease);
+  }
+  .dl-bar.show {
+    transform: none;
+  }
+  .dl-bar .btn {
+    padding-block: 10px;
+  }
+
+  /* The download form. */
+  .dl-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    height: fit-content;
+    width: min(620px, calc(100vw - 24px));
+    overflow-y: auto;
+    max-height: calc(100dvh - 24px);
+    padding: 0;
+    border: 0;
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.5);
+  }
+  .dl-dialog::backdrop {
+    background: rgba(14, 15, 17, 0.6);
+  }
+  .dl-inner {
+    position: relative;
+    padding: clamp(24px, 4vw, 40px);
+  }
+  .dl-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .dl-inner .label {
+    color: var(--gold-ink);
+  }
+  .dl-inner h2 {
+    margin-top: 8px;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .dl-guide {
+    margin-top: 6px;
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+  .dl-lead {
+    margin: 14px 0 6px;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .dl-form {
+    display: grid;
+    gap: 12px;
+  }
+  .dl-form label {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .dl-form input:not([type="checkbox"]),
+  .dl-form select,
+  .dl-form textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .dl-form input:focus,
+  .dl-form select:focus,
+  .dl-form textarea:focus {
+    outline: 2px solid var(--gold);
+    outline-offset: 0;
+  }
+  .dl-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .dl-form .dl-check {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-2);
+  }
+  .dl-check input {
+    margin-top: 3px;
+    accent-color: var(--gold-ink);
+  }
+  .dl-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .dl-done {
+    margin-top: 18px;
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+    font-size: 17px;
+  }
+  @media (max-width: 640px) {
+    .book {
+      grid-template-columns: 104px 1fr;
+      gap: 16px;
+    }
+    /* Too small for the title, which stands right next to it. */
+    .book .book-cover:not(.book-cover-lg) .book-title {
+      display: none;
+    }
+    .guide-get {
+      grid-template-columns: 120px 1fr;
+      align-items: start;
+    }
+    .guide-get-lead {
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+    .dl-pair {
+      grid-template-columns: 1fr;
+    }
+    .dl-bar span {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .book-cover,
+    .dl-bar {
+      transition: none;
+    }
+  }
+}

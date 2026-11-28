@@ -203,6 +203,19 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("leads_retry") }),
   z.object({ action: z.literal("leads_check") }),
   z.object({ action: z.literal("guide_brief") }),
+  z.object({ action: z.literal("guide_pdf_todo"), force: z.boolean().optional() }),
+  z.object({
+    action: z.literal("guide_pdf_upload"),
+    post_id: z.number().int(),
+    locale: z.enum(["nl", "nl-be", "en", "fr", "es", "de", "pl"]),
+  }),
+  z.object({
+    action: z.literal("guide_pdf_done"),
+    post_id: z.number().int(),
+    locale: z.enum(["nl", "nl-be", "en", "fr", "es", "de", "pl"]),
+    bytes: z.number().int().min(1),
+    pages: z.number().int().min(1),
+  }),
   z.object({
     action: z.literal("blog_cta_todo"),
     limit: z.number().int().min(1).max(400).optional(),
@@ -610,6 +623,22 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "blog_cta_save": {
       const { blogCtaSave } = await import("@/lib/pms/blog-cta.server");
       return blogCtaSave(req.rows);
+    }
+
+    case "guide_pdf_todo": {
+      // Guides whose PDF is missing or older than the text (db/pms/071).
+      const { guidePdfTodo } = await import("@/lib/pms/guide-pdf.server");
+      return guidePdfTodo(req.force ?? false);
+    }
+
+    case "guide_pdf_upload": {
+      const { guidePdfUpload } = await import("@/lib/pms/guide-pdf.server");
+      return guidePdfUpload(req.post_id, req.locale);
+    }
+
+    case "guide_pdf_done": {
+      const { guidePdfDone } = await import("@/lib/pms/guide-pdf.server");
+      return guidePdfDone(req.post_id, req.locale, req.bytes, req.pages);
     }
 
     case "guide_brief": {

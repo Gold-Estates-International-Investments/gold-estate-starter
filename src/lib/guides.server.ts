@@ -24,6 +24,8 @@ export interface GuideSummary {
   sort: number;
   updated: string;
   text: Partial<Record<TextLocale, GuideText>>;
+  /** Languages with a downloadable PDF (db/pms/071); empty before 071 or before the first run. */
+  pdf: string[];
 }
 
 export interface GuideDetail extends GuideSummary {
@@ -84,7 +86,7 @@ function summary(r: Row): GuideSummary {
   const text: GuideSummary["text"] = {};
   for (const t of r.blog_post_translations)
     text[t.locale] = { title: t.title, slug: t.slug, excerpt: t.excerpt ?? "" };
-  return { id: r.id, image: image(r), sort: r.sort_order, updated: r.updated_at, text };
+  return { id: r.id, image: image(r), sort: r.sort_order, updated: r.updated_at, text, pdf: [] };
 }
 
 /** Best language for a guide: the page language, then Dutch/Flemish, English, any. */
@@ -100,13 +102,34 @@ export function guideLocale(text: GuideSummary["text"], code: Locale): TextLocal
 }
 
 /** Every published guide (memory cache 5 minutes). Empty before 043 or without guides. */
+/** Which guides have a PDF in which languages (db/pms/071). */
+function pdfLocales(): Promise<Map<number, string[]>> {
+  return memo("guidePdfs", 5 * 60_000, async () => {
+    const map = new Map<number, string[]>();
+    try {
+      const rows = await rest<Array<{ post_id: number; locale: string }>>(
+        "guide_pdfs?select=post_id,locale&limit=2000",
+      );
+      for (const r of rows) map.set(r.post_id, [...(map.get(r.post_id) ?? []), r.locale]);
+    } catch {
+      // before 071
+    }
+    return map;
+  });
+}
+
 export function guidesIndex(): Promise<GuideSummary[]> {
   return memo("guidesIndex", 5 * 60_000, async () => {
     try {
-      const rows = await rest<Row[]>(
-        "blog_posts?select=id,sort_order,updated_at,cover_path,cover_url,blog_post_translations(locale,title,slug,excerpt)&kind=eq.guide&status=eq.published&order=sort_order.asc,id.asc&limit=500",
-      );
-      return rows.filter((r) => r.blog_post_translations?.length).map(summary);
+      const [rows, pdfs] = await Promise.all([
+        rest<Row[]>(
+          "blog_posts?select=id,sort_order,updated_at,cover_path,cover_url,blog_post_translations(locale,title,slug,excerpt)&kind=eq.guide&status=eq.published&order=sort_order.asc,id.asc&limit=500",
+        ),
+        pdfLocales(),
+      ]);
+      return rows
+        .filter((r) => r.blog_post_translations?.length)
+        .map((r) => ({ ...summary(r), pdf: pdfs.get(r.id) ?? [] }));
     } catch (err) {
       // Before db/pms/043 there is no "kind" column: no guides yet.
       if (!/kind/.test(String(err))) console.error("guidesIndex failed:", err);
@@ -129,7 +152,7 @@ export async function guideBySlug(slug: string, code: Locale): Promise<GuideDeta
     );
     const r = rows[0];
     if (!r) return null;
-    const base = summary(r);
+    const base = { ...summary(r), pdf: (await pdfLocales()).get(r.id) ?? [] };
     const lang = guideLocale(base.text, code);
     const t = r.blog_post_translations.find((x) => x.locale === lang);
     if (!lang || !t) return null;

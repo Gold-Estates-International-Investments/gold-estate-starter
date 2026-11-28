@@ -229,7 +229,7 @@ export function AskSection({
  * The article HTML in two halves, split after a paragraph near the middle: only between two
  * top-level blocks (never inside a list, quote, table or box), so the HTML stays whole.
  */
-export function splitArticle(html: string): [string, string] {
+export function splitArticle(html: string, share = 0.45): [string, string] {
   const cuts: number[] = [];
   let depth = 0;
   const re = /<(\/?)(ul|ol|blockquote|table|div|figure|section|aside|details)\b[^>]*>|<\/p>/gi;
@@ -239,6 +239,6 @@ export function splitArticle(html: string): [string, string] {
       cuts.push(m.index + m[0].length);
   }
   if (cuts.length < 3) return [html, ""];
-  const at = cuts[Math.floor(cuts.length * 0.45)]!;
+  const at = cuts[Math.floor(cuts.length * share)]!;
   return [html.slice(0, at), html.slice(at)];
 }
