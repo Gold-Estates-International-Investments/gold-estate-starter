@@ -45,6 +45,10 @@ on:
         description: "Optional: only these feed IDs, comma-separated (empty = all feeds)"
         required: false
         default: ""
+      guide_keys:
+        description: "Guides: only these guide keys, space-separated (empty = all guides)"
+        required: false
+        default: ""
       daytime:
         description: "Run during the day (07:00-21:59 Brussels)? Only after agreement: it slows the PMS and the site."
         type: choice
@@ -172,7 +176,9 @@ jobs:
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
-        run: node guides.mjs
+          GUIDE_KEYS: ${{ inputs.guide_keys }}
+        # Only the given guides (space-separated keys), else all.
+        run: node guides.mjs $GUIDE_KEYS
 
       - name: Dubai (projects from Alnair)
         if: ${{ inputs.mode == 'dubai' || github.event_name == 'schedule' }}
