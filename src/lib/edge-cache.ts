@@ -118,6 +118,9 @@ export async function withEdgeCache(
     if (typeof w === "function") w.call(ctx, p);
     else void p.catch(() => {});
   };
+  // Without waitUntil a background refresh is cut off after the answer, but its database
+  // queries still run: skip it there, the stored page then simply lives its 10 minutes.
+  const canRefresh = typeof (ctx as Ctx)?.waitUntil === "function";
   const refresh = () =>
     render()
       .then(async (fresh) => {
@@ -130,7 +133,7 @@ export async function withEdgeCache(
   const mem = memGet(key.url);
   if (mem) {
     const stale = Date.now() - mem.at > FRESH_MS;
-    if (stale) {
+    if (stale && canRefresh) {
       mem.at = Date.now(); // one refresh at a time
       waitUntil(refresh());
     }
@@ -148,7 +151,7 @@ export async function withEdgeCache(
   }
   if (hit) {
     const age = Date.now() - Number(hit.headers.get("x-cached-at") ?? 0);
-    if (age > FRESH_MS) waitUntil(refresh());
+    if (age > FRESH_MS && canRefresh) waitUntil(refresh());
     const out = new Response(hit.body, hit);
     out.headers.set("cache-control", "public, max-age=0, must-revalidate");
     out.headers.set("x-edge-cache", age > FRESH_MS ? "STALE" : "HIT");
@@ -163,13 +166,17 @@ export async function withEdgeCache(
   const why = notStorable(response);
   if (!why) {
     await memPut(key.url, response.clone()).catch(() => {});
-    if (cache)
-      waitUntil(
-        store(cache, key, response.clone()).catch((err: unknown) => {
-          lastPutError = String((err as Error)?.message ?? err).slice(0, 120);
-          if (/not permitted/i.test(lastPutError)) cacheForbidden = true;
-        }),
-      );
+    if (cache) {
+      const put = store(cache, key, response.clone()).catch((err: unknown) => {
+        lastPutError = String((err as Error)?.message ?? err).slice(0, 120);
+        if (/not permitted/i.test(lastPutError)) cacheForbidden = true;
+      });
+      // Without waitUntil (the host does not pass it) a write after the answer is cut off,
+      // so the page was never stored and every visit rebuilt it from the database: store it
+      // first (a few milliseconds), at most 1.5 seconds.
+      if (typeof (ctx as Ctx)?.waitUntil === "function") waitUntil(put);
+      else await Promise.race([put, new Promise((r) => setTimeout(r, 1500))]);
+    }
   }
   const out = new Response(response.body, response);
   out.headers.set("x-edge-cache", "MISS");
@@ -177,7 +184,7 @@ export async function withEdgeCache(
     why ??
     [
       cache ? "" : "no cache api",
-      typeof (ctx as Ctx)?.waitUntil === "function" ? "" : "no waitUntil",
+      typeof (ctx as Ctx)?.waitUntil === "function" ? "" : "no waitUntil (stored before answering)",
       lastPutError ? `last put failed: ${lastPutError}` : "",
     ]
       .filter(Boolean)
