@@ -590,11 +590,17 @@ export type Database = {
           airport_chosen: boolean | null
           attempts: number
           created_at: string
+          crm_checked_at: string | null
           crm_contact_id: string | null
           crm_error: string | null
           crm_status: string
           email: string
           form: string
+          goat_checked_at: string | null
+          goat_note: string | null
+          goat_status: string | null
+          handled_at: string | null
+          handled_by: string | null
           id: number
           interest: string | null
           language: string | null
@@ -611,11 +617,17 @@ export type Database = {
           airport_chosen?: boolean | null
           attempts?: number
           created_at?: string
+          crm_checked_at?: string | null
           crm_contact_id?: string | null
           crm_error?: string | null
           crm_status?: string
           email: string
           form: string
+          goat_checked_at?: string | null
+          goat_note?: string | null
+          goat_status?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
           id?: never
           interest?: string | null
           language?: string | null
@@ -632,11 +644,17 @@ export type Database = {
           airport_chosen?: boolean | null
           attempts?: number
           created_at?: string
+          crm_checked_at?: string | null
           crm_contact_id?: string | null
           crm_error?: string | null
           crm_status?: string
           email?: string
           form?: string
+          goat_checked_at?: string | null
+          goat_note?: string | null
+          goat_status?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
           id?: never
           interest?: string | null
           language?: string | null
