@@ -1,0 +1,22 @@
+# Leads nakijken: are the website leads that were not sent to HighLevel there after all
+# (through XMS Messenger or GOAT), and are they in GOAT? Light (a few look-ups per lead), so
+# allowed by day. Results show in PMS → Aanvragen; the log gives the totals (no names).
+name: Leads nakijken
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check leads in HighLevel and GOAT
+        env:
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD || 'https://gold-estates.com' }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+        run: |
+          curl -fsS --max-time 600 -X POST "${PROD%/}/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" \
+            -d '{"action":"leads_check"}'
+          echo

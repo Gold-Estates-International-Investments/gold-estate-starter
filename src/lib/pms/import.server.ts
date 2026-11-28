@@ -201,6 +201,7 @@ const nearbySchema = z.object({
 export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
   z.object({ action: z.literal("leads_retry") }),
+  z.object({ action: z.literal("leads_check") }),
   z.object({
     action: z.literal("weekly_mail"),
     dryRun: z.boolean().optional(),
@@ -225,7 +226,10 @@ export const importRequestSchema = z.discriminatedUnion("action", [
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     compact: z.boolean().optional(),
   }),
-  z.object({ action: z.literal("seo_summary"), limit: z.number().int().min(10).max(500).optional() }),
+  z.object({
+    action: z.literal("seo_summary"),
+    limit: z.number().int().min(10).max(500).optional(),
+  }),
   z.object({
     action: z.literal("photo_main_todo"),
     limit: z.number().int().min(1).max(500).optional(),
@@ -568,6 +572,12 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       } catch (err) {
         return { checked: 0, sent: 0, failed: 0, error: String(err).slice(0, 200) };
       }
+    }
+
+    case "leads_check": {
+      // Are the leads that were not sent in HighLevel and GOAT after all (db/pms/065)?
+      const { checkLeads } = await import("@/lib/pms/lead-check.server");
+      return checkLeads();
     }
 
     case "settings": {

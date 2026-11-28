@@ -152,18 +152,25 @@ export async function retryLeads(limit = 25) {
   const client = await db();
   const since = new Date(Date.now() - 7 * 864e5).toISOString();
   const columns = "id, name, email, phone, interest, message, language, verified, attempts";
-  const query = (cols: string) =>
-    client
+  const query = (cols: string, checked = true) => {
+    let q = client
       .from("leads")
       .select(cols)
-      .neq("crm_status", "sent")
       .lt("attempts", 10)
       .gte("created_at", since)
       .order("created_at")
       .limit(limit);
+    // From db/pms/065: leads found in HighLevel or marked handled in the PMS are done.
+    q = checked
+      ? q.not("crm_status", "in", "(sent,found)").is("handled_at", null)
+      : q.neq("crm_status", "sent");
+    return q;
+  };
   let { data, error } = await query(`${columns}, tags`);
-  // Before db/pms/045 there is no tags column.
-  if (error && /tags/.test(error.message)) ({ data, error } = await query(columns));
+  // Before db/pms/065 (handled_at) and 045 (tags).
+  if (error && /handled_at|found/.test(error.message))
+    ({ data, error } = await query(`${columns}, tags`, false));
+  if (error && /tags/.test(error.message)) ({ data, error } = await query(columns, false));
   if (error) throw new Error(error.message);
   let sent = 0;
   let failed = 0;
@@ -189,6 +196,25 @@ export async function retryLeads(limit = 25) {
       message: row.message ?? "",
       language: row.language ?? "en",
     };
+    // Already in HighLevel (through XMS Messenger or GOAT)? Then do not send it a second time.
+    try {
+      const { findInHighLevel } = await import("./pms/lead-check.server");
+      const hl = await findInHighLevel(row.email, row.phone);
+      if (hl) {
+        await client
+          .from("leads")
+          .update({
+            crm_status: "found",
+            crm_contact_id: hl.id,
+            crm_checked_at: new Date().toISOString(),
+          })
+          .eq("id", row.id);
+        sent++;
+        continue;
+      }
+    } catch {
+      // HighLevel search not possible: send as before.
+    }
     const result = await submitLead(lead, [
       ...(row.tags ?? []),
       ...(row.verified === false ? [TAG_UNVERIFIED] : []),

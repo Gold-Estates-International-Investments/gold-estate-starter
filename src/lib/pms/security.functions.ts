@@ -37,3 +37,12 @@ export const getPageChances = createServerFn({ method: "GET" })
     const { pageChances } = await import("./content.server");
     return pageChances(data.days);
   });
+
+/** PMS → Aanvragen: look the not-sent leads up in HighLevel and GOAT (src/lib/pms/lead-check.server.ts). */
+export const checkLeadsNow = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertStaff(context.userId);
+    const { checkLeads } = await import("./lead-check.server");
+    return checkLeads();
+  });
