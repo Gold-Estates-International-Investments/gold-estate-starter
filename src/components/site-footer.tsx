@@ -3,12 +3,13 @@ import { openConsentSettings } from "@/lib/consent";
 import { Certifications } from "@/components/legal/legal-page";
 import { GuideLinks } from "@/components/guides/guides-page";
 import { googleProfile, socialProfiles } from "@/data/gold-estates";
+import { Stars } from "@/components/stars";
 
 /** Simple outline marks of the networks (no brand colours), in the footer's own colour. */
 function SocialIcon({ name }: { name: string }) {
   const common = {
-    width: 20,
-    height: 20,
+    width: 18,
+    height: 18,
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
@@ -60,18 +61,26 @@ export function SiteFooter() {
               height={89}
             />
             <p style={{ maxWidth: "34ch" }}>{t.footer.tagline}</p>
-            <ul className="foot-social" aria-label="Social media">
-              {socialProfiles.map((s) => (
-                <li key={s.name}>
-                  <a href={s.url} target="_blank" rel="noopener me" aria-label={s.name}>
-                    <SocialIcon name={s.name} />
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <a className="foot-reviews" href={googleProfile} target="_blank" rel="noopener">
-              <span aria-hidden="true">★★★★★</span> {t.voice.reviews}
-            </a>
+            <div className="foot-connect">
+              <ul className="foot-social" aria-label="Social media">
+                {socialProfiles.map((s) => (
+                  <li key={s.name}>
+                    <a
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener me"
+                      aria-label={s.name}
+                      title={s.name}
+                    >
+                      <SocialIcon name={s.name} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <a className="foot-reviews" href={googleProfile} target="_blank" rel="noopener">
+                <Stars /> {t.voice.reviews}
+              </a>
+            </div>
           </div>
           <div>
             <h4 className="label">{t.footer.spainOffice}</h4>

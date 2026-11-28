@@ -5518,35 +5518,55 @@
   }
 }
 
-/* Social profiles in the footer. */
+/* Social profiles and Google reviews in the footer: one quiet row under the tagline. */
 @layer components {
-  .foot-social,
-  .site-footer .foot-grid ul.foot-social {
+  .site-footer .foot-connect {
     display: flex;
-    flex-direction: row;
-    gap: 8px;
-    margin: 20px 0 0;
-    padding: 0;
-    list-style: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 20px;
   }
-  .site-footer .foot-grid .foot-social li {
-    margin: 0;
-    padding: 0;
+  .site-footer ul.foot-social {
+    display: flex;
+    gap: 2px;
+    margin: 0 0 0 -9px; /* the first icon lines up with the text above */
   }
-  .foot-social a {
+  .site-footer .foot-social a {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--line-dark);
-    color: inherit;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: rgba(255, 255, 255, 0.6);
     transition:
-      border-color 0.2s,
-      color 0.2s;
+      color 0.2s,
+      background-color 0.2s;
   }
-  .foot-social a:hover {
-    border-color: var(--gold);
+  .site-footer .foot-social a:hover {
     color: var(--gold-hi);
+    background: rgba(255, 255, 255, 0.06);
+    text-decoration: none;
+  }
+  .site-footer .foot-social a:focus-visible,
+  .site-footer .foot-reviews:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+  .site-footer .foot-reviews {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 14px;
+    font-weight: 400;
+  }
+  .site-footer .foot-reviews:hover {
+    color: var(--white);
+  }
+  .stars {
+    flex: none;
+    color: var(--gold);
   }
 }
 
@@ -5731,20 +5751,12 @@
   .voice-reviews {
     margin-top: 18px;
   }
-  .voice-reviews span,
-  .foot-reviews span {
-    color: var(--gold);
-    letter-spacing: 0.05em;
-    text-decoration: none;
-  }
+
   .voice-reviews .icon {
     width: 14px;
     height: 14px;
   }
-  .foot-reviews {
-    margin-top: 14px;
-    font-weight: 400;
-  }
+
 }
 
 /* Links to the type pages of a town ("Nieuwbouwvilla's in Calpe (12)"). */

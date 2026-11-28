@@ -2,6 +2,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { behaviourFields, rememberVisitor } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { useEffect, useState, type FormEvent } from "react";
+import { Stars } from "@/components/stars";
 import { Icon } from "@/components/icons";
 import { contact, team, testimonials, type Country, googleProfile } from "@/data/gold-estates";
 import { usePhone } from "@/lib/phone";
@@ -122,7 +123,7 @@ export function Voice() {
           </span>
         </cite>
         <a className="voice-reviews" href={googleProfile} target="_blank" rel="noopener">
-          <span aria-hidden="true">★★★★★</span> {t.voice.reviews} <Icon name="arrow" />
+          <Stars /> {t.voice.reviews} <Icon name="arrow" />
         </a>
         <div className="voice-nav">
           <button type="button" aria-label={t.voice.prev} onClick={() => go(-1)}>
