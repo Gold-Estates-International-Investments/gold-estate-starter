@@ -691,6 +691,69 @@ export type Database = {
           },
         ]
       }
+      link_prospects: {
+        Row: {
+          contact: string | null
+          created_at: string
+          created_by: string | null
+          domain: string | null
+          id: number
+          kind: string
+          language: string | null
+          link_checked_at: string | null
+          link_ok: boolean | null
+          link_url: string | null
+          market: string
+          name: string
+          notes: string | null
+          status: string
+          target_url: string | null
+          updated_at: string
+          url: string
+          why: string | null
+        }
+        Insert: {
+          contact?: string | null
+          created_at?: string
+          created_by?: string | null
+          domain?: string | null
+          id?: number
+          kind?: string
+          language?: string | null
+          link_checked_at?: string | null
+          link_ok?: boolean | null
+          link_url?: string | null
+          market?: string
+          name: string
+          notes?: string | null
+          status?: string
+          target_url?: string | null
+          updated_at?: string
+          url: string
+          why?: string | null
+        }
+        Update: {
+          contact?: string | null
+          created_at?: string
+          created_by?: string | null
+          domain?: string | null
+          id?: number
+          kind?: string
+          language?: string | null
+          link_checked_at?: string | null
+          link_ok?: boolean | null
+          link_url?: string | null
+          market?: string
+          name?: string
+          notes?: string | null
+          status?: string
+          target_url?: string | null
+          updated_at?: string
+          url?: string
+          why?: string | null
+        }
+        Relationships: []
+      }
       locations: {
         Row: {
           country_code: string
