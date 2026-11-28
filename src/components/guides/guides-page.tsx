@@ -3,6 +3,14 @@
  * questions also go to search engines and AI assistants as FAQPage data.
  */
 import { useEffect, useState } from "react";
+import { splitArticle } from "@/components/blog/article-ask";
+import {
+  DownloadBar,
+  DownloadBox,
+  DownloadButton,
+  DownloadDialog,
+  pdfLocale,
+} from "@/components/guides/guide-download";
 import { Icon } from "@/components/icons";
 import {
   dictionaries,
@@ -56,32 +64,38 @@ export function guidesHead(code: Locale) {
   };
 }
 
-function GuideCard({ g }: { g: GuideSummary }) {
+function GuideCard({
+  g,
+  onDownload,
+}: {
+  g: GuideSummary;
+  /** Without it (the "more guides" row) the card only links to the guide. */
+  onDownload?: (g: GuideSummary) => void;
+}) {
   const { t, locale } = useI18n();
   const l = pick(g.text, locale.code);
   const text = l ? g.text[l] : undefined;
   if (!text) return null;
+  const pdf = onDownload ? pdfLocale(g, locale.code) : null;
   return (
-    <article className="post post-grid guide-card">
-      <a className="post-link" href={guideHref(g, locale.code)}>
-        {g.image && (
-          <div className="post-media">
-            <img {...cardPhoto(g.image)} alt="" loading="lazy" decoding="async" />
-          </div>
-        )}
-        <div className="post-body">
-          <p className="post-meta">
-            <span className="label">{t.guides.allLabel}</span>
-          </p>
-          <div lang={l === locale.code ? undefined : getLocale(l!).htmlLang}>
-            <h3>{text.title}</h3>
-            <p className="post-excerpt">{text.excerpt}</p>
-          </div>
-          <span className="post-more">
-            {t.guides.read} <Icon name="arrow" />
-          </span>
-        </div>
+    <article className="book">
+      <a className="book-cover" href={guideHref(g, locale.code)} tabIndex={-1} aria-hidden="true">
+        {g.image && <img {...cardPhoto(g.image)} alt="" loading="lazy" decoding="async" />}
+        <span className="book-title">{text.title}</span>
+        <span className="book-brand">Gold Estates</span>
       </a>
+      <div className="book-body" lang={l === locale.code ? undefined : getLocale(l!).htmlLang}>
+        <h3>
+          <a href={guideHref(g, locale.code)}>{text.title}</a>
+        </h3>
+        <p className="post-excerpt">{text.excerpt}</p>
+        <div className="book-actions">
+          {pdf && onDownload && <DownloadButton onClick={() => onDownload(g)} short />}
+          <a className="book-read" href={guideHref(g, locale.code)}>
+            {pdf ? t.library.readLink : t.guides.read} <Icon name="arrow" />
+          </a>
+        </div>
+      </div>
     </article>
   );
 }
@@ -89,6 +103,7 @@ function GuideCard({ g }: { g: GuideSummary }) {
 export function GuidesView({ guides }: { guides: GuideSummary[] }) {
   const { t, locale } = useI18n();
   const list = guides.filter((g) => pick(g.text, locale.code));
+  const [open, setOpen] = useState<GuideSummary | null>(null);
   return (
     <main id="top" className="blog-page guides-page">
       <section className="listings-head wrap">
@@ -97,9 +112,9 @@ export function GuidesView({ guides }: { guides: GuideSummary[] }) {
       </section>
       <section className="wrap blog-list">
         {list.length ? (
-          <div className="blog-grid">
+          <div className="bookshelf">
             {list.map((g) => (
-              <GuideCard key={g.id} g={g} />
+              <GuideCard key={g.id} g={g} onDownload={setOpen} />
             ))}
           </div>
         ) : (
@@ -108,6 +123,13 @@ export function GuidesView({ guides }: { guides: GuideSummary[] }) {
           </p>
         )}
       </section>
+      {open && (
+        <DownloadDialog
+          guide={open}
+          title={open.text[pick(open.text, locale.code)!]!.title}
+          onClose={() => setOpen(null)}
+        />
+      )}
     </main>
   );
 }
@@ -173,6 +195,7 @@ export function guideHead(code: Locale, g: GuideDetail | null) {
 
 export function GuideView({ g, others }: { g: GuideDetail | null; others: GuideSummary[] }) {
   const { t, locale } = useI18n();
+  const [open, setOpen] = useState(false);
   const phone = usePhone();
   if (!g) {
     return (
@@ -190,6 +213,8 @@ export function GuideView({ g, others }: { g: GuideDetail | null; others: GuideS
     !(locale.code === "nl-be" && g.lang === "nl");
   const home = localeHome(locale.code);
   const more = others.filter((o) => o.id !== g.id && pick(o.text, locale.code)).slice(0, 3);
+  const pdf = pdfLocale(g, locale.code);
+  const [first, second] = pdf ? splitArticle(g.html, 0.33) : [g.html, ""];
   return (
     <main id="top" className="article-page guide-page">
       <article lang={getLocale(g.lang).htmlLang}>
@@ -207,12 +232,57 @@ export function GuideView({ g, others }: { g: GuideDetail | null; others: GuideS
             </p>
           )}
         </header>
-        {g.image && (
-          <figure className="article-hero wrap">
-            <img {...largePhoto(g.image)} alt="" fetchPriority="high" />
-          </figure>
+        {pdf ? (
+          <section className="guide-get wrap" id="guide-get" lang={locale.htmlLang}>
+            <button
+              type="button"
+              className="book-cover book-cover-lg"
+              onClick={() => setOpen(true)}
+              aria-label={t.library.download}
+            >
+              {g.image && <img {...largePhoto(g.image)} alt="" fetchPriority="high" />}
+              <span className="book-title">{text.title}</span>
+              <span className="book-brand">Gold Estates</span>
+            </button>
+            <div className="guide-get-text">
+              <p className="label">PDF</p>
+              <p className="guide-get-lead">{t.library.extras}</p>
+              <DownloadButton onClick={() => setOpen(true)} />
+              <a className="guide-get-read" href="#lees">
+                {t.library.readOnline} <Icon name="arrow" />
+              </a>
+            </div>
+          </section>
+        ) : (
+          g.image && (
+            <figure className="article-hero wrap">
+              <img {...largePhoto(g.image)} alt="" fetchPriority="high" />
+            </figure>
+          )
         )}
-        <div className="article-body" dangerouslySetInnerHTML={{ __html: g.html }} />
+        <div id="lees" />
+        {pdf && second ? (
+          <>
+            <div
+              className="article-body article-body-a"
+              dangerouslySetInnerHTML={{ __html: first }}
+            />
+            <div className="article-body-ask" lang={locale.htmlLang}>
+              <DownloadBox onClick={() => setOpen(true)} />
+            </div>
+            <div
+              className="article-body article-body-b"
+              dangerouslySetInnerHTML={{ __html: second }}
+            />
+          </>
+        ) : (
+          <div className="article-body" dangerouslySetInnerHTML={{ __html: g.html }} />
+        )}
+        {pdf && (
+          <div className="article-body-ask" lang={locale.htmlLang}>
+            <DownloadBox onClick={() => setOpen(true)} />
+          </div>
+        )}
         {g.faq.length > 0 && (
           <section className="guide-faq wrap" aria-labelledby="faq-title">
             <h2 id="faq-title">{t.guides.faqTitle}</h2>
@@ -251,13 +321,15 @@ export function GuideView({ g, others }: { g: GuideDetail | null; others: GuideS
               {t.guides.all} <Icon name="arrow" />
             </a>
           </div>
-          <div className="blog-grid">
+          <div className="bookshelf">
             {more.map((o) => (
               <GuideCard key={o.id} g={o} />
             ))}
           </div>
         </section>
       )}
+      {pdf && <DownloadBar onClick={() => setOpen(true)} watch="guide-get" />}
+      {open && <DownloadDialog guide={g} title={text.title} onClose={() => setOpen(false)} />}
     </main>
   );
 }

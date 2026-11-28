@@ -59,6 +59,14 @@ const leadSchema = z.object({
    * tick it, so no weekly mail. Absent (other forms): as before.
    */
   marketing: z.boolean().optional(),
+  /** Guide download form (db/pms/071): which guide, in which language. */
+  guide: z
+    .object({
+      id: z.number().int().min(1),
+      locale: z.string().max(10),
+      title: z.string().max(300),
+    })
+    .optional(),
   /** Honeypot field: always empty for real visitors. */
   website: z.string().max(500).optional().default(""),
   /** Cloudflare Turnstile token from the form. */
@@ -96,6 +104,7 @@ export const sendLead = createServerFn({ method: "POST" })
       property,
       airport,
       marketing,
+      guide,
       ...lead
     } = data;
     // A filled honeypot means a bot: pretend it worked, but never touch the CRM.
@@ -150,6 +159,12 @@ export const sendLead = createServerFn({ method: "POST" })
         },
       });
     }
+    // A guide download: a temporary link to the PDF (7 days), shown at once and mailed.
+    let download: string | null = null;
+    if (result.ok && guide) {
+      const { guidePdfLink } = await import("./pms/guide-pdf.server");
+      download = await guidePdfLink(guide.id, guide.locale).catch(() => null);
+    }
     // Confirmation to the visitor (contact, viewing) or their favourites list, with next steps.
     if (result.ok)
       try {
@@ -164,9 +179,14 @@ export const sendLead = createServerFn({ method: "POST" })
           property,
           items: lead.items,
           ids,
+          ...(guide && download ? { guide: { title: guide.title, url: download } } : {}),
         });
       } catch (err) {
         console.error("confirmation mail failed", err);
       }
-    return ids ? { ...result, visitor: ids.visitorId } : result;
+    return {
+      ...result,
+      ...(ids ? { visitor: ids.visitorId } : {}),
+      ...(guide ? { download } : {}),
+    };
   });

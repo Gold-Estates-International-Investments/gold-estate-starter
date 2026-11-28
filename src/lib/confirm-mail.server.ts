@@ -34,8 +34,14 @@ export async function sendConfirmation(input: {
   property?: { title: string; ref: string } | undefined;
   items?: MailItem[] | undefined;
   ids?: { token: string; visitorId: string } | null;
+  /** Guide download (db/pms/071): the guide and its temporary download link. */
+  guide?: { title: string; url: string } | undefined;
 }) {
-  const kind = input.form === "viewing" || input.form === "favorites" ? input.form : "contact";
+  const kind = input.guide
+    ? "guide"
+    : input.form === "viewing" || input.form === "favorites"
+      ? input.form
+      : "contact";
   if (kind === "favorites" && !input.items?.length) return;
   const code = (input.locale in dictionaries ? input.locale : "en") as Locale;
   const m = dictionaries[code].mail;
@@ -43,23 +49,28 @@ export async function sendConfirmation(input: {
   const title = input.property?.title ?? "";
 
   const subject =
-    kind === "viewing"
-      ? m.viewingSubject.replace("{title}", title || "Gold Estates")
-      : kind === "favorites"
-        ? m.subject
-        : m.contactSubject;
+    kind === "guide"
+      ? m.guideSubject.replace("{title}", input.guide!.title)
+      : kind === "viewing"
+        ? m.viewingSubject.replace("{title}", title || "Gold Estates")
+        : kind === "favorites"
+          ? m.subject
+          : m.contactSubject;
   const text =
-    kind === "viewing"
-      ? m.viewingText.replace("{title}", title || "Gold Estates")
-      : kind === "favorites"
-        ? m.intro
-        : input.interest === "es"
-          ? m.contactTextEs
-          : input.interest === "ae"
-            ? m.contactTextAe
-            : m.contactText;
+    kind === "guide"
+      ? m.guideText
+      : kind === "viewing"
+        ? m.viewingText.replace("{title}", title || "Gold Estates")
+        : kind === "favorites"
+          ? m.intro
+          : input.interest === "es"
+            ? m.contactTextEs
+            : input.interest === "ae"
+              ? m.contactTextAe
+              : m.contactText;
 
   const buttons: Array<{ url: string; text: string; hint?: string }> = [];
+  if (kind === "guide") buttons.push({ url: input.guide!.url, text: m.ctaGuide });
   const booking = process.env["MAIL_BOOKING_URL"];
   if (booking) buttons.push({ url: booking, text: m.ctaBook });
   if (kind === "favorites")
