@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as GuidesRouteImport } from './routes/guides'
 import { Route as LegalInformationRouteImport } from './routes/legal-information'
+import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as PmsAdminRouteRouteImport } from './routes/pms-admin/route'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProjectsRouteImport } from './routes/projects'
@@ -24,6 +25,7 @@ import { Route as LangBlogRouteImport } from './routes/$lang/blog'
 import { Route as ApiCountryRouteImport } from './routes/api/country'
 import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
 import { Route as GuidesSlugRouteImport } from './routes/guides_.$slug'
+import { Route as PartnersSlugRouteImport } from './routes/partners_.$slug'
 import { Route as PmsAdminIndexRouteImport } from './routes/pms-admin/index'
 import { Route as PmsAdminAanvragenRouteImport } from './routes/pms-admin/aanvragen'
 import { Route as PmsAdminAccountRouteImport } from './routes/pms-admin/account'
@@ -76,6 +78,11 @@ const GuidesRoute = GuidesRouteImport.update({
 const LegalInformationRoute = LegalInformationRouteImport.update({
   id: '/legal-information',
   path: '/legal-information',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnersRoute = PartnersRouteImport.update({
+  id: '/partners',
+  path: '/partners',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PmsAdminRouteRoute = PmsAdminRouteRouteImport.update({
@@ -136,6 +143,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
 const GuidesSlugRoute = GuidesSlugRouteImport.update({
   id: '/guides_/$slug',
   path: '/guides/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnersSlugRoute = PartnersSlugRouteImport.update({
+  id: '/partners_/$slug',
+  path: '/partners/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PmsAdminIndexRoute = PmsAdminIndexRouteImport.update({
@@ -337,6 +349,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRoute
   '/guides': typeof GuidesRoute
   '/legal-information': typeof LegalInformationRoute
+  '/partners': typeof PartnersRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
   '/properties': typeof PropertiesRoute
@@ -348,6 +361,7 @@ export interface FileRoutesByFullPath {
   '/api/country': typeof ApiCountryRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
+  '/partners/$slug': typeof PartnersSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/e-mail': typeof PmsAdminEMailRoute
@@ -391,6 +405,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogRoute
   '/guides': typeof GuidesRoute
   '/legal-information': typeof LegalInformationRoute
+  '/partners': typeof PartnersRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
   '/properties': typeof PropertiesRoute
@@ -402,6 +417,7 @@ export interface FileRoutesByTo {
   '/api/country': typeof ApiCountryRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
+  '/partners/$slug': typeof PartnersSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/e-mail': typeof PmsAdminEMailRoute
@@ -447,6 +463,7 @@ export interface FileRoutesById {
   '/blog': typeof BlogRoute
   '/guides': typeof GuidesRoute
   '/legal-information': typeof LegalInformationRoute
+  '/partners': typeof PartnersRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
   '/properties': typeof PropertiesRoute
@@ -458,6 +475,7 @@ export interface FileRoutesById {
   '/api/country': typeof ApiCountryRoute
   '/blog_/$slug': typeof BlogSlugRoute
   '/guides_/$slug': typeof GuidesSlugRoute
+  '/partners_/$slug': typeof PartnersSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/e-mail': typeof PmsAdminEMailRoute
@@ -504,6 +522,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/guides'
     | '/legal-information'
+    | '/partners'
     | '/privacy'
     | '/projects'
     | '/properties'
@@ -515,6 +534,7 @@ export interface FileRouteTypes {
     | '/api/country'
     | '/blog/$slug'
     | '/guides/$slug'
+    | '/partners/$slug'
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
     | '/pms-admin/e-mail'
@@ -558,6 +578,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/guides'
     | '/legal-information'
+    | '/partners'
     | '/privacy'
     | '/projects'
     | '/properties'
@@ -569,6 +590,7 @@ export interface FileRouteTypes {
     | '/api/country'
     | '/blog/$slug'
     | '/guides/$slug'
+    | '/partners/$slug'
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
     | '/pms-admin/e-mail'
@@ -613,6 +635,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/guides'
     | '/legal-information'
+    | '/partners'
     | '/privacy'
     | '/projects'
     | '/properties'
@@ -624,6 +647,7 @@ export interface FileRouteTypes {
     | '/api/country'
     | '/blog_/$slug'
     | '/guides_/$slug'
+    | '/partners_/$slug'
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
     | '/pms-admin/e-mail'
@@ -669,6 +693,7 @@ export interface RootRouteChildren {
   BlogRoute: typeof BlogRoute
   GuidesRoute: typeof GuidesRoute
   LegalInformationRoute: typeof LegalInformationRoute
+  PartnersRoute: typeof PartnersRoute
   PrivacyRoute: typeof PrivacyRoute
   ProjectsRoute: typeof ProjectsRoute
   PropertiesRoute: typeof PropertiesRoute
@@ -680,6 +705,7 @@ export interface RootRouteChildren {
   ApiCountryRoute: typeof ApiCountryRoute
   BlogSlugRoute: typeof BlogSlugRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
+  PartnersSlugRoute: typeof PartnersSlugRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
   PropertiesSlugRoute: typeof PropertiesSlugRoute
   RegionsSlugRoute: typeof RegionsSlugRoute
@@ -723,6 +749,13 @@ declare module '@tanstack/react-router' {
       path: '/legal-information'
       fullPath: '/legal-information'
       preLoaderRoute: typeof LegalInformationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partners': {
+      id: '/partners'
+      path: '/partners'
+      fullPath: '/partners'
+      preLoaderRoute: typeof PartnersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pms-admin': {
@@ -807,6 +840,13 @@ declare module '@tanstack/react-router' {
       path: '/guides/$slug'
       fullPath: '/guides/$slug'
       preLoaderRoute: typeof GuidesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partners_/$slug': {
+      id: '/partners_/$slug'
+      path: '/partners/$slug'
+      fullPath: '/partners/$slug'
+      preLoaderRoute: typeof PartnersSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pms-admin/': {
@@ -1129,6 +1169,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRoute: BlogRoute,
   GuidesRoute: GuidesRoute,
   LegalInformationRoute: LegalInformationRoute,
+  PartnersRoute: PartnersRoute,
   PrivacyRoute: PrivacyRoute,
   ProjectsRoute: ProjectsRoute,
   PropertiesRoute: PropertiesRoute,
@@ -1140,6 +1181,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCountryRoute: ApiCountryRoute,
   BlogSlugRoute: BlogSlugRoute,
   GuidesSlugRoute: GuidesSlugRoute,
+  PartnersSlugRoute: PartnersSlugRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
   PropertiesSlugRoute: PropertiesSlugRoute,
   RegionsSlugRoute: RegionsSlugRoute,

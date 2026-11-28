@@ -165,8 +165,16 @@ async function buildSitemap(name: string): Promise<string | null> {
   if (name === "areas") {
     // Region and town pages (src/components/areas), in every language.
     const { areaTownsForSitemap, areaTypesForSitemap } = await import("./areas.server");
-    const [towns, types] = await Promise.all([areaTownsForSitemap(), areaTypesForSitemap()]);
+    const { partnersIndex } = await import("./partners.server");
+    const { partnerLocale, partnerPath } = await import("./partner-paths");
+    const [towns, types, partners] = await Promise.all([
+      areaTownsForSitemap(),
+      areaTypesForSitemap(),
+      partnersIndex(),
+    ]);
     return urlset([
+      // Partner pages: each in its own language only.
+      ...partners.flatMap((p) => group([partnerLocale(p)], (c) => partnerPath(c, p.slug))),
       ...REGIONS.flatMap((r) => group(ALL(), (c) => regionPath(c, r))),
       ...towns.flatMap((x) => group(ALL(), (c) => townPath(c, x.region, x.name))),
       ...types.flatMap((x) => group(ALL(), (c) => typePath(c, x.region, x.name, x.type))),
