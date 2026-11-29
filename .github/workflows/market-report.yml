@@ -40,7 +40,10 @@ jobs:
           cache-dependency-path: scripts/pms-import/package-lock.json
       - name: Install
         working-directory: scripts/pms-import
-        run: npm ci
+        run: |
+          npm ci
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
       - name: Choose site
         id: site
         env:
@@ -68,6 +71,33 @@ jobs:
           MARKETS: ${{ inputs.markets || 'ae es' }}
           DRY_RUN: ${{ inputs.dry_run == 'yes' && '1' || '' }}
         run: node write-report.mjs $MARKETS
+      - name: Make the PDFs right away (also of the concepts, to read before approving)
+        if: ${{ inputs.dry_run != 'yes' }}
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
+        run: |
+          set -a; . ../../.env; set +a
+          node guide-pdf.mjs
+      - name: Ad images (feed, square, story, link; report and specialist)
+        if: ${{ inputs.dry_run != 'yes' }}
+        working-directory: scripts/pms-import
+        run: |
+          set -a; . ../../.env; set +a
+          for f in reports/marktbarometer-*.json; do
+            key=$(basename "$f" .json)
+            node report-ads.mjs "$f" "${SUPABASE_URL}/storage/v1/object/public/blog-images/guides/${key}.jpg" ads || true
+          done
+      - name: Keep the ad images
+        if: ${{ inputs.dry_run != 'yes' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: marktbarometer-advertenties
+          path: scripts/pms-import/ads/*.png
+          retention-days: 90
       - name: Keep the report texts and landing data
         if: always()
         uses: actions/upload-artifact@v4
