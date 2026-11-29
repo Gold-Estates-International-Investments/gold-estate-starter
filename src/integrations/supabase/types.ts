@@ -167,6 +167,7 @@ export type Database = {
           legacy_id: number | null
           legacy_urls: string[]
           published_at: string | null
+          refreshed_at: string | null
           region: string | null
           sort_order: number
           source: string
@@ -188,6 +189,7 @@ export type Database = {
           legacy_id?: number | null
           legacy_urls?: string[]
           published_at?: string | null
+          refreshed_at?: string | null
           region?: string | null
           sort_order?: number
           source?: string
@@ -209,6 +211,7 @@ export type Database = {
           legacy_id?: number | null
           legacy_urls?: string[]
           published_at?: string | null
+          refreshed_at?: string | null
           region?: string | null
           sort_order?: number
           source?: string
@@ -223,6 +226,59 @@ export type Database = {
             columns: ["author_id"]
             isOneToOne: false
             referencedRelation: "blog_authors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blog_refresh: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          excerpt: string | null
+          faq: Json | null
+          html: string
+          locale: string
+          post_id: number
+          sources: Json
+          status: string
+          summary: string | null
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          excerpt?: string | null
+          faq?: Json | null
+          html: string
+          locale: string
+          post_id: number
+          sources?: Json
+          status?: string
+          summary?: string | null
+          title: string
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          excerpt?: string | null
+          faq?: Json | null
+          html?: string
+          locale?: string
+          post_id?: number
+          sources?: Json
+          status?: string
+          summary?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_refresh_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
             referencedColumns: ["id"]
           },
         ]
@@ -2067,6 +2123,54 @@ export type Database = {
         }
         Relationships: []
       }
+      social_posts: {
+        Row: {
+          channel: string
+          created_at: string
+          error: string | null
+          ghl_post_id: string | null
+          id: number
+          images: string[]
+          kind: string
+          link: string | null
+          ref: string
+          scheduled_at: string
+          status: string
+          text: string
+          title: string | null
+        }
+        Insert: {
+          channel: string
+          created_at?: string
+          error?: string | null
+          ghl_post_id?: string | null
+          id?: number
+          images?: string[]
+          kind: string
+          link?: string | null
+          ref: string
+          scheduled_at: string
+          status?: string
+          text: string
+          title?: string | null
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          error?: string | null
+          ghl_post_id?: string | null
+          id?: number
+          images?: string[]
+          kind?: string
+          link?: string | null
+          ref?: string
+          scheduled_at?: string
+          status?: string
+          text?: string
+          title?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -2111,6 +2215,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      approve_blog_refresh: { Args: { _post_id: number }; Returns: number }
       developer_overview: {
         Args: never
         Returns: {
