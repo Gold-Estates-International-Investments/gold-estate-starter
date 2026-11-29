@@ -1,0 +1,32 @@
+# The landing data of a market report (key figures, hook) by hand, e.g. other figures in front.
+# Input: the market and the full landing JSON (as report_get returns it).
+name: Market report landing (by hand)
+
+on:
+  workflow_dispatch:
+    inputs:
+      market:
+        description: "ae or es"
+        required: true
+      data:
+        description: "Landing JSON"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Save
+        env:
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          MARKET: ${{ inputs.market }}
+          DATA: ${{ inputs.data }}
+        run: |
+          BODY=$(jq -cn --arg m "$MARKET" --argjson d "$DATA" '{action: "report_save", market: $m, data: ($d | del(.other))}')
+          curl -sS --max-time 60 -w "\nHTTP %{http_code}\n" -X POST "${PROD%/}/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" -d "$BODY"
