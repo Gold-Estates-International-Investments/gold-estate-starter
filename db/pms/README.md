@@ -70,7 +70,8 @@ records it under `supabase/migrations/` and regenerates
 | `073_social_posts.sql` | Social planner: posts for Facebook, Instagram, LinkedIn and Google Business via HighLevel (GitHub "Social planner"); PMS → SEO → Social | no |
 | `074_social_learning.sql` | Social planner learns: own link code per post, visits (social_clicks) and leads per post (social_stats) | yes |
 | `075_social_voices.sql` | Social posts in two voices: Gold Estates pages and the founder's own version; social_stats per voice | yes |
-| `076_team_authors.sql` | Every team member can be chosen as author (adds Vanessa Aerens, Sylvia Vandenberghe); approving without a date publishes now | no |
+| `076_team_authors.sql` | Every team member can be chosen as author (adds Vanessa Aerens, Sylvia Vandenberghe); approving without a date publishes now | yes |
+| `077_scheduled_is_published.sql` | "Gepland" goes online on its date (stored as published with a future date); Marktbarometer online now | no |
 
 ## Notes
 

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { usePmsAuth } from "@/lib/pms/auth";
 import {
   BLOG_STATUS,
+  shownStatus,
   BLOG_TOPICS,
   blogImageUrl,
   type BlogAuthor,
@@ -262,9 +263,9 @@ function BlogPage() {
                   </td>
                   <td className="px-3 py-2">
                     <span
-                      className={`inline-block px-2 py-0.5 text-xs ${BLOG_STATUS[r.status].cls}`}
+                      className={`inline-block px-2 py-0.5 text-xs ${BLOG_STATUS[shownStatus(r.status, r.published_at)].cls}`}
                     >
-                      {BLOG_STATUS[r.status].label}
+                      {BLOG_STATUS[shownStatus(r.status, r.published_at)].label}
                     </span>
                   </td>
                   <td className="px-3 py-2 text-xs text-muted-foreground">
