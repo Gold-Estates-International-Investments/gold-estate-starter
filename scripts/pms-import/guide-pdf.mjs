@@ -504,7 +504,7 @@ export async function homesFor(country, locale) {
     const pick = rows
       .slice(0, 12)
       .sort(() => Math.random() - 0.5)
-      .slice(0, 3);
+      .slice(0, 8);
     return Promise.all(
       pick.map(async (r) => ({
         title: r.title,
@@ -537,13 +537,22 @@ const esc = (s) =>
 const ICON_CHECK = `<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#73643a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
 /** The guide text with the sections marked: a photo after the 2nd section when there is one. */
-function bodyHtml(html, heads, photo) {
+/**
+ * The guide text with its sections marked, and a photo of one of our homes (with its name and
+ * place) before every second section from the third on, so the guide reads like a magazine.
+ */
+function bodyHtml(html, heads, photos, caption) {
   let n = 0;
+  let k = 0;
   return html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, t) => {
     n += 1;
     heads.push(plain(t));
-    const before =
-      n === 3 && photo ? `<figure class="inline-photo"><img src="${photo}" alt=""></figure>` : "";
+    let before = "";
+    if (n >= 3 && n % 2 === 1 && photos.length) {
+      const ph = photos[k % photos.length];
+      k += 1;
+      before = `<figure class="inline-photo${k % 2 === 0 ? " half" : ""}"><img src="${ph.img}" alt=""><figcaption>${esc(caption)}: ${esc(ph.title)} · ${esc(ph.town)}</figcaption></figure>`;
+    }
     return `${before}<h2 id="s${n}">${t}</h2>`;
   });
 }
@@ -553,7 +562,10 @@ export function html(g, x, media) {
   const intl = INTL[g.locale] ?? "en-GB";
   const logo = readFileSync(join(here, "../../public/assets/logo-positive.svg"), "utf8");
   const heads = [];
-  const body = bodyHtml(g.html, heads, media.homes[0]?.img ?? null);
+  // Homes 1-3 on the "from our listings" page; the others (or, with few, all) as photos in the text.
+  const shown = media.homes.slice(0, 3);
+  const pool = (media.homes.length > 3 ? media.homes.slice(3) : media.homes).filter((h) => h.img);
+  const body = bodyHtml(g.html, heads, pool, w.homes);
   const date = new Date().toLocaleDateString(intl, { month: "long", year: "numeric" });
   const money = (v, cur) =>
     new Intl.NumberFormat(intl, {
@@ -607,7 +619,7 @@ h1, h2, h3 { color: var(--ink); text-wrap: balance; }
 .keys ul { list-style: none; padding: 0; margin: 0; }
 .keys li { display: grid; grid-template-columns: 5mm 1fr; gap: 2mm; padding: 2mm 0; color: var(--ink); font-size: 9.8pt; line-height: 1.45; }
 .keys li svg { margin-top: 1.4mm; }
-.band { grid-column: 1 / -1; height: 92mm; background: var(--paper) center/cover no-repeat; margin-top: 4mm; }
+.band { grid-column: 1 / -1; break-inside: avoid; height: 92mm; background: var(--paper) center/cover no-repeat; margin-top: 4mm; }
 .end-band { height: 78mm; background: var(--paper) center/cover no-repeat; margin-top: 10mm; }
 
 /* The guide. */
@@ -621,7 +633,10 @@ main li { margin: 1.2mm 0; overflow-wrap: anywhere; }
 main li::marker { color: var(--gold); }
 p, li { orphans: 3; widows: 3; }
 .inline-photo { margin: 7mm 0 2mm; break-inside: avoid; }
-.inline-photo img { width: 100%; height: 72mm; object-fit: cover; display: block; }
+.inline-photo img { width: 100%; height: 78mm; object-fit: cover; display: block; }
+.inline-photo figcaption { margin-top: 2mm; font-size: 8pt; color: var(--ink-3); }
+.inline-photo.half { width: 62%; margin-left: auto; }
+.inline-photo.half img { height: 58mm; }
 
 /* Pages that belong to the reader. */
 .sheet { page-break-before: always; }
@@ -710,7 +725,7 @@ p, li { orphans: 3; widows: 3; }
   <aside class="keys">
     <ul>${(x.keyPoints ?? []).map((k) => `<li>${ICON_CHECK}<span>${esc(k)}</span></li>`).join("")}</ul>
   </aside>
-  ${media.homes[1]?.img || media.cover ? `<div class="band" style="background-image:url('${media.homes[1]?.img ?? media.cover}');background-position:center 70%"></div>` : ""}
+  ${(shown[1]?.img || media.cover) && heads.length <= 9 ? `<div class="band" style="background-image:url('${shown[1]?.img ?? media.cover}');background-position:center 70%"></div>` : ""}
 </section>
 
 <main>${body}</main>
@@ -765,11 +780,11 @@ ${
 </section>
 
 ${
-  media.homes.length
+  shown.length
     ? `<section class="sheet">
   <h2>${esc(w.homes)}</h2>
   <p class="intro">${esc(w.homesIntro)}</p>
-  <div class="homes">${media.homes
+  <div class="homes">${shown
     .map(
       (h) =>
         `<article class="home">${h.img ? `<img src="${h.img}" alt="">` : ""}<h3>${esc(h.title)}</h3><p>${esc(h.town)}${h.beds ? ` · ${esc(h.beds)} ${esc(w.beds)}` : ""}${h.m2 ? ` · ${esc(Math.round(h.m2))} m²` : ""}</p><p class="price">${esc(w.from)} ${esc(money(h.price, "EUR"))}</p><a href="${esc(h.url)}">${esc(short(h.url).split("?")[0])}</a></article>`,
@@ -784,7 +799,7 @@ ${
     ? `<section class="sheet faq" id="faq"><h2>${esc(w.faq)}</h2><dl>${g.faq
         .map((f) => `<dt>${esc(plain(f.q))}</dt><dd>${f.a}</dd>`)
         .join("")}</dl>
-  ${media.homes[2]?.img || media.cover ? `<div class="end-band" style="background-image:url('${media.homes[2]?.img ?? media.cover}')"></div>` : ""}
+  ${shown[2]?.img || media.cover ? `<div class="end-band" style="background-image:url('${shown[2]?.img ?? media.cover}')"></div>` : ""}
   <div class="contact">
     <div><h2>${esc(w.help)}</h2><p>${esc(w.helpText)}</p></div>
     <dl>
