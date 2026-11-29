@@ -124,10 +124,10 @@ const MARKET = {
     topic: "invest",
     coverQuery: "Costa Blanca coast Mediterranean town aerial",
     specialist: {
-      team: "pieter",
-      name: "Pieter Moyson",
-      role: "Specialist vastgoed Spanje",
-      text: "Pieter begeleidt Belgische en Nederlandse kopers aan de Spaanse costa's, van de eerste bezichtiging tot de notaris. Hij kent de regio's, de bouwpromotoren en de valkuilen.",
+      team: "nicolas",
+      name: "Nicolas Devriendt",
+      role: "Sales manager Spanje",
+      text: "Nicolas begeleidt Belgische en Nederlandse kopers aan de Spaanse kust, van Dénia tot Estepona en op Tenerife: van de eerste bezichtiging tot de notaris. Hij kent de regio's, de bouwpromotoren en de valkuilen.",
     },
     licence: "Gold Estates · API RAICV 3400 (Comunitat Valenciana) · BIV 509647 (België)",
     sources:
