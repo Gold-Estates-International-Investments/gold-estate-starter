@@ -225,6 +225,8 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("blog_refresh_candidates") }),
   z.object({ action: z.literal("guides_all") }),
   z.object({ action: z.literal("covers_list") }),
+  z.object({ action: z.literal("blog_link_targets"), locale: z.string().max(8) }),
+  z.object({ action: z.literal("blog_gsc_queries"), post_id: z.number().int() }),
   z.object({ action: z.literal("blog_targets_todo"), force: z.boolean().optional() }),
   z.object({
     action: z.literal("blog_targets_save"),
@@ -318,7 +320,11 @@ export const importRequestSchema = z.discriminatedUnion("action", [
           title: z.string().min(3).max(300),
           excerpt: z.string().max(1000),
           html: z.string().min(200).max(200000),
-          summary: z.string().max(2000),
+          summary: z.string().max(4000),
+          faq: z
+            .array(z.object({ q: z.string().max(500), a: z.string().max(3000) }))
+            .max(8)
+            .optional(),
           sources: z
             .array(z.object({ title: z.string().max(300), url: z.string().max(1000) }))
             .max(30),
@@ -829,6 +835,16 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "blog_targets_save": {
       const { blogTargetsSave } = await import("@/lib/pms/blog-targets.server");
       return blogTargetsSave(req.rows);
+    }
+
+    case "blog_gsc_queries": {
+      const r = await db.rpc("blog_gsc_queries", { _post_id: req.post_id, _days: 180 });
+      return ((r.data ?? []) as Array<{ query: string }>).map((x) => x.query);
+    }
+
+    case "blog_link_targets": {
+      const { blogLinkTargets } = await import("@/lib/pms/blog-refresh.server");
+      return blogLinkTargets(req.locale);
     }
 
     case "covers_list":

@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
- * Blog refresh (db/pms/072): every night Claude picks a few existing blog articles that are
- * worth bringing up to date (lasting subjects: buying, costs, regions, living, investing; not
- * old news), checks their facts against current official sources, rewrites them for today and
- * translates the new version into every language the article has. The new versions wait in
+ * Blog refresh (db/pms/072, 080): every week the 10 best articles not yet refreshed, by clicks and
+ * impressions in Search Console (old addresses included), are brought up to date; when fewer
+ * than 50 articles have Search Console data, Claude adds lasting subjects (regions first).
+ * Per article: facts checked against current official sources, an answer at the top, clear
+ * headings, 3-5 questions and answers (FAQPage), links to our region pages, guides and homes,
+ * the same address, subject and search words; then translated into every language it has. The new versions wait in
  * PMS → Blog ("Bijgewerkte artikels te keuren"); nothing changes on the site until an editor
  * approves. GitHub Action "Blog refresh".
  * Env: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY (opt. ANTHROPIC_WORKSPACE_ID), COUNT (default 6).
@@ -15,7 +17,7 @@ const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
 if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
 const MODEL = "claude-opus-5-5";
-const COUNT = Math.max(1, Math.min(20, Number(process.env.COUNT ?? 6)));
+const COUNT = Math.max(1, Math.min(20, Number(process.env.COUNT ?? 10)));
 
 const anthropic = new Anthropic({
   maxRetries: 6,
@@ -156,6 +158,20 @@ const articleSchema = {
     excerpt: { type: "string" },
     html: { type: "string" },
     summary: { type: "string" },
+    faq: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { q: { type: "string" }, a: { type: "string" } },
+        required: ["q", "a"],
+        additionalProperties: false,
+      },
+    },
+    checks: {
+      type: "array",
+      items: { type: "string" },
+      description: "IN DUTCH: points the editor must check before publishing (uncertain facts)",
+    },
     sources: {
       type: "array",
       items: {
@@ -166,11 +182,11 @@ const articleSchema = {
       },
     },
   },
-  required: ["title", "excerpt", "html", "summary", "sources"],
+  required: ["title", "excerpt", "html", "summary", "faq", "checks", "sources"],
   additionalProperties: false,
 };
 
-async function rewrite(src, notes) {
+async function rewrite(src, notes, links, queries) {
   const month = new Date().toLocaleDateString(MONTHS[src.locale] ?? "en-GB", {
     month: "long",
     year: "numeric",
@@ -188,7 +204,13 @@ async function rewrite(src, notes) {
             role: "user",
             content: `Bring this blog article up to date, written in ${LANG[src.locale] ?? "the same language"} like the original (same voice and form of address).
 - Correct every outdated fact using ONLY the research notes; leave out what could not be verified.
-- Keep what is still right, the structure, the images (<img> tags exactly as they are) and the useful links. Add a short section with what is new or important for buyers today where the notes support it. It may become longer, not shorter.
+- Start with a short introduction (2-3 sentences) that answers the main question of the article at once.
+- Use clear <h2> headings (and <h3> where useful); keep what is still right, the images (<img> tags exactly as they are) and the useful links. Add a short section with what is new or important for buyers today (2026-2027) where the notes support it. It may become longer, not shorter.
+- Keep the subject and the words people find it with${queries.length ? ` (their searches: ${queries.slice(0, 12).join("; ")})` : ""}.
+- Add 2-5 internal links where they really help the reader, only to these pages of our site: ${JSON.stringify(links)}
+- No call to action at the end (the site adds it).
+- faq: 3-5 short questions buyers ask about this subject, with answers from the notes, in the article's language.
+- checks: IN DUTCH, every point you are not sure of (it is not published until someone approves).
 - HTML: p, h2, h3, ul, li, strong, em, a, img only. If figures changed, end with <h2> + "Sources" in the article's language and a <ul> of the sources used (<a href>), then a <p> saying the article reflects the situation of ${month}.
 - title: keep the original title unless it contains an outdated year or fact; then update it.
 - excerpt: 1-2 sentences.
@@ -214,8 +236,21 @@ ${src.html}`,
 
 const trSchema = {
   type: "object",
-  properties: { title: { type: "string" }, excerpt: { type: "string" }, html: { type: "string" } },
-  required: ["title", "excerpt", "html"],
+  properties: {
+    title: { type: "string" },
+    excerpt: { type: "string" },
+    html: { type: "string" },
+    faq: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { q: { type: "string" }, a: { type: "string" } },
+        required: ["q", "a"],
+        additionalProperties: false,
+      },
+    },
+  },
+  required: ["title", "excerpt", "html", "faq"],
   additionalProperties: false,
 };
 
@@ -230,7 +265,7 @@ async function translate(a, from, to) {
         messages: [
           {
             role: "user",
-            content: `Translate from ${LANG[from]} into ${LANG[to]}.\n\n${JSON.stringify({ title: a.title, excerpt: a.excerpt, html: a.html })}`,
+            content: `Translate from ${LANG[from]} into ${LANG[to]}. Links to gold-estates.com: replace the language part of the address (/nl/, /en/, …) by the one of ${LANG[to]} only when you are sure the page exists; otherwise keep the link.\n\n${JSON.stringify({ title: a.title, excerpt: a.excerpt, html: a.html, faq: a.faq })}`,
           },
         ],
       })
@@ -247,11 +282,33 @@ console.log(
 );
 if (!candidates.length) process.exit(0);
 // Too many versions waiting for approval: first review those (no new costs meanwhile).
-if (pending >= 18) {
-  console.log("18 or more articles are waiting for approval in PMS → Blog: nothing new tonight.");
+if (pending >= 20) {
+  console.log("20 or more articles are waiting for approval in PMS → Blog: nothing new this week.");
   process.exit(0);
 }
-const ids = await pick(candidates);
+// The best articles in Search Console first (top 50); with too few, Claude adds lasting ones.
+const ranked = candidates
+  .filter((c) => c.rank && c.rank <= 50)
+  .sort((a, b) => a.rank - b.rank)
+  .map((c) => c.id);
+let ids = ranked.slice(0, COUNT);
+if (ids.length < COUNT) {
+  const rest = candidates.filter((c) => !ids.includes(c.id));
+  const regionsFirst = [
+    ...rest.filter((c) => c.topic === "regions"),
+    ...rest.filter((c) => c.topic !== "regions"),
+  ];
+  ids = [...ids, ...(await pick(regionsFirst)).slice(0, COUNT - ids.length)];
+}
+console.log(
+  `This week: ${ids.length} article(s), ${ranked.length ? `${Math.min(ranked.length, COUNT)} from the Search Console top 50` : "no Search Console data yet"}.`,
+);
+const linkCache = new Map();
+const linksFor = async (locale) => {
+  if (!linkCache.has(locale))
+    linkCache.set(locale, await api({ action: "blog_link_targets", locale }).catch(() => ({})));
+  return linkCache.get(locale);
+};
 const summary = [`## Blog refresh (${today})`, ""];
 let failed = 0;
 for (const id of ids) {
@@ -262,7 +319,9 @@ for (const id of ids) {
       texts.find((t) => t.locale === "nl") ?? texts.find((t) => t.locale === "en") ?? texts[0];
     console.log(`#${id} (${src.locale}) ${src.title}: researching…`);
     const notes = await research(src);
-    const a = await rewrite(src, notes);
+    const queries = await api({ action: "blog_gsc_queries", post_id: id }).catch(() => []);
+    const a = await rewrite(src, notes, await linksFor(src.locale), queries);
+    if (a.checks.length) a.summary = `NA TE KIJKEN: ${a.checks.join(" · ")}\n${a.summary}`;
     if (plain(a.html).length < plain(src.html).length * 0.8)
       throw new Error("new version much shorter");
     const rows = [
@@ -272,6 +331,7 @@ for (const id of ids) {
         title: a.title,
         excerpt: a.excerpt,
         html: a.html,
+        faq: a.faq,
         summary: a.summary,
         sources: a.sources,
       },

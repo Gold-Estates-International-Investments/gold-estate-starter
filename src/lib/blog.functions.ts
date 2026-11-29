@@ -7,7 +7,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { blogPosts, type BlogPost } from "@/data/blog";
-import { blogArticleHtml, blogIndex } from "./blog-db.server";
+import { blogArticleFaq, blogArticleHtml, blogIndex } from "./blog-db.server";
 import { articleHtml } from "./blog.server";
 
 const CACHE = "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400";
@@ -39,6 +39,18 @@ export const getArticle = createServerFn({ method: "GET" })
     if (html) setResponseHeaders(new Headers({ "cache-control": CACHE }));
     return html;
   });
+
+/** The questions and answers of an article (FAQ block and FAQPage data). */
+export const getArticleFaq = createServerFn({ method: "GET" })
+  .validator((data: { id: number; lang: string }) =>
+    z
+      .object({
+        id: z.number().int().min(1).max(999999),
+        lang: z.enum(["nl", "nl-be", "en", "fr", "es", "pl", "de"]),
+      })
+      .parse(data),
+  )
+  .handler(({ data }) => blogArticleFaq(data.id, data.lang));
 
 /** The article's question for the adviser, and three matching homes (db/pms/070). */
 export const getArticleCta = createServerFn({ method: "GET" })

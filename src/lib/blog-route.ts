@@ -13,7 +13,7 @@ import {
   type BlogPost,
 } from "@/data/blog";
 import { blogPath, type Locale } from "@/i18n";
-import { getArticle, getArticleCta, getBlogIndex } from "./blog.functions";
+import { getArticle, getArticleCta, getArticleFaq, getBlogIndex } from "./blog.functions";
 
 /**
  * Up to three other articles: in the reader's language before fallbacks, same topic before
@@ -42,12 +42,13 @@ export async function loadArticle(locale: Locale, slug: string): Promise<Article
   const canonical = postPath(locale, post);
   if (canonical.split("/").pop() !== slug) throw redirect({ href: canonical, statusCode: 301 });
   const lang = postLocale(post, locale);
-  const [html, cta] = await Promise.all([
+  const [html, cta, faq] = await Promise.all([
     getArticle({ data: { id: post.id, lang } }),
     getArticleCta({
       data: { id: post.id, lang: locale, title: postText(post, locale).title },
     }).catch(() => null),
+    getArticleFaq({ data: { id: post.id, lang } }).catch(() => []),
   ]);
   if (!html) throw notFound();
-  return { id: post.id, lang, html, post, related: related(all, post, locale), cta };
+  return { id: post.id, lang, html, post, related: related(all, post, locale), cta, faq };
 }

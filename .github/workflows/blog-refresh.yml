@@ -1,4 +1,5 @@
-# Blog refresh (db/pms/072, scripts/pms-import/blog-refresh.mjs): every night Claude brings a
+# Blog refresh (db/pms/072, 080, scripts/pms-import/blog-refresh.mjs): every Monday the 10 best
+# articles in Search Console (top 50 first) are brought up to date. Claude brings a
 # few existing blog articles up to date (facts checked against current official sources, in
 # every language of the article). They wait in PMS → Blog until an editor approves; the site
 # then shows them with today's date as "Bijgewerkt". Pauses while 18+ wait for approval.
@@ -6,12 +7,12 @@ name: Blog refresh
 
 on:
   schedule:
-    - cron: "37 2 * * *"
+    - cron: "37 2 * * 1"
   workflow_dispatch:
     inputs:
       count:
         description: "How many articles"
-        default: "6"
+        default: "10"
       target:
         description: "Site (default: the IMPORT_TARGET variable, else gold-estates.com when live)"
         type: choice
@@ -63,5 +64,5 @@ jobs:
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
-          COUNT: ${{ inputs.count || '6' }}
+          COUNT: ${{ inputs.count || '10' }}
         run: node blog-refresh.mjs
