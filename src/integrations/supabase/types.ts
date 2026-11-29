@@ -283,6 +283,44 @@ export type Database = {
           },
         ]
       }
+      blog_targets: {
+        Row: {
+          country: string
+          edited: boolean
+          kind: string
+          places: string[]
+          post_id: number
+          regions: string[]
+          updated_at: string
+        }
+        Insert: {
+          country?: string
+          edited?: boolean
+          kind?: string
+          places?: string[]
+          post_id: number
+          regions?: string[]
+          updated_at?: string
+        }
+        Update: {
+          country?: string
+          edited?: boolean
+          kind?: string
+          places?: string[]
+          post_id?: number
+          regions?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_targets_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: true
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       content_ideas: {
         Row: {
           created_at: string
@@ -721,6 +759,10 @@ export type Database = {
           airport: string | null
           airport_chosen: boolean | null
           attempts: number
+          consent_at: string | null
+          consent_locale: string | null
+          consent_text: string | null
+          consent_version: string | null
           created_at: string
           crm_checked_at: string | null
           crm_contact_id: string | null
@@ -748,6 +790,10 @@ export type Database = {
           airport?: string | null
           airport_chosen?: boolean | null
           attempts?: number
+          consent_at?: string | null
+          consent_locale?: string | null
+          consent_text?: string | null
+          consent_version?: string | null
           created_at?: string
           crm_checked_at?: string | null
           crm_contact_id?: string | null
@@ -775,6 +821,10 @@ export type Database = {
           airport?: string | null
           airport_chosen?: boolean | null
           attempts?: number
+          consent_at?: string | null
+          consent_locale?: string | null
+          consent_text?: string | null
+          consent_version?: string | null
           created_at?: string
           crm_checked_at?: string | null
           crm_contact_id?: string | null
@@ -2243,6 +2293,38 @@ export type Database = {
     }
     Functions: {
       approve_blog_refresh: { Args: { _post_id: number }; Returns: number }
+      blog_gsc_queries: {
+        Args: { _days?: number; _post_id: number }
+        Returns: {
+          clicks: number
+          impressions: number
+          query: string
+        }[]
+      }
+      blog_gsc_ranking: {
+        Args: { _days?: number }
+        Returns: {
+          avg_position: number
+          clicks: number
+          impressions: number
+          post_id: number
+        }[]
+      }
+      blog_refresh_effect: {
+        Args: { _days?: number }
+        Returns: {
+          alerts_after: number
+          clicks_after: number
+          clicks_before: number
+          impressions_after: number
+          impressions_before: number
+          leads_after: number
+          position_after: number
+          position_before: number
+          post_id: number
+          refreshed_at: string
+        }[]
+      }
       developer_overview: {
         Args: never
         Returns: {
