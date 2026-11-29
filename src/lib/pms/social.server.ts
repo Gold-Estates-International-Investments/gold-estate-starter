@@ -215,6 +215,25 @@ export async function socialAccounts() {
   return list;
 }
 
+/** The accounts chosen in PMS → SEO & Content → Social (pms_settings "social_accounts"). */
+export async function chosenAccounts(): Promise<string[]> {
+  const db = await admin();
+  const r = await db
+    .from("pms_settings")
+    .select("value")
+    .eq("key", "social_accounts")
+    .maybeSingle();
+  const ids = (r.data as { value?: { ids?: unknown } } | null)?.value?.ids;
+  return Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string") : [];
+}
+
+/** Channels with at least one chosen, active account (only those are planned). */
+export async function socialChannels() {
+  const [accounts, chosen] = await Promise.all([socialAccounts(), chosenAccounts()]);
+  const active = accounts.filter((a) => chosen.includes(a.id) && !a.isExpired);
+  return [...new Set(active.map((a) => a.platform))];
+}
+
 let userId: string | null = null;
 async function postingUser() {
   if (process.env["GHL_USER_ID"]) return process.env["GHL_USER_ID"];

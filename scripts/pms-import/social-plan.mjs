@@ -61,21 +61,22 @@ const weekNo = (iso) => Math.floor(Date.parse(iso) / (7 * 864e5));
 
 // ── the plan ─────────────────────────────────────────────────────────────────────────────
 
-// HighLevel must answer and have accounts connected, else nothing is planned (no texts for nothing).
+// HighLevel must answer and pages must be chosen in the PMS, else nothing is planned for that
+// channel (no texts for nothing). A test run plans every channel.
+let channels = ["facebook", "instagram", "linkedin", "google"];
 if (!DRY) {
-  let accounts = [];
   try {
-    accounts = await api({ action: "social_accounts" });
+    channels = await api({ action: "social_channels" });
   } catch (err) {
     console.log(
       `HighLevel not reachable yet (${err.message.slice(0, 160)}): nothing planned tonight.`,
     );
     process.exit(0);
   }
-  const platforms = [...new Set(accounts.filter((a) => !a.isExpired).map((a) => a.platform))];
-  console.log(`Connected in HighLevel: ${platforms.join(", ") || "none"}`);
-  if (!platforms.length) process.exit(0);
+  console.log(`Channels with chosen pages: ${channels.join(", ") || "none"}`);
+  if (!channels.length) process.exit(0);
 }
+const on = (ch) => channels.includes(ch);
 
 const { items, homes, planned } = await api({ action: "social_candidates" });
 const done = new Set(planned.map((p) => `${p.channel}|${p.kind}|${p.ref}`));
@@ -117,13 +118,13 @@ for (let d = 1; d <= 7; d++) {
         })();
     if (pick)
       for (const ch of ["facebook", "instagram"])
-        if (free(ch) && !used(ch, pick.kind, pick.item.ref)) {
+        if (on(ch) && free(ch) && !used(ch, pick.kind, pick.item.ref)) {
           plan.push({ channel: ch, kind: pick.kind, item: pick.item, at });
           take(ch, pick.kind, pick.item.ref);
         }
   }
   // LinkedIn.
-  if (day === "Tue" || day === "Thu") {
+  if (on("linkedin") && (day === "Tue" || day === "Thu")) {
     const at = brussels(d, "08:30");
     if (!slotTaken.has(`linkedin|${at.slice(0, 10)}`)) {
       const carousel = day === "Thu" && weekNo(at) % 2 === 0;
@@ -156,7 +157,7 @@ for (let d = 1; d <= 7; d++) {
     }
   }
   // Google Business.
-  if (day === "Tue") {
+  if (on("google") && day === "Tue") {
     const at = brussels(d, "10:00");
     if (!slotTaken.has(`google|${at.slice(0, 10)}`)) {
       const it = nextItem("google", at, (x) => x.kind === "guide") ?? nextItem("google", at);

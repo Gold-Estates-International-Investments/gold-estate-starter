@@ -58,3 +58,20 @@ export const checkProspectLinks = createServerFn({ method: "POST" })
     const { checkLinks } = await import("./links.server");
     return checkLinks(data.id);
   });
+
+/** PMS → SEO & Content → Social: the social accounts connected in HighLevel (src/lib/pms/social.server.ts). */
+export const getSocialAccounts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertStaff(context.userId);
+    const { socialAccounts } = await import("./social.server");
+    try {
+      return { ok: true as const, accounts: await socialAccounts() };
+    } catch (err) {
+      return {
+        ok: false as const,
+        error: String((err as Error)?.message ?? err).slice(0, 200),
+        accounts: [],
+      };
+    }
+  });

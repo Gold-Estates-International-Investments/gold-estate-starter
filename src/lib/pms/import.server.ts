@@ -226,6 +226,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("guides_all") }),
   z.object({ action: z.literal("social_candidates") }),
   z.object({ action: z.literal("social_accounts") }),
+  z.object({ action: z.literal("social_channels") }),
   z.object({
     action: z.literal("social_save"),
     dryRun: z.boolean().optional(),
@@ -718,6 +719,11 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "social_accounts": {
       const { socialAccounts } = await import("@/lib/pms/social.server");
       return socialAccounts();
+    }
+
+    case "social_channels": {
+      const { socialChannels } = await import("@/lib/pms/social.server");
+      return socialChannels();
     }
 
     case "social_save": {
