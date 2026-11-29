@@ -1,0 +1,29 @@
+# One social post, by hand: saved in social_posts and sent to HighLevel's Social Planner, which
+# publishes it at the given time (e.g. a test of a newly connected account). Only started by hand.
+name: Social post (once)
+
+on:
+  workflow_dispatch:
+    inputs:
+      row:
+        description: 'JSON of one post: {"channel","voice","kind","ref","title","text","link","images":[…],"scheduled_at"}'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Send
+        env:
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          ROW: ${{ inputs.row }}
+        run: |
+          BODY=$(jq -cn --argjson row "$ROW" '{action: "social_save", dryRun: false, rows: [$row]}')
+          curl -sS --max-time 120 -w "\nHTTP %{http_code}\n" -X POST "${PROD%/}/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" \
+            -d "$BODY"
