@@ -1,32 +1,56 @@
-# The landing data of a market report (key figures, hook) by hand, e.g. other figures in front.
-# Input: the market and the full landing JSON (as report_get returns it).
+# The landing data of a market report: by hand (JSON), or taken from an earlier "Market report" run
+# (when report_save failed there, e.g. because the site was not published yet).
 name: Market report landing (by hand)
 
 on:
   workflow_dispatch:
     inputs:
       market:
-        description: "ae or es"
+        description: "ae or es (with from_run: 'ae es' for both)"
         required: true
       data:
-        description: "Landing JSON"
-        required: true
+        description: "Landing JSON (leave empty with from_run)"
+        required: false
+      from_run:
+        description: "Run ID of a Market report run: take its reports/*.json"
+        required: false
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   save:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Get the landing data of the earlier run
+        if: inputs.from_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: market-report
+          run-id: ${{ inputs.from_run }}
+          github-token: ${{ github.token }}
+          path: art
       - name: Save
         env:
           PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           MARKET: ${{ inputs.market }}
           DATA: ${{ inputs.data }}
+          FROM_RUN: ${{ inputs.from_run }}
         run: |
-          BODY=$(jq -cn --arg m "$MARKET" --argjson d "$DATA" '{action: "report_save", market: $m, data: ($d | del(.other))}')
-          curl -sS --max-time 60 -w "\nHTTP %{http_code}\n" -X POST "${PROD%/}/api/pms/import" \
-            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" -d "$BODY"
+          save() {
+            BODY=$(jq -cn --arg m "$1" --slurpfile d "$2" '{action: "report_save", market: $m, data: ($d[0] | del(.other))}')
+            curl -sS --fail-with-body --max-time 60 -w "\nHTTP %{http_code}\n" -X POST "${PROD%/}/api/pms/import" \
+              -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" -d "$BODY" | cut -c1-600
+          }
+          if [ -n "$FROM_RUN" ]; then
+            for m in $MARKET; do
+              case "$m" in ae) f=art/reports/marktbarometer-dubai.json ;; es) f=art/reports/marktbarometer-spanje.json ;; *) echo "::error::unknown market $m"; exit 1 ;; esac
+              echo "$m:"; save "$m" "$f"
+            done
+          else
+            printf '%s' "$DATA" > data.json
+            save "$MARKET" data.json
+          fi
