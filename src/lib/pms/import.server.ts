@@ -1896,21 +1896,19 @@ async function coversList(db: Db) {
     cover_url: string | null;
     blog_post_translations: Array<{ locale: string; title: string }>;
   };
-  return ((r.data ?? []) as Row[])
-    .map((p) => ({
-      id: p.id,
-      kind: p.kind,
-      status: p.status,
-      published_at: p.published_at,
-      title:
-        (p.blog_post_translations.find((t) => t.locale === "nl") ?? p.blog_post_translations[0])
-          ?.title ?? "",
-      locales: p.blog_post_translations.map((t) => t.locale),
-      image: p.cover_path
-        ? `${base}/storage/v1/object/public/blog-images/${p.cover_path}`
-        : p.cover_url,
-    }))
-    .filter((p) => p.image);
+  return ((r.data ?? []) as Row[]).map((p) => ({
+    id: p.id,
+    kind: p.kind,
+    status: p.status,
+    published_at: p.published_at,
+    title:
+      (p.blog_post_translations.find((t) => t.locale === "nl") ?? p.blog_post_translations[0])
+        ?.title ?? "",
+    locales: p.blog_post_translations.map((t) => t.locale),
+    image: p.cover_path
+      ? `${base}/storage/v1/object/public/blog-images/${p.cover_path}`
+      : p.cover_url,
+  }));
 }
 
 type BlogPostInput = {
