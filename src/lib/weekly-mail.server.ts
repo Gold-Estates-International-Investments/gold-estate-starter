@@ -47,6 +47,8 @@ export interface InterestSnapshot {
 export interface Prefs {
   country?: "es" | "ae";
   regions?: string[];
+  /** Towns from a property alert in a blog article (db/pms/079). */
+  towns?: string[];
   types?: PropertyType[];
   max?: number;
   beds?: number;
@@ -147,7 +149,12 @@ function behaviourQueries(p: Profile) {
 function queriesFor(p: Profile, prefs: Prefs = {}) {
   const behaviour = behaviourQueries(p);
   const has =
-    prefs.country || prefs.regions?.length || prefs.types?.length || prefs.max || prefs.beds;
+    prefs.country ||
+    prefs.regions?.length ||
+    prefs.towns?.length ||
+    prefs.types?.length ||
+    prefs.max ||
+    prefs.beds;
   if (!has) return behaviour;
   const base = behaviour[0]!;
   const stated = {
@@ -157,7 +164,10 @@ function queriesFor(p: Profile, prefs: Prefs = {}) {
     beds: prefs.beds ?? base.beds,
     max: prefs.max ?? base.max,
   };
+  // A town from their property alert first (that town, or the nearest towns with homes).
+  const town = pickOne(prefs.towns);
   return [
+    ...(town ? [{ ...stated, region: undefined, text: town }] : []),
     stated,
     { ...stated, region: prefs.regions?.length ? pickOne(prefs.regions) : undefined },
     { ...stated, type: undefined },
@@ -191,6 +201,7 @@ async function pickHomes(
         locale,
         ...(q.country ? { country: q.country } : {}),
         region: q.region,
+        ...("text" in q && q.text ? { text: q.text } : {}),
         type: q.type,
         beds: q.beds,
         max: q.max,

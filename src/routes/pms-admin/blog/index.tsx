@@ -108,6 +108,20 @@ function BlogPage() {
       return { rows: (data ?? []) as unknown as Row[], count: count ?? 0 };
     },
   });
+  // What each article on this page is about (db/pms/079): kind and places of its lead blocks.
+  const ids = (list.data?.rows ?? []).map((r) => r.id);
+  const targets = useQuery({
+    queryKey: ["pms", "blog-targets", ids.join(",")],
+    enabled: ids.length > 0,
+    queryFn: async () => {
+      const r = await db
+        .from("blog_targets" as never)
+        .select("post_id, kind, places")
+        .in("post_id", ids);
+      const rows = (r.data ?? []) as Array<{ post_id: number; kind: string; places: string[] }>;
+      return new Map(rows.map((x) => [x.post_id, x]));
+    },
+  });
 
   const rows = list.data?.rows ?? [];
   const pages = Math.max(1, Math.ceil((list.data?.count ?? 0) / PAGE_SIZE));
@@ -247,6 +261,14 @@ function BlogPage() {
                       {r.blog_authors?.name ?? "Gold Estates redactie"}
                       {r.featured ? " · ★ uitgelicht" : ""}
                     </div>
+                    {targets.data?.get(r.id) && (
+                      <div className="text-xs text-[#73643a]">
+                        Leadblok: {targets.data.get(r.id)!.kind}
+                        {targets.data.get(r.id)!.places.length
+                          ? ` · ${targets.data.get(r.id)!.places.slice(0, 3).join(", ")}`
+                          : ""}
+                      </div>
+                    )}
                   </td>
                   <td className="px-3 py-2">{BLOG_TOPICS[r.topic]}</td>
                   <td className="px-3 py-2">

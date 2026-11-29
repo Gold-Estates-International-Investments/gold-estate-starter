@@ -636,6 +636,23 @@ export const es: Dict = {
     again: "Enviar otra solicitud",
     errSend: "Algo salió mal al enviar su solicitud. Inténtelo de nuevo o llámenos.",
   },
+  /** Property alert and call to action in blog articles (db/pms/079). */
+  alert: {
+    title: (p) => `Reciba nuevas viviendas en ${p}`,
+    sun: "el sol",
+    text: "Cada semana las últimas viviendas, directamente en su correo.",
+    email: "Su correo electrónico",
+    button: "Recibir alertas",
+    done: "¡Listo! A partir de ahora recibirá nuevas viviendas por correo.",
+    cta: {
+      regio: (p) => `Ver viviendas en ${p}`,
+      kopen: "Lea nuestras guías",
+      investeren: (c) => `Planifique una conversación sobre invertir en ${c}`,
+      levensstijl: "Reciba cada semana nuevas viviendas al sol",
+    },
+    countries: { es: "España", ae: "Dubái", both: "España y Dubái" },
+    more: "Más viviendas",
+  },
   ask: {
     question: {
       es: "¿Tienes una pregunta sobre comprar en España? Nuestro asesor te ayuda personalmente.",

@@ -631,6 +631,23 @@ export const pl: Dict = {
     again: "Wyślij kolejne zapytanie",
     errSend: "Coś poszło nie tak przy wysyłaniu zapytania. Spróbuj ponownie lub zadzwoń do nas.",
   },
+  /** Property alert and call to action in blog articles (db/pms/079). */
+  alert: {
+    title: (p) => `Otrzymuj nowe nieruchomości: ${p}`,
+    sun: "w słońcu",
+    text: "Co tydzień najnowsze nieruchomości prosto na Twoją skrzynkę.",
+    email: "Twój adres e-mail",
+    button: "Otrzymuj alerty",
+    done: "Gotowe! Od teraz będziesz otrzymywać nowe nieruchomości e-mailem.",
+    cta: {
+      regio: (p) => `Zobacz nieruchomości: ${p}`,
+      kopen: "Przeczytaj nasze poradniki",
+      investeren: (c) => `Umów rozmowę o inwestowaniu: ${c}`,
+      levensstijl: "Co tydzień nowe nieruchomości w słońcu",
+    },
+    countries: { es: "Hiszpania", ae: "Dubaj", both: "Hiszpania i Dubaj" },
+    more: "Więcej nieruchomości",
+  },
   ask: {
     question: {
       es: "Masz pytanie o zakup w Hiszpanii? Nasz doradca pomoże Ci osobiście.",

@@ -225,6 +225,22 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("blog_refresh_candidates") }),
   z.object({ action: z.literal("guides_all") }),
   z.object({ action: z.literal("covers_list") }),
+  z.object({ action: z.literal("blog_targets_todo"), force: z.boolean().optional() }),
+  z.object({
+    action: z.literal("blog_targets_save"),
+    rows: z
+      .array(
+        z.object({
+          post_id: z.number().int(),
+          country: z.enum(["es", "ae", "both"]),
+          places: z.array(z.string().max(80)).max(12),
+          regions: z.array(z.string().max(80)).max(6),
+          kind: z.enum(["regio", "kopen", "investeren", "levensstijl"]),
+        }),
+      )
+      .min(1)
+      .max(100),
+  }),
   z.object({ action: z.literal("report_get"), market: z.enum(["ae", "es"]) }),
   z.object({
     action: z.literal("report_save"),
@@ -803,6 +819,16 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "report_save": {
       const { reportSave } = await import("@/lib/reports.server");
       return reportSave(req.market, req.data);
+    }
+
+    case "blog_targets_todo": {
+      const { blogTargetsTodo } = await import("@/lib/pms/blog-targets.server");
+      return blogTargetsTodo(req.force ?? false);
+    }
+
+    case "blog_targets_save": {
+      const { blogTargetsSave } = await import("@/lib/pms/blog-targets.server");
+      return blogTargetsSave(req.rows);
     }
 
     case "covers_list":

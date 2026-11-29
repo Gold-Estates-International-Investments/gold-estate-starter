@@ -638,6 +638,23 @@ export const de: Dict = {
     errSend:
       "Beim Senden Ihrer Anfrage ist etwas schiefgegangen. Bitte versuchen Sie es erneut oder rufen Sie uns an.",
   },
+  /** Property alert and call to action in blog articles (db/pms/079). */
+  alert: {
+    title: (p) => `Neue Immobilien in ${p} erhalten`,
+    sun: "der Sonne",
+    text: "Jede Woche die neuesten Immobilien, direkt in Ihr Postfach.",
+    email: "Ihre E-Mail-Adresse",
+    button: "Immobilien-Alerts erhalten",
+    done: "Erledigt! Sie erhalten ab jetzt neue Immobilien per E-Mail.",
+    cta: {
+      regio: (p) => `Immobilien in ${p} ansehen`,
+      kopen: "Lesen Sie unsere Ratgeber",
+      investeren: (c) => `Gespräch über Investieren in ${c} planen`,
+      levensstijl: "Jede Woche neue Immobilien in der Sonne",
+    },
+    countries: { es: "Spanien", ae: "Dubai", both: "Spanien und Dubai" },
+    more: "Mehr Immobilien",
+  },
   ask: {
     question: {
       es: "Eine Frage zum Kauf in Spanien? Unser Berater hilft Ihnen persönlich weiter.",

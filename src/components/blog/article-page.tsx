@@ -12,7 +12,8 @@ import {
 import { Icon } from "@/components/icons";
 import { postLocale, postPath, postText, postVersions, type BlogPost } from "@/data/blog";
 import type { ArticleCta } from "@/lib/blog-cta.server";
-import { AskInline, AskSection, splitArticle } from "@/components/blog/article-ask";
+import { AskSection, splitArticle } from "@/components/blog/article-ask";
+import { AlertBox, KindCta } from "@/components/blog/article-alert";
 import {
   blogPath,
   dictionaries,
@@ -139,7 +140,7 @@ export function ArticleView({ data }: { data: ArticleData }) {
               dangerouslySetInnerHTML={{ __html: first }}
             />
             <div className="article-body-ask">
-              <AskInline cta={data.cta} />
+              <AlertBox cta={data.cta} />
             </div>
             <div
               className="article-body article-body-b"
@@ -151,7 +152,11 @@ export function ArticleView({ data }: { data: ArticleData }) {
         )}
       </article>
 
+      <KindCta cta={data.cta} />
       <AskSection cta={data.cta} articleTitle={text.title} />
+      <div className="wrap alert-end-wrap">
+        <AlertBox cta={data.cta} end />
+      </div>
 
       <section className="journal wrap" aria-labelledby="related-title">
         <div className="results-bar">

@@ -6034,6 +6034,79 @@
     color: var(--gold-ink);
   }
 
+  /* Blog: property alert and the call to action that fits the article (article-alert.tsx). */
+  .alert-box {
+    padding: clamp(20px, 3vw, 28px);
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--gold);
+    background: var(--paper);
+  }
+  .alert-title {
+    font-size: clamp(20px, 2.2vw, 24px);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .alert-text {
+    margin: 6px 0 14px;
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+  .alert-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .alert-row input {
+    flex: 1 1 220px;
+    min-width: 0;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    background: var(--white);
+    font: inherit;
+  }
+  .alert-form .dl-check {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .alert-form .form-status:empty {
+    display: none;
+  }
+  .alert-done {
+    color: var(--gold-ink);
+    font-weight: 600;
+  }
+  .alert-end-wrap {
+    max-width: calc(760px + 2 * var(--pad));
+    margin-top: clamp(32px, 5vw, 56px);
+    margin-bottom: clamp(32px, 5vw, 56px);
+  }
+  .kind-cta {
+    max-width: calc(760px + 2 * var(--pad));
+    margin-top: clamp(28px, 4vw, 44px);
+  }
+  .kind-cta .label {
+    color: var(--gold-ink);
+  }
+  .kind-cta ul {
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kind-cta li a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 17px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .kind-cta li a:hover {
+    color: var(--gold-ink);
+  }
+
   /* Campaign landing page (src/components/landing/report-landing.tsx): light, white, black, gold. */
   .lp {
     background: var(--white);

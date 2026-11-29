@@ -178,37 +178,177 @@ function BlogPostPage() {
 }
 
 /**
- * Which homes are shown under the article: chosen automatically from what the article is about
- * (country and place; db/pms/070, nightly "blog CTA" run), not typed in by hand.
+ * What the article is about (db/pms/079): country, places, regions and kind. Filled
+ * automatically from the text; can be changed here, only with choices from fixed lists (the
+ * places and regions of our homes), never free text. A change is kept by later runs.
  */
-function AutoPlace({ postId }: { postId: number }) {
-  const cta = useQuery({
-    queryKey: ["pms", "blog-cta", postId],
+const KINDS = {
+  regio: "Regio of plaats",
+  kopen: "Kopen en kosten",
+  investeren: "Investeren",
+  levensstijl: "Levensstijl en algemeen",
+} as const;
+type Target = {
+  country: "es" | "ae" | "both";
+  places: string[];
+  regions: string[];
+  kind: keyof typeof KINDS;
+  edited?: boolean;
+};
+function AutoPlace({ postId, canEdit }: { postId: number; canEdit: boolean }) {
+  const qc = useQueryClient();
+  const target = useQuery({
+    queryKey: ["pms", "blog-target", postId],
     queryFn: async () => {
       const r = await db
-        .from("blog_cta" as never)
-        .select("country, place")
+        .from("blog_targets" as never)
+        .select("country, places, regions, kind, edited")
         .eq("post_id", postId)
-        .eq("locale", "nl")
         .maybeSingle();
-      return (r.data ?? null) as { country: string; place: string | null } | null;
+      return (r.data ?? null) as Target | null;
     },
   });
-  const land = (c: string) => (c === "ae" ? "Dubai" : c === "es" ? "Spanje" : "Spanje en Dubai");
+  const known = useQuery({
+    queryKey: ["pms", "site-places"],
+    queryFn: async () => {
+      const r = await db.rpc("site_places" as never);
+      return (
+        (r.data ?? []) as Array<{ name: string; country_code: string; region: string | null }>
+      )
+        .map((p) => ({ name: p.name, country: p.country_code, region: p.region }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    },
+    staleTime: 10 * 60_000,
+  });
+  const save = useMutation({
+    mutationFn: async (t: Target) => {
+      const r = await db.from("blog_targets" as never).upsert({
+        post_id: postId,
+        country: t.country,
+        places: t.places,
+        regions: t.regions,
+        kind: t.kind,
+        edited: true,
+        updated_at: new Date().toISOString(),
+      } as never);
+      if (r.error) throw r.error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["pms", "blog-target", postId] }),
+  });
+  const t: Target = target.data ?? { country: "es", places: [], regions: [], kind: "levensstijl" };
+  const places = (known.data ?? []).filter((p) => t.country === "both" || p.country === t.country);
+  const regions = [...new Set(places.map((p) => p.region).filter((r): r is string => !!r))].sort();
+  const set = (patch: Partial<Target>) => save.mutate({ ...t, ...patch });
+  const sel = "h-9 w-full border border-input bg-white px-2 text-sm";
   return (
-    <div className="space-y-1.5">
-      <Label>Woningen onder dit artikel</Label>
-      <p className="text-sm">
-        {cta.isLoading
-          ? "Laden…"
-          : cta.data
-            ? `${cta.data.place ? `${cta.data.place}, ` : ""}${land(cta.data.country)}`
-            : "Nog niet bepaald"}
-      </p>
+    <div className="space-y-2 border border-line p-3">
+      <Label>Leadblokken in dit artikel</Label>
       <p className="text-xs text-muted-foreground">
-        Automatisch gekozen uit de inhoud van het artikel (elke nacht). Hier hoef je niets in te
-        vullen.
+        Woningalert, passende woningen en de knop onder het artikel. Automatisch bepaald uit de
+        tekst{target.data?.edited ? "; door jou aangepast" : ""}. Aanpassen kan hieronder.
       </p>
+      {target.isLoading ? (
+        <p className="text-sm">Laden…</p>
+      ) : (
+        <>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <select
+              className={sel}
+              value={t.country}
+              disabled={!canEdit}
+              onChange={(e) => set({ country: e.target.value as Target["country"] })}
+            >
+              <option value="es">Spanje</option>
+              <option value="ae">Dubai</option>
+              <option value="both">Spanje en Dubai</option>
+            </select>
+            <select
+              className={sel}
+              value={t.kind}
+              disabled={!canEdit}
+              onChange={(e) => set({ kind: e.target.value as Target["kind"] })}
+            >
+              {Object.entries(KINDS).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </div>
+          <Chips
+            label="Plaatsen"
+            values={t.places}
+            options={places.map((p) => p.name)}
+            max={6}
+            canEdit={canEdit}
+            onChange={(v) => set({ places: v })}
+          />
+          <Chips
+            label="Regio's"
+            values={t.regions}
+            options={regions}
+            max={3}
+            canEdit={canEdit}
+            onChange={(v) => set({ regions: v })}
+          />
+          {save.error && <p className="text-xs text-red-700">{String(save.error as Error)}</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Chosen values as removable chips, plus a list to add one (no free text). */
+function Chips({
+  label,
+  values,
+  options,
+  max,
+  canEdit,
+  onChange,
+}: {
+  label: string;
+  values: string[];
+  options: string[];
+  max: number;
+  canEdit: boolean;
+  onChange: (v: string[]) => void;
+}) {
+  return (
+    <div>
+      <div className="text-xs font-medium">{label}</div>
+      <div className="mt-1 flex flex-wrap gap-1.5">
+        {values.map((v) => (
+          <span key={v} className="inline-flex items-center gap-1 bg-paper px-2 py-0.5 text-xs">
+            {v}
+            {canEdit && (
+              <button
+                type="button"
+                aria-label={`${v} weghalen`}
+                onClick={() => onChange(values.filter((x) => x !== v))}
+              >
+                ×
+              </button>
+            )}
+          </span>
+        ))}
+        {canEdit && values.length < max && (
+          <select
+            className="h-7 border border-input bg-white px-1 text-xs"
+            value=""
+            onChange={(e) => e.target.value && onChange([...values, e.target.value])}
+          >
+            <option value="">+ toevoegen</option>
+            {options
+              .filter((o) => !values.includes(o))
+              .map((o) => (
+                <option key={o} value={o}>
+                  {o}
+                </option>
+              ))}
+          </select>
+        )}
+      </div>
     </div>
   );
 }
@@ -359,7 +499,7 @@ function MetaEditor({
             ))}
           </select>
         </div>
-        <AutoPlace postId={post.id} />
+        <AutoPlace postId={post.id} canEdit={canEdit} />
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"

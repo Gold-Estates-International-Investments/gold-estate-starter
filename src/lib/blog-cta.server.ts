@@ -13,7 +13,23 @@ export interface ArticleCta {
   country: "es" | "ae" | "both";
   place: string | null;
   homes: Listing[];
+  /** What the article is about (db/pms/079): places and regions for the property alert. */
+  places: string[];
+  regions: string[];
+  kind: "regio" | "kopen" | "investeren" | "levensstijl";
+  /** For "kopen": the buying and the costs guide of the country, in the page language. */
+  guides: Array<{ title: string; href: string }>;
 }
+
+interface TargetRow {
+  country: "es" | "ae" | "both";
+  places: string[];
+  regions: string[];
+  kind: ArticleCta["kind"];
+}
+
+/** The buying and the costs guide per country (src/lib/guides.server.ts ids). */
+const GUIDE_IDS: Record<"es" | "ae", number[]> = { es: [1307, 1308], ae: [1311, 1312] };
 
 interface CtaRow {
   locale: string;
@@ -40,9 +56,9 @@ async function rest<T>(path: string): Promise<T> {
 const DUBAI = /dubai|dubaï|dubái|dubaju|emirat|uae\b|abu dhabi|golden visa/i;
 
 export async function articleCta(urlId: number, lang: string, title: string): Promise<ArticleCta> {
+  const column = urlId >= 1000 ? "id" : "legacy_id";
   const rows = await memo(`blogcta:${urlId}`, 10 * 60_000, async () => {
     try {
-      const column = urlId >= 1000 ? "id" : "legacy_id";
       const r = await rest<Array<{ blog_cta: CtaRow[] }>>(
         `blog_posts?select=blog_cta(locale,question,prefill,country,place)&${column}=eq.${urlId}&limit=1`,
       );
@@ -51,32 +67,51 @@ export async function articleCta(urlId: number, lang: string, title: string): Pr
       return [] as CtaRow[]; // before 070
     }
   });
+  const target = await memo(`blogtarget:${urlId}`, 10 * 60_000, async () => {
+    try {
+      const r = await rest<Array<{ blog_targets: TargetRow | TargetRow[] | null }>>(
+        `blog_posts?select=blog_targets(country,places,regions,kind)&${column}=eq.${urlId}&limit=1`,
+      );
+      const t = r[0]?.blog_targets;
+      return (Array.isArray(t) ? t[0] : t) ?? null;
+    } catch {
+      return null; // before 079
+    }
+  });
   const want = lang === "fr-be" ? "fr" : lang;
   const row =
     rows.find((r) => r.locale === want) ??
     (want === "nl-be" ? rows.find((r) => r.locale === "nl") : undefined) ??
     rows.find((r) => r.locale === "en") ??
     rows[0];
-  const country = row?.country ?? (DUBAI.test(title) ? "ae" : "es");
-  const place = row?.place ?? null;
+  const country = target?.country ?? row?.country ?? (DUBAI.test(title) ? "ae" : "es");
+  const place = target?.places[0] ?? row?.place ?? null;
+  const places = target?.places.length ? target.places : place ? [place] : [];
   const base = {
     locale: want === "nl-be" ? "nl-be" : want,
     sort: "match" as const,
     page: 1,
-    pageSize: 3,
+    pageSize: 6,
   };
   let homes: Listing[] = [];
   try {
     const country2 = country === "both" ? undefined : country;
-    const near = await searchListings({ ...base, country: country2, text: place ?? undefined });
-    homes = near.items;
-    if (homes.length < 3 && place) {
-      const more = await searchListings({ ...base, country: country2, featuredOnly: true });
-      homes = [...homes, ...more.items.filter((h) => !homes.some((x) => x.id === h.id))].slice(
-        0,
-        3,
-      );
+    const add = (list: Listing[]) => {
+      for (const h of list)
+        if (homes.length < 6 && !homes.some((x) => x.id === h.id)) homes.push(h);
+    };
+    // 3 to 6 homes: from the article's places (or nearby), then its regions, then featured.
+    for (const p of places.slice(0, 3)) {
+      if (homes.length >= 6) break;
+      add((await searchListings({ ...base, country: country2, text: p })).items.slice(0, 3));
     }
+    for (const r of target?.regions ?? []) {
+      if (homes.length >= 3) break;
+      add((await searchListings({ ...base, country: country2, text: r })).items);
+    }
+    if (!places.length) add((await searchListings({ ...base, country: country2 })).items);
+    if (homes.length < 3)
+      add((await searchListings({ ...base, country: country2, featuredOnly: true })).items);
   } catch {
     homes = [];
   }
@@ -86,5 +121,30 @@ export async function articleCta(urlId: number, lang: string, title: string): Pr
     country,
     place,
     homes,
+    places,
+    regions: target?.regions ?? [],
+    kind: target?.kind ?? (country === "ae" ? "investeren" : place ? "regio" : "levensstijl"),
+    guides: await kopenGuides(country === "ae" ? "ae" : "es", want),
   };
+}
+
+/** The buying and the costs guide of a country, as title and link in the page language. */
+async function kopenGuides(country: "es" | "ae", lang: string) {
+  try {
+    const [{ guidesIndex, guideLocale }, { guidePath }] = await Promise.all([
+      import("./guides.server"),
+      import("@/i18n"),
+    ]);
+    const all = await guidesIndex();
+    const code = (lang === "fr" || lang === "nl" ? lang : lang) as Parameters<typeof guidePath>[0];
+    return GUIDE_IDS[country]
+      .map((id) => all.find((g) => g.id === id))
+      .filter((g): g is NonNullable<typeof g> => !!g)
+      .map((g) => {
+        const l = guideLocale(g.text, code)!;
+        return { title: g.text[l]!.title, href: guidePath(code, g.text[l]!.slug) };
+      });
+  } catch {
+    return [];
+  }
 }
