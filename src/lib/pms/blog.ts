@@ -12,6 +12,12 @@ export const BLOG_STATUS: Record<BlogStatus, { label: string; cls: string }> = {
   archived: { label: "Gearchiveerd", cls: "bg-paper text-muted-foreground line-through" },
 };
 
+/** Shown status: approved with a date in the future = "Gepland" (goes online on that date). */
+export const shownStatus = (status: BlogStatus, publishedAt: string | null): BlogStatus =>
+  status === "published" && publishedAt && Date.parse(publishedAt) > Date.now()
+    ? "scheduled"
+    : status;
+
 export const BLOG_TOPICS: Record<BlogTopic, string> = {
   invest: "Investeren",
   buying: "Kopen",

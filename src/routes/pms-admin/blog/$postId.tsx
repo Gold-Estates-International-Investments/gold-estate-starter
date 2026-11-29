@@ -10,6 +10,7 @@ import { blogPath, type Locale } from "@/i18n";
 import { usePmsAuth } from "@/lib/pms/auth";
 import {
   BLOG_STATUS,
+  shownStatus,
   BLOG_TOPICS,
   blogImageUrl,
   blogSlug,
@@ -118,9 +119,9 @@ function BlogPostPage() {
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
                 <span
-                  className={`mr-2 inline-block px-2 py-0.5 text-xs ${BLOG_STATUS[p.status].cls}`}
+                  className={`mr-2 inline-block px-2 py-0.5 text-xs ${BLOG_STATUS[shownStatus(p.status, p.published_at)].cls}`}
                 >
-                  {BLOG_STATUS[p.status].label}
+                  {BLOG_STATUS[shownStatus(p.status, p.published_at)].label}
                 </span>
                 {p.published_at ? `publicatie ${formatDate(p.published_at)} · ` : ""}gewijzigd{" "}
                 {formatDate(p.updated_at)}
