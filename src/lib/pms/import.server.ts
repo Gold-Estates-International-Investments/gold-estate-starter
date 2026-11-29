@@ -203,6 +203,27 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("leads_retry") }),
   z.object({ action: z.literal("leads_check") }),
   z.object({ action: z.literal("guide_brief") }),
+  z.object({ action: z.literal("blog_refresh_candidates") }),
+  z.object({ action: z.literal("blog_refresh_source"), post_id: z.number().int() }),
+  z.object({
+    action: z.literal("blog_refresh_save"),
+    rows: z
+      .array(
+        z.object({
+          post_id: z.number().int(),
+          locale: z.enum(["nl", "nl-be", "en", "fr", "es", "de", "pl"]),
+          title: z.string().min(3).max(300),
+          excerpt: z.string().max(1000),
+          html: z.string().min(200).max(200000),
+          summary: z.string().max(2000),
+          sources: z
+            .array(z.object({ title: z.string().max(300), url: z.string().max(1000) }))
+            .max(30),
+        }),
+      )
+      .min(1)
+      .max(10),
+  }),
   z.object({ action: z.literal("guide_pdf_todo"), force: z.boolean().optional() }),
   z.object({
     action: z.literal("guide_pdf_upload"),
@@ -639,6 +660,22 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "guide_pdf_done": {
       const { guidePdfDone } = await import("@/lib/pms/guide-pdf.server");
       return guidePdfDone(req.post_id, req.locale, req.bytes, req.pages);
+    }
+
+    case "blog_refresh_candidates": {
+      // Blog articles not yet brought up to date (db/pms/072).
+      const { blogRefreshCandidates } = await import("@/lib/pms/blog-refresh.server");
+      return blogRefreshCandidates();
+    }
+
+    case "blog_refresh_source": {
+      const { blogRefreshSource } = await import("@/lib/pms/blog-refresh.server");
+      return blogRefreshSource(req.post_id);
+    }
+
+    case "blog_refresh_save": {
+      const { blogRefreshSave } = await import("@/lib/pms/blog-refresh.server");
+      return blogRefreshSave(req.rows);
     }
 
     case "guide_brief": {

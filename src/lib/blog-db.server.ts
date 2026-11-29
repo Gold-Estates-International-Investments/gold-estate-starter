@@ -48,6 +48,7 @@ interface Row {
   id: number;
   legacy_id: number | null;
   published_at: string | null;
+  refreshed_at?: string | null;
   topic: string;
   cover_path: string | null;
   cover_url: string | null;
@@ -77,12 +78,19 @@ export function blogIndex(): Promise<DbBlogPost[] | null> {
 async function loadBlogIndex(): Promise<DbBlogPost[] | null> {
   try {
     const query =
-      "blog_posts?select=id,legacy_id,published_at,topic,cover_path,cover_url,featured,blog_authors(name),blog_post_translations(locale,title,excerpt)&status=eq.published&order=published_at.desc&limit=2000";
+      "blog_posts?select=id,legacy_id,published_at,refreshed_at,topic,cover_path,cover_url,featured,blog_authors(name),blog_post_translations(locale,title,excerpt)&status=eq.published&order=published_at.desc&limit=2000";
     // Guides (db/pms/043) have their own pages; before 043 the "kind" column does not exist.
-    const rows = await rest<Row[]>(`${query}&kind=neq.guide`).catch((err: unknown) => {
-      if (/kind/.test(String(err))) return rest<Row[]>(query);
-      throw err;
-    });
+    // Before db/pms/072 there is no refreshed_at; before 043 no kind.
+    const rows = await rest<Row[]>(`${query}&kind=neq.guide`)
+      .catch((err: unknown) => {
+        if (/refreshed_at/.test(String(err)))
+          return rest<Row[]>(`${query.replace("refreshed_at,", "")}&kind=neq.guide`);
+        throw err;
+      })
+      .catch((err: unknown) => {
+        if (/kind/.test(String(err))) return rest<Row[]>(query.replace("refreshed_at,", ""));
+        throw err;
+      });
     const base = dbConfig().url;
     return rows
       .filter((r) => r.blog_post_translations?.length)
@@ -92,7 +100,11 @@ async function loadBlogIndex(): Promise<DbBlogPost[] | null> {
           text[t.locale] = { title: t.title, excerpt: t.excerpt ?? "" };
         return {
           id: r.legacy_id ?? r.id,
-          date: (r.published_at ?? "").slice(0, 10),
+          // Brought up to date (db/pms/072): that date is the article's date, marked "updated".
+          date: (r.refreshed_at ?? r.published_at ?? "").slice(0, 10),
+          ...(r.refreshed_at
+            ? { updated: true, published: (r.published_at ?? "").slice(0, 10) }
+            : {}),
           image: r.cover_path
             ? `${base}/storage/v1/object/public/blog-images/${r.cover_path}`
             : r.cover_url || fallbackImage(TOPIC[r.topic] ?? "living", r.id),
@@ -101,7 +113,8 @@ async function loadBlogIndex(): Promise<DbBlogPost[] | null> {
           featured: r.featured,
           ...(r.blog_authors?.name ? { author: r.blog_authors.name } : {}),
         };
-      });
+      })
+      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   } catch (err) {
     console.error("blogIndex failed:", err);
     return null;

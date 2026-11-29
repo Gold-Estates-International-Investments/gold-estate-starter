@@ -38,7 +38,12 @@ export function PostCard({
         <div className="post-body">
           <p className="post-meta">
             <span className="label">{t.journal.topics[post.topic]}</span>
-            {showDate && <time dateTime={post.date}>{formatDate(post.date)}</time>}
+            {showDate && (
+              <time dateTime={post.date}>
+                {post.updated ? `${t.journal.updated} ` : ""}
+                {formatDate(post.date)}
+              </time>
+            )}
           </p>
           <div lang={lang === locale.code ? undefined : getLocale(lang).htmlLang}>
             <h3>{text.title}</h3>

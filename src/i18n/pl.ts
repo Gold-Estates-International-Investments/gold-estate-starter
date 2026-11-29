@@ -692,6 +692,7 @@ export const pl: Dict = {
     filter: "Filtruj według tematu",
     allTopics: "Wszystko",
     related: "Czytaj również",
+    updated: "Zaktualizowano",
     onlyEnglish: "Ten artykuł jest dostępny tylko w języku angielskim.",
     ctaTitle: "Pytania o zakup w Hiszpanii lub Dubaju?",
     ctaText: "Doradca, który zna oba rynki, pomoże Ci bez zobowiązań.",

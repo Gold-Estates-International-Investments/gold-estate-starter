@@ -16,8 +16,12 @@ export interface PostText {
 
 export interface BlogPost {
   id: number;
-  /** ISO date (yyyy-mm-dd). */
+  /** ISO date (yyyy-mm-dd): when it was written, or when it was last brought up to date. */
   date: string;
+  /** First publication date, when the article was brought up to date since (db/pms/072). */
+  published?: string;
+  /** True when the date is the date it was brought up to date ("Bijgewerkt"). */
+  updated?: boolean;
   image: string;
   /** Writer (database articles); the company when unknown. */
   author?: string;

@@ -61,7 +61,8 @@ export function articleHead(code: Locale, data: ArticleData | undefined) {
         image: post.image,
         type: "article",
       }),
-      { property: "article:published_time", content: post.date },
+      { property: "article:published_time", content: post.published ?? post.date },
+      ...(post.updated ? [{ property: "article:modified_time", content: post.date }] : []),
     ],
     links: languageLinks(code, (c) => postPath(c, post), versions, canonical),
     scripts: [
@@ -71,7 +72,7 @@ export function articleHead(code: Locale, data: ArticleData | undefined) {
         headline: text.title,
         description: text.excerpt,
         image: post.image ? [abs(post.image)] : undefined,
-        datePublished: post.date,
+        datePublished: post.published ?? post.date,
         dateModified: post.date,
         inLanguage: getLocale(lang).htmlLang,
         mainEntityOfPage: abs(canonical),
@@ -116,7 +117,10 @@ export function ArticleView({ data }: { data: ArticleData }) {
           </a>
           <p className="post-meta" lang={locale.htmlLang}>
             <span className="label">{t.journal.topics[post.topic]}</span>
-            <time dateTime={post.date}>{formatDate(post.date)}</time>
+            <time dateTime={post.date}>
+              {post.updated ? `${t.journal.updated} ` : ""}
+              {formatDate(post.date)}
+            </time>
           </p>
           <h1>{text.title}</h1>
           {fallback && (

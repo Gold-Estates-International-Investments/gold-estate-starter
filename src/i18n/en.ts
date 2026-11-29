@@ -705,6 +705,7 @@ export const en = {
     filter: "Filter by topic",
     allTopics: "All",
     related: "Keep reading",
+    updated: "Updated",
     onlyEnglish: "This article is available in English only.",
     ctaTitle: "Questions about buying in Spain or Dubai?",
     ctaText: "An advisor who knows both markets will help you on your way, without obligation.",
