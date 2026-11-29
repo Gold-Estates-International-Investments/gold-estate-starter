@@ -1,0 +1,32 @@
+# Diagnostics: send one action to the site's import API and print the answer (status + body).
+# For checking a new action or an error; read-only actions only.
+name: Import probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      body:
+        description: "JSON body, e.g. {\"action\":\"social_accounts\"}"
+        default: '{"action":"social_accounts"}'
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Call
+        env:
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          BODY: ${{ inputs.body }}
+        run: |
+          case "$BODY" in
+            *'"action":"social_accounts"'*|*'"action":"leads_check"'*|*'"action":"guides_all"'*|*'"action":"social_candidates"'*|*'"action":"settings"'*) ;;
+            *) echo "::error::Only read-only actions"; exit 1 ;;
+          esac
+          curl -sS --max-time 300 -w "\nHTTP %{http_code}\n" -X POST "${PROD%/}/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" \
+            -d "$BODY" | sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}/<e-mail>/g' | cut -c1-3000
