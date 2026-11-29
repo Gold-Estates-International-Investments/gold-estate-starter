@@ -113,7 +113,7 @@ const MARKET = {
     wanted: [
       "sales value and number of property sales in Dubai this year to date and in the latest month, and how this ranks in Dubai's history (record years)",
       "population of Dubai now and its growth this year (Dubai Statistics Center)",
-      "average gross rental yield in Dubai and the districts with the highest measured gross yields (e.g. JVC, Dubai Sports City, DLRC, International City), with entry prices (studio from, price per sq ft)",
+      "average gross rental yield in Dubai and the districts with the highest measured gross yields (e.g. JVC, Dubai Sports City, DLRC, International City, Arjan, Dubai South), with entry prices (studio from AED …, price per sq ft) and the euro equivalent at today's rate",
       "the most traded districts this year by sales value",
       "Palm Jumeirah and Dubai Islands (and other waterfront areas): price per sq ft, sales, new supply",
       "prime/luxury sales above AED 10 million or US$ 10 million (number, record sales)",
@@ -153,9 +153,9 @@ const MARKET = {
     },
     wanted: [
       "home sales in Spain and to foreigners this year (notaries, registrars, INE), and how strong this is historically",
-      "foreign buyers by nationality, with the place of Dutch and Belgians, and the coastal provinces where they buy most",
+      "foreign buyers by nationality, with the EXACT share and number of Dutch AND of Belgian buyers (notaries: share of non-resident/foreign buyers; registrars: share of foreign buyers), per province where available (Alicante, Málaga, Murcia, Almería, Santa Cruz de Tenerife), and the trend; say exactly what each percentage is a share of",
       "price per m² and price growth in the coastal towns from north to south: Dénia, Jávea, Calpe, Altea, Benidorm, La Vila Joiosa, Alicante, Torrevieja, Orihuela Costa, Mar Menor, Mazarrón, Mojácar, Almería, Málaga, Fuengirola, Marbella, Estepona, and Adeje/Arona on Tenerife",
-      "the most affordable coastal towns with good rental demand (entry prices, rents or measured gross yields)",
+      "the most affordable coastal towns with good rental demand: entry prices (a flat by the sea from €…), rents and measured gross rental yields per town",
       "Costa Blanca versus Costa del Sol: price levels, buyers, lifestyle, airports",
       "new-build supply and housing starts on the coasts",
       "sunshine, airports and flight connections (Alicante, Málaga, Murcia, Almería, Tenerife South), tourism numbers",
@@ -342,7 +342,7 @@ Sections (each title in two parts: title_a in normal type, title_b the part in g
 - special: "${m.special}": lead, 3 stats, 4 cards, 3 "Goed om te weten" points, source.${m.place === "Dubai" ? " Golden Visa: only the official rules, never promise a visa." : " Spain abolished the golden visa through property in 2025: do not offer it."}
 - agenda: "Om naar uit te kijken": 6-8 dated events or dates in the coming months that matter for a visit or for the market.
 - outlook: "Vooruitblik 2027" by ${A.outlook.name} (${A.outlook.role}), first person, a quote + 4 paragraphs: where the market goes, what to watch, advice.
-- headline (max 60 characters) and key_stats (3): the strongest positive, true figures for the landing page and the ads.
+- headline (max 60 characters) and key_stats (3): for the landing page, the cover and the ads. They must make an investor curious and want to read: WHERE the opportunity is, not how big the market is. Good angles: where the measured rental yield is highest, from what amount you can buy (entry price, also in euro), how fast demand grows (population, renters, tourists), ${m.place === "Spanje" ? "how many Belgians and Dutch buy on the coast (both shares, exactly as the source defines them, never added up into a share they are not), what share of buyers in a coastal province comes from abroad" : "what Belgian and Dutch investors look for"}. Avoid dry market-size figures (total sales value, number of transactions) and never a decline. The headline may be a curiosity hook or question (e.g. "Waar het huurrendement in Dubai vandaag het hoogst is"), never a promise. Each key figure: a short value + a label that says exactly what it is (e.g. "gemeten bruto huurrendement in JVC").
 - title: "Marktbarometer ${m.place} ${EDITION}${m.subtitle ? `: ${m.subtitle}` : ""}"; excerpt; seo_title max 60 ending "| Gold Estates"; seo_description max 155.
 - faq: 6-8 questions buyers search for, with short answers.
 - sources: every source used (title + URL).
