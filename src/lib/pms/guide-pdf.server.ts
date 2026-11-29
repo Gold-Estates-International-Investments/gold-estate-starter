@@ -82,6 +82,16 @@ export async function guidePdfTodo(force: boolean) {
           : null,
         // The specialist of a market report: on the cover and on a page of their own.
         specialist: own?.specialist ?? null,
+        // The landing data of a market report (key figures, hook, edition, licence).
+        landing: own
+          ? {
+              market: own.market,
+              edition: own.edition,
+              headline: own.headline,
+              key_stats: own.key_stats,
+              licence: own.licence,
+            }
+          : null,
       });
     }
   }
