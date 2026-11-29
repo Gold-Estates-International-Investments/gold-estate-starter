@@ -36,7 +36,9 @@ Every text, long or short:
 - Lead with strength and opportunity: demand, buyers from Belgium and the Netherlands, measured
   rental yields, entry prices (also in euro), growth (population, tourism, infrastructure), new
   projects.
-- Never a decline, a crisis or a fear as headline, key figure, cover or ad. Changes that sound
+- Never a decline, a crisis or a fear as headline, key figure, cover or ad. Also no "calmer
+  market" framing in any title or intro ("from record year to calmer/mature market", "more calm",
+  "fewer sales"): every title and the first sentence of every section name an opportunity. Changes that sound
   negative go inside the text, calmly, as information that helps a buyer (more choice, room to
   negotiate, time to compare).
 - Every figure true, with its source and period. Say exactly what a percentage is a share of
