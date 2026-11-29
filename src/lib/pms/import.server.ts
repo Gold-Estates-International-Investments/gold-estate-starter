@@ -203,6 +203,25 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("leads_retry") }),
   z.object({ action: z.literal("leads_check") }),
   z.object({ action: z.literal("guide_brief") }),
+  z.object({
+    action: z.literal("article_upsert"),
+    key: z.string().regex(/^[a-z0-9-]{3,80}$/),
+    topic: z.enum(["invest", "buying", "regions", "living", "events", "dubai", "news"]),
+    coverQuery: z.string().min(2).max(80),
+    publishAt: z.string().datetime({ offset: true }),
+    translations: z
+      .array(
+        z.object({
+          locale: z.enum(["nl", "nl-be", "en", "fr", "es", "de", "pl"]),
+          title: z.string().min(3).max(300),
+          slug: z.string().regex(/^[a-z0-9-]{1,200}$/),
+          excerpt: z.string().max(1000),
+          html: z.string().min(200).max(200000),
+        }),
+      )
+      .min(1)
+      .max(7),
+  }),
   z.object({ action: z.literal("blog_refresh_candidates") }),
   z.object({ action: z.literal("blog_refresh_source"), post_id: z.number().int() }),
   z.object({
@@ -676,6 +695,13 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "blog_refresh_save": {
       const { blogRefreshSave } = await import("@/lib/pms/blog-refresh.server");
       return blogRefreshSave(req.rows);
+    }
+
+    case "article_upsert": {
+      // A new blog article by Claude, as a concept with its planned date (write-blog.mjs).
+      const { articleUpsert } = await import("@/lib/pms/article-writer.server");
+      const { action: _a, ...input } = req;
+      return articleUpsert(input);
     }
 
     case "guide_brief": {
@@ -1721,7 +1747,7 @@ async function guideUpsert(
 }
 
 /** A landscape photo from Pexels, stored in the blog-images bucket; null when not possible. */
-async function guideCover(db: Db, key: string, query: string): Promise<string | null> {
+export async function guideCover(db: Db, key: string, query: string): Promise<string | null> {
   const apiKey = process.env["PEXELS_API_KEY"];
   if (!apiKey) return null;
   try {
