@@ -1,4 +1,5 @@
-import { legalPath, privacyPath, useI18n } from "@/i18n";
+import { useEffect, useState } from "react";
+import { blogPath, legalPath, privacyPath, useI18n } from "@/i18n";
 import { openConsentSettings } from "@/lib/consent";
 import { Certifications } from "@/components/legal/legal-page";
 import { GuideLinks } from "@/components/guides/guides-page";
@@ -43,6 +44,34 @@ function SocialIcon({ name }: { name: string }) {
     <svg {...common}>
       <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.6 2.2 4.4 5 4.7" />
     </svg>
+  );
+}
+
+/** Four random articles (other ones on every visit), and the link to all of them. */
+function ArticleLinks() {
+  const { t, locale } = useI18n();
+  const [list, setList] = useState<Array<{ title: string; href: string }>>([]);
+  useEffect(() => {
+    let live = true;
+    void import("@/lib/blog.functions")
+      .then((m) => m.getRandomArticles({ data: { lang: locale.code, count: 4 } }))
+      .then((r) => live && setList(r))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [locale.code]);
+  return (
+    <ul>
+      {list.map((a) => (
+        <li key={a.href}>
+          <a href={a.href}>{a.title}</a>
+        </li>
+      ))}
+      <li>
+        <a href={blogPath(locale.code)}>{t.journal.all}</a>
+      </li>
+    </ul>
   );
 }
 
@@ -101,6 +130,10 @@ export function SiteFooter() {
           <div>
             <h4 className="label">{t.footer.guides}</h4>
             <GuideLinks />
+          </div>
+          <div>
+            <h4 className="label">{t.journal.title}</h4>
+            <ArticleLinks />
           </div>
         </div>
         <Certifications />
