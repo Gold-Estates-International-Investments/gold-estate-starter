@@ -6251,7 +6251,9 @@
     overflow: hidden;
     background: var(--ink);
     transform: rotate(-3deg);
-    box-shadow: inset 4px 0 0 rgba(0, 0, 0, 0.35), 0 12px 22px -12px rgba(14, 15, 17, 0.5);
+    box-shadow:
+      inset 4px 0 0 rgba(0, 0, 0, 0.35),
+      0 12px 22px -12px rgba(14, 15, 17, 0.5);
   }
   .lp-book img {
     position: absolute;
