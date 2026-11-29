@@ -285,7 +285,10 @@ async function owners() {
   } catch {
     // Without users.readonly: the PMS name alone.
   }
-  return { names: full.map(norm), first: (full[0] ?? "").split(/\s+/)[0] ?? "" };
+  // The first name for the texts: only from a real name ("Voornaam Achternaam"), never a
+  // user name such as "abc72"; the HighLevel name (added last) is preferred.
+  const real = [...full].reverse().find((n) => /^[\p{L}'-]+(\s+[\p{L}'-]+)+$/u.test(n));
+  return { names: full.map(norm), first: real?.split(/\s+/)[0] ?? "" };
 }
 
 async function overrides(): Promise<Record<string, Role>> {
