@@ -103,12 +103,12 @@ export function ReportHero({
           <img
             src="/assets/maps/spain-coast.svg"
             alt="Kaart van de Spaanse kust: Costa Blanca, Costa Cálida, Costa de Almería, Costa del Sol en Tenerife"
-            width={1200}
-            height={820}
+            width={1600}
+            height={1180}
             loading="lazy"
           />
           <figcaption>
-            Van Dénia tot Estepona, en Tenerife: de regio's in deze marktbarometer.
+            Van Dénia tot Sotogrande, en Tenerife: de regio's en plaatsen in deze marktbarometer.
           </figcaption>
         </figure>
       )}
