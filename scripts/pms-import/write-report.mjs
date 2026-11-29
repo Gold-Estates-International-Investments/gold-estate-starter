@@ -234,7 +234,8 @@ const obj = (properties) => ({
 const title = { title_a: str, title_b: str };
 const stat = obj({ value: str, label: str, source: str });
 const card = obj({ title: str, text: str });
-const magSchema = obj({
+// In three parts: one schema for the whole magazine is too large for structured output.
+const PART1 = {
   title: str,
   excerpt: str,
   seo_title: str,
@@ -263,6 +264,8 @@ const magSchema = obj({
     points: arr(obj({ bold: str, text: str }), "5"),
     quote: str,
   }),
+};
+const PART2 = {
   picks: obj({
     ...title,
     lead: str,
@@ -290,6 +293,8 @@ const magSchema = obj({
   }),
   column: obj({ ...title, quote: str, paragraphs: arr(str, "4") }),
   tips: obj({ ...title, intro: str, items: arr(card, "Exactly 8"), bonus: str }),
+};
+const PART3 = {
   special: obj({
     ...title,
     lead: str,
@@ -306,7 +311,19 @@ const magSchema = obj({
   outlook: obj({ ...title, quote: str, paragraphs: arr(str, "4") }),
   faq: arr(obj({ q: str, a: str }), "6-8"),
   sources: arr(obj({ title: str, url: str })),
-});
+};
+// Small parts: the structured-output grammar must stay small.
+const pick = (o, keys) => obj(Object.fromEntries(keys.map((k) => [k, o[k]])));
+const ALL = { ...PART1, ...PART2, ...PART3 };
+const PARTS = [
+  ["title", "excerpt", "seo_title", "seo_description", "headline", "key_stats", "foreword"],
+  ["market"],
+  ["expect", "picks"],
+  ["compare", "column"],
+  ["tips", "special"],
+  ["agenda", "outlook"],
+  ["faq", "sources"],
+].map((keys) => [keys.join(", "), pick(ALL, keys)]);
 
 function problems(r) {
   const bad = [];
@@ -354,27 +371,34 @@ ${notes}`,
     },
   ];
   for (let attempt = 0; attempt < 3; attempt++) {
-    const msg = check(
-      await anthropic.messages
-        .stream({
-          model: MODEL,
-          max_tokens: 32000,
-          thinking: { type: "adaptive" },
-          output_config: { effort: "high", format: { type: "json_schema", schema: magSchema } },
-          system: HOUSE_RULES,
-          messages,
-        })
-        .finalMessage(),
-    );
-    const r = JSON.parse(text(msg));
+    // The three parts one after the other, in the same conversation (one magazine, one voice).
+    const r = {};
+    const convo = [];
+    for (const [which, schema] of PARTS) {
+      const ask = `Now write only these parts of the magazine: ${which}.`;
+      convo.push({
+        role: "user",
+        content: convo.length ? ask : `${messages[0].content}\n\n${ask}`,
+      });
+      const msg = check(
+        await anthropic.messages
+          .stream({
+            model: MODEL,
+            max_tokens: 32000,
+            thinking: { type: "adaptive" },
+            output_config: { effort: "high", format: { type: "json_schema", schema } },
+            system: HOUSE_RULES,
+            messages: convo,
+          })
+          .finalMessage(),
+      );
+      Object.assign(r, JSON.parse(text(msg)));
+      convo.push({ role: "assistant", content: text(msg) });
+    }
     const bad = problems(r);
     if (!bad.length) return r;
     console.warn(`  draft ${attempt + 1} needs work: ${bad.join("; ")}`);
-    messages.push({ role: "assistant", content: text(msg) });
-    messages.push({
-      role: "user",
-      content: `Fix these points and return everything again: ${bad.join("; ")}.`,
-    });
+    messages[0].content += `\n\nA first draft had these problems; avoid them: ${bad.join("; ")}.`;
   }
   throw new Error("the report did not meet the format after 3 drafts");
 }
