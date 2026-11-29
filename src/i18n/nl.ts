@@ -633,6 +633,23 @@ export const nl: Dict = {
     again: "Nog een aanvraag versturen",
     errSend: "Er ging iets mis bij het versturen. Probeer het opnieuw of bel ons.",
   },
+  /** Property alert and call to action in blog articles (db/pms/079). */
+  alert: {
+    title: (p) => `Ontvang nieuwe woningen in ${p}`,
+    sun: "de zon",
+    text: "Elke week de nieuwste woningen, rechtstreeks in je mailbox.",
+    email: "Je e-mailadres",
+    button: "Ontvang woningalerts",
+    done: "Gelukt! Je krijgt voortaan nieuwe woningen in je mailbox.",
+    cta: {
+      regio: (p) => `Bekijk woningen in ${p}`,
+      kopen: "Lees ook onze gidsen",
+      investeren: (c) => `Plan een gesprek over investeren in ${c}`,
+      levensstijl: "Ontvang elke week nieuwe woningen aan de zon",
+    },
+    countries: { es: "Spanje", ae: "Dubai", both: "Spanje en Dubai" },
+    more: "Meer woningen",
+  },
   ask: {
     question: {
       es: "Heb je een vraag over kopen in Spanje? Onze adviseur helpt je persoonlijk verder.",

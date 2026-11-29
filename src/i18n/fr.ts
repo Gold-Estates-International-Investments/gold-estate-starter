@@ -635,6 +635,23 @@ export const fr: Dict = {
     errSend:
       "Une erreur s’est produite lors de l’envoi de votre demande. Veuillez réessayer ou nous appeler.",
   },
+  /** Property alert and call to action in blog articles (db/pms/079). */
+  alert: {
+    title: (p) => `Recevez les nouveaux biens à ${p}`,
+    sun: "au soleil",
+    text: "Chaque semaine les derniers biens, directement dans votre boîte mail.",
+    email: "Votre adresse e-mail",
+    button: "Recevoir les alertes",
+    done: "C’est fait ! Vous recevrez désormais les nouveaux biens par e-mail.",
+    cta: {
+      regio: (p) => `Voir les biens à ${p}`,
+      kopen: "Lisez nos guides",
+      investeren: (c) => `Planifiez un entretien sur l’investissement ${c}`,
+      levensstijl: "Recevez chaque semaine de nouveaux biens au soleil",
+    },
+    countries: { es: "en Espagne", ae: "à Dubaï", both: "en Espagne et à Dubaï" },
+    more: "Plus de biens",
+  },
   ask: {
     question: {
       es: "Une question sur l’achat en Espagne ? Notre conseiller vous aide personnellement.",

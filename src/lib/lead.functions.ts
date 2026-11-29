@@ -62,6 +62,15 @@ const leadSchema = z.object({
       title: z.string().max(300),
     })
     .optional(),
+  /** Property alert in a blog article (db/pms/079): its places and regions become the
+   *  preferences of the weekly property mail. */
+  alert: z
+    .object({
+      country: z.enum(["es", "ae", "both"]),
+      places: z.array(z.string().max(80)).max(12),
+      regions: z.array(z.string().max(80)).max(6),
+    })
+    .optional(),
   /** Honeypot field: always empty for real visitors. */
   website: z.string().max(500).optional().default(""),
   /** Cloudflare Turnstile token from the form. */
@@ -99,6 +108,7 @@ export const sendLead = createServerFn({ method: "POST" })
       property,
       airport,
       guide,
+      alert,
       ...lead
     } = data;
     // A filled honeypot means a bot: pretend it worked, but never touch the CRM.
@@ -153,6 +163,35 @@ export const sendLead = createServerFn({ method: "POST" })
         },
       });
     }
+    // A property alert: its places and regions as the stated preferences of the weekly mail.
+    if (alert && ids)
+      try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const client = supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient;
+        const email = lead.email.trim().toLowerCase();
+        const cur = await client
+          .from("mail_subscribers")
+          .select("prefs")
+          .eq("email", email)
+          .maybeSingle();
+        const prefs = ((cur.data as { prefs?: Record<string, unknown> } | null)?.prefs ?? {}) as {
+          regions?: string[];
+          towns?: string[];
+        };
+        await client
+          .from("mail_subscribers")
+          .update({
+            prefs: {
+              ...prefs,
+              ...(alert.country !== "both" ? { country: alert.country } : {}),
+              regions: [...new Set([...(prefs.regions ?? []), ...alert.regions])].slice(0, 8),
+              towns: [...new Set([...(prefs.towns ?? []), ...alert.places])].slice(0, 12),
+            },
+          })
+          .eq("email", email);
+      } catch (err) {
+        console.error("alert preferences failed", err);
+      }
     // A guide download: a temporary link to the PDF (7 days), shown at once and mailed.
     let download: string | null = null;
     if (result.ok && guide) {

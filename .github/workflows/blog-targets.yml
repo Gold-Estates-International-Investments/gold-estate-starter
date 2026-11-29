@@ -1,0 +1,65 @@
+# Blog targets (db/pms/079, scripts/pms-import/blog-targets.mjs): Claude reads every published
+# blog article and stores its country, places, regions and kind, for the property alert, homes and
+# call to action on the article page. Articles edited by hand in the PMS are kept. By hand, and
+# every night for new articles.
+name: Blog targets
+
+on:
+  schedule:
+    - cron: "53 2 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "All articles again (except edited by hand)"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
+      target:
+        description: "Site (default: the IMPORT_TARGET variable, else gold-estates.com when live)"
+        type: choice
+        options: ["default", "dev", "prod"]
+        default: "default"
+
+permissions:
+  contents: read
+
+jobs:
+  targets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/pms-import/package-lock.json
+      - name: Install
+        working-directory: scripts/pms-import
+        run: npm ci
+      - name: Choose site
+        id: site
+        env:
+          INPUT_TARGET: ${{ inputs.target }}
+          DEFAULT_TARGET: ${{ vars.IMPORT_TARGET || secrets.IMPORT_TARGET }}
+          DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
+        run: |
+          target="$INPUT_TARGET"
+          if [ -z "$target" ] || [ "$target" = "default" ]; then target="$DEFAULT_TARGET"; fi
+          if [ -z "$target" ]; then
+            target=dev
+            if [ -n "$PROD" ] && curl -fsS --max-time 20 "${PROD%/}/api/mail/me?v=probe" | grep -q '"favorites"'; then target=prod; fi
+          fi
+          if [ "$target" = "prod" ]; then url="$PROD"; else url="$DEV"; fi
+          if [ -z "$url" ]; then echo "::error::No URL configured for target '$target'"; exit 1; fi
+          echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+      - name: Classify the articles
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
+          FORCE: ${{ inputs.force == 'yes' && '1' || '' }}
+        run: node blog-targets.mjs

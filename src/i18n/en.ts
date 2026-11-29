@@ -638,6 +638,23 @@ export const en = {
    * Header slot for temporary actions (open days, events, offers). Leave null to show the
    * VIP line instead. Example: { label: "Event", text: "Dubai evening in Brussels", href: "#talk" }
    */
+  /** Property alert and call to action in blog articles (db/pms/079). */
+  alert: {
+    title: (p: string) => `Get new homes in ${p}`,
+    sun: "the sun",
+    text: "The newest homes every week, straight to your inbox.",
+    email: "Your email address",
+    button: "Get property alerts",
+    done: "Done! From now on you will get new homes by email.",
+    cta: {
+      regio: (p: string) => `View homes in ${p}`,
+      kopen: "Read our guides",
+      investeren: (c: string) => `Plan a call about investing in ${c}`,
+      levensstijl: "Get new homes in the sun every week",
+    },
+    countries: { es: "Spain", ae: "Dubai", both: "Spain and Dubai" },
+    more: "More homes",
+  },
   ask: {
     question: {
       es: "Have a question about buying in Spain? Our adviser will help you personally.",
