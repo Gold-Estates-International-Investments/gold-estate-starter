@@ -345,7 +345,8 @@ export function GuideLinks({ onPick, max = 4 }: { onPick?: () => void; max?: num
     let live = true;
     void import("@/lib/guides.functions")
       .then((m) => m.getGuides())
-      .then((list) => live && setGuides(list))
+      // A different choice on every visit (only in the browser, after loading).
+      .then((list) => live && setGuides([...list].sort(() => Math.random() - 0.5)))
       .catch(() => {});
     return () => {
       live = false;
