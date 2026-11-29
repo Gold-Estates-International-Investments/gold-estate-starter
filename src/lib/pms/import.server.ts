@@ -224,6 +224,12 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("blog_refresh_candidates") }),
   z.object({ action: z.literal("guides_all") }),
+  z.object({ action: z.literal("covers_list") }),
+  z.object({
+    action: z.literal("cover_replace"),
+    post_id: z.number().int(),
+    query: z.string().min(3).max(80),
+  }),
   z.object({ action: z.literal("social_candidates") }),
   z.object({ action: z.literal("social_accounts") }),
   z.object({ action: z.literal("social_channels") }),
@@ -745,6 +751,17 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "social_save": {
       const { socialSave } = await import("@/lib/pms/social.server");
       return socialSave(req.rows, req.dryRun ?? false);
+    }
+
+    case "covers_list":
+      return coversList(db);
+
+    case "cover_replace": {
+      const path = await guideCover(db, `article-${req.post_id}-${Date.now()}`, req.query);
+      if (!path) fail("no new photo found");
+      const up = await db.from("blog_posts").update({ cover_path: path }).eq("id", req.post_id);
+      if (up.error) fail(up.error.message);
+      return { post_id: req.post_id, cover_path: path };
     }
 
     case "guides_all": {
@@ -1812,29 +1829,87 @@ async function guideUpsert(
 }
 
 /** A landscape photo from Pexels, stored in the blog-images bucket; null when not possible. */
+// Pexels photos already used as a cover (pms_settings "cover_photos_used"): never the same photo
+// on two articles.
+async function usedPhotos(db: Db): Promise<number[]> {
+  const r = await db
+    .from("pms_settings")
+    .select("value")
+    .eq("key", "cover_photos_used")
+    .maybeSingle();
+  const ids = (r.data as { value?: { ids?: unknown } } | null)?.value?.ids;
+  return Array.isArray(ids) ? ids.filter((x): x is number => typeof x === "number") : [];
+}
+
 export async function guideCover(db: Db, key: string, query: string): Promise<string | null> {
   const apiKey = process.env["PEXELS_API_KEY"];
   if (!apiKey) return null;
   try {
+    const used = new Set(await usedPhotos(db));
     const url = new URL("https://api.pexels.com/v1/search");
     url.searchParams.set("query", query);
-    url.searchParams.set("per_page", "5");
+    url.searchParams.set("per_page", "40");
     url.searchParams.set("orientation", "landscape");
     const res = await fetch(url, { headers: { Authorization: apiKey } });
     if (!res.ok) return null;
-    const body = (await res.json()) as { photos?: Array<{ src: { large2x?: string } }> };
-    const src = body.photos?.find((p) => p.src.large2x)?.src.large2x;
-    if (!src) return null;
+    const body = (await res.json()) as {
+      photos?: Array<{ id: number; src: { large2x?: string } }>;
+    };
+    const photo = body.photos?.find((p) => p.src.large2x && !used.has(p.id));
+    const src = photo?.src.large2x;
+    if (!photo || !src) return null;
     const img = await fetch(src);
     if (!img.ok) return null;
     const path = `guides/${key}.jpg`;
     const up = await db.storage
       .from("blog-images")
       .upload(path, await img.arrayBuffer(), { contentType: "image/jpeg", upsert: true });
-    return up.error ? null : path;
+    if (up.error) return null;
+    await db.from("pms_settings").upsert({
+      key: "cover_photos_used",
+      value: { ids: [...used, photo.id].slice(-5000) },
+      updated_at: new Date().toISOString(),
+    });
+    return path;
   } catch {
     return null;
   }
+}
+
+/** Every article with its cover photo (for finding the same photo on two articles). */
+async function coversList(db: Db) {
+  const r = await db
+    .from("blog_posts")
+    .select(
+      "id, kind, status, published_at, cover_path, cover_url, blog_post_translations(locale, title)",
+    )
+    .in("status", ["published", "review", "scheduled"])
+    .order("published_at", { ascending: true });
+  if (r.error) fail(r.error.message);
+  const base = process.env["SUPABASE_URL"] ?? "";
+  type Row = {
+    id: number;
+    kind: string;
+    status: string;
+    published_at: string | null;
+    cover_path: string | null;
+    cover_url: string | null;
+    blog_post_translations: Array<{ locale: string; title: string }>;
+  };
+  return ((r.data ?? []) as Row[])
+    .map((p) => ({
+      id: p.id,
+      kind: p.kind,
+      status: p.status,
+      published_at: p.published_at,
+      title:
+        (p.blog_post_translations.find((t) => t.locale === "nl") ?? p.blog_post_translations[0])
+          ?.title ?? "",
+      image: p.cover_path
+        ? `${base}/storage/v1/object/public/blog-images/${p.cover_path}`
+        : p.cover_url,
+    }))
+    .filter((p) => p.image);
 }
 
 type BlogPostInput = {

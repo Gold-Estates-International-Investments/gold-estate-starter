@@ -1,0 +1,152 @@
+#!/usr/bin/env node
+/**
+ * Finds blog articles and guides that show the same cover photo (exactly the same file, or the
+ * same photo in another size) and gives every article but the oldest a new, unused photo from
+ * Pexels that fits its title. The new photo is checked against every other cover too.
+ * Env: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY (opt. ANTHROPIC_WORKSPACE_ID), DRY_RUN=1 (only
+ * show the doubles).
+ */
+import { createHash } from "node:crypto";
+import { appendFileSync } from "node:fs";
+import Anthropic from "@anthropic-ai/sdk";
+import sharp from "sharp";
+
+const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
+const TOKEN = process.env.IMPORT_TOKEN ?? "";
+if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
+const DRY = process.env.DRY_RUN === "1";
+
+async function api(body) {
+  const res = await fetch(`${SITE_URL}/api/pms/import`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`${body.action} failed (${res.status}): ${text.slice(0, 300)}`);
+  return JSON.parse(text);
+}
+
+/** sha1 of the file and a 64-bit "difference hash" of the picture (same photo, other size). */
+async function fingerprint(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  if (!res.ok) throw new Error(`${res.status}`);
+  const buf = Buffer.from(await res.arrayBuffer());
+  const px = await sharp(buf).greyscale().resize(9, 8, { fit: "fill" }).raw().toBuffer();
+  let bits = 0n;
+  for (let y = 0; y < 8; y++)
+    for (let x = 0; x < 8; x++) bits = (bits << 1n) | (px[y * 9 + x] > px[y * 9 + x + 1] ? 1n : 0n);
+  return { sha: createHash("sha1").update(buf).digest("hex"), dhash: bits };
+}
+const distance = (a, b) => {
+  let x = a ^ b;
+  let n = 0;
+  while (x) {
+    n += Number(x & 1n);
+    x >>= 1n;
+  }
+  return n;
+};
+const same = (a, b) => a.sha === b.sha || distance(a.dhash, b.dhash) <= 4;
+
+const list = await api({ action: "covers_list" });
+console.log(`${list.length} articles with a cover photo.`);
+const prints = [];
+for (let i = 0; i < list.length; i += 8) {
+  const part = list.slice(i, i + 8);
+  const got = await Promise.all(part.map((p) => fingerprint(p.image).catch(() => null)));
+  part.forEach((p, k) => got[k] && prints.push({ ...p, fp: got[k] }));
+}
+
+// Oldest first (the list is ordered by date): the first with a photo keeps it.
+const doubles = [];
+for (let i = 0; i < prints.length; i++) {
+  const first = prints.slice(0, i).find((q) => same(q.fp, prints[i].fp));
+  if (first) doubles.push({ ...prints[i], sameAs: first });
+}
+const summary = [`## Dubbele omslagfoto's${DRY ? " (test: niets aangepast)" : ""}`, ""];
+for (const d of doubles) {
+  const line = `- #${d.id} "${d.title}" heeft dezelfde foto als #${d.sameAs.id} "${d.sameAs.title}"`;
+  console.log(line);
+  summary.push(line);
+}
+console.log(`${doubles.length} article(s) with a photo that another article already has.`);
+
+if (!DRY && doubles.length) {
+  // A fitting stock-photo search per article (English words work best on Pexels).
+  const anthropic = new Anthropic({
+    maxRetries: 6,
+    ...(process.env.ANTHROPIC_WORKSPACE_ID
+      ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
+      : {}),
+  });
+  const msg = await anthropic.messages
+    .stream({
+      model: "claude-opus-5-5",
+      max_tokens: 4000,
+      output_config: {
+        effort: "low",
+        format: {
+          type: "json_schema",
+          schema: {
+            type: "object",
+            properties: {
+              items: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    id: { type: "integer" },
+                    queries: { type: "array", items: { type: "string" } },
+                  },
+                  required: ["id", "queries"],
+                  additionalProperties: false,
+                },
+              },
+            },
+            required: ["items"],
+            additionalProperties: false,
+          },
+        },
+      },
+      messages: [
+        {
+          role: "user",
+          content: `For each real-estate blog article below (Dutch titles, about Spain or Dubai), give 3 different English stock-photo searches of 2-5 words that show what the article is about (the place or district by name when there is one, e.g. "Dubai Creek Harbour skyline"). No people-only searches.\n\n${doubles.map((d) => `${d.id}: ${d.title}`).join("\n")}`,
+        },
+      ],
+    })
+    .finalMessage();
+  const queries = new Map(
+    JSON.parse(
+      msg.content
+        .filter((b) => b.type === "text")
+        .map((b) => b.text)
+        .join(""),
+    ).items.map((x) => [x.id, x.queries]),
+  );
+  const known = prints.filter((p) => !doubles.some((d) => d.id === p.id)).map((p) => p.fp);
+  for (const d of doubles) {
+    let done = false;
+    for (const q of [...(queries.get(d.id) ?? []), "Dubai skyline", "Spain coast villa"]) {
+      try {
+        const r = await api({ action: "cover_replace", post_id: d.id, query: q.slice(0, 80) });
+        const list2 = await api({ action: "covers_list" });
+        const now = list2.find((p) => p.id === d.id);
+        const fp = now ? await fingerprint(now.image) : null;
+        if (fp && known.some((k) => same(k, fp))) continue; // that one is taken too: next search
+        if (fp) known.push(fp);
+        const line = `  #${d.id}: nieuwe foto ("${q}") → ${r.cover_path}`;
+        console.log(line);
+        summary.push(line);
+        done = true;
+        break;
+      } catch (err) {
+        console.warn(`  #${d.id} "${q}": ${err.message.slice(0, 160)}`);
+      }
+    }
+    if (!done) summary.push(`  #${d.id}: geen nieuwe foto gevonden`);
+  }
+}
+if (process.env.GITHUB_STEP_SUMMARY)
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n");
