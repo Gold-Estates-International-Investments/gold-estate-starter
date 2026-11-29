@@ -619,8 +619,9 @@ export const en = {
     phone: "Phone",
     lookingFor: "Looking for",
     placeholder: "Budget, region, timing… anything helps.",
+    // [[…]] = link to the terms, {{…}} = link to the privacy policy (src/components/consent-text.tsx).
     consent:
-      "I agree that Gold Estates contacts me about my request and processes my details under the privacy policy.",
+      "I agree to the [[terms]] and the {{privacy policy}}, and Gold Estates may contact me by email, phone or WhatsApp, including with weekly property suggestions. You can unsubscribe at any time.",
     send: "Send my request",
     sending: "Sending…",
     errConsent: "Please tick the consent box so we may contact you.",

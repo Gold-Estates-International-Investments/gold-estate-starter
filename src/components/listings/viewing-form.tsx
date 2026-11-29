@@ -1,4 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
+import { ConsentText } from "@/components/consent-text";
 import { behaviourFields, rememberVisitor } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { useState, type FormEvent } from "react";
@@ -148,7 +149,7 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
           <textarea name="msg" rows={4} defaultValue={t.detail.viewingMessage} />
         </label>
         <label className="pd-consent">
-          <input type="checkbox" required /> <span>{t.talk.consent}</span>
+          <input type="checkbox" required /> <ConsentText />
         </label>
         {/* Only shown when Cloudflare asks for a click: right above the send button. */}
         {guard.widget}

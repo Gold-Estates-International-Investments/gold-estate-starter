@@ -5,6 +5,7 @@
  * normal lead (form "blog", with the article as page), like the contact form.
  */
 import { useServerFn } from "@tanstack/react-start";
+import { ConsentText } from "@/components/consent-text";
 import { useState, type FormEvent } from "react";
 import { PropertyCard } from "@/components/home/results";
 import { Icon } from "@/components/icons";
@@ -187,7 +188,7 @@ export function AskSection({
               <textarea name="msg" defaultValue={prefill} />
             </label>
             <label className="consent">
-              <input type="checkbox" required /> {t.talk.consent}
+              <input type="checkbox" required /> <ConsentText />
             </label>
             {guard.widget}
             <div className="form-foot">

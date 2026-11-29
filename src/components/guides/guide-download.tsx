@@ -5,6 +5,7 @@
  * given.
  */
 import { useServerFn } from "@tanstack/react-start";
+import { ConsentText } from "@/components/consent-text";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import { useI18n, type Locale } from "@/i18n";
@@ -264,7 +265,7 @@ export function GuideLeadForm({
         </label>
       )}
       <label className="dl-check">
-        <input type="checkbox" required /> {t.talk.consent}
+        <input type="checkbox" required /> <ConsentText />
       </label>
       {guard.widget}
       <div className="dl-foot">

@@ -1,4 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
+import { ConsentText } from "@/components/consent-text";
 import { behaviourFields, rememberVisitor } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { useEffect, useState, type FormEvent } from "react";
@@ -369,7 +370,7 @@ export function Talk() {
             />
           </label>
           <label className="consent">
-            <input type="checkbox" required /> {t.talk.consent}
+            <input type="checkbox" required /> <ConsentText />
           </label>
           {/* Only shown when Cloudflare asks for a click: right above the send button. */}
           {guard.widget}

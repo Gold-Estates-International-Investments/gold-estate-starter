@@ -618,8 +618,9 @@ export const nl: Dict = {
     phone: "Telefoon",
     lookingFor: "Ik zoek",
     placeholder: "Budget, regio, timing… alles helpt.",
+    // [[…]] = link to the terms, {{…}} = link to the privacy policy (src/components/consent-text.tsx).
     consent:
-      "Ik ga ermee akkoord dat Gold Estates contact met me opneemt over mijn aanvraag en mijn gegevens verwerkt volgens het privacybeleid.",
+      "Ik ga akkoord met de [[voorwaarden]] en het {{privacybeleid}}, en Gold Estates mag me contacteren per mail, telefoon of WhatsApp, ook met wekelijkse woningvoorstellen. Uitschrijven kan altijd.",
     send: "Verstuur mijn aanvraag",
     sending: "Bezig met versturen…",
     errConsent: "Vink het toestemmingsvakje aan, zodat we contact met je mogen opnemen.",

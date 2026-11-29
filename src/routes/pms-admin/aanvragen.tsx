@@ -47,6 +47,11 @@ interface Lead {
   goat_status?: "found" | "missing" | "error" | null;
   goat_note?: string | null;
   handled_at?: string | null;
+  /** The consent the visitor agreed to (db/pms/078). */
+  consent_version?: string | null;
+  consent_locale?: string | null;
+  consent_text?: string | null;
+  consent_at?: string | null;
 }
 
 interface Block {
@@ -139,9 +144,13 @@ function RequestsPage() {
           .order("created_at", { ascending: false })
           .limit(500);
       let { data, error } = await load(
-        ", airport, airport_chosen, goat_status, goat_note, handled_at",
+        ", airport, airport_chosen, goat_status, goat_note, handled_at, consent_version, consent_locale, consent_text, consent_at",
       );
-      // Before db/pms/065 (checks) and 054 (airport columns).
+      // Before db/pms/078 (consent), 065 (checks) and 054 (airport columns).
+      if (error && /consent/.test(error.message))
+        ({ data, error } = await load(
+          ", airport, airport_chosen, goat_status, goat_note, handled_at",
+        ));
       if (error && /goat|handled/.test(error.message))
         ({ data, error } = await load(", airport, airport_chosen"));
       if (error && /airport/.test(error.message)) ({ data, error } = await load(""));
@@ -664,6 +673,14 @@ function RequestsPage() {
                         <p className="max-w-3xl whitespace-pre-line text-sm">
                           {l.message || "Geen bericht."}
                         </p>
+                        {l.consent_text && (
+                          <p className="mt-2 max-w-3xl text-xs text-muted-foreground">
+                            <strong>Toestemming</strong> (versie {l.consent_version},{" "}
+                            {l.consent_locale},{" "}
+                            {l.consent_at ? new Date(l.consent_at).toLocaleString("nl-BE") : ""}): “
+                            {l.consent_text}”
+                          </p>
+                        )}
                         {l.goat_note && (
                           <p className="mt-2 text-xs text-muted-foreground">
                             Antwoord van GOAT: {l.goat_note}
