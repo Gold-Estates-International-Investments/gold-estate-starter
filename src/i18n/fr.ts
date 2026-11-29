@@ -652,6 +652,17 @@ export const fr: Dict = {
     allHomes: "Voir tous les biens",
   },
   library: {
+    moreTitle: "Le pdf contient plus que cette page",
+    thanksTitle: "Merci de votre lecture",
+    thanksText: "Emportez le guide en pdf. Il va plus loin que cette page et il est à vous :",
+    extrasList: [
+      "Un exemple chiffré avec montants",
+      "Un plan par étapes à cocher, avec dates",
+      "Un aperçu des coûts à compléter",
+      "Une page pour votre situation, prête pour votre premier entretien",
+      "Des biens de notre offre",
+    ],
+    free: "Gratuit. Nous vous demandons seulement qui vous êtes.",
     download: "Téléchargez le guide gratuit (pdf)",
     short: "Télécharger (pdf)",
     readOnline: "Ou lisez-le ici en ligne",

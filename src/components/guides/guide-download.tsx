@@ -257,15 +257,30 @@ export function DownloadDialog({
   );
 }
 
-/** "Keep or print this guide?" box inside the guide text. */
-export function DownloadBox({ onClick }: { onClick: () => void }) {
+/**
+ * Inside the guide text: what the PDF adds (worked example, step plan, cost overview, your
+ * situation, homes) and that it is free. "end": the thank-you version after the text.
+ */
+export function DownloadBox({ onClick, end }: { onClick: () => void; end?: boolean }) {
   const { t } = useI18n();
+  const l = t.library;
   return (
-    <aside className="ask-inline-box dl-box">
-      <p>
-        <strong>{t.library.inlineTitle}</strong> {t.library.inlineText}
-      </p>
-      <DownloadButton onClick={onClick} short />
+    <aside className={`dl-more${end ? " dl-more-end" : ""}`}>
+      <div>
+        <h2 className="dl-more-title">{end ? l.thanksTitle : l.moreTitle}</h2>
+        {end && <p className="dl-more-lead">{l.thanksText}</p>}
+        <ul>
+          {l.extrasList.map((x) => (
+            <li key={x}>
+              <Icon name="check" /> {x}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="dl-more-act">
+        <DownloadButton onClick={onClick} short={!end} />
+        <p>{l.free}</p>
+      </div>
     </aside>
   );
 }

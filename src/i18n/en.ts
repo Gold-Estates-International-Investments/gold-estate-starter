@@ -655,6 +655,18 @@ export const en = {
     allHomes: "See all homes",
   },
   library: {
+    moreTitle: "The pdf holds more than this page",
+    thanksTitle: "Thank you for reading",
+    thanksText:
+      "Take the guide with you as a pdf. It goes further than this page and is yours to keep:",
+    extrasList: [
+      "A worked example with amounts",
+      "A step plan to tick off, with dates",
+      "A cost overview to fill in yourself",
+      "A page for your situation, ready for your first call",
+      "Homes from our listings",
+    ],
+    free: "Free. We only ask who you are.",
     download: "Download the free guide (pdf)",
     short: "Download (pdf)",
     readOnline: "Or read it here online",
