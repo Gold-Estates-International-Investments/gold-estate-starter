@@ -98,6 +98,47 @@ export function ReportHero({
           </div>
         </aside>
       </section>
+      {report.market === "es" && (
+        <figure className="report-map wrap">
+          <img
+            src="/assets/maps/spain-coast.svg"
+            alt="Kaart van de Spaanse kust: Costa Blanca, Costa Cálida, Costa de Almería, Costa del Sol en Tenerife"
+            width={900}
+            height={620}
+            loading="lazy"
+          />
+          <figcaption>
+            Van Dénia tot Estepona, en Tenerife: de regio's in deze marktbarometer.
+          </figcaption>
+        </figure>
+      )}
+      {report.other && (
+        <aside className="report-other wrap">
+          <div>
+            <p className="label">
+              Ook interesse in {report.other.market === "ae" ? "Dubai" : "Spanje"}?
+            </p>
+            <p className="report-other-title">
+              Marktbarometer {report.other.market === "ae" ? "Dubai" : "Spanje"} ·{" "}
+              {report.other.edition}
+            </p>
+            <ul>
+              {report.other.key_stats.map((s) => (
+                <li key={s.label}>
+                  <b>{s.value}</b> {s.label}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <a
+            className="btn"
+            href={`/nl/gidsen/${report.other.market === "ae" ? "marktbarometer-dubai" : "marktbarometer-spanje"}`}
+          >
+            Bekijk de marktbarometer {report.other.market === "ae" ? "Dubai" : "Spanje"}{" "}
+            <Icon name="arrow" />
+          </a>
+        </aside>
+      )}
     </>
   );
 }

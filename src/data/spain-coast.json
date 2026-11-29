@@ -1,0 +1,193 @@
+{
+  "note": "Simplified Spanish south-east coast for the Marktbarometer Spanje map (landing page and PDF). Coordinates: latitude, longitude (approximate, for a sketch map).",
+  "coast": [
+    [39.47, -0.33],
+    [39.1, -0.22],
+    [38.84, 0.11],
+    [38.79, 0.19],
+    [38.64, 0.06],
+    [38.6, -0.05],
+    [38.54, -0.13],
+    [38.51, -0.23],
+    [38.35, -0.47],
+    [38.19, -0.56],
+    [37.98, -0.68],
+    [37.8, -0.78],
+    [37.6, -0.98],
+    [37.56, -1.26],
+    [37.41, -1.58],
+    [37.14, -1.83],
+    [36.72, -2.19],
+    [36.84, -2.46],
+    [36.75, -3.02],
+    [36.72, -3.52],
+    [36.76, -3.88],
+    [36.72, -4.42],
+    [36.54, -4.62],
+    [36.51, -4.88],
+    [36.43, -5.15],
+    [36.14, -5.35]
+  ],
+  "places": [
+    {
+      "name": "Dénia",
+      "lat": 38.84,
+      "lon": 0.11,
+      "region": "Costa Blanca"
+    },
+    {
+      "name": "Jávea",
+      "lat": 38.79,
+      "lon": 0.17,
+      "region": "Costa Blanca"
+    },
+    {
+      "name": "Calpe",
+      "lat": 38.64,
+      "lon": 0.04,
+      "region": "Costa Blanca"
+    },
+    {
+      "name": "Altea",
+      "lat": 38.6,
+      "lon": -0.05,
+      "region": "Costa Blanca"
+    },
+    {
+      "name": "Benidorm",
+      "lat": 38.54,
+      "lon": -0.13,
+      "region": "Costa Blanca"
+    },
+    {
+      "name": "La Vila Joiosa",
+      "lat": 38.51,
+      "lon": -0.23,
+      "region": "Costa Blanca",
+      "office": true
+    },
+    {
+      "name": "Alicante",
+      "lat": 38.35,
+      "lon": -0.48,
+      "region": "Costa Blanca"
+    },
+    {
+      "name": "Torrevieja",
+      "lat": 37.98,
+      "lon": -0.68,
+      "region": "Costa Blanca"
+    },
+    {
+      "name": "Orihuela Costa",
+      "lat": 37.93,
+      "lon": -0.74,
+      "region": "Costa Blanca"
+    },
+    {
+      "name": "Mar Menor",
+      "lat": 37.72,
+      "lon": -0.8,
+      "region": "Costa Cálida"
+    },
+    {
+      "name": "Mazarrón",
+      "lat": 37.56,
+      "lon": -1.26,
+      "region": "Costa Cálida"
+    },
+    {
+      "name": "Mojácar",
+      "lat": 37.14,
+      "lon": -1.83,
+      "region": "Costa de Almería"
+    },
+    {
+      "name": "Almería",
+      "lat": 36.84,
+      "lon": -2.46,
+      "region": "Costa de Almería"
+    },
+    {
+      "name": "Málaga",
+      "lat": 36.72,
+      "lon": -4.42,
+      "region": "Costa del Sol"
+    },
+    {
+      "name": "Fuengirola",
+      "lat": 36.54,
+      "lon": -4.62,
+      "region": "Costa del Sol"
+    },
+    {
+      "name": "Marbella",
+      "lat": 36.51,
+      "lon": -4.88,
+      "region": "Costa del Sol"
+    },
+    {
+      "name": "Estepona",
+      "lat": 36.43,
+      "lon": -5.15,
+      "region": "Costa del Sol"
+    }
+  ],
+  "regions": [
+    {
+      "name": "Costa Blanca",
+      "lat": 38.12,
+      "lon": -0.2
+    },
+    {
+      "name": "Costa Cálida",
+      "lat": 37.33,
+      "lon": -1.0
+    },
+    {
+      "name": "Costa de Almería",
+      "lat": 36.5,
+      "lon": -2.05
+    },
+    {
+      "name": "Costa del Sol",
+      "lat": 36.2,
+      "lon": -4.3
+    }
+  ],
+  "tenerife": {
+    "outline": [
+      [28.58, -16.12],
+      [28.47, -16.24],
+      [28.31, -16.37],
+      [28.13, -16.45],
+      [28.03, -16.6],
+      [28.05, -16.73],
+      [28.13, -16.78],
+      [28.25, -16.84],
+      [28.37, -16.92],
+      [28.39, -16.75],
+      [28.42, -16.55],
+      [28.48, -16.42],
+      [28.55, -16.3],
+      [28.58, -16.12]
+    ],
+    "places": [
+      {
+        "name": "Santa Cruz",
+        "lat": 28.46,
+        "lon": -16.25
+      },
+      {
+        "name": "Costa Adeje",
+        "lat": 28.08,
+        "lon": -16.73
+      },
+      {
+        "name": "Puerto de la Cruz",
+        "lat": 28.41,
+        "lon": -16.55
+      }
+    ]
+  }
+}

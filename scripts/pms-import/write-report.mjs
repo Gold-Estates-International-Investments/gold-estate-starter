@@ -119,7 +119,8 @@ const MARKET = {
     key: "marktbarometer-spanje",
     slug: "marktbarometer-spanje",
     place: "Spanje",
-    name: "Spain, with focus on the Costa Blanca (Alicante), Costa del Sol (Málaga), Costa Cálida (Murcia), Almería and Tenerife",
+    name: "the Spanish sun coasts from north to south: Costa Blanca (Dénia, Jávea, Calpe, Altea, Benidorm, La Vila Joiosa, Alicante, Torrevieja, Orihuela Costa), Costa Cálida (Murcia), Costa de Almería, Costa del Sol (Málaga, Fuengirola, Marbella, Estepona) and Tenerife",
+    subtitle: "van Dénia tot Estepona en Tenerife",
     topic: "invest",
     coverQuery: "Costa Blanca coast Mediterranean town aerial",
     specialist: {
@@ -135,7 +136,7 @@ const MARKET = {
       "home sales in Spain in the latest month or quarter available (and a year earlier), and sales to foreigners",
       "foreign buyers by nationality, with the place of Belgians and Dutch",
       "the provinces with the most home purchases by foreigners (Alicante, Málaga, Murcia, Almería, Santa Cruz de Tenerife …)",
-      "average price per square metre in the main coastal towns of the Costa Blanca and Costa del Sol (e.g. Torrevieja, Orihuela Costa, Benidorm, La Vila Joiosa, Altea, Jávea, Calpe, Marbella, Estepona, Málaga, Fuengirola)",
+      "average price per square metre in the coastal towns from north to south: Dénia, Jávea, Calpe, Altea, Benidorm, La Vila Joiosa, Alicante, Torrevieja, Orihuela, San Javier/Mar Menor, Mazarrón, Mojácar, Almería, Málaga, Fuengirola, Marbella, Estepona, and Adeje/Arona on Tenerife",
       "price evolution over the last 12 months in these provinces",
       "rent levels or measured gross rental yields in the coastal provinces or towns where published",
       "new-build share of sales and new supply (housing starts / completions) in these regions",
@@ -301,7 +302,8 @@ async function writeReport(m, notes) {
     {
       role: "user",
       content: `Write the Dutch market report "Marktbarometer ${m.place}", edition ${EDITION}, for Belgian and Dutch buyers.
-- title: "Marktbarometer ${m.place} ${EDITION}: …" with a short subtitle of what is in it. excerpt: 1-2 sentences. seo_title max 60 characters ending "| Gold Estates"; seo_description max 155.
+- title: "Marktbarometer ${m.place} ${EDITION}${m.subtitle ? `: ${m.subtitle}` : ": …"}"${m.subtitle ? "" : " with a short subtitle of what is in it"}.
+- Lists with towns or regions follow the coast from north to south (Dénia first, Estepona last, Tenerife at the end) where that applies. excerpt: 1-2 sentences. seo_title max 60 characters ending "| Gold Estates"; seo_description max 155.
 - headline: our own hook (not a slogan of another company), max 60 characters.
 - intro: why these figures matter for someone who considers buying, and what is in the report.
 - key_stats: 3 striking, verified figures (value short like "11.898" or "€ 2.450/m²", label 3-6 words, source with period).
@@ -445,7 +447,9 @@ for (const market of markets) {
           break;
         } catch (err) {
           if (i >= 30) throw err;
-          console.log(`  landing data not saved yet (${err.message.slice(0, 80)}); retrying in 2 minutes`);
+          console.log(
+            `  landing data not saved yet (${err.message.slice(0, 80)}); retrying in 2 minutes`,
+          );
           await new Promise((r) => setTimeout(r, 120_000));
         }
       }

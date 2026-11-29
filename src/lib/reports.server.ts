@@ -17,6 +17,8 @@ export interface ReportLanding {
   specialist: { team: string; name: string; role: string; text: string };
   licence: string;
   updated: string;
+  /** The report of the other market (only on the landing page). */
+  other?: ReportLanding | null;
 }
 
 /** The guide slug (any language starts with it in Dutch) → market. */
