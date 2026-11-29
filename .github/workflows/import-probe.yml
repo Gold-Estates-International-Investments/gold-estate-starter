@@ -24,7 +24,7 @@ jobs:
           BODY: ${{ inputs.body }}
         run: |
           case "$BODY" in
-            *'"action":"social_accounts"'*|*'"action":"social_targets"'*|*'"action":"leads_check"'*|*'"action":"guides_all"'*|*'"action":"social_candidates"'*|*'"action":"settings"'*) ;;
+            *'"action":"social_accounts"'*|*'"action":"social_targets"'*|*'"action":"covers_list"'*|*'"action":"leads_check"'*|*'"action":"guides_all"'*|*'"action":"social_candidates"'*|*'"action":"settings"'*) ;;
             *) echo "::error::Only read-only actions"; exit 1 ;;
           esac
           curl -sS --max-time 300 -w "\nHTTP %{http_code}\n" -X POST "${PROD%/}/api/pms/import" \
