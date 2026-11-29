@@ -15,7 +15,7 @@ export async function guidePdfTodo(force: boolean) {
   const posts = await db
     .from("blog_posts")
     .select(
-      "id, topic, cover_path, cover_url, blog_post_translations(locale, title, excerpt, html, faq, updated_at)",
+      "id, topic, cover_path, cover_url, legacy_urls, blog_post_translations(locale, title, excerpt, html, faq, updated_at)",
     )
     .eq("kind", "guide")
     .eq("status", "published");
@@ -42,13 +42,24 @@ export async function guidePdfTodo(force: boolean) {
     topic: string;
     cover_path: string | null;
     cover_url: string | null;
+    legacy_urls: string[] | null;
     blog_post_translations: T[];
   };
+  // Market reports: the map (Spain) and the other market's key figures in the PDF.
+  const { reportLanding } = await import("@/lib/reports.server");
+  const reportOf = (p: P) =>
+    p.legacy_urls?.includes("guide:marktbarometer-dubai")
+      ? ("ae" as const)
+      : p.legacy_urls?.includes("guide:marktbarometer-spanje")
+        ? ("es" as const)
+        : null;
   const out = [];
   for (const p of (posts.data ?? []) as P[]) {
     const cover = p.cover_path
       ? `${base}/storage/v1/object/public/blog-images/${p.cover_path}`
       : p.cover_url;
+    const report = reportOf(p);
+    const other = report ? await reportLanding(report === "ae" ? "es" : "ae") : null;
     for (const t of p.blog_post_translations) {
       const at = when.get(`${p.id}:${t.locale}`);
       if (!force && at && (!t.updated_at || at >= t.updated_at)) continue;
@@ -61,6 +72,10 @@ export async function guidePdfTodo(force: boolean) {
         html: t.html,
         faq: t.faq ?? [],
         cover,
+        report,
+        other: other
+          ? { market: other.market, edition: other.edition, key_stats: other.key_stats }
+          : null,
       });
     }
   }

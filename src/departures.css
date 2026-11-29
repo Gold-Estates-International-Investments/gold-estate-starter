@@ -6195,6 +6195,54 @@
     color: var(--ink-3);
     font-size: 12px;
   }
+  .report-map {
+    max-width: calc(1080px + 2 * var(--pad));
+    margin-top: clamp(28px, 4vw, 48px);
+  }
+  .report-map img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+  }
+  .report-map figcaption {
+    margin-top: 8px;
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+  .report-other {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 40px;
+    max-width: calc(1080px + 2 * var(--pad));
+    margin-top: clamp(28px, 4vw, 48px);
+    padding-top: 24px;
+    padding-bottom: 24px;
+    border-top: 1px solid var(--gold);
+    border-bottom: 1px solid var(--line);
+  }
+  .report-other .label {
+    color: var(--gold-ink);
+  }
+  .report-other-title {
+    margin-top: 4px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .report-other ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+  .report-other b {
+    color: var(--gold-ink);
+    font-weight: 600;
+  }
   /* Tables in guides and reports. */
   .article-body table {
     width: 100%;

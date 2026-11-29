@@ -18,5 +18,7 @@ export const getGuide = createServerFn({ method: "GET" })
     const { REPORT_SLUGS, reportLanding } = await import("./reports.server");
     const market = REPORT_SLUGS[g.text.nl?.slug ?? ""];
     const report = market && g.lang.startsWith("nl") ? await reportLanding(market) : null;
-    return { ...g, report };
+    // The other market, for "Ook interesse in …?" at the bottom of the landing.
+    const other = report ? await reportLanding(market === "ae" ? "es" : "ae") : null;
+    return { ...g, report: report ? { ...report, other } : null };
   });

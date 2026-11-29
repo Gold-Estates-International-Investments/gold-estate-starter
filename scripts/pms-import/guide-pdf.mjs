@@ -653,6 +653,11 @@ p, li { orphans: 3; widows: 3; }
 .inline-photo img { width: 100%; height: 52mm; object-fit: cover; display: block; }
 .inline-photo figcaption { margin-top: 1.5mm; font-size: 7.5pt; line-height: 1.35; color: var(--ink-3); }
 main h2 { clear: both; }
+.other-stats { margin: 4mm 0 6mm; }
+.other-stats div { border-top: .8pt solid var(--gold); padding: 4mm 0; }
+.other-stats b { display: block; font-weight: 300; font-size: 26pt; color: var(--gold-ink); line-height: 1.1; }
+.other-stats span { display: block; color: var(--ink); }
+.other-stats small { color: var(--ink-3); font-size: 8pt; }
 main table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 9pt; font-variant-numeric: tabular-nums; page-break-inside: avoid; break-inside: avoid; }
 main th { text-align: left; font-weight: 600; padding: 2.2mm 2.5mm; border-bottom: 1pt solid var(--gold); font-size: 8.4pt; }
 main td { padding: 2mm 2.5mm; border-bottom: .4pt solid var(--line); vertical-align: top; }
@@ -751,6 +756,24 @@ main ul, main ol { overflow: hidden; }
 </section>
 
 <main>${body}</main>
+
+${
+  media.map
+    ? `<section class="sheet"><h2>Van Dénia tot Estepona, en Tenerife</h2><p class="intro">De regio's in deze marktbarometer.</p><img src="${media.map}" alt="" style="width:100%;border:.6pt solid var(--line)"></section>`
+    : ""
+}
+${
+  g.other
+    ? `<section class="sheet"><h2>En in ${g.other.market === "ae" ? "Dubai" : "Spanje"}?</h2><p class="intro">De kerncijfers uit de Marktbarometer ${g.other.market === "ae" ? "Dubai" : "Spanje"} (${esc(g.other.edition)}).</p><div class="other-stats">${g.other.key_stats
+        .map(
+          (s) =>
+            `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span><small>${esc(s.source)}</small></div>`,
+        )
+        .join(
+          "",
+        )}</div><p>Download de volledige marktbarometer gratis op <a href="${SITE}/nl/gidsen/${g.other.market === "ae" ? "marktbarometer-dubai" : "marktbarometer-spanje"}">gold-estates.com/nl/gidsen/${g.other.market === "ae" ? "marktbarometer-dubai" : "marktbarometer-spanje"}</a>.</p></section>`
+    : ""
+}
 
 ${
   ex
@@ -871,7 +894,12 @@ async function main() {
         dataUri(g.cover),
         homesFor(country, g.locale),
       ]);
-      const pdf = await render(browser, g, x, { cover, homes });
+      // Marktbarometer Spanje: the map of the coast (public/assets/maps/spain-coast.svg).
+      const map =
+        g.report === "es"
+          ? `data:image/svg+xml;base64,${readFileSync(join(here, "../../public/assets/maps/spain-coast.svg")).toString("base64")}`
+          : null;
+      const pdf = await render(browser, g, x, { cover, homes, map });
       const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length || 1;
       const up = await api({ action: "guide_pdf_upload", post_id: g.id, locale: g.locale });
       const put = await fetch(up.url, {
