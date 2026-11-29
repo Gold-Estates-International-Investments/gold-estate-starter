@@ -161,3 +161,27 @@ export async function blogArticleHtml(id: number, lang: Locale): Promise<string 
     return null;
   }
 }
+
+/** The questions and answers of an article in one language (db/pms/072: refreshed articles). */
+export async function blogArticleFaq(
+  id: number,
+  lang: Locale,
+): Promise<Array<{ q: string; a: string }>> {
+  try {
+    const column = id >= 1000 ? "id" : "legacy_id";
+    const rows = await rest<
+      Array<{ blog_post_translations: Array<{ locale: string; faq: unknown }> }>
+    >(
+      `blog_posts?select=blog_post_translations(locale,faq)&${column}=eq.${id}&status=eq.published&limit=1`,
+    );
+    const faq = rows[0]?.blog_post_translations.find((t) => t.locale === lang)?.faq;
+    return Array.isArray(faq)
+      ? (faq as Array<{ q?: unknown; a?: unknown }>)
+          .filter((f) => typeof f.q === "string" && typeof f.a === "string" && f.q && f.a)
+          .map((f) => ({ q: f.q as string, a: f.a as string }))
+          .slice(0, 8)
+      : [];
+  } catch {
+    return [];
+  }
+}

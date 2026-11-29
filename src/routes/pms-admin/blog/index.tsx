@@ -20,6 +20,7 @@ import { db, formatDate } from "@/lib/pms/db";
 import { SchemaHint } from "@/lib/pms/schema-hint";
 import { BlogRefreshPanel } from "@/components/pms/blog-refresh-panel";
 import { NewArticlesPanel } from "@/components/pms/new-articles-panel";
+import { RefreshEffectPanel } from "@/components/pms/refresh-effect-panel";
 
 const PAGE_SIZE = 40;
 const LANGS = ["nl-be", "nl", "en", "fr", "es", "pl", "de"] as const;
@@ -162,6 +163,7 @@ function BlogPage() {
 
       <NewArticlesPanel />
       <BlogRefreshPanel />
+      <RefreshEffectPanel />
 
       <div className="mt-6 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-5">
         {(Object.keys(BLOG_STATUS) as BlogStatus[]).map((s) => (

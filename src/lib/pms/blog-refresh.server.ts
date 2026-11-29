@@ -44,8 +44,29 @@ export async function blogRefreshCandidates() {
         locales: tr.map((x) => x.locale),
       };
     });
+  // Search Console (db/pms/080): clicks and impressions of the last 90 days, old addresses
+  // included; the 50 best articles are refreshed first.
+  const rank = await db.rpc("blog_gsc_ranking", { _days: 90 });
+  const ranking = (
+    (rank.data ?? []) as Array<{
+      post_id: number;
+      clicks: number;
+      impressions: number;
+      avg_position: number | null;
+    }>
+  ).map((r, i) => ({ ...r, rank: i + 1 }));
+  const byId = new Map(ranking.map((r) => [r.post_id, r]));
+  const withGsc = list.map((c) => {
+    const r = byId.get(c.id);
+    return {
+      ...c,
+      clicks: r?.clicks ?? 0,
+      impressions: r?.impressions ?? 0,
+      rank: r?.rank ?? null,
+    };
+  });
   // pending: articles waiting for approval (the job pauses when too many wait).
-  return { pending, list };
+  return { pending, list: withGsc, ranked: ranking.length };
 }
 
 export async function blogRefreshSource(postId: number) {
@@ -103,4 +124,30 @@ export async function guidesAll() {
       "",
     locales: p.blog_post_translations.map((t) => t.locale),
   }));
+}
+
+/** Pages an article may link to (region pages, guides, listings), in one language. */
+export async function blogLinkTargets(lang: string) {
+  const [{ REGIONS, regionPath }, { guidesIndex, guideLocale }, i18n] = await Promise.all([
+    import("@/lib/areas"),
+    import("@/lib/guides.server"),
+    import("@/i18n"),
+  ]);
+  const code = (i18n.locales.some((l) => l.code === lang) ? lang : "nl") as Parameters<
+    typeof regionPath
+  >[0];
+  const site = "https://gold-estates.com";
+  const guides = (await guidesIndex()).flatMap((g) => {
+    const l = guideLocale(g.text, code);
+    const t = l ? g.text[l] : undefined;
+    return t ? [{ title: t.title, url: `${site}${i18n.guidePath(code, t.slug)}` }] : [];
+  });
+  return {
+    regions: REGIONS.map((r) => ({
+      name: r.name[code] ?? r.db,
+      url: `${site}${regionPath(code, r)}`,
+    })),
+    guides,
+    listings: `${site}${i18n.listingsPath(code)}`,
+  };
 }

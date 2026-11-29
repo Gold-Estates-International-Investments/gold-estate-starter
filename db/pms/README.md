@@ -74,6 +74,7 @@ records it under `supabase/migrations/` and regenerates
 | `077_scheduled_is_published.sql` | "Gepland" goes online on its date (stored as published with a future date); Marktbarometer online now | yes |
 | `078_lead_consent.sql` | Every lead keeps the consent text (version, language, text, time) it agreed to | no |
 | `079_blog_targets.sql` | Per blog article: country, places, regions and kind, for the property alert, homes and call to action | no |
+| `080_blog_ranking.sql` | Blog articles by Search Console clicks (old addresses included) and the effect of a refresh | no |
 
 ## Notes
 

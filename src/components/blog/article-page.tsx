@@ -34,6 +34,8 @@ export interface ArticleData {
   related: BlogPost[];
   /** The adviser's question and matching homes (db/pms/070); null when it could not be read. */
   cta?: ArticleCta | null;
+  /** Questions and answers (refreshed articles): a block on the page and FAQPage data. */
+  faq?: Array<{ q: string; a: string }>;
 }
 
 /** Title, description, social image and language alternates of an article. */
@@ -85,6 +87,19 @@ export function articleHead(code: Locale, data: ArticleData | undefined) {
           logo: { "@type": "ImageObject", url: `${SITE_ORIGIN}/assets/logo-positive.svg` },
         },
       }),
+      ...(data.faq?.length
+        ? [
+            jsonLd({
+              "@context": "https://schema.org",
+              "@type": "FAQPage",
+              mainEntity: data.faq.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a.replace(/<[^>]+>/g, "") },
+              })),
+            }),
+          ]
+        : []),
       jsonLd(
         breadcrumbLd([
           { name: "Gold Estates", path: localeHome(code) },
@@ -149,6 +164,17 @@ export function ArticleView({ data }: { data: ArticleData }) {
           </>
         ) : (
           <div className="article-body" dangerouslySetInnerHTML={{ __html: data.html }} />
+        )}
+        {data.faq && data.faq.length > 0 && (
+          <section className="guide-faq wrap" aria-labelledby="faq-title">
+            <h2 id="faq-title">{t.guides.faqTitle}</h2>
+            {data.faq.map((f, i) => (
+              <details key={i} className="guide-faq-item" open={i === 0}>
+                <summary>{f.q}</summary>
+                <div dangerouslySetInnerHTML={{ __html: f.a }} />
+              </details>
+            ))}
+          </section>
         )}
       </article>
 
