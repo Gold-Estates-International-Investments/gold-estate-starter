@@ -1,7 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink } from "lucide-react";
+import { usePmsAuth } from "@/lib/pms/auth";
 import { db } from "@/lib/pms/db";
 import { SchemaHint } from "@/lib/pms/schema-hint";
+import { getSocialAccounts } from "@/lib/pms/security.functions";
 
 /**
  * PMS → SEO & Content → Social: what the social planner (db/pms/073) planned and sent to
@@ -39,6 +42,98 @@ const STATUS: Record<string, string> = {
   geannuleerd: "Geannuleerd",
 };
 
+/** Which of the accounts connected in HighLevel the planner posts to (pms_settings "social_accounts"). */
+function AccountChoice() {
+  const auth = usePmsAuth();
+  const qc = useQueryClient();
+  const fetchAccounts = useServerFn(getSocialAccounts);
+  const accounts = useQuery({
+    queryKey: ["pms", "social-accounts"],
+    queryFn: () => fetchAccounts(),
+  });
+  const chosen = useQuery({
+    queryKey: ["pms", "social-chosen"],
+    queryFn: async () => {
+      const r = await db
+        .from("pms_settings")
+        .select("value")
+        .eq("key", "social_accounts")
+        .maybeSingle();
+      if (r.error) throw r.error;
+      const ids = (r.data as { value?: { ids?: string[] } } | null)?.value?.ids;
+      return new Set(Array.isArray(ids) ? ids : []);
+    },
+  });
+  const save = useMutation({
+    mutationFn: async (ids: string[]) => {
+      const r = await db
+        .from("pms_settings")
+        .upsert({ key: "social_accounts", value: { ids }, updated_at: new Date().toISOString() });
+      if (r.error) throw r.error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["pms", "social-chosen"] }),
+  });
+  const list = accounts.data?.accounts ?? [];
+  const set = chosen.data ?? new Set<string>();
+  const toggle = (id: string, on: boolean) => {
+    const next = new Set(set);
+    if (on) next.add(id);
+    else next.delete(id);
+    save.mutate([...next]);
+  };
+  return (
+    <section className="border border-line bg-white p-4">
+      <h3 className="font-medium">Op welke pagina's posten we?</h3>
+      <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
+        Dit zijn de accounts die in HighLevel gekoppeld zijn. De planning post alleen naar de
+        pagina's die je hier aanvinkt. Een verlopen account (rood) moet je in HighLevel opnieuw
+        koppelen (Marketing → Social Planner). Geen Google Business in de lijst? Koppel het daar
+        eerst.
+      </p>
+      {accounts.data && !accounts.data.ok && (
+        <p className="mt-2 text-sm text-[#b3261e]">HighLevel: {accounts.data.error}</p>
+      )}
+      {accounts.isLoading && <p className="mt-2 text-sm text-muted-foreground">Laden…</p>}
+      <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {(["facebook", "instagram", "linkedin", "google"] as const).map((pf) => (
+          <div key={pf}>
+            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {CH[pf]}
+            </div>
+            <ul className="mt-1 space-y-1">
+              {list
+                .filter((a) => a.platform === pf)
+                .map((a) => (
+                  <li key={a.id}>
+                    <label
+                      className={`flex items-start gap-2 text-sm ${a.isExpired ? "text-[#b3261e]" : ""}`}
+                    >
+                      <input
+                        type="checkbox"
+                        className="mt-1"
+                        checked={set.has(a.id)}
+                        disabled={!auth.isEditor || save.isPending}
+                        onChange={(e) => toggle(a.id, e.target.checked)}
+                      />
+                      <span>
+                        {a.name}
+                        {a.isExpired ? " (verlopen)" : ""}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              {!accounts.isLoading && !list.some((a) => a.platform === pf) && (
+                <li className="text-xs text-muted-foreground">Niet gekoppeld</li>
+              )}
+            </ul>
+          </div>
+        ))}
+      </div>
+      {save.error && <p className="mt-2 text-sm text-[#b3261e]">{String(save.error as Error)}</p>}
+    </section>
+  );
+}
+
 export function SocialPanel() {
   const list = useQuery({
     queryKey: ["pms", "social"],
@@ -72,6 +167,7 @@ export function SocialPanel() {
         Ze staan daarna in de Social Planner van HighLevel, die ze publiceert. Een bericht aanpassen
         of schrappen doe je daar.
       </p>
+      <AccountChoice />
       <div className="overflow-x-auto bg-white">
         <table className="w-full min-w-[820px] text-sm">
           <thead className="text-left text-xs text-muted-foreground">
