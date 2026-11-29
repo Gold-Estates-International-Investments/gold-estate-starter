@@ -152,6 +152,7 @@ Rules:
 - Neutral Dutch that reads well in Flanders and the Netherlands; "je". Clear, concrete, short sentences.
 - Every figure must come from the research notes, with its source and period. No figure from memory.
 - Yields and price changes are measured market figures of the past, never a promise or a forecast of what a buyer will earn.
+- Tone: confident and positive about the opportunities for buyers, but every figure true and with its source. Declines stay in the lists where they belong (a buyer needs them), explained calmly; they are never the headline or a key figure.
 - No "tax-free" marketing tone; never promise a visa.
 - Never mention commission rates of Gold Estates, promotions, other agencies or property portals (Bayut, Property Finder, Idealista, Fotocasa …); data and research firms may be named as a source.`;
 
@@ -304,9 +305,9 @@ async function writeReport(m, notes) {
       content: `Write the Dutch market report "Marktbarometer ${m.place}", edition ${EDITION}, for Belgian and Dutch buyers.
 - title: "Marktbarometer ${m.place} ${EDITION}${m.subtitle ? `: ${m.subtitle}` : ": …"}"${m.subtitle ? "" : " with a short subtitle of what is in it"}.
 - Lists with towns or regions follow the coast from north to south (Dénia first, Estepona last, Tenerife at the end) where that applies. excerpt: 1-2 sentences. seo_title max 60 characters ending "| Gold Estates"; seo_description max 155.
-- headline: our own hook (not a slogan of another company), max 60 characters.
-- intro: why these figures matter for someone who considers buying, and what is in the report.
-- key_stats: 3 striking, verified figures (value short like "11.898" or "€ 2.450/m²", label 3-6 words, source with period).
+- headline: our own hook (not a slogan of another company), max 60 characters, about the strength or the opportunity of the market (activity, demand, record sales, buyers from abroad), never about a decline.
+- intro: start with what is going well and what it means for a buyer; mention changes (lower rents, slower months) neutrally further on, as information that helps a buyer negotiate and choose. Then what is in the report.
+- key_stats: 3 striking, verified figures that show the strength or the opportunity of the market (number or value of sales, record or luxury sales, measured gross rental yields, share of foreign buyers, rising prices); never a decline as a key figure. Value short like "11.898" or "€ 2.450/m²", label 3-6 words, source with period.
 - lists: exactly 8 lists, each a table with 3-10 rows from the notes (columns with units, numbers in Dutch notation), a short intro, a takeaway for a buyer, the source name, URL and period. Choose the 8 most useful lists the notes can fill completely; skip a topic the notes could not verify.
 - developer_questions: 10 questions a buyer should ask the developer or seller in ${m.place}.
 - visit_tips: 10 practical tips for a viewing trip to ${m.place}.
