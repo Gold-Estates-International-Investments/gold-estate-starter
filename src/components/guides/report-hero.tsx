@@ -103,8 +103,8 @@ export function ReportHero({
           <img
             src="/assets/maps/spain-coast.svg"
             alt="Kaart van de Spaanse kust: Costa Blanca, Costa Cálida, Costa de Almería, Costa del Sol en Tenerife"
-            width={900}
-            height={620}
+            width={1200}
+            height={820}
             loading="lazy"
           />
           <figcaption>
