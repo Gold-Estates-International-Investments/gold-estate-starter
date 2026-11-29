@@ -3,9 +3,9 @@
  * A lead whose own send to HighLevel failed may still be there (XMS Messenger and GOAT put
  * leads in HighLevel too): then it is marked 'found' and leaves the list of missed leads.
  * GOAT is asked through its find-contact webhook (docs/goat-api.md).
- * Secrets read at call time: CRM_API_KEY, GOAT_API_KEY (optional: GOAT_FIND_CONTACT_URL).
+ * Secrets read at call time: GHL_PRIVATE_TOKEN (else CRM_API_KEY), GOAT_API_KEY (optional: GOAT_FIND_CONTACT_URL).
  */
-import { crmFetch, TRACKING_IDS } from "@/lib/lead.server";
+import { crmFetch, ghlKey, TRACKING_IDS } from "@/lib/lead.server";
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -20,8 +20,8 @@ export async function findInHighLevel(
   email: string | null,
   phone: string | null,
 ): Promise<{ id: string } | null> {
-  const key = process.env["CRM_API_KEY"];
-  if (!key) throw new Error("CRM_API_KEY ontbreekt");
+  const key = ghlKey();
+  if (!key) throw new Error("GHL_PRIVATE_TOKEN ontbreekt");
   const tries: Array<Record<string, string>> = [];
   if (email) tries.push({ email: email.trim().toLowerCase() });
   if (phone && phone.replace(/\D/g, "").length >= 8)

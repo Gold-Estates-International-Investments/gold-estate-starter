@@ -62,6 +62,12 @@ const INTEREST_LABEL: Record<LeadInput["interest"], string> = {
   both: "Spain & Dubai",
 };
 
+/**
+ * The HighLevel key: the secret GHL_PRIVATE_TOKEN (a Private Integration token "pit-…" of the
+ * Gold Estates sub-account); the older secret CRM_API_KEY only when that one is not set.
+ */
+export const ghlKey = () => process.env["GHL_PRIVATE_TOKEN"] || process.env["CRM_API_KEY"] || "";
+
 export async function crmFetch(path: string, init: RequestInit, apiKey: string) {
   return fetch(`${CRM_BASE}${path}`, {
     ...init,
@@ -177,7 +183,7 @@ async function safeText(res: Response): Promise<string> {
  * Returns a plain DTO for the server function to pass back to the client.
  */
 export async function submitLead(lead: LeadInput, extraTags: string[] = []): Promise<LeadResult> {
-  const apiKey = process.env["CRM_API_KEY"];
+  const apiKey = ghlKey();
   if (!apiKey) {
     return { ok: false, error: "server" };
   }

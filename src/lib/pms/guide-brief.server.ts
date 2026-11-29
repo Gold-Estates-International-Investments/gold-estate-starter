@@ -7,7 +7,7 @@
  * Everything that leaves this module is anonymous: no names, e-mail addresses, phone numbers
  * or links. Each source fails on its own; the briefing then says why in `notes`.
  */
-import { crmFetch, TRACKING_IDS } from "@/lib/lead.server";
+import { crmFetch, ghlKey, TRACKING_IDS } from "@/lib/lead.server";
 
 type Market = "es" | "ae";
 
@@ -112,9 +112,9 @@ async function fromGoat(notes: string[]): Promise<string[]> {
 }
 
 async function fromHighLevel(notes: string[]): Promise<string[]> {
-  const key = process.env["CRM_API_KEY"];
+  const key = ghlKey();
   if (!key) {
-    notes.push("HighLevel: CRM_API_KEY ontbreekt");
+    notes.push("HighLevel: GHL_PRIVATE_TOKEN ontbreekt");
     return [];
   }
   try {

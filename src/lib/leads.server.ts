@@ -3,7 +3,7 @@
  * before it goes to HighLevel, so a CRM hiccup never loses a lead. Failed ones are sent again
  * by retryLeads() (nightly, through the import endpoint).
  */
-import { leadNote, submitLead, type LeadInput, type LeadResult } from "./lead.server";
+import { ghlKey, leadNote, submitLead, type LeadInput, type LeadResult } from "./lead.server";
 import { formInfo } from "./forms";
 import { getRequest } from "@tanstack/react-start/server";
 import { xms, describeVisitor } from "@/server/xms-messenger";
@@ -224,9 +224,7 @@ export async function retryLeads(limit = 25) {
     else {
       failed++;
       const why = (
-        process.env["CRM_API_KEY"]
-          ? (result.detail ?? result.error ?? "unknown")
-          : "CRM_API_KEY ontbreekt"
+        ghlKey() ? (result.detail ?? result.error ?? "unknown") : "GHL_PRIVATE_TOKEN ontbreekt"
       )
         .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, "<e-mail>")
         .replace(/\+?\d[\d\s-]{6,}\d/g, "<nummer>")
