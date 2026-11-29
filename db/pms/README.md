@@ -66,7 +66,7 @@ records it under `supabase/migrations/` and regenerates
 | `069_site_traffic.sql` | Own traffic figures per 5 minutes (people, Google, bots; slow, errors), PMS → SEO → Verkeer | no |
 | `070_blog_cta.sql` | Blog: the adviser's question per article and language (Claude, mode "blogcta"), country and place for matching homes | no |
 | `071_guide_pdfs.sql` | Guide PDFs: private bucket "guide-pdfs" and the list of made PDFs (GitHub "Guide PDFs"); download after the form | no |
-| `072_blog_refresh.sql` | Blog articles brought up to date by Claude (GitHub "Blog refresh"), approved in PMS → Blog; site shows the new date as "Bijgewerkt" | no |
+| `072_blog_refresh.sql` | Blog articles brought up to date and guides expanded by Claude (GitHub "Blog refresh"), approved in PMS → Blog; site shows the new date as "Bijgewerkt" | no |
 
 ## Notes
 

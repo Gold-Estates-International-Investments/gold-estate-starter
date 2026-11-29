@@ -52,7 +52,7 @@ export async function blogRefreshSource(postId: number) {
   const db = await admin();
   const r = await db
     .from("blog_post_translations")
-    .select("locale, title, excerpt, html")
+    .select("locale, title, excerpt, html, faq")
     .eq("post_id", postId);
   if (r.error) throw new Error(r.error.message);
   return r.data ?? [];
@@ -66,6 +66,7 @@ export async function blogRefreshSave(
     excerpt: string;
     html: string;
     summary: string;
+    faq?: Array<{ q: string; a: string }> | undefined;
     sources: Array<{ title: string; url: string }>;
   }>,
 ) {
@@ -76,4 +77,30 @@ export async function blogRefreshSave(
   );
   if (res.error) throw new Error(res.error.message);
   return { saved: rows.length };
+}
+
+/** All guides that are online or waiting (for expanding them, scripts/pms-import/expand-guides.mjs). */
+export async function guidesAll() {
+  const db = await admin();
+  const r = await db
+    .from("blog_posts")
+    .select("id, status, blog_post_translations(locale, title)")
+    .eq("kind", "guide")
+    .in("status", ["published", "review"])
+    .order("sort_order", { ascending: true });
+  if (r.error) throw new Error(r.error.message);
+  type P = {
+    id: number;
+    status: string;
+    blog_post_translations: Array<{ locale: string; title: string }>;
+  };
+  return ((r.data ?? []) as P[]).map((p) => ({
+    id: p.id,
+    status: p.status,
+    title:
+      p.blog_post_translations.find((t) => t.locale === "nl")?.title ??
+      p.blog_post_translations[0]?.title ??
+      "",
+    locales: p.blog_post_translations.map((t) => t.locale),
+  }));
 }

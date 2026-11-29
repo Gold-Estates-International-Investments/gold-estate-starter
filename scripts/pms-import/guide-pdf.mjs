@@ -538,23 +538,38 @@ const ICON_CHECK = `<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden=
 
 /** The guide text with the sections marked: a photo after the 2nd section when there is one. */
 /**
- * The guide text with its sections marked, and a photo of one of our homes (with its name and
- * place) before every second section from the third on, so the guide reads like a magazine.
+ * The guide text with its sections marked, and a photo of one of our homes (name and place
+ * below it) in every second section from the third on. The photo sits beside the text of the
+ * section (the text flows around it, alternately right and left), right after its first
+ * paragraph: it always fits on the page and never leaves an empty gap.
  */
 function bodyHtml(html, heads, photos, caption) {
   let n = 0;
   let k = 0;
-  return html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, t) => {
+  let last = 0;
+  const marked = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, t) => {
     n += 1;
     heads.push(plain(t));
-    let before = "";
-    if (n >= 3 && n % 2 === 1 && photos.length) {
-      const ph = photos[k % photos.length];
-      k += 1;
-      before = `<figure class="inline-photo${k % 2 === 0 ? " half" : ""}"><img src="${ph.img}" alt=""><figcaption>${esc(caption)}: ${esc(ph.title)} · ${esc(ph.town)}</figcaption></figure>`;
-    }
-    return `${before}<h2 id="s${n}">${t}</h2>`;
+    return `<h2 id="s${n}">${t}</h2>`;
   });
+  if (!photos.length) return marked;
+  // Split into sections; a photo only in a section long enough to flow around it, right under
+  // its heading, every photo once, alternately right and left.
+  const parts = marked.split(/(?=<h2 id="s\d+">)/);
+  return parts
+    .map((part) => {
+      const m = part.match(/^<h2 id="s(\d+)">[\s\S]*?<\/h2>/);
+      if (!m || k >= photos.length) return part;
+      const i = Number(m[1]);
+      if (i < 3 || plain(part).length < 700) return part;
+      if (k > 0 && i - last < 2) return part;
+      const ph = photos[k];
+      k += 1;
+      last = i;
+      const side = k % 2 === 1 ? "right" : "left";
+      return `${m[0]}<figure class="inline-photo ${side}"><img src="${ph.img}" alt=""><figcaption>${esc(caption)}: ${esc(ph.title)} · ${esc(ph.town)}</figcaption></figure>${part.slice(m[0].length)}`;
+    })
+    .join("");
 }
 
 export function html(g, x, media) {
@@ -632,11 +647,13 @@ main ul, main ol { margin: 0 0 4mm; padding: 4mm 6mm 4mm 10mm; background: var(-
 main li { margin: 1.2mm 0; overflow-wrap: anywhere; }
 main li::marker { color: var(--gold); }
 p, li { orphans: 3; widows: 3; }
-.inline-photo { margin: 7mm 0 2mm; break-inside: avoid; }
-.inline-photo img { width: 100%; height: 78mm; object-fit: cover; display: block; }
-.inline-photo figcaption { margin-top: 2mm; font-size: 8pt; color: var(--ink-3); }
-.inline-photo.half { width: 62%; margin-left: auto; }
-.inline-photo.half img { height: 58mm; }
+.inline-photo { width: 44%; margin: 1mm 0 4mm; break-inside: avoid; }
+.inline-photo.right { float: right; margin-left: 6mm; }
+.inline-photo.left { float: left; margin-right: 6mm; }
+.inline-photo img { width: 100%; height: 52mm; object-fit: cover; display: block; }
+.inline-photo figcaption { margin-top: 1.5mm; font-size: 7.5pt; line-height: 1.35; color: var(--ink-3); }
+main h2 { clear: both; }
+main ul, main ol { overflow: hidden; }
 
 /* Pages that belong to the reader. */
 .sheet { page-break-before: always; }
