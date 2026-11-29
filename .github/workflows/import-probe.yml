@@ -29,4 +29,4 @@ jobs:
           esac
           curl -sS --max-time 300 -w "\nHTTP %{http_code}\n" -X POST "${PROD%/}/api/pms/import" \
             -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" \
-            -d "$BODY" | sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}/<e-mail>/g' | cut -c1-3000
+            -d "$BODY" | sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}/<e-mail>/g' | cut -c1-30000
