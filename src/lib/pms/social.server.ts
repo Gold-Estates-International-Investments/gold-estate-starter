@@ -255,7 +255,8 @@ const norm = (x: string) =>
 
 function autoRole(a: Account, owners: string[]): Role {
   const n = norm(a.name ?? "");
-  if (n && owners.some((o) => o.length >= 6 && n === o)) return "eigenaar";
+  // "Bruno De Troch", "brunodetroch", "bruno.de.troch_official": his name, maybe with more after it.
+  if (n && owners.some((o) => o.length >= 8 && n.startsWith(o))) return "eigenaar";
   // An adviser's page: "Gold Estates by Danou", "Sylvia van Gold Estates", "goldestatesbymercedes".
   const person = /\b(by|van)\b/i.test(a.name ?? "") || /goldestatesby|vangoldestates/.test(n);
   if (n.startsWith("goldestates") && !person) return "bedrijf";
@@ -263,12 +264,18 @@ function autoRole(a: Account, owners: string[]): Role {
 }
 
 /** Names of the PMS owner(s), normalized ("brunodetroch"), and the first name for the texts. */
+// The founder as he is on the team page of the site (src/data/gold-estates.ts).
+const FOUNDER_TEAM_ID = "brunoDt";
+
 async function owners() {
   const db = await admin();
+  const { team } = await import("@/data/gold-estates");
+  const founder = team.find((m) => m.id === FOUNDER_TEAM_ID)?.name ?? "";
   const b = await db.from("pms_bootstrap_admins").select("email");
   const emails = ((b.data ?? []) as Array<{ email: string }>).map((x) => x.email.toLowerCase());
-  if (!emails.length) return { names: [] as string[], first: "" };
-  const p = await db.from("profiles").select("email, full_name").in("email", emails);
+  const p = emails.length
+    ? await db.from("profiles").select("email, full_name").in("email", emails)
+    : { data: [] };
   const full = ((p.data ?? []) as Array<{ full_name: string | null }>)
     .map((x) => (x.full_name ?? "").trim())
     .filter(Boolean);
@@ -287,6 +294,7 @@ async function owners() {
   }
   // The first name for the texts: only from a real name ("Voornaam Achternaam"), never a
   // user name such as "abc72"; the HighLevel name (added last) is preferred.
+  if (founder) full.push(founder); // preferred: added last
   const real = [...full].reverse().find((n) => /^[\p{L}'-]+(\s+[\p{L}'-]+)+$/u.test(n));
   return { names: full.map(norm), first: real?.split(/\s+/)[0] ?? "" };
 }
