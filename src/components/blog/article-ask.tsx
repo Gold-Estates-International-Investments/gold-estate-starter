@@ -2,8 +2,7 @@
  * Calls to action inside a blog article (db/pms/070): halfway the text a short question from
  * the adviser that fits the article, at the end the form (with that question and a first line
  * already filled in) and three homes from the place the article is about. The form sends a
- * normal lead (form "blog", with the article as page), like the contact form. Asking for news
- * by e-mail is a separate, unticked box.
+ * normal lead (form "blog", with the article as page), like the contact form.
  */
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
@@ -97,7 +96,6 @@ export function AskSection({
       language: locale.code,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       website: String(data.get("website") ?? ""),
-      marketing: data.get("marketing") === "on",
     };
     if (lead.website) {
       void sendLead({ data: { ...lead, form: "blog", ...leadContext() } }).catch(() => {});
@@ -190,9 +188,6 @@ export function AskSection({
             </label>
             <label className="consent">
               <input type="checkbox" required /> {t.talk.consent}
-            </label>
-            <label className="consent">
-              <input type="checkbox" name="marketing" /> {t.ask.marketing}
             </label>
             {guard.widget}
             <div className="form-foot">

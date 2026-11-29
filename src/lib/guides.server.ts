@@ -26,6 +26,8 @@ export interface GuideSummary {
   text: Partial<Record<TextLocale, GuideText>>;
   /** Languages with a downloadable PDF (db/pms/071); empty before 071 or before the first run. */
   pdf: string[];
+  /** When it went online (for "new on our site" in the weekly mail). */
+  published: string | null;
 }
 
 export interface GuideDetail extends GuideSummary {
@@ -63,6 +65,7 @@ interface Row {
   id: number;
   sort_order: number;
   updated_at: string;
+  published_at?: string | null;
   cover_path: string | null;
   cover_url: string | null;
   blog_post_translations: Array<{
@@ -86,7 +89,15 @@ function summary(r: Row): GuideSummary {
   const text: GuideSummary["text"] = {};
   for (const t of r.blog_post_translations)
     text[t.locale] = { title: t.title, slug: t.slug, excerpt: t.excerpt ?? "" };
-  return { id: r.id, image: image(r), sort: r.sort_order, updated: r.updated_at, text, pdf: [] };
+  return {
+    id: r.id,
+    image: image(r),
+    sort: r.sort_order,
+    updated: r.updated_at,
+    text,
+    pdf: [],
+    published: r.published_at ?? null,
+  };
 }
 
 /** Best language for a guide: the page language, then Dutch/Flemish, English, any. */
@@ -123,7 +134,7 @@ export function guidesIndex(): Promise<GuideSummary[]> {
     try {
       const [rows, pdfs] = await Promise.all([
         rest<Row[]>(
-          "blog_posts?select=id,sort_order,updated_at,cover_path,cover_url,blog_post_translations(locale,title,slug,excerpt)&kind=eq.guide&status=eq.published&order=sort_order.asc,id.asc&limit=500",
+          "blog_posts?select=id,sort_order,updated_at,published_at,cover_path,cover_url,blog_post_translations(locale,title,slug,excerpt)&kind=eq.guide&status=eq.published&order=sort_order.asc,id.asc&limit=500",
         ),
         pdfLocales(),
       ]);

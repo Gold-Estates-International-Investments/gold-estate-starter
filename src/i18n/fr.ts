@@ -293,6 +293,9 @@ export const fr: Dict = {
   },
   mail: {
     weeklySubject: "De nouveaux biens pour vous cette semaine",
+    readingTitle: "Nouveau sur notre site",
+    readingGuide: "Guide",
+    readingPost: "Article",
     weeklyIntro:
       "Sur la base de ce que vous avez consulté sur notre site, nous avons sélectionné ces biens pour vous. Les nouveautés d’abord, sinon des biens similaires.",
     unsubscribe: "Se désinscrire de ces e-mails hebdomadaires",
@@ -645,8 +648,6 @@ export const fr: Dict = {
     button: "Posez votre question",
     lead: "Notre conseiller répond dans un jour ouvrable, personnellement et sans engagement.",
     yourQuestion: "Votre question",
-    marketing:
-      "Envoyez-moi aussi les nouveaux guides et une sélection de biens (désinscription en un clic).",
     homes: "Des biens qui correspondent",
     allHomes: "Voir tous les biens",
   },

@@ -127,6 +127,13 @@ export function renderListMail(input: {
   /** Weekly mails: a link to the preferences page. */
   prefsUrl?: string;
   prefsText?: string;
+  /** Weekly mails: new guides and blog articles of the past week. */
+  reading?:
+    | {
+        title: string;
+        items: Array<{ label: string; title: string; excerpt: string; url: string }>;
+      }
+    | undefined;
 }): { subject: string; html: string; text: string } {
   const code = (input.locale in dictionaries ? input.locale : "en") as Locale;
   const m = dictionaries[code].mail;
@@ -135,6 +142,14 @@ export function renderListMail(input: {
     ? `<p style="margin:0 0 14px"><a href="${esc(input.prefsUrl)}" style="color:#8a6d2f;font-weight:600">${esc(input.prefsText ?? "Preferences")} →</a></p>`
     : "";
   const rows = itemRows(input.items, m.view);
+  const reading = input.reading?.items.length
+    ? `<tr><td style="padding:22px 28px 0;font-family:Arial,sans-serif;color:#0e0f11"><div style="font-size:17px;font-weight:600;border-top:1px solid #e4dfd3;padding-top:18px">${esc(input.reading.title)}</div>${input.reading.items
+        .map(
+          (r) =>
+            `<p style="margin:14px 0 0;font-size:14px;line-height:1.5"><span style="color:#8a6d2f;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase">${esc(r.label)}</span><br><a href="${esc(r.url)}" style="color:#0e0f11;font-weight:600;text-decoration:underline">${esc(r.title)}</a><br><span style="color:#4b4e53">${esc(r.excerpt)}</span></p>`,
+        )
+        .join("")}</td></tr>`
+    : "";
   const html = `<!doctype html><html><body style="margin:0;background:#f5f3ee">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f3ee"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-top:4px solid #b8a26c">
@@ -143,6 +158,7 @@ export function renderListMail(input: {
 <p style="font-size:15px;margin:22px 0 6px">${esc(hello)}</p>
 <p style="font-size:15px;line-height:1.55;margin:0 0 10px">${esc(input.intro)}</p></td></tr>
 <tr><td style="padding:0 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows}</table></td></tr>
+${reading}
 <tr><td style="padding:20px 28px 28px;font-family:Arial,sans-serif;font-size:14px;line-height:1.55;color:#0e0f11">
 ${prefs}<p style="margin:0 0 14px">${esc(m.outro)}</p><p style="margin:0">${esc(m.regards)}<br>${esc(m.team)}</p>
 <p style="margin:18px 0 0;color:#6b6b6b;font-size:12px">Gold Estates International Investments · info@gold-estates.com · gold-estates.com</p>${
@@ -161,6 +177,13 @@ ${prefs}<p style="margin:0 0 14px">${esc(m.outro)}</p><p style="margin:0">${esc(
         `- ${i.title} (${[i.place, i.price, i.facts].filter(Boolean).join(" · ")})${i.url ? `\n  ${i.url}` : ""}`,
     ),
     "",
+    ...(input.reading?.items.length
+      ? [
+          input.reading.title,
+          ...input.reading.items.map((r) => `- ${r.label}: ${r.title}\n  ${r.url}`),
+          "",
+        ]
+      : []),
     ...(input.prefsUrl ? [`${input.prefsText ?? "Preferences"}: ${input.prefsUrl}`, ""] : []),
     m.outro,
     "",

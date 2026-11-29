@@ -293,6 +293,9 @@ export const nl: Dict = {
   },
   mail: {
     weeklySubject: "Nieuwe woningen voor jou deze week",
+    readingTitle: "Nieuw op onze site",
+    readingGuide: "Gids",
+    readingPost: "Artikel",
     weeklyIntro:
       "Op basis van wat je op onze website bekeek, selecteerden we deze woningen voor jou. Nieuwe woningen eerst, anders gelijkaardige.",
     unsubscribe: "Uitschrijven voor deze wekelijkse mails",
@@ -643,7 +646,6 @@ export const nl: Dict = {
     button: "Stel je vraag",
     lead: "Onze adviseur antwoordt binnen één werkdag, persoonlijk en vrijblijvend.",
     yourQuestion: "Je vraag",
-    marketing: "Stuur me ook nieuwe gidsen en geselecteerde woningen (afmelden kan met één klik).",
     homes: "Woningen die hierbij passen",
     allHomes: "Bekijk alle woningen",
   },

@@ -293,6 +293,9 @@ export const es: Dict = {
   },
   mail: {
     weeklySubject: "Nuevas viviendas para usted esta semana",
+    readingTitle: "Novedades en nuestra web",
+    readingGuide: "Guía",
+    readingPost: "Artículo",
     weeklyIntro:
       "Según lo que consultó en nuestra web, hemos seleccionado estas viviendas para usted. Primero las nuevas; si no, viviendas similares.",
     unsubscribe: "Darse de baja de estos correos semanales",
@@ -646,7 +649,6 @@ export const es: Dict = {
     button: "Haz tu pregunta",
     lead: "Nuestro asesor responde en un día laborable, de forma personal y sin compromiso.",
     yourQuestion: "Tu pregunta",
-    marketing: "Envíame también nuevas guías y viviendas seleccionadas (baja con un clic).",
     homes: "Viviendas que encajan",
     allHomes: "Ver todas las viviendas",
   },
