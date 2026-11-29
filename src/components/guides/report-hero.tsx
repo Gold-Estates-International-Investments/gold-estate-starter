@@ -1,0 +1,102 @@
+import { Icon } from "@/components/icons";
+import { team } from "@/data/gold-estates";
+import type { ReportLanding } from "@/lib/reports.server";
+import { DownloadButton } from "./guide-download";
+
+/**
+ * Landing page on top of a market report ("Marktbarometer", src/lib/reports.server.ts): the
+ * hook, three key figures with their source, the report as a book, what is in it and the
+ * specialist who answers questions. For the campaigns (Dutch).
+ */
+export function ReportHero({
+  report,
+  title,
+  image,
+  onDownload,
+  canDownload,
+}: {
+  report: ReportLanding;
+  title: string;
+  image: string;
+  onDownload: () => void;
+  canDownload: boolean;
+}) {
+  const who = team.find((m) => m.id === report.specialist.team);
+  const first = report.specialist.name.split(" ")[0];
+  return (
+    <>
+      <section className="report-hero" aria-labelledby="report-headline">
+        <div className="wrap report-hero-grid">
+          <div>
+            <p className="report-edition">Marktbarometer · editie {report.edition}</p>
+            <p id="report-headline" className="report-headline">
+              {report.headline}
+            </p>
+            <dl className="report-stats">
+              {report.key_stats.map((s) => (
+                <div key={s.label}>
+                  <dt>{s.value}</dt>
+                  <dd>
+                    {s.label}
+                    <small>{s.source}</small>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <div className="report-actions">
+              {canDownload ? (
+                <DownloadButton onClick={onDownload} />
+              ) : (
+                <a className="btn" href="#lees">
+                  Lees het rapport
+                </a>
+              )}
+              <a className="report-read" href="#lees">
+                Of lees online <Icon name="arrow" />
+              </a>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="book-cover book-cover-lg report-book"
+            onClick={canDownload ? onDownload : undefined}
+            aria-label={title}
+          >
+            {image && <img src={image} alt="" fetchPriority="high" />}
+            <span className="book-title">
+              Marktbarometer {report.key.endsWith("dubai") ? "Dubai" : "Spanje"}
+              <br />
+              <small>{report.edition}</small>
+            </span>
+            <span className="book-brand">Gold Estates</span>
+          </button>
+        </div>
+      </section>
+      <section className="report-more wrap">
+        <div>
+          <h2 className="label">In dit rapport</h2>
+          <ol className="report-contents">
+            {report.contents.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ol>
+        </div>
+        <aside className="report-person" aria-label="Je specialist">
+          {who && <img src={who.photo} alt="" width={96} height={96} loading="lazy" />}
+          <div>
+            <p className="label">Je specialist</p>
+            <p className="report-person-name">{report.specialist.name}</p>
+            <p className="report-person-role">{report.specialist.role}</p>
+            <p>{report.specialist.text}</p>
+            {canDownload && (
+              <button type="button" className="report-person-cta" onClick={onDownload}>
+                Download het rapport en stel je vraag aan {first} <Icon name="arrow" />
+              </button>
+            )}
+            <p className="report-licence">{report.licence}</p>
+          </div>
+        </aside>
+      </section>
+    </>
+  );
+}

@@ -6034,6 +6034,209 @@
     color: var(--gold-ink);
   }
 
+  /* Market report (Marktbarometer): landing on top of the guide (report-hero.tsx). */
+  .report-hero {
+    margin-top: clamp(24px, 3vw, 40px);
+    padding: clamp(36px, 6vw, 72px) 0;
+    background: var(--board);
+    color: var(--white);
+  }
+  .report-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr minmax(180px, 300px);
+    gap: clamp(28px, 6vw, 88px);
+    align-items: center;
+  }
+  .report-edition {
+    color: var(--gold-hi);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .report-headline {
+    margin-top: 14px;
+    max-width: 18ch;
+    font-size: clamp(32px, 4.6vw, 56px);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  .report-stats {
+    display: grid;
+    gap: 0;
+    max-width: 460px;
+    margin: clamp(24px, 3vw, 36px) 0 0;
+  }
+  .report-stats > div {
+    padding: 14px 0;
+    border-top: 1px solid var(--gold);
+  }
+  .report-stats dt {
+    color: var(--gold-hi);
+    font-size: clamp(28px, 3.2vw, 40px);
+    font-weight: 500;
+    line-height: 1.1;
+  }
+  .report-stats dd {
+    margin: 4px 0 0;
+    font-size: 15px;
+  }
+  .report-stats small {
+    display: block;
+    margin-top: 2px;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 12px;
+  }
+  .report-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+    margin-top: clamp(24px, 3vw, 36px);
+  }
+  .report-read {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 14px;
+    text-decoration: none;
+  }
+  .report-read .icon {
+    transform: rotate(90deg);
+  }
+  .report-read:hover {
+    color: var(--gold-hi);
+  }
+  .report-book {
+    width: 100%;
+    transform: rotate(2deg);
+  }
+  .report-book .book-title small {
+    display: block;
+    margin-top: 4px;
+    color: var(--gold-hi);
+    font-size: 0.8em;
+    font-weight: 500;
+  }
+  .report-more {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: clamp(28px, 5vw, 64px);
+    max-width: calc(1080px + 2 * var(--pad));
+    margin-top: clamp(32px, 4vw, 56px);
+  }
+  .report-more .label {
+    color: var(--gold-ink);
+  }
+  .report-contents {
+    margin: 14px 0 0;
+    padding-left: 1.4em;
+    columns: 2 240px;
+    column-gap: 32px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .report-contents li {
+    break-inside: avoid;
+    margin-bottom: 10px;
+  }
+  .report-contents li::marker {
+    color: var(--gold-ink);
+    font-weight: 700;
+  }
+  .report-person {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 18px;
+    align-self: start;
+    padding: 22px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .report-person img {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .report-person-name {
+    margin-top: 4px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+  .report-person-role {
+    margin-bottom: 8px;
+    color: var(--gold-ink);
+    font-size: 14px;
+  }
+  .report-person-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+  .report-person-cta:hover {
+    color: var(--gold-ink);
+  }
+  .report-licence {
+    margin-top: 12px;
+    color: var(--ink-3);
+    font-size: 12px;
+  }
+  /* Tables in guides and reports. */
+  .article-body table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  .article-body th {
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--gold);
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .article-body td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  @media (max-width: 760px) {
+    .report-hero-grid,
+    .report-more {
+      grid-template-columns: 1fr;
+    }
+    .report-book {
+      max-width: 200px;
+      order: -1;
+    }
+    .report-person {
+      grid-template-columns: 64px 1fr;
+    }
+    .report-person img {
+      width: 64px;
+      height: 64px;
+    }
+    .article-body table {
+      display: block;
+      overflow-x: auto;
+      font-size: 14px;
+    }
+  }
+
   /* The guide page: the book and the download first, the online text below. */
   .guide-get {
     display: grid;

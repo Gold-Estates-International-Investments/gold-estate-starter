@@ -226,6 +226,37 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("guides_all") }),
   z.object({ action: z.literal("covers_list") }),
   z.object({
+    action: z.literal("report_save"),
+    market: z.enum(["ae", "es"]),
+    data: z
+      .object({
+        market: z.enum(["ae", "es"]),
+        key: z.string().max(80),
+        edition: z.string().max(40),
+        headline: z.string().max(120),
+        intro: z.string().max(3000),
+        key_stats: z
+          .array(
+            z.object({
+              value: z.string().max(40),
+              label: z.string().max(80),
+              source: z.string().max(200),
+            }),
+          )
+          .length(3),
+        contents: z.array(z.string().max(200)).max(12),
+        specialist: z.object({
+          team: z.string().max(40),
+          name: z.string().max(80),
+          role: z.string().max(120),
+          text: z.string().max(600),
+        }),
+        licence: z.string().max(200),
+        updated: z.string().max(40),
+      })
+      .strict(),
+  }),
+  z.object({
     action: z.literal("cover_replace"),
     post_id: z.number().int(),
     query: z.string().min(3).max(80),
@@ -751,6 +782,11 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "social_save": {
       const { socialSave } = await import("@/lib/pms/social.server");
       return socialSave(req.rows, req.dryRun ?? false);
+    }
+
+    case "report_save": {
+      const { reportSave } = await import("@/lib/reports.server");
+      return reportSave(req.market, req.data);
     }
 
     case "covers_list":

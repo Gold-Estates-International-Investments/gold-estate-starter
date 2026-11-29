@@ -4,6 +4,8 @@
  */
 import { useEffect, useState } from "react";
 import { splitArticle } from "@/components/blog/article-ask";
+import type { ReportLanding } from "@/lib/reports.server";
+import { ReportHero } from "./report-hero";
 import {
   DownloadBar,
   DownloadBox,
@@ -193,7 +195,13 @@ export function guideHead(code: Locale, g: GuideDetail | null) {
   };
 }
 
-export function GuideView({ g, others }: { g: GuideDetail | null; others: GuideSummary[] }) {
+export function GuideView({
+  g,
+  others,
+}: {
+  g: (GuideDetail & { report?: ReportLanding | null }) | null;
+  others: GuideSummary[];
+}) {
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
   const phone = usePhone();
@@ -232,7 +240,15 @@ export function GuideView({ g, others }: { g: GuideDetail | null; others: GuideS
             </p>
           )}
         </header>
-        {pdf ? (
+        {g.report ? (
+          <ReportHero
+            report={g.report}
+            title={text.title}
+            image={g.image}
+            onDownload={() => setOpen(true)}
+            canDownload={!!pdf}
+          />
+        ) : pdf ? (
           <section className="guide-get wrap" id="guide-get" lang={locale.htmlLang}>
             <button
               type="button"

@@ -74,7 +74,7 @@ const system = `You translate guides for the website of Gold Estates, a Belgian-
 Rules:
 - Translate faithfully and naturally, as a native writer would; keep the friendly, expert tone.
 - Keep every fact, number, percentage, amount, year and name exactly as in the source.
-- Keep the HTML structure and tags exactly (h2, h3, p, ul, li, strong, a); translate only the text. Keep href values unchanged.
+- Keep the HTML structure and tags exactly (h2, h3, p, ul, li, strong, em, a, table, thead, tbody, tr, th, td); translate only the text. Keep href values unchanged. In tables keep every row and number; write numbers in the notation of the target language.
 - Spanish and Emirati legal terms (NIE, escritura, arras, nota simple, ITP, IVA, AJD, IBI, plusvalía, Oqood, DLD, RERA, title deed) stay as they are, with the explanation translated.
 - slug: lowercase words of the translated title, a-z, 0-9 and hyphens only, no accents, max 70 characters.
 - seo_title max 60 characters; seo_description max 155 characters.
