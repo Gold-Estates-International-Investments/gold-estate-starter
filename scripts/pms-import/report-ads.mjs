@@ -85,9 +85,9 @@ h1 { margin-top:${px(18)}; font-weight:400; font-size:${px((wide ? 72 : 68) * (v
 </style></head><body><div class="bg"></div><div class="shade"></div>
 <div class="wrap">${
     wide
-      ? `<div class="side"><div style="flex:1"><img class="logo" src="${SITE}/assets/logo-negative.svg"><p class="kicker">Nieuw · Marktbarometer ${place} · ${esc(r.edition)}</p><h1>${head}</h1>${person}<div class="stats" style="margin-top:20px">${stats}</div><div class="cta">Download het rapport →</div></div>${book}</div>`
+      ? `<div class="side"><div style="flex:1"><img class="logo" src="${SITE}/assets/logo-negative.svg"><p class="kicker">Nieuw · Marktbarometer ${place} · ${esc(r.edition)}</p><h1>${head}</h1>${person}<div class="stats" style="margin-top:20px">${stats}</div><div class="cta">Download de marktbarometer →</div></div>${book}</div>`
       : `<div><img class="logo" src="${SITE}/assets/logo-negative.svg"><p class="kicker">Nieuw · Marktbarometer ${place} · ${esc(r.edition)}</p><h1>${head}</h1>${person}</div>
-<div><div class="row"><div class="stats">${stats}</div>${book}</div><div class="cta">Download het rapport →</div></div>`
+<div><div class="row"><div class="stats">${stats}</div>${book}</div><div class="cta">Download de marktbarometer →</div></div>`
   }</div>
 <div class="foot"><span>Gratis pdf · in het Nederlands</span><span>${esc(r.licence)}</span></div>
 </body></html>`;
