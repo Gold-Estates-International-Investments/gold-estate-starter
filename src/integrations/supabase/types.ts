@@ -59,6 +59,47 @@ export type Database = {
         }
         Relationships: []
       }
+      blog_cta: {
+        Row: {
+          country: string
+          locale: string
+          origin: string
+          place: string | null
+          post_id: number
+          prefill: string | null
+          question: string
+          updated_at: string
+        }
+        Insert: {
+          country?: string
+          locale: string
+          origin?: string
+          place?: string | null
+          post_id: number
+          prefill?: string | null
+          question: string
+          updated_at?: string
+        }
+        Update: {
+          country?: string
+          locale?: string
+          origin?: string
+          place?: string | null
+          post_id?: number
+          prefill?: string | null
+          question?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_cta_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       blog_post_translations: {
         Row: {
           excerpt: string | null
@@ -533,6 +574,41 @@ export type Database = {
           query?: string
         }
         Relationships: []
+      }
+      guide_pdfs: {
+        Row: {
+          bytes: number | null
+          locale: string
+          made_at: string
+          pages: number | null
+          path: string
+          post_id: number
+        }
+        Insert: {
+          bytes?: number | null
+          locale: string
+          made_at?: string
+          pages?: number | null
+          path: string
+          post_id: number
+        }
+        Update: {
+          bytes?: number | null
+          locale?: string
+          made_at?: string
+          pages?: number | null
+          path?: string
+          post_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guide_pdfs_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       import_runs: {
         Row: {
