@@ -20,6 +20,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -176,7 +177,7 @@ Rules:
 - Yields and price changes are measured market figures of the past, never a promise or a forecast of what a buyer will earn.
 - Tone: confident and positive about the opportunities for buyers, but every figure true and with its source. Declines stay inside the text where they belong (a buyer needs them), explained calmly; they are never the headline or a key figure.
 - No "tax-free" marketing tone; never promise a visa.
-- Never mention commission rates of Gold Estates, promotions, other agencies or property portals (Bayut, Property Finder, Idealista, Fotocasa …); data and research firms may be named as a source.`;
+- Never mention commission rates of Gold Estates, promotions, other agencies or property portals (Bayut, Property Finder, Idealista, Fotocasa …); data and research firms may be named as a source.${HOUSE_STYLE}`;
 
 // ── step 1: research ──────────────────────────────────────────────────────────────────────
 

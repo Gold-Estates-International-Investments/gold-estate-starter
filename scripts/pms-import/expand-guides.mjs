@@ -10,6 +10,7 @@
  * only these guide ids, space-separated).
  */
 import { appendFileSync } from "node:fs";
+import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
@@ -64,7 +65,7 @@ const LANG = {
 };
 
 const RULES = `You write for gold-estates.com. Gold Estates is a Belgian-run real estate company with offices in La Vila Joiosa (Spain) and Dubai (licensed with RERA), helping buyers from Belgium and the Netherlands buy homes in Spain and Dubai.
-Rules: neutral Dutch that reads well in Flanders and the Netherlands, "je". Use a figure only when a current official or reputable source confirms it; otherwise describe it without the number. Taxes at home only in general terms, always advise a tax adviser. No promises of yield, price growth or visas. Never mention commission rates, promotions, other agencies, portals or competitors.`;
+Rules: neutral Dutch that reads well in Flanders and the Netherlands, "je". Use a figure only when a current official or reputable source confirms it; otherwise describe it without the number. Taxes at home only in general terms, always advise a tax adviser. No promises of yield, price growth or visas. Never mention commission rates, promotions, other agencies, portals or competitors.${HOUSE_STYLE}`;
 
 async function research(src) {
   const messages = [
