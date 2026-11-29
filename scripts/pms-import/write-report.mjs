@@ -437,7 +437,18 @@ for (const market of markets) {
     );
     if (!DRY) {
       execFileSync("node", [join(here, "guides.mjs"), m.key], { stdio: "inherit" });
-      await api({ action: "report_save", market, data: landing });
+      // The landing data; waits (up to an hour) for a site version that knows report_save.
+      for (let i = 0; ; i++) {
+        try {
+          await api({ action: "report_save", market, data: landing });
+          console.log("  landing page data saved");
+          break;
+        } catch (err) {
+          if (i >= 30) throw err;
+          console.log(`  landing data not saved yet (${err.message.slice(0, 80)}); retrying in 2 minutes`);
+          await new Promise((r) => setTimeout(r, 120_000));
+        }
+      }
     }
   } catch (err) {
     failed += 1;
