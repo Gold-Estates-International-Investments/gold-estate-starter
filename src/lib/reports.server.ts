@@ -17,6 +17,8 @@ export interface ReportLanding {
   specialist: { team: string; name: string; role: string; text: string };
   licence: string;
   updated: string;
+  /** The whole magazine (write-report.mjs), for the PDF. */
+  mag?: Record<string, unknown> | undefined;
   /** The report of the other market (only on the landing page). */
   other?: ReportLanding | null;
 }

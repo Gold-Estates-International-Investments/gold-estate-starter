@@ -17,8 +17,14 @@ export const getGuide = createServerFn({ method: "GET" })
     // A market report: the landing data on top of the guide (Dutch, for the campaigns).
     const { REPORT_SLUGS, reportLanding } = await import("./reports.server");
     const market = REPORT_SLUGS[g.text.nl?.slug ?? ""];
-    const report = market && g.lang.startsWith("nl") ? await reportLanding(market) : null;
+    const full = market && g.lang.startsWith("nl") ? await reportLanding(market) : null;
     // The other market, for "Ook interesse in …?" at the bottom of the landing.
-    const other = report ? await reportLanding(market === "ae" ? "es" : "ae") : null;
-    return { ...g, report: report ? { ...report, other } : null };
+    const otherFull = full ? await reportLanding(market === "ae" ? "es" : "ae") : null;
+    // The page needs no magazine text (that is for the PDF).
+    const lean = (r: NonNullable<typeof full>) => {
+      const { mag: _mag, other: _other, ...rest } = r;
+      return rest;
+    };
+    const report = full ? { ...lean(full), other: otherFull ? lean(otherFull) : null } : null;
+    return { ...g, report };
   });

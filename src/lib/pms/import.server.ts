@@ -263,7 +263,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
             }),
           )
           .length(3),
-        contents: z.array(z.string().max(200)).max(12),
+        contents: z.array(z.string().max(200)).max(14),
         specialist: z.object({
           team: z.string().max(40),
           name: z.string().max(80),
@@ -272,6 +272,8 @@ export const importRequestSchema = z.discriminatedUnion("action", [
         }),
         licence: z.string().max(200),
         updated: z.string().max(40),
+        /** The whole magazine (write-report.mjs), for the PDF. */
+        mag: z.record(z.string(), z.unknown()).optional(),
       })
       .strict(),
   }),
