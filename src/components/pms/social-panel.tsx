@@ -134,7 +134,77 @@ function AccountChoice() {
   );
 }
 
+/** Visits and leads per post, and the best times per channel so far (db/pms/074). */
+function useStats() {
+  return useQuery({
+    queryKey: ["pms", "social-stats"],
+    queryFn: async () => {
+      const r = await db.rpc("social_stats" as never, { _days: 120 } as never);
+      if (r.error) return [] as Stat[];
+      return (r.data ?? []) as Stat[];
+    },
+  });
+}
+interface Stat {
+  id: number;
+  channel: string;
+  scheduled_at: string;
+  clicks: number;
+  leads: number;
+}
+
+function BestTimes({ stats }: { stats: Stat[] }) {
+  const key = (iso: string) =>
+    new Date(iso).toLocaleString("nl-BE", {
+      weekday: "long",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Europe/Brussels",
+    });
+  const per = new Map<string, Map<string, { n: number; v: number }>>();
+  for (const s of stats) {
+    const m = per.get(s.channel) ?? new Map();
+    const k = key(s.scheduled_at);
+    const cur = m.get(k) ?? { n: 0, v: 0 };
+    m.set(k, { n: cur.n + 1, v: cur.v + s.clicks + 25 * s.leads });
+    per.set(s.channel, m);
+  }
+  if (!per.size) return null;
+  return (
+    <section className="border border-line bg-white p-4">
+      <h3 className="font-medium">Beste momenten tot nu toe</h3>
+      <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
+        Per kanaal de dagen en uren met het meeste resultaat per bericht (bezoekers op de site + 25
+        × aanvragen). De planning gebruikt dit elke nacht en probeert wekelijks ook een ander moment
+        uit, zodat ze blijft bijleren.
+      </p>
+      <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[...per.entries()].map(([ch, m]) => (
+          <div key={ch}>
+            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {CH[ch] ?? ch}
+            </div>
+            <ol className="mt-1 space-y-0.5 text-sm">
+              {[...m.entries()]
+                .map(([k, x]) => ({ k, avg: x.v / x.n, n: x.n }))
+                .sort((a, b) => b.avg - a.avg)
+                .slice(0, 3)
+                .map((x) => (
+                  <li key={x.k}>
+                    {x.k} · {x.avg.toFixed(1)} per bericht ({x.n}×)
+                  </li>
+                ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function SocialPanel() {
+  const stats = useStats();
+  const byId = new Map((stats.data ?? []).map((s) => [s.id, s]));
   const list = useQuery({
     queryKey: ["pms", "social"],
     queryFn: async () => {
@@ -168,6 +238,7 @@ export function SocialPanel() {
         of schrappen doe je daar.
       </p>
       <AccountChoice />
+      <BestTimes stats={stats.data ?? []} />
       <div className="overflow-x-auto bg-white">
         <table className="w-full min-w-[820px] text-sm">
           <thead className="text-left text-xs text-muted-foreground">
@@ -177,6 +248,8 @@ export function SocialPanel() {
               <th className="px-3 py-2 font-medium">Wat</th>
               <th className="px-3 py-2 font-medium">Tekst</th>
               <th className="px-3 py-2 font-medium">Status</th>
+              <th className="px-3 py-2 text-right font-medium">Bezoekers</th>
+              <th className="px-3 py-2 text-right font-medium">Aanvragen</th>
             </tr>
           </thead>
           <tbody>
@@ -208,11 +281,17 @@ export function SocialPanel() {
                   </span>
                   {r.error && <div className="text-[#b3261e]">{r.error}</div>}
                 </td>
+                <td className="px-3 py-2 text-right text-xs tabular-nums">
+                  {byId.get(r.id)?.clicks ?? "–"}
+                </td>
+                <td className="px-3 py-2 text-right text-xs tabular-nums">
+                  {byId.get(r.id)?.leads ?? "–"}
+                </td>
               </tr>
             ))}
             {!list.isLoading && rows.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">
+                <td colSpan={7} className="px-3 py-8 text-center text-muted-foreground">
                   Nog niets gepland.
                 </td>
               </tr>
