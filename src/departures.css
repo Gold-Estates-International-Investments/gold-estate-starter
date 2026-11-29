@@ -6462,8 +6462,10 @@
   .report-hero {
     margin-top: clamp(24px, 3vw, 40px);
     padding: clamp(36px, 6vw, 72px) 0;
-    background: var(--board);
-    color: var(--white);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
   }
   .report-hero-grid {
     display: grid;
@@ -6472,7 +6474,7 @@
     align-items: center;
   }
   .report-edition {
-    color: var(--gold-hi);
+    color: var(--gold-ink);
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.16em;
@@ -6497,7 +6499,7 @@
     border-top: 1px solid var(--gold);
   }
   .report-stats dt {
-    color: var(--gold-hi);
+    color: var(--gold-ink);
     font-size: clamp(28px, 3.2vw, 40px);
     font-weight: 500;
     line-height: 1.1;
@@ -6509,7 +6511,7 @@
   .report-stats small {
     display: block;
     margin-top: 2px;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--ink-3);
     font-size: 12px;
   }
   .report-actions {
@@ -6523,7 +6525,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--ink-2);
     font-size: 14px;
     text-decoration: none;
   }
@@ -6531,7 +6533,7 @@
     transform: rotate(90deg);
   }
   .report-read:hover {
-    color: var(--gold-hi);
+    color: var(--gold-ink);
   }
   .report-book {
     width: 100%;
