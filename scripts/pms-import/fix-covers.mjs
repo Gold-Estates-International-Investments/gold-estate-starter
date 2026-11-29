@@ -52,23 +52,28 @@ const same = (a, b) => a.sha === b.sha || distance(a.dhash, b.dhash) <= 4;
 const list = await api({ action: "covers_list" });
 console.log(`${list.length} articles with a cover photo.`);
 const prints = [];
-for (let i = 0; i < list.length; i += 8) {
-  const part = list.slice(i, i + 8);
+// Where the photos live (to check a new photo right after it was saved).
+const storageBase = list
+  .find((p) => p.image?.includes("/blog-images/"))
+  ?.image.split("/blog-images/")[0];
+// Articles without a photo of their own (the site then shows a stock photo of the topic): also
+// a new photo.
+const missing = list.filter((p) => !p.image);
+const withImage = list.filter((p) => p.image);
+for (let i = 0; i < withImage.length; i += 8) {
+  const part = withImage.slice(i, i + 8);
   const got = await Promise.all(part.map((p) => fingerprint(p.image).catch(() => null)));
   part.forEach((p, k) => got[k] && prints.push({ ...p, fp: got[k] }));
 }
 
-// Oldest first (the list is ordered by date): the first with a photo keeps it.
+// Every photo only once, also between the language versions of an old article (they are
+// separate articles, each in its own overview). Oldest first: the first with a photo keeps it.
 const doubles = [];
 for (let i = 0; i < prints.length; i++) {
-  // Only articles in the same language: the old articles exist once per language (separate
-  // posts that are each other's translation) and rightly share their photo.
-  const sharesLanguage = (q) =>
-    (q.locales ?? []).some((l) => (prints[i].locales ?? []).includes(l));
-  if (!prints[i].locales) throw new Error("covers_list without languages: Publish the site first.");
-  const first = prints.slice(0, i).find((q) => sharesLanguage(q) && same(q.fp, prints[i].fp));
+  const first = prints.slice(0, i).find((q) => same(q.fp, prints[i].fp));
   if (first) doubles.push({ ...prints[i], sameAs: first });
 }
+for (const m of missing) doubles.push({ ...m, sameAs: { id: "-", title: "(geen eigen foto)" } });
 const summary = [`## Dubbele omslagfoto's${DRY ? " (test: niets aangepast)" : ""}`, ""];
 for (const d of doubles) {
   const line = `- #${d.id} "${d.title}" heeft dezelfde foto als #${d.sameAs.id} "${d.sameAs.title}"`;
@@ -85,60 +90,71 @@ if (!DRY && doubles.length) {
       ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
       : {}),
   });
-  const msg = await anthropic.messages
-    .stream({
-      model: "claude-opus-5-5",
-      max_tokens: 4000,
-      output_config: {
-        effort: "low",
-        format: {
-          type: "json_schema",
-          schema: {
-            type: "object",
-            properties: {
-              items: {
-                type: "array",
+  // Searches per 40 articles.
+  const queries = new Map();
+  for (let b = 0; b < doubles.length; b += 40) {
+    const batch = doubles.slice(b, b + 40);
+    const msg = await anthropic.messages
+      .stream({
+        model: "claude-opus-5-5",
+        max_tokens: 16000,
+        output_config: {
+          effort: "low",
+          format: {
+            type: "json_schema",
+            schema: {
+              type: "object",
+              properties: {
                 items: {
-                  type: "object",
-                  properties: {
-                    id: { type: "integer" },
-                    queries: { type: "array", items: { type: "string" } },
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      id: { type: "integer" },
+                      queries: { type: "array", items: { type: "string" } },
+                    },
+                    required: ["id", "queries"],
+                    additionalProperties: false,
                   },
-                  required: ["id", "queries"],
-                  additionalProperties: false,
                 },
               },
+              required: ["items"],
+              additionalProperties: false,
             },
-            required: ["items"],
-            additionalProperties: false,
           },
         },
-      },
-      messages: [
-        {
-          role: "user",
-          content: `For each real-estate blog article below (Dutch titles, about Spain or Dubai), give 3 different English stock-photo searches of 2-5 words that show what the article is about (the place or district by name when there is one, e.g. "Dubai Creek Harbour skyline"). No people-only searches.\n\n${doubles.map((d) => `${d.id}: ${d.title}`).join("\n")}`,
-        },
-      ],
-    })
-    .finalMessage();
-  const queries = new Map(
-    JSON.parse(
-      msg.content
-        .filter((b) => b.type === "text")
-        .map((b) => b.text)
-        .join(""),
-    ).items.map((x) => [x.id, x.queries]),
-  );
+        messages: [
+          {
+            role: "user",
+            content: `For each real-estate blog article below (titles in Dutch, French, English or Spanish; about Spain or Dubai), give 3 different English stock-photo searches of 2-5 words that show what the article is about (the place or district by name when there is one, e.g. "Dubai Creek Harbour skyline"). No people-only searches.\n\n${batch.map((d) => `${d.id}: ${d.title}`).join("\n")}`,
+          },
+        ],
+      })
+      .finalMessage();
+    for (const [k, v] of new Map(
+      JSON.parse(
+        msg.content
+          .filter((b) => b.type === "text")
+          .map((b) => b.text)
+          .join(""),
+      ).items.map((x) => [x.id, x.queries]),
+    ))
+      queries.set(k, v);
+  }
   const known = prints.filter((p) => !doubles.some((d) => d.id === p.id)).map((p) => p.fp);
   for (const d of doubles) {
     let done = false;
-    for (const q of [...(queries.get(d.id) ?? []), "Dubai skyline", "Spain coast villa"]) {
+    for (const q of [
+      ...(queries.get(d.id) ?? []),
+      /dubai/i.test(d.title) ? "Dubai skyline" : "Spain coast villa",
+    ]) {
       try {
+        // Pexels allows 200 searches an hour: one every 20 seconds.
+        await new Promise((r) => setTimeout(r, 20_000));
         const r = await api({ action: "cover_replace", post_id: d.id, query: q.slice(0, 80) });
-        const list2 = await api({ action: "covers_list" });
-        const now = list2.find((p) => p.id === d.id);
-        const fp = now ? await fingerprint(now.image) : null;
+        const fp = storageBase
+          ? await fingerprint(`${storageBase}/blog-images/${r.cover_path}`).catch(() => null)
+          : null;
         if (fp && known.some((k) => same(k, fp))) continue; // that one is taken too: next search
         if (fp) known.push(fp);
         const line = `  #${d.id}: nieuwe foto ("${q}") → ${r.cover_path}`;
