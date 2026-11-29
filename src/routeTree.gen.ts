@@ -42,6 +42,7 @@ import { Route as SitemapsFileRouteImport } from './routes/sitemaps.$file'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/index'
 import { Route as LangListingsSlugRouteImport } from './routes/$lang/$listings_.$slug'
 import { Route as LangBlogSlugRouteImport } from './routes/$lang/blog_.$slug'
+import { Route as LangLpSlugRouteImport } from './routes/$lang/lp.$slug'
 import { Route as ApiMailAcumbamailRouteImport } from './routes/api/mail/acumbamail'
 import { Route as ApiMailEventRouteImport } from './routes/api/mail/event'
 import { Route as ApiMailMeRouteImport } from './routes/api/mail/me'
@@ -230,6 +231,11 @@ const LangBlogSlugRoute = LangBlogSlugRouteImport.update({
   path: '/$lang/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LangLpSlugRoute = LangLpSlugRouteImport.update({
+  id: '/$lang/lp/$slug',
+  path: '/$lang/lp/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMailAcumbamailRoute = ApiMailAcumbamailRouteImport.update({
   id: '/api/mail/acumbamail',
   path: '/api/mail/acumbamail',
@@ -378,6 +384,7 @@ export interface FileRoutesByFullPath {
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
   '/$lang/blog/$slug': typeof LangBlogSlugRoute
+  '/$lang/lp/$slug': typeof LangLpSlugRoute
   '/api/mail/acumbamail': typeof ApiMailAcumbamailRoute
   '/api/mail/event': typeof ApiMailEventRoute
   '/api/mail/me': typeof ApiMailMeRoute
@@ -434,6 +441,7 @@ export interface FileRoutesByTo {
   '/{-$lang}': typeof Char123LangChar125IndexRoute
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
   '/$lang/blog/$slug': typeof LangBlogSlugRoute
+  '/$lang/lp/$slug': typeof LangLpSlugRoute
   '/api/mail/acumbamail': typeof ApiMailAcumbamailRoute
   '/api/mail/event': typeof ApiMailEventRoute
   '/api/mail/me': typeof ApiMailMeRoute
@@ -492,6 +500,7 @@ export interface FileRoutesById {
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/$lang/$listings_/$slug': typeof LangListingsSlugRoute
   '/$lang/blog_/$slug': typeof LangBlogSlugRoute
+  '/$lang/lp/$slug': typeof LangLpSlugRoute
   '/api/mail/acumbamail': typeof ApiMailAcumbamailRoute
   '/api/mail/event': typeof ApiMailEventRoute
   '/api/mail/me': typeof ApiMailMeRoute
@@ -551,6 +560,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/'
     | '/$lang/$listings/$slug'
     | '/$lang/blog/$slug'
+    | '/$lang/lp/$slug'
     | '/api/mail/acumbamail'
     | '/api/mail/event'
     | '/api/mail/me'
@@ -607,6 +617,7 @@ export interface FileRouteTypes {
     | '/{-$lang}'
     | '/$lang/$listings/$slug'
     | '/$lang/blog/$slug'
+    | '/$lang/lp/$slug'
     | '/api/mail/acumbamail'
     | '/api/mail/event'
     | '/api/mail/me'
@@ -664,6 +675,7 @@ export interface FileRouteTypes {
     | '/{-$lang}/'
     | '/$lang/$listings_/$slug'
     | '/$lang/blog_/$slug'
+    | '/$lang/lp/$slug'
     | '/api/mail/acumbamail'
     | '/api/mail/event'
     | '/api/mail/me'
@@ -713,6 +725,7 @@ export interface RootRouteChildren {
   Char123LangChar125IndexRoute: typeof Char123LangChar125IndexRoute
   LangListingsSlugRoute: typeof LangListingsSlugRoute
   LangBlogSlugRoute: typeof LangBlogSlugRoute
+  LangLpSlugRoute: typeof LangLpSlugRoute
   ApiMailAcumbamailRoute: typeof ApiMailAcumbamailRoute
   ApiMailEventRoute: typeof ApiMailEventRoute
   ApiMailMeRoute: typeof ApiMailMeRoute
@@ -961,6 +974,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangBlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$lang/lp/$slug': {
+      id: '/$lang/lp/$slug'
+      path: '/$lang/lp/$slug'
+      fullPath: '/$lang/lp/$slug'
+      preLoaderRoute: typeof LangLpSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mail/acumbamail': {
       id: '/api/mail/acumbamail'
       path: '/api/mail/acumbamail'
@@ -1189,6 +1209,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char123LangChar125IndexRoute: Char123LangChar125IndexRoute,
   LangListingsSlugRoute: LangListingsSlugRoute,
   LangBlogSlugRoute: LangBlogSlugRoute,
+  LangLpSlugRoute: LangLpSlugRoute,
   ApiMailAcumbamailRoute: ApiMailAcumbamailRoute,
   ApiMailEventRoute: ApiMailEventRoute,
   ApiMailMeRoute: ApiMailMeRoute,

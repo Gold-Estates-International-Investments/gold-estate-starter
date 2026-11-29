@@ -169,6 +169,10 @@ function RootComponent() {
   const isPms = useRouterState({
     select: (s) => s.location.pathname.startsWith("/pms-admin"),
   });
+  // Campaign landing pages (/nl/lp/…): no menu and no footer, only the page itself.
+  const isLanding = useRouterState({
+    select: (s) => /^\/[a-z-]+\/lp\//.test(s.location.pathname),
+  });
   // Arrived through a mail link: favourites and search profile come back (src/lib/interest.ts).
   useEffect(() => {
     if (!isPms) void initVisitor();
@@ -179,10 +183,10 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <NavProgress />
-      {!isPms && <SiteHeader />}
+      {!isPms && !isLanding && <SiteHeader />}
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      {!isPms && <SiteFooter />}
+      {!isPms && !isLanding && <SiteFooter />}
       {!isPms && <ConsentBanner />}
       {!isPms && <LocaleHint />}
     </QueryClientProvider>
