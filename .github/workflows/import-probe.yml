@@ -29,4 +29,9 @@ jobs:
           esac
           curl -sS --max-time 300 -w "\nHTTP %{http_code}\n" -X POST "${PROD%/}/api/pms/import" \
             -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" \
-            -d "$BODY" | sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}/<e-mail>/g' | cut -c1-400000
+            -d "$BODY" > out.txt
+          # A download link would be masked in the log: give it base64-encoded.
+          case "$BODY" in
+            *guide_pdf_link*) base64 -w0 out.txt; echo ;;
+            *) sed -E 's/[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}/<e-mail>/g' out.txt | cut -c1-400000 ;;
+          esac
