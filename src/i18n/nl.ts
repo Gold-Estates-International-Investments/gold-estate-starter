@@ -699,6 +699,7 @@ export const nl: Dict = {
     filter: "Filter op onderwerp",
     allTopics: "Alles",
     related: "Lees ook",
+    updated: "Bijgewerkt",
     onlyEnglish: "Dit artikel is alleen in het Engels beschikbaar.",
     ctaTitle: "Vragen over kopen in Spanje of Dubai?",
     ctaText: "Een adviseur die beide markten kent, helpt je vrijblijvend op weg.",

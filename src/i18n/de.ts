@@ -705,6 +705,7 @@ export const de: Dict = {
     filter: "Nach Thema filtern",
     allTopics: "Alle",
     related: "Weiterlesen",
+    updated: "Aktualisiert",
     onlyEnglish: "Dieser Artikel ist nur auf Englisch verfügbar.",
     ctaTitle: "Fragen zum Kauf in Spanien oder Dubai?",
     ctaText: "Ein Berater, der beide Märkte kennt, unterstützt Sie unverbindlich.",

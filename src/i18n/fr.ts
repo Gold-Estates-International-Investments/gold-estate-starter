@@ -701,6 +701,7 @@ export const fr: Dict = {
     filter: "Filtrer par thème",
     allTopics: "Tout",
     related: "À lire aussi",
+    updated: "Mis à jour",
     onlyEnglish: "Cet article est disponible uniquement en anglais.",
     ctaTitle: "Des questions sur l’achat en Espagne ou à Dubaï ?",
     ctaText: "Un conseiller qui connaît les deux marchés vous accompagne, sans engagement.",

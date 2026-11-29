@@ -17,6 +17,7 @@ import {
 } from "@/lib/pms/blog";
 import { db, formatDate } from "@/lib/pms/db";
 import { SchemaHint } from "@/lib/pms/schema-hint";
+import { BlogRefreshPanel } from "@/components/pms/blog-refresh-panel";
 
 const PAGE_SIZE = 40;
 const LANGS = ["nl-be", "nl", "en", "fr", "es", "pl", "de"] as const;
@@ -142,6 +143,8 @@ function BlogPage() {
       </div>
 
       {(list.error || counts.error) && <SchemaHint error={list.error ?? counts.error} />}
+
+      <BlogRefreshPanel />
 
       <div className="mt-6 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-5">
         {(Object.keys(BLOG_STATUS) as BlogStatus[]).map((s) => (
