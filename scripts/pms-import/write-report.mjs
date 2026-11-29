@@ -4,10 +4,11 @@
  *   1. Claude researches the latest market figures on official and data sources (web search and
  *      web fetch): transactions, districts or towns, prices, rents and yields as measured, the
  *      biggest sales, buyers by nationality, …
- *   2. Claude turns the notes into ten lists (eight tables with figures, each with its source
- *      and period, and two checklists), three key figures for the landing page and the ads,
+ *   2. Claude writes a positive, advisory magazine from the notes (foreword, the market, what
+ *      we expect, where your money works hardest, two options side by side, a column, eight
+ *      gold tips, Golden Visa or buying costs, agenda, outlook 2027), key figures for the ads,
  *      and questions and answers (JSON schema; only figures from the notes).
- *   3. This script builds the Dutch guide (tables, checklists, the specialist, sources) and
+ *   3. This script builds the Dutch guide (online version of the magazine) and
  *      saves the landing-page data (report_save); guides.mjs translates it into six languages and
  *      stores it as a concept ("review"). A person approves it in PMS → Blog; the PDF follows.
  * Same key every month (the page and its address stay; the edition changes).
@@ -102,17 +103,28 @@ const MARKET = {
     licence: "E S T E Properties L.L.C, Dubai · handelsvergunning 1030116 · RERA ORN 29201",
     sources:
       "Dubai Land Department (dubailand.gov.ae, including its open data and monthly/annual reports), Dubai Statistics Center, RERA, the Department of Economy and Tourism, and established data and research firms (Property Monitor, ValuStrat, CBRE, Knight Frank, Cavendish Maxwell, JLL)",
+    special: "Golden Visa via vastgoed",
+    authors: {
+      foreword: { name: "Bruno De Troch", role: "Oprichter Gold Estates" },
+      column: { name: "Vanessa Aerens", role: "Specialist internationaal vastgoed · Dubai" },
+      tips: { name: "Pieter Moyson", role: "Sales Manager Dubai" },
+      outlook: { name: "Bruno Van Den Driessche", role: "Medeoprichter · International Sales" },
+    },
     wanted: [
-      "the number and value of property sales transactions in Dubai in the latest month available (and the same month a year earlier), and the year to date",
-      "the top 10 districts by number of sales in the latest month or quarter available, with the average price per square foot or square metre in each",
-      "the districts with the highest measured gross rental yields (apartments and villas), with the yield per district",
-      "rent trend: how average rents moved over the last 12 months (by district where available)",
-      "off-plan versus ready (secondary) share of sales",
-      "the most expensive sales of 2026 so far (villa, apartment/penthouse): price, district",
-      "the most active developers by sales in the latest period",
-      "new supply: homes completed in 2026 and expected in 2027",
-      "buyers by nationality if published",
-      "the Dubai Land Department transfer fee and other buying costs (current)",
+      "sales value and number of property sales in Dubai this year to date and in the latest month, and how this ranks in Dubai's history (record years)",
+      "population of Dubai now and its growth this year (Dubai Statistics Center)",
+      "average gross rental yield in Dubai and the districts with the highest measured gross yields (e.g. JVC, Dubai Sports City, DLRC, International City), with entry prices (studio from, price per sq ft)",
+      "the most traded districts this year by sales value",
+      "Palm Jumeirah and Dubai Islands (and other waterfront areas): price per sq ft, sales, new supply",
+      "prime/luxury sales above AED 10 million or US$ 10 million (number, record sales)",
+      "new infrastructure: Etihad Rail, Metro Blue Line, Al Maktoum airport expansion (dates)",
+      "visitor numbers (tourism) and demand for rentals",
+      "off-plan share and payment plans; completions expected this year and next year",
+      "interest rate of the UAE Central Bank and mortgage conditions for non-residents",
+      "Golden Visa through property: threshold, duration, off-plan and mortgage rules, family, number issued",
+      "Dubai Land Department transfer fee and other buying costs",
+      "events in Dubai in the coming 3 months (property fairs like Cityscape, GITEX, national day, festivals)",
+      "forecasts for 2027 by research firms (CBRE, Knight Frank, S&P, Cushman & Wakefield)",
     ],
   },
   es: {
@@ -132,17 +144,27 @@ const MARKET = {
     licence: "Gold Estates · API RAICV 3400 (Comunitat Valenciana) · BIV 509647 (België)",
     sources:
       "the Spanish notaries (notariado.org, Portal Estadístico del Notariado), the land registrars (registradores.org, Estadística Registral Inmobiliaria), INE (ine.es), the Ministry of Housing (mivau.gob.es: valor tasado, transacciones), Banco de España, the regional governments (gva.es, juntadeandalucia.es) and established research firms (Tinsa, CBRE, Knight Frank)",
+    special: "Kopen in Spanje: de kosten, het NIE en de verhuur",
+    authors: {
+      foreword: { name: "Bruno De Troch", role: "Oprichter Gold Estates" },
+      column: { name: "Nicolas Devriendt", role: "Sales Manager Spanje" },
+      tips: { name: "Sylvia Vandenberghe", role: "Sales Spanje" },
+      outlook: { name: "Bruno Van Den Driessche", role: "Medeoprichter · International Sales" },
+    },
     wanted: [
-      "home sales in Spain in the latest month or quarter available (and a year earlier), and sales to foreigners",
-      "foreign buyers by nationality, with the place of Belgians and Dutch",
-      "the provinces with the most home purchases by foreigners (Alicante, Málaga, Murcia, Almería, Santa Cruz de Tenerife …)",
-      "average price per square metre in the coastal towns from north to south: Dénia, Jávea, Calpe, Altea, Benidorm, La Vila Joiosa, Alicante, Torrevieja, Orihuela, San Javier/Mar Menor, Mazarrón, Mojácar, Almería, Málaga, Fuengirola, Marbella, Estepona, and Adeje/Arona on Tenerife",
-      "price evolution over the last 12 months in these provinces",
-      "rent levels or measured gross rental yields in the coastal provinces or towns where published",
-      "new-build share of sales and new supply (housing starts / completions) in these regions",
-      "the most expensive or notable sales if published",
-      "current buying costs: IVA on new builds, ITP per region (Valencia, Andalucía, Murcia, Canarias), AJD",
-      "rules for holiday rental licences in the Comunitat Valenciana and Andalucía (latest changes)",
+      "home sales in Spain and to foreigners this year (notaries, registrars, INE), and how strong this is historically",
+      "foreign buyers by nationality, with the place of Dutch and Belgians, and the coastal provinces where they buy most",
+      "price per m² and price growth in the coastal towns from north to south: Dénia, Jávea, Calpe, Altea, Benidorm, La Vila Joiosa, Alicante, Torrevieja, Orihuela Costa, Mar Menor, Mazarrón, Mojácar, Almería, Málaga, Fuengirola, Marbella, Estepona, and Adeje/Arona on Tenerife",
+      "the most affordable coastal towns with good rental demand (entry prices, rents or measured gross yields)",
+      "Costa Blanca versus Costa del Sol: price levels, buyers, lifestyle, airports",
+      "new-build supply and housing starts on the coasts",
+      "sunshine, airports and flight connections (Alicante, Málaga, Murcia, Almería, Tenerife South), tourism numbers",
+      "interest rates (Euribor) and mortgages for non-residents in Spain",
+      "buying costs: IVA on new builds, ITP per region (Valencia, Andalucía, Murcia, Canarias), AJD, notary and registry; the NIE",
+      "holiday rental licences in the Comunitat Valenciana, Andalucía and the Canary Islands (latest rules)",
+      "Tenerife: prices and demand in Costa Adeje and the south (Callao Salvaje)",
+      "events on the Spanish coasts in the coming 3 months (fairs, festivals, holidays)",
+      "forecasts for 2027 for Spanish housing prices and sales by research firms or the Bank of Spain",
     ],
   },
 };
@@ -152,7 +174,7 @@ Rules:
 - Neutral Dutch that reads well in Flanders and the Netherlands; "je". Clear, concrete, short sentences.
 - Every figure must come from the research notes, with its source and period. No figure from memory.
 - Yields and price changes are measured market figures of the past, never a promise or a forecast of what a buyer will earn.
-- Tone: confident and positive about the opportunities for buyers, but every figure true and with its source. Declines stay in the lists where they belong (a buyer needs them), explained calmly; they are never the headline or a key figure.
+- Tone: confident and positive about the opportunities for buyers, but every figure true and with its source. Declines stay inside the text where they belong (a buyer needs them), explained calmly; they are never the headline or a key figure.
 - No "tax-free" marketing tone; never promise a visa.
 - Never mention commission rates of Gold Estates, promotions, other agencies or property portals (Bayut, Property Finder, Idealista, Fotocasa …); data and research firms may be named as a source.`;
 
@@ -198,100 +220,105 @@ Write research notes in English. For every figure: the exact number, unit, the p
   return text({ content: parts }).trim();
 }
 
-// ── step 2: the ten lists ─────────────────────────────────────────────────────────────────
+// ── step 2: the magazine ─────────────────────────────────────────────────────────────────
 
 const str = { type: "string" };
-const reportSchema = {
+const arr = (items, d) => ({ type: "array", items, ...(d ? { description: d } : {}) });
+const obj = (properties) => ({
   type: "object",
-  properties: {
-    title: str,
-    excerpt: str,
-    seo_title: str,
-    seo_description: str,
-    headline: { type: "string", description: "Hook for landing page and ads, max 60 characters" },
-    intro: { type: "string", description: "2-3 short paragraphs (plain text, \\n\\n between)" },
-    key_stats: {
-      type: "array",
-      description: "Exactly 3 striking figures for the landing page and ads",
-      items: {
-        type: "object",
-        properties: { value: str, label: str, source: str },
-        required: ["value", "label", "source"],
-        additionalProperties: false,
-      },
-    },
-    lists: {
-      type: "array",
-      description: "Exactly 8 lists with figures",
-      items: {
-        type: "object",
-        properties: {
-          title: str,
-          intro: str,
-          columns: { type: "array", items: str },
-          rows: { type: "array", items: { type: "array", items: str } },
-          takeaway: { type: "string", description: "What it means for a buyer, 1-2 sentences" },
-          source_name: str,
-          source_url: str,
-          period: str,
-        },
-        required: [
-          "title",
-          "intro",
-          "columns",
-          "rows",
-          "takeaway",
-          "source_name",
-          "source_url",
-          "period",
-        ],
-        additionalProperties: false,
-      },
-    },
-    developer_questions: { type: "array", items: str, description: "Exactly 10" },
-    visit_tips: { type: "array", items: str, description: "Exactly 10" },
-    faq: {
-      type: "array",
-      items: {
-        type: "object",
-        properties: { q: str, a: str },
-        required: ["q", "a"],
-        additionalProperties: false,
-      },
-    },
-  },
-  required: [
-    "title",
-    "excerpt",
-    "seo_title",
-    "seo_description",
-    "headline",
-    "intro",
-    "key_stats",
-    "lists",
-    "developer_questions",
-    "visit_tips",
-    "faq",
-  ],
+  properties,
+  required: Object.keys(properties),
   additionalProperties: false,
-};
+});
+const title = { title_a: str, title_b: str };
+const stat = obj({ value: str, label: str, source: str });
+const card = obj({ title: str, text: str });
+const magSchema = obj({
+  title: str,
+  excerpt: str,
+  seo_title: str,
+  seo_description: str,
+  headline: str,
+  key_stats: arr(stat, "Exactly 3"),
+  foreword: obj({ ...title, paragraphs: arr(str, "3-4 short paragraphs") }),
+  market: obj({
+    ...title,
+    lead: str,
+    stats: arr(stat, "Exactly 4"),
+    paragraphs: arr(obj({ bold: str, text: str }), "4"),
+    bars: obj({
+      title: str,
+      rows: arr(obj({ label: str, value: { type: "number" }, display: str }), "3-5"),
+      note: str,
+      source: str,
+    }),
+    top: obj({ title: str, items: arr(obj({ name: str, text: str }), "3-4") }),
+    source: str,
+  }),
+  expect: obj({
+    ...title,
+    lead: str,
+    factors: arr(card, "Exactly 4"),
+    points: arr(obj({ bold: str, text: str }), "5"),
+    quote: str,
+  }),
+  picks: obj({
+    ...title,
+    lead: str,
+    areas: arr(
+      obj({
+        tag: str,
+        name: str,
+        text: str,
+        facts: arr(obj({ label: str, value: str }), "3"),
+        tip: str,
+      }),
+      "Exactly 3",
+    ),
+    source: str,
+  }),
+  compare: obj({
+    ...title,
+    lead: str,
+    a: obj({ tag: str, name: str, price: str, price_label: str, text: str, points: arr(str, "4") }),
+    b: obj({ tag: str, name: str, price: str, price_label: str, text: str, points: arr(str, "4") }),
+    choose_a: str,
+    choose_b: str,
+    quote: str,
+    source: str,
+  }),
+  column: obj({ ...title, quote: str, paragraphs: arr(str, "4") }),
+  tips: obj({ ...title, intro: str, items: arr(card, "Exactly 8"), bonus: str }),
+  special: obj({
+    ...title,
+    lead: str,
+    stats: arr(obj({ value: str, label: str }), "3"),
+    cards: arr(card, "4"),
+    points: arr(obj({ bold: str, text: str }), "3"),
+    source: str,
+  }),
+  agenda: obj({
+    ...title,
+    lead: str,
+    items: arr(obj({ date: str, title: str, text: str }), "6-8"),
+  }),
+  outlook: obj({ ...title, quote: str, paragraphs: arr(str, "4") }),
+  faq: arr(obj({ q: str, a: str }), "6-8"),
+  sources: arr(obj({ title: str, url: str })),
+});
 
 function problems(r) {
   const bad = [];
-  if (r.key_stats.length !== 3) bad.push(`${r.key_stats.length} key figures (3 wanted)`);
-  if (r.lists.length !== 8) bad.push(`${r.lists.length} lists (8 wanted)`);
-  for (const [i, l] of r.lists.entries()) {
-    if (l.rows.length < 3) bad.push(`list ${i + 1} has ${l.rows.length} rows (3-10 wanted)`);
-    if (l.rows.some((row) => row.length !== l.columns.length))
-      bad.push(`list ${i + 1}: rows and columns do not match`);
-    if (!/^https?:\/\//.test(l.source_url)) bad.push(`list ${i + 1}: no source URL`);
-  }
-  if (r.developer_questions.length !== 10) bad.push("10 questions for the developer wanted");
-  if (r.visit_tips.length !== 10) bad.push("10 visit tips wanted");
-  if (r.faq.length < 6 || r.faq.length > 10) bad.push(`${r.faq.length} FAQ (6-10 wanted)`);
+  if (r.key_stats.length !== 3) bad.push("3 key_stats wanted");
+  if (r.market.stats.length !== 4) bad.push("4 market stats wanted");
+  if (r.expect.factors.length !== 4) bad.push("4 factors wanted");
+  if (r.picks.areas.length !== 3) bad.push("3 areas wanted");
+  if (r.tips.items.length !== 8) bad.push("8 tips wanted");
+  if (r.faq.length < 6 || r.faq.length > 8) bad.push("6-8 FAQ wanted");
   if (r.seo_title.length > 60) bad.push("seo_title over 60 characters");
   if (r.seo_description.length > 155) bad.push("seo_description over 155 characters");
   if (r.headline.length > 60) bad.push("headline over 60 characters");
+  if (!r.sources.every((x) => /^https?:\/\//.test(x.url))) bad.push("a source without URL");
   const all = JSON.stringify(r);
   if (/commissie|commission|promotie|korting|bayut|property ?finder|idealista|fotocasa/i.test(all))
     bad.push("mentions commission, promotions or a property portal");
@@ -299,19 +326,27 @@ function problems(r) {
 }
 
 async function writeReport(m, notes) {
+  const A = m.authors;
   const messages = [
     {
       role: "user",
-      content: `Write the Dutch market report "Marktbarometer ${m.place}", edition ${EDITION}, for Belgian and Dutch buyers.
-- title: "Marktbarometer ${m.place} ${EDITION}${m.subtitle ? `: ${m.subtitle}` : ": …"}"${m.subtitle ? "" : " with a short subtitle of what is in it"}.
-- Lists with towns or regions follow the coast from north to south (Dénia first, Estepona last, Tenerife at the end) where that applies. excerpt: 1-2 sentences. seo_title max 60 characters ending "| Gold Estates"; seo_description max 155.
-- headline: our own hook (not a slogan of another company), max 60 characters, about the strength or the opportunity of the market (activity, demand, record sales, buyers from abroad), never about a decline.
-- intro: start with what is going well and what it means for a buyer; mention changes (lower rents, slower months) neutrally further on, as information that helps a buyer negotiate and choose. Then what is in the report.
-- key_stats: 3 striking, verified figures that show the strength or the opportunity of the market (number or value of sales, record or luxury sales, measured gross rental yields, share of foreign buyers, rising prices); never a decline as a key figure. Value short like "11.898" or "€ 2.450/m²", label 3-6 words, source with period.
-- lists: exactly 8 lists, each a table with 3-10 rows from the notes (columns with units, numbers in Dutch notation), a short intro, a takeaway for a buyer, the source name, URL and period. Choose the 8 most useful lists the notes can fill completely; skip a topic the notes could not verify.
-- developer_questions: 10 questions a buyer should ask the developer or seller in ${m.place}.
-- visit_tips: 10 practical tips for a viewing trip to ${m.place}.
-- faq: 6-10 questions buyers search for, short answers based on the notes.
+      content: `Write the Dutch market magazine "Marktbarometer ${m.place}", edition ${EDITION}, for Belgian and Dutch buyers and investors, in the style of a positive, advisory property magazine (like a quarterly guide of a good agency): confident about the opportunities, practical, every figure true and with its source.
+Sections (each title in two parts: title_a in normal type, title_b the part in gold italic, e.g. "Van recordjaar naar" + "volwassen markt"):
+- foreword: a short welcome letter (3-4 paragraphs, "je"), signed later by ${A.foreword.name} (${A.foreword.role}): why now is a good moment to look at ${m.place}, what is in this edition, an invitation to talk. Positive and personal, no figures that are not in the notes.
+- market: "De markt": lead (2-3 sentences, positive), 4 striking stats (short value, label 3-8 words), 4 paragraphs each starting with a bold lead ("Sterk jaar, rustiger kwartaal." style) and text; bars: one small bar chart (3-5 rows, number values) e.g. sales value per year to date; top: the 3-4 most traded or most popular areas with one line each.
+- expect: "Wat wij verwachten": lead, 4 factors (title + 2-3 sentences), 5 points "In het kort" (bold + text), a closing quote.
+- picks: "Waar je geld het hardst werkt": the 3 most affordable areas with good rental demand: tag (e.g. "De publiekslieveling"), name, text, 3 facts (label + value: price per m²/sq ft, entry price, gross yield as measured), a tip.
+- compare: two options side by side (${m.place === "Dubai" ? "e.g. Dubai Islands versus Palm Jumeirah" : "e.g. Costa Blanca versus Costa del Sol"}): tag, name, price + price_label, text, 4 points each; choose_a / choose_b ("Kies X als je …"), a quote.
+- column: "Uit de praktijk" by ${A.column.name} (${A.column.role}), first person, 4 paragraphs + a strong quote: why the current market offers chances and what she or he does for buyers. Practical advice, no invented personal anecdotes or private facts.
+- tips: "Acht gouden regels" by ${A.tips.name} (${A.tips.role}): intro, 8 tips (title + text), one bonus tip.
+- special: "${m.special}": lead, 3 stats, 4 cards, 3 "Goed om te weten" points, source.${m.place === "Dubai" ? " Golden Visa: only the official rules, never promise a visa." : " Spain abolished the golden visa through property in 2025: do not offer it."}
+- agenda: "Om naar uit te kijken": 6-8 dated events or dates in the coming months that matter for a visit or for the market.
+- outlook: "Vooruitblik 2027" by ${A.outlook.name} (${A.outlook.role}), first person, a quote + 4 paragraphs: where the market goes, what to watch, advice.
+- headline (max 60 characters) and key_stats (3): the strongest positive, true figures for the landing page and the ads.
+- title: "Marktbarometer ${m.place} ${EDITION}${m.subtitle ? `: ${m.subtitle}` : ""}"; excerpt; seo_title max 60 ending "| Gold Estates"; seo_description max 155.
+- faq: 6-8 questions buyers search for, with short answers.
+- sources: every source used (title + URL).
+Rules: only figures from the notes; never a decline as headline, stat or key figure (mention changes calmly inside the text as information that helps a buyer: more choice, room to negotiate); yields and price changes are measured figures, never a promise.
 
 RESEARCH NOTES:
 ${notes}`,
@@ -324,7 +359,7 @@ ${notes}`,
           model: MODEL,
           max_tokens: 32000,
           thinking: { type: "adaptive" },
-          output_config: { effort: "high", format: { type: "json_schema", schema: reportSchema } },
+          output_config: { effort: "high", format: { type: "json_schema", schema: magSchema } },
           system: HOUSE_RULES,
           messages,
         })
@@ -337,53 +372,90 @@ ${notes}`,
     messages.push({ role: "assistant", content: text(msg) });
     messages.push({
       role: "user",
-      content: `Fix these points and return the whole report again: ${bad.join("; ")}.`,
+      content: `Fix these points and return everything again: ${bad.join("; ")}.`,
     });
   }
   throw new Error("the report did not meet the format after 3 drafts");
 }
 
-// ── step 3: the guide (HTML) ──────────────────────────────────────────────────────────────
-
+/** The online version (guides library, for Google): the same magazine as plain HTML. */
 function html(m, r) {
+  const A = m.authors;
+  const h2 = (t) => `<h2>${esc(t.title_a)} ${esc(t.title_b)}</h2>`;
+  const ps = (a) => a.map((p) => `<p>${esc(p)}</p>`).join("");
   const out = [];
-  for (const p of r.intro.split(/\n\s*\n/).filter(Boolean)) out.push(`<p>${esc(p)}</p>`);
-  out.push(`<h2>De cijfers van ${esc(EDITION)} in het kort</h2>`);
+  out.push(`<p><strong>${esc(r.market.lead)}</strong></p>`);
   out.push(
     `<ul>${r.key_stats.map((s) => `<li><strong>${esc(s.value)}</strong>: ${esc(s.label)} <em>(${esc(s.source)})</em></li>`).join("")}</ul>`,
   );
-  r.lists.forEach((l, i) => {
-    out.push(`<h2>${i + 1}. ${esc(l.title)}</h2>`);
-    out.push(`<p>${esc(l.intro)}</p>`);
-    out.push(
-      `<table><thead><tr>${l.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${l.rows
-        .map((row) => `<tr>${row.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`)
-        .join("")}</tbody></table>`,
-    );
-    out.push(`<p><strong>Wat betekent dit voor jou?</strong> ${esc(l.takeaway)}</p>`);
-    out.push(
-      `<p><em>Bron: <a href="${esc(l.source_url)}">${esc(l.source_name)}</a>, ${esc(l.period)}.</em></p>`,
-    );
-  });
-  out.push(`<h2>9. Tien vragen voor de ontwikkelaar of verkoper</h2>`);
-  out.push(`<ul>${r.developer_questions.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>`);
-  out.push(`<h2>10. Tien tips voor je bezoek aan ${esc(m.place)}</h2>`);
-  out.push(`<ul>${r.visit_tips.map((q) => `<li>${esc(q)}</li>`).join("")}</ul>`);
-  out.push(`<h2>Je specialist: ${esc(m.specialist.name)}</h2>`);
-  out.push(`<p><strong>${esc(m.specialist.role)}.</strong> ${esc(m.specialist.text)}</p>`);
   out.push(
-    `<p>Wil je weten wat deze cijfers betekenen voor jouw plannen? Plan een vrijblijvend gesprek met ${esc(m.specialist.name.split(" ")[0])} via het formulier op deze pagina.</p>`,
+    h2(r.foreword),
+    ps(r.foreword.paragraphs),
+    `<p><em>${esc(A.foreword.name)}, ${esc(A.foreword.role)}</em></p>`,
   );
-  out.push(`<h2>Hoe Gold Estates je helpt</h2>`);
   out.push(
-    `<p>Gold Estates begeleidt Belgische en Nederlandse kopers in Spanje en Dubai: we selecteren woningen die bij je plannen passen, regelen de bezichtigingen en volgen de aankoop op tot de sleuteloverdracht, in je eigen taal. ${esc(m.licence)}.</p>`,
+    h2(r.market),
+    `<ul>${r.market.stats.map((s) => `<li><strong>${esc(s.value)}</strong> ${esc(s.label)} <em>(${esc(s.source)})</em></li>`).join("")}</ul>`,
   );
-  const seen = new Map();
-  for (const l of r.lists)
-    if (!seen.has(l.source_url)) seen.set(l.source_url, `${l.source_name} (${l.period})`);
-  out.push(`<h2>Bronnen</h2>`);
   out.push(
-    `<ul>${[...seen].map(([u, t]) => `<li><a href="${esc(u)}">${esc(t)}</a></li>`).join("")}</ul>`,
+    r.market.paragraphs
+      .map((p) => `<p><strong>${esc(p.bold)}</strong> ${esc(p.text)}</p>`)
+      .join(""),
+  );
+  out.push(
+    `<h3>${esc(r.market.top.title)}</h3><ul>${r.market.top.items.map((i) => `<li><strong>${esc(i.name)}</strong>: ${esc(i.text)}</li>`).join("")}</ul>`,
+  );
+  out.push(
+    h2(r.expect),
+    `<p>${esc(r.expect.lead)}</p>`,
+    r.expect.factors.map((f) => `<h3>${esc(f.title)}</h3><p>${esc(f.text)}</p>`).join(""),
+  );
+  out.push(
+    `<ul>${r.expect.points.map((p) => `<li><strong>${esc(p.bold)}</strong> ${esc(p.text)}</li>`).join("")}</ul>`,
+  );
+  out.push(
+    h2(r.picks),
+    `<p>${esc(r.picks.lead)}</p>`,
+    r.picks.areas
+      .map(
+        (a) =>
+          `<h3>${esc(a.name)}</h3><p>${esc(a.text)}</p><ul>${a.facts.map((f) => `<li>${esc(f.label)}: <strong>${esc(f.value)}</strong></li>`).join("")}</ul><p><em>Tip: ${esc(a.tip)}</em></p>`,
+      )
+      .join(""),
+  );
+  out.push(h2(r.compare), `<p>${esc(r.compare.lead)}</p>`);
+  for (const x of [r.compare.a, r.compare.b])
+    out.push(
+      `<h3>${esc(x.name)}: ${esc(x.price)} ${esc(x.price_label)}</h3><p>${esc(x.text)}</p><ul>${x.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`,
+    );
+  out.push(`<p>${esc(r.compare.choose_a)}</p><p>${esc(r.compare.choose_b)}</p>`);
+  out.push(
+    h2(r.column),
+    `<p><strong>“${esc(r.column.quote)}”</strong></p>`,
+    ps(r.column.paragraphs),
+    `<p><em>${esc(A.column.name)}, ${esc(A.column.role)}</em></p>`,
+  );
+  out.push(
+    h2(r.tips),
+    `<p>${esc(r.tips.intro)}</p><ol>${r.tips.items.map((t) => `<li><strong>${esc(t.title)}.</strong> ${esc(t.text)}</li>`).join("")}</ol><p><em>Bonustip van ${esc(A.tips.name.split(" ")[0])}: ${esc(r.tips.bonus)}</em></p>`,
+  );
+  out.push(
+    h2(r.special),
+    `<p>${esc(r.special.lead)}</p>`,
+    r.special.cards.map((c) => `<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>`).join(""),
+  );
+  out.push(
+    h2(r.agenda),
+    `<ul>${r.agenda.items.map((i) => `<li><strong>${esc(i.date)}: ${esc(i.title)}.</strong> ${esc(i.text)}</li>`).join("")}</ul>`,
+  );
+  out.push(
+    h2(r.outlook),
+    `<p><strong>“${esc(r.outlook.quote)}”</strong></p>`,
+    ps(r.outlook.paragraphs),
+    `<p><em>${esc(A.outlook.name)}, ${esc(A.outlook.role)}</em></p>`,
+  );
+  out.push(
+    `<h2>Bronnen</h2><ul>${r.sources.map((x) => `<li><a href="${esc(x.url)}">${esc(x.title)}</a></li>`).join("")}</ul>`,
   );
   out.push(
     `<p>Deze marktbarometer geeft de laatst gepubliceerde cijfers weer op ${now.toISOString().slice(0, 10)} (editie ${esc(EDITION)}). Rendementen en prijsevoluties zijn gemeten cijfers uit het verleden, geen belofte voor de toekomst.</p>`,
@@ -402,7 +474,7 @@ for (const market of markets) {
   try {
     console.log(`\n${market}: researching the latest figures…`);
     const notes = await research(m);
-    console.log(`  ${notes.length} characters of notes; writing the lists…`);
+    console.log(`  ${notes.length} characters of notes; writing the magazine…`);
     const r = await writeReport(m, notes);
     const nl = {
       title: r.title,
@@ -420,21 +492,27 @@ for (const market of markets) {
       key: m.key,
       edition: EDITION,
       headline: r.headline,
-      intro: r.intro,
+      intro: r.market.lead,
       key_stats: r.key_stats,
       contents: [
-        ...r.lists.map((l) => l.title),
-        "Tien vragen voor de ontwikkelaar of verkoper",
-        `Tien tips voor je bezoek aan ${m.place}`,
-      ],
+        r.market,
+        r.expect,
+        r.picks,
+        r.compare,
+        r.column,
+        r.tips,
+        r.special,
+        r.agenda,
+        r.outlook,
+      ].map((x) => `${x.title_a} ${x.title_b}`),
+      // The whole magazine for the PDF (report-pdf.mjs) and who wrote which part.
+      mag: { ...r, authors: m.authors, special: r.special },
       specialist: m.specialist,
       licence: m.licence,
       updated: now.toISOString(),
     };
     writeFileSync(join(here, "reports", `${m.key}.json`), `${JSON.stringify(landing, null, 1)}\n`);
-    console.log(
-      `  written: guides/${m.key}.json (${nl.html.length} characters, ${r.lists.length} lists)`,
-    );
+    console.log(`  written: guides/${m.key}.json (${nl.html.length} characters)`);
     summary.push(
       `- **${r.title}**: ${r.key_stats.map((s) => `${s.value} ${s.label}`).join(" · ")}`,
     );

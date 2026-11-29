@@ -894,7 +894,8 @@ export async function render(browser, g, x, media) {
   const pdf = await page.pdf({
     preferCSSPageSize: true,
     printBackground: true,
-    displayHeaderFooter: true,
+    // The magazine has its own page footers.
+    displayHeaderFooter: !media.ownFooter,
     headerTemplate: "<span></span>",
     footerTemplate: `<div style="font-family:Arial,sans-serif;font-size:7pt;color:#6a6d72;width:100%;padding:0 18mm;display:flex;justify-content:space-between;letter-spacing:.02em"><span>Gold Estates · ${esc(g.title).slice(0, 90)}</span><span class="pageNumber"></span></div>`,
   });
@@ -951,9 +952,38 @@ async function main() {
           })),
         );
         const more = homes.length >= 9 ? homes : [...homes, ...(await homesFor(country, g.locale))];
-        custom = reportHtml({ g, report: g.landing, team, media: { cover, map }, homes: more });
+        if (g.landing.mag) {
+          // The magazine (write-report.mjs): a photo for every author.
+          const { magHtml } = await import("./report-pdf.mjs");
+          const names = [...new Set(Object.values(g.landing.mag.authors).map((a) => a.name))];
+          const photos = Object.fromEntries(
+            await Promise.all(
+              names.map(async (n) => {
+                const local = team.find((t) => t.name === n)?.photo;
+                return [n, local ?? (await dataUri(`${SITE}/team/${slugName(n)}.jpg`))];
+              }),
+            ),
+          );
+          custom = magHtml({
+            g,
+            report: g.landing,
+            mag: g.landing.mag,
+            team,
+            photos,
+            homes: more,
+            media: { cover, map },
+          });
+        } else
+          custom = reportHtml({ g, report: g.landing, team, media: { cover, map }, homes: more });
       }
-      const pdf = await render(browser, g, x, { cover, homes, map, person, html: custom });
+      const pdf = await render(browser, g, x, {
+        cover,
+        homes,
+        map,
+        person,
+        html: custom,
+        ownFooter: !!g.landing?.mag && /^nl/.test(g.locale),
+      });
       const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length || 1;
       const up = await api({ action: "guide_pdf_upload", post_id: g.id, locale: g.locale });
       const put = await fetch(up.url, {

@@ -90,6 +90,7 @@ export async function guidePdfTodo(force: boolean) {
               headline: own.headline,
               key_stats: own.key_stats,
               licence: own.licence,
+              mag: own.mag ?? null,
             }
           : null,
       });
