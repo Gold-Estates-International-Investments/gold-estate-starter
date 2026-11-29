@@ -64,9 +64,9 @@ export const getSocialAccounts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertStaff(context.userId);
-    const { socialAccounts } = await import("./social.server");
+    const { socialAccountRoles } = await import("./social.server");
     try {
-      return { ok: true as const, accounts: await socialAccounts() };
+      return { ok: true as const, accounts: await socialAccountRoles() };
     } catch (err) {
       return {
         ok: false as const,

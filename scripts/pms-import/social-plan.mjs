@@ -9,7 +9,11 @@
  *   Google Business:      Tuesday 10:00: the most important news of the week (a new guide, else
  *                         an article, else a striking home).
  * Claude writes the text per channel in Dutch (for Belgian and Dutch readers). The same item is
- * never posted twice on a channel. Env: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY (opt.
+ * never posted twice on a channel.
+ * Founder's own posts: on his personal accounts (found automatically, see social.server.ts) a
+ * separate post in his own voice about something Gold Estates publishes, a few hours after the
+ * company post: LinkedIn, Facebook and Instagram 2 times a week each, always with a call to action.
+ * Env: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY (opt.
  * ANTHROPIC_WORKSPACE_ID), DRY_RUN=1 (plan and show, send nothing).
  */
 import { appendFileSync } from "node:fs";
@@ -63,37 +67,48 @@ const weekNo = (iso) => Math.floor(Date.parse(iso) / (7 * 864e5));
 
 // HighLevel must answer and pages must be chosen in the PMS, else nothing is planned for that
 // channel (no texts for nothing). A test run plans every channel.
-let channels = ["facebook", "instagram", "linkedin", "google"];
-if (!DRY) {
-  try {
-    channels = await api({ action: "social_channels" });
-  } catch (err) {
+let targets = {
+  bedrijf: ["facebook", "instagram", "linkedin", "google"],
+  eigenaar: ["linkedin", "facebook"],
+  ownerFirst: "",
+};
+try {
+  const t = await api({ action: "social_targets" });
+  targets = DRY ? { ...targets, ownerFirst: t.ownerFirst } : t;
+} catch (err) {
+  if (!DRY) {
     console.log(
       `HighLevel not reachable yet (${err.message.slice(0, 160)}): nothing planned tonight.`,
     );
     process.exit(0);
   }
-  console.log(`Channels with chosen pages: ${channels.join(", ") || "none"}`);
-  if (!channels.length) process.exit(0);
 }
-const on = (ch) => channels.includes(ch);
+console.log(
+  `Gold Estates pages: ${targets.bedrijf.join(", ") || "none"} · founder's own accounts: ${targets.eigenaar.join(", ") || "none"}`,
+);
+if (!targets.bedrijf.length && !targets.eigenaar.length) process.exit(0);
+const on = (ch) => targets.bedrijf.includes(ch);
 
 const { items, homes, planned } = await api({ action: "social_candidates" });
-const done = new Set(planned.map((p) => `${p.channel}|${p.kind}|${p.ref}`));
-const slotTaken = new Set(planned.map((p) => `${p.channel}|${p.scheduled_at.slice(0, 10)}`));
-const used = (channel, kind, ref) => done.has(`${channel}|${kind}|${ref}`);
-const take = (channel, kind, ref) => done.add(`${channel}|${kind}|${ref}`);
+const vk = (voice) => (voice === "eigenaar" ? "e|" : "");
+const done = new Set(planned.map((p) => `${vk(p.voice)}${p.channel}|${p.kind}|${p.ref}`));
+const slotTaken = new Set(
+  planned.map((p) => `${vk(p.voice)}${p.channel}|${p.scheduled_at.slice(0, 10)}`),
+);
+const used = (channel, kind, ref, voice) => done.has(`${vk(voice)}${channel}|${kind}|${ref}`);
+const take = (channel, kind, ref, voice) => done.add(`${vk(voice)}${channel}|${kind}|${ref}`);
 
 const plan = [];
 const homeQueue = homes.slice();
-function nextHome(channel) {
-  const i = homeQueue.findIndex((h) => !used(channel, "property", h.ref));
+function nextHome(channel, voice) {
+  const i = homeQueue.findIndex((h) => !used(channel, "property", h.ref, voice));
   return i >= 0 ? homeQueue.splice(i, 1)[0] : null;
 }
-function nextItem(channel, at, filter = () => true) {
+function nextItem(channel, at, filter = () => true, voice) {
   return items
     .filter(
-      (it) => Date.parse(it.at) <= Date.parse(at) && !used(channel, it.kind, it.ref) && filter(it),
+      (it) =>
+        Date.parse(it.at) <= Date.parse(at) && !used(channel, it.kind, it.ref, voice) && filter(it),
     )
     .sort(
       (a, b) =>
@@ -135,6 +150,27 @@ const SLOTS = {
     start: ["Tue 10:00"],
   },
 };
+// The founder's own accounts: twice a week per channel, learned separately.
+const OWNER_SLOTS = {
+  linkedin: {
+    perWeek: 2,
+    hours: ["07:45", "12:15", "17:45"],
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    start: ["Wed 07:45", "Fri 12:15"],
+  },
+  facebook: {
+    perWeek: 2,
+    hours: ["12:30", "19:30", "21:00"],
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    start: ["Tue 19:30", "Sat 12:30"],
+  },
+  instagram: {
+    perWeek: 2,
+    hours: ["12:30", "19:30", "21:00"],
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    start: ["Tue 19:30", "Sat 12:30"],
+  },
+};
 const history = DRY ? [] : await api({ action: "social_history" }).catch(() => []);
 const slotKey = (iso) => {
   const d = new Date(iso);
@@ -153,10 +189,13 @@ const slotKey = (iso) => {
 const value = (h) => h.clicks + 25 * h.leads;
 
 /** The times for one channel in the coming 7 days, best first, one per day. */
-function chooseTimes(channel) {
-  const cfg = SLOTS[channel];
+function chooseTimes(channel, voice = "bedrijf") {
+  const cfg = voice === "eigenaar" ? OWNER_SLOTS[channel] : SLOTS[channel];
   const past = history.filter(
-    (h) => h.channel === channel && Date.parse(h.scheduled_at) < Date.now() - 2 * 864e5,
+    (h) =>
+      h.channel === channel &&
+      (h.voice ?? "bedrijf") === voice &&
+      Date.parse(h.scheduled_at) < Date.now() - 2 * 864e5,
   );
   const stats = new Map();
   for (const h of past) {
@@ -188,14 +227,16 @@ function chooseTimes(channel) {
   const days = new Set();
   for (const o of options) {
     if (picked.length >= cfg.perWeek) break;
-    if (days.has(o.d) || slotTaken.has(`${channel}|${o.at.slice(0, 10)}`)) continue;
+    if (days.has(o.d) || slotTaken.has(`${vk(voice)}${channel}|${o.at.slice(0, 10)}`)) continue;
     picked.push(o);
     days.add(o.d);
   }
   // Exploring: one post a week at the least-tried time (from 8 results on, 2+ posts a week).
   if (N >= 8 && cfg.perWeek >= 2 && picked.length) {
     const tryMe = options
-      .filter((o) => !days.has(o.d) && !slotTaken.has(`${channel}|${o.at.slice(0, 10)}`))
+      .filter(
+        (o) => !days.has(o.d) && !slotTaken.has(`${vk(voice)}${channel}|${o.at.slice(0, 10)}`),
+      )
       .sort((x, y) => x.n - y.n)[0];
     if (tryMe) picked[picked.length - 1] = tryMe;
   }
@@ -246,6 +287,42 @@ for (const channel of ["facebook", "instagram", "linkedin", "google"]) {
     take(channel, pick.kind, pick.item.ref);
   });
 }
+
+// The founder's own posts: about what Gold Estates publishes (newest guides and articles first,
+// else a home), never the same item twice on his account, at least 3 hours after the company
+// post of that item on the same channel.
+for (const channel of ["linkedin", "facebook", "instagram"]) {
+  if (!targets.eigenaar.includes(channel)) continue;
+  for (const t of chooseTimes(channel, "eigenaar")) {
+    const company = plan.find(
+      (p) =>
+        p.channel === channel &&
+        p.kind !== "carousel" &&
+        Date.parse(p.at) <= Date.parse(t.at) - 3 * 36e5 &&
+        !used(channel, p.kind, p.item.ref, "eigenaar"),
+    );
+    const it =
+      company?.item ??
+      nextItem(
+        channel,
+        t.at,
+        channel === "linkedin"
+          ? (x) => x.kind === "guide" || ["invest", "dubai"].includes(x.topic)
+          : () => true,
+        "eigenaar",
+      );
+    const kind = company?.kind ?? it?.kind;
+    const pick = it
+      ? { kind, item: it }
+      : (() => {
+          const h = nextHome(channel, "eigenaar");
+          return h ? { kind: "property", item: h } : null;
+        })();
+    if (!pick) continue;
+    plan.push({ channel, voice: "eigenaar", kind: pick.kind, item: pick.item, at: t.at });
+    take(channel, pick.kind, pick.item.ref, "eigenaar");
+  }
+}
 console.log(`${plan.length} post(s) planned for the coming 7 days.`);
 if (!plan.length) process.exit(0);
 
@@ -277,6 +354,19 @@ const schema = {
   additionalProperties: false,
 };
 
+// The founder's voice (his own wish): a farmer's son with a no-nonsense, hard-working builder's
+// way of talking, and a soft heart. His name comes from the PMS at run time, never from here.
+const OWNER = (first) =>
+  `You write a post for the founder's own personal account${first ? ` (his name is ${first})` : ""}. He is the founder, owner and driving force behind Gold Estates. Write in the first person, as him. His style: a farmer's son, straight talk like a hard-working builder – short sentences, plain words, no sales talk or corporate fluff, a bit of dry humour – but with a soft heart: he genuinely cares that people buy safely and well. It must be clear that this is something Gold Estates (his company) made or offers and that he shares it because it is worth it ("Bij Gold Estates hebben we…", "Mijn team heeft…"). Do not invent personal stories, anecdotes or facts about him; an opinion or a plain piece of advice is fine. Not a copy of a company post: his own angle in 2-4 short paragraphs.`;
+const OWNER_STYLE = {
+  linkedin:
+    "LinkedIn (personal profile): start with one strong, plain first line. End with a clear call to action with the link on its own line, and one line inviting people to follow the Gold Estates page and to connect with him. 2-3 hashtags.",
+  facebook:
+    "Facebook (personal page): warm, plain, 0-1 emoji, no hashtags. End with a clear call to action and the link on its own line, and one line inviting people to follow Gold Estates for new homes and tips.",
+  instagram:
+    "Instagram (personal profile): strong first line, short paragraphs, call to action 'link in de bio van @goldestatesspain' (links are not clickable here), one line inviting people to follow @goldestatesspain, then 4-6 hashtags. No URL.",
+};
+
 async function write(p) {
   const it = p.item;
   const about =
@@ -290,11 +380,11 @@ async function write(p) {
       model: MODEL,
       max_tokens: 2000,
       output_config: { effort: "low", format: { type: "json_schema", schema } },
-      system: `You write social media posts for Gold Estates, a Belgian-run real estate company that helps Belgian and Dutch buyers buy homes in Spain and Dubai. Write in Dutch that reads well in Flanders and the Netherlands ("je"). No promises of returns, price growth or visas; never mention commissions, promotions or other companies. Only facts given to you.`,
+      system: `${p.voice === "eigenaar" ? `${OWNER(targets.ownerFirst)}\n\n` : ""}You write social media posts for Gold Estates, a Belgian-run real estate company that helps Belgian and Dutch buyers buy homes in Spain and Dubai. Write in Dutch that reads well in Flanders and the Netherlands ("je"). No promises of returns, price growth or visas; never mention commissions, promotions or other companies. Only facts given to you.`,
       messages: [
         {
           role: "user",
-          content: `${STYLE[p.channel]}\nCall to action: ${CTA[p.kind]}. Use exactly the link given (it carries our tracking code).\n\n${about}`,
+          content: `${p.voice === "eigenaar" ? OWNER_STYLE[p.channel] : STYLE[p.channel]}\nCall to action: ${CTA[p.kind]}. Use exactly the link given (it carries our tracking code).\n\n${about}`,
         },
       ],
     })
@@ -311,7 +401,7 @@ async function write(p) {
 // Every post its own code (utm_campaign "sp-…"): the site counts visits and leads per post.
 const stamp = (iso) => iso.replace(/[^0-9]/g, "").slice(0, 12);
 for (const p of plan) {
-  p.campaign = `sp-${p.channel.slice(0, 2)}-${p.kind[0]}-${stamp(p.at)}`;
+  p.campaign = `sp-${p.channel.slice(0, 2)}-${p.voice === "eigenaar" ? "e-" : ""}${p.kind[0]}-${stamp(p.at)}`;
   const u = new URL(p.item.link);
   u.searchParams.set("utm_source", p.channel);
   u.searchParams.set("utm_medium", "social");
@@ -339,6 +429,7 @@ for (const p of plan) {
             : it.images,
       scheduled_at: p.at,
       campaign: p.campaign,
+      voice: p.voice ?? "bedrijf",
     });
   } catch (err) {
     console.warn(`${p.channel} ${p.item.ref}: no text (${err.message})`);
@@ -348,11 +439,13 @@ const res = await api({ action: "social_save", dryRun: DRY, rows });
 const summary = [`## Social planner${DRY ? " (test: niets verstuurd)" : ""}`, ""];
 for (const [i, r] of res.results.entries()) {
   const row = rows[i];
-  const line = `- ${row.scheduled_at.slice(0, 16).replace("T", " ")} UTC · ${r.channel} · ${row.title}: ${r.status}${r.error ? ` (${r.error})` : ""}`;
+  const line = `- ${row.scheduled_at.slice(0, 16).replace("T", " ")} UTC · ${r.channel}${row.voice === "eigenaar" ? " (oprichter)" : ""} · ${row.title}: ${r.status}${r.error ? ` (${r.error})` : ""}`;
   console.log(line);
   summary.push(line);
 }
-if (DRY) for (const r of rows.slice(0, 3)) console.log(`\n--- ${r.channel} ---\n${r.text}`);
+if (DRY)
+  for (const r of [...rows.slice(0, 2), ...rows.filter((x) => x.voice === "eigenaar").slice(0, 3)])
+    console.log(`\n--- ${r.channel}${r.voice === "eigenaar" ? " (oprichter)" : ""} ---\n${r.text}`);
 if (process.env.GITHUB_STEP_SUMMARY)
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n");
 if (res.results.length && res.results.every((r) => r.status === "mislukt")) process.exitCode = 1;
