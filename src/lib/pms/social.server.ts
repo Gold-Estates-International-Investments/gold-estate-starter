@@ -253,10 +253,13 @@ const norm = (x: string) =>
     .toLowerCase()
     .replace(/[^a-z]/g, "");
 
-function autoRole(a: Account, owners: string[]): Role {
+function autoRole(a: Account, owners: string[], handles: string[] = []): Role {
   const n = norm(a.name ?? "");
   // "Bruno De Troch", "brunodetroch", "bruno.de.troch_official": his name, maybe with more after it.
   if (n && owners.some((o) => o.length >= 8 && n.startsWith(o))) return "eigenaar";
+  // His user name, e.g. the PMS name "abc72" that is also his Instagram name.
+  const handle = (a.name ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (handle.length >= 5 && handles.includes(handle)) return "eigenaar";
   // An adviser's page: "Gold Estates by Danou", "Sylvia van Gold Estates", "goldestatesbymercedes".
   const person = /\b(by|van)\b/i.test(a.name ?? "") || /goldestatesby|vangoldestates/.test(n);
   if (n.startsWith("goldestates") && !person) return "bedrijf";
@@ -296,7 +299,11 @@ async function owners() {
   // user name such as "abc72"; the HighLevel name (added last) is preferred.
   if (founder) full.push(founder); // preferred: added last
   const real = [...full].reverse().find((n) => /^[\p{L}'-]+(\s+[\p{L}'-]+)+$/u.test(n));
-  return { names: full.map(norm), first: real?.split(/\s+/)[0] ?? "" };
+  return {
+    names: full.map(norm),
+    handles: full.map((n) => n.toLowerCase().replace(/[^a-z0-9]/g, "")).filter((h) => /\d/.test(h)),
+    first: real?.split(/\s+/)[0] ?? "",
+  };
 }
 
 async function overrides(): Promise<Record<string, Role>> {
@@ -313,7 +320,7 @@ async function overrides(): Promise<Record<string, Role>> {
 export async function socialAccountRoles() {
   const [list, own, over] = await Promise.all([socialAccounts(), owners(), overrides()]);
   return list.map((a) => {
-    const auto = autoRole(a, own.names);
+    const auto = autoRole(a, own.names, own.handles);
     return { ...a, auto, role: over[a.id] ?? auto, overridden: a.id in over };
   });
 }
