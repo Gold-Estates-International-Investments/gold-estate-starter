@@ -18,7 +18,10 @@ export async function guidePdfTodo(force: boolean) {
       "id, topic, cover_path, cover_url, legacy_urls, blog_post_translations(locale, title, excerpt, html, faq, updated_at)",
     )
     .eq("kind", "guide")
-    .eq("status", "published");
+    // Market reports already as a concept, so the PDF can be read before approving.
+    .or(
+      "status.eq.published,and(status.eq.review,legacy_urls.cs.{guide:marktbarometer-dubai}),and(status.eq.review,legacy_urls.cs.{guide:marktbarometer-spanje})",
+    );
   if (posts.error) throw new Error(posts.error.message);
   const made = await db.from("guide_pdfs").select("post_id, locale, made_at");
   if (made.error) throw new Error(made.error.message);
