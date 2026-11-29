@@ -48,7 +48,7 @@ reels), `link` (1,91:1, rechterkolom en Audience Network). Laad per variant alle
 ### Teksten Dubai
 
 **Primaire tekst A (rapport)**
-> De vastgoedmarkt in Dubai is in 2026 duidelijk veranderd: de verkoopwaarde ligt 23,5% lager dan vorig jaar, de huren voor nieuwe huurders dalen in veel wijken en er kwamen dit jaar al 38.000 woningen bij.
+> AED 625 miljard aan vastgoed in tien maanden: Dubai blijft een van de meest verhandelde vastgoedmarkten ter wereld. In oktober 2026 alleen al werden 11.610 woningen en percelen verkocht.
 >
 > In de Marktbarometer Dubai zetten we alle cijfers op een rij, telkens met de bron:
 > ✔ verkopen per maand en per type
@@ -61,7 +61,7 @@ reels), `link` (1,91:1, rechterkolom en Audience Network). Laad per variant alle
 **Primaire tekst B (specialist)**
 > Vanessa Aerens begeleidt Belgische en Nederlandse kopers in Dubai, van de eerste vraag tot de overdracht bij het Dubai Land Department.
 >
-> In de Marktbarometer Dubai zet ze de markt voor je op een rij: wat er verkocht wordt, waar de huren zakken en waar je moet op letten vóór je koopt. Download de pdf en stel je vraag rechtstreeks aan Vanessa.
+> In de Marktbarometer Dubai zet ze de markt voor je op een rij: wat er verkocht wordt, in welke wijken, en waar je moet op letten vóór je koopt. Download de pdf en stel je vraag rechtstreeks aan Vanessa.
 
 **Primaire tekst C (kort)**
 > Wie in Dubai koopt, begint bij de cijfers. 18 pagina's, 8 lijsten met bron, 2 checklists. Gratis, in het Nederlands.
@@ -75,7 +75,7 @@ reels), `link` (1,91:1, rechterkolom en Audience Network). Laad per variant alle
 ### Teksten Spanje
 
 **Primaire tekst A (rapport)**
-> Minder verkopen, hogere prijzen: zo staat de Spaanse kust eind 2026.
+> Prijzen stijgen en buitenlanders kopen: zo staat de Spaanse kust eind 2026.
 >
 > Bijna de helft van de kopers in de provincie Alicante komt uit het buitenland. Nederlanders zijn de grootste groep niet-residente kopers (12,6%). En de taxatiewaarde in de provincie Alicante steeg met 18,1% op een jaar.
 >
