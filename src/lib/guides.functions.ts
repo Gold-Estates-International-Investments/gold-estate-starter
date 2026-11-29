@@ -11,4 +11,12 @@ export const getGuide = createServerFn({ method: "GET" })
   .validator((data: { slug: string; locale: string }) =>
     z.object({ slug: z.string().min(1).max(200), locale }).parse(data),
   )
-  .handler(({ data }) => guideBySlug(data.slug, data.locale));
+  .handler(async ({ data }) => {
+    const g = await guideBySlug(data.slug, data.locale);
+    if (!g) return null;
+    // A market report: the landing data on top of the guide (Dutch, for the campaigns).
+    const { REPORT_SLUGS, reportLanding } = await import("./reports.server");
+    const market = REPORT_SLUGS[g.text.nl?.slug ?? ""];
+    const report = market && g.lang.startsWith("nl") ? await reportLanding(market) : null;
+    return { ...g, report };
+  });

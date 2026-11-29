@@ -653,6 +653,11 @@ p, li { orphans: 3; widows: 3; }
 .inline-photo img { width: 100%; height: 52mm; object-fit: cover; display: block; }
 .inline-photo figcaption { margin-top: 1.5mm; font-size: 7.5pt; line-height: 1.35; color: var(--ink-3); }
 main h2 { clear: both; }
+main table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 9pt; font-variant-numeric: tabular-nums; page-break-inside: avoid; break-inside: avoid; }
+main th { text-align: left; font-weight: 600; padding: 2.2mm 2.5mm; border-bottom: 1pt solid var(--gold); font-size: 8.4pt; }
+main td { padding: 2mm 2.5mm; border-bottom: .4pt solid var(--line); vertical-align: top; }
+main tr:nth-child(even) td { background: var(--paper); }
+main p em { color: var(--ink-3); font-size: 8.6pt; }
 main ul, main ol { overflow: hidden; }
 
 /* Pages that belong to the reader. */
