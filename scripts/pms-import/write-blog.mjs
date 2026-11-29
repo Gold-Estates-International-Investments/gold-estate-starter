@@ -12,7 +12,7 @@
  *                                                        fewest recent articles), dated tomorrow
  * Env: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY (opt. ANTHROPIC_WORKSPACE_ID).
  */
-import { appendFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
@@ -42,6 +42,22 @@ async function api(body) {
   if (!res.ok) throw new Error(`${body.action} failed (${res.status}): ${text.slice(0, 300)}`);
   return JSON.parse(text);
 }
+/** Saving an article: retried (the site may be restarting after a Publish); kept as a file on failure. */
+async function saveArticle(body) {
+  let last;
+  for (let i = 0; i < 6; i++) {
+    try {
+      return await api(body);
+    } catch (err) {
+      last = err;
+      await new Promise((r) => setTimeout(r, 30_000 * (i + 1)));
+    }
+  }
+  mkdirSync("unsaved", { recursive: true });
+  writeFileSync(`unsaved/${body.key}.json`, JSON.stringify(body));
+  throw last;
+}
+
 const text = (msg) =>
   msg.content
     .filter((b) => b.type === "text")
@@ -148,7 +164,7 @@ async function plan(brief, markets) {
         messages: [
           {
             role: "user",
-            content: `Plan ${COUNT} new blog article(s) about ${markets.map((m) => MARKET[m].name).join(" and ")} for our buyers. Today is ${today}.
+            content: `${process.env.TOPICS ? `Plan exactly these ${COUNT} articles, with these Dutch titles (keep the titles):\n${process.env.TOPICS}\n\n` : ""}Plan ${COUNT} new blog article(s) about ${markets.map((m) => MARKET[m].name).join(" and ")} for our buyers. Today is ${today}.
 Blog articles are shorter and lighter than our guides (900-1400 words): practical "weetjes", one clear question answered well, a neighbourhood or town portrait, a cost example, a comparison, a common mistake, a process step explained, life on the spot. Base the choice on what people really ask (the briefing below) and on what Belgian and Dutch buyers search for.
 Each must be clearly different from every existing blog title and guide (no overlap in main subject) and from each other; mix the kinds of article and the places.
 key: English lowercase-words-with-hyphens, unique. topic: "dubai" for Dubai, else buying/invest/living/regions. research: the facts to verify. coverQuery: 3-5 English words for a stock photo.
@@ -341,7 +357,7 @@ for (let i = 0; i < plans.length; i += PARALLEL) {
           else console.warn(`  ${a.key} ${l}: not translated (${r.reason?.message ?? r.reason})`);
         });
         const publishAt = dateFor(n);
-        const res = await api({
+        const res = await saveArticle({
           action: "article_upsert",
           key: slugify(a.key).slice(0, 80) || `article-${today}-${n}`,
           topic: a.topic,
