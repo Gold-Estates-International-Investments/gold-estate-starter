@@ -2123,8 +2123,30 @@ export type Database = {
         }
         Relationships: []
       }
+      social_clicks: {
+        Row: {
+          campaign: string
+          clicks: number
+          first_at: string
+          last_at: string
+        }
+        Insert: {
+          campaign: string
+          clicks?: number
+          first_at?: string
+          last_at?: string
+        }
+        Update: {
+          campaign?: string
+          clicks?: number
+          first_at?: string
+          last_at?: string
+        }
+        Relationships: []
+      }
       social_posts: {
         Row: {
+          campaign: string | null
           channel: string
           created_at: string
           error: string | null
@@ -2140,6 +2162,7 @@ export type Database = {
           title: string | null
         }
         Insert: {
+          campaign?: string | null
           channel: string
           created_at?: string
           error?: string | null
@@ -2155,6 +2178,7 @@ export type Database = {
           title?: string | null
         }
         Update: {
+          campaign?: string | null
           channel?: string
           created_at?: string
           error?: string | null
@@ -2471,6 +2495,20 @@ export type Database = {
           reference: string
           titles: Json
           updated_at: string
+        }[]
+      }
+      social_click_add: { Args: { _rows: Json }; Returns: undefined }
+      social_stats: {
+        Args: { _days?: number }
+        Returns: {
+          campaign: string
+          channel: string
+          clicks: number
+          id: number
+          kind: string
+          leads: number
+          scheduled_at: string
+          title: string
         }[]
       }
       traffic_add: { Args: { _rows: Json }; Returns: undefined }
