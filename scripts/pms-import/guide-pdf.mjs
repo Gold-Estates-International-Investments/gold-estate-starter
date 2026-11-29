@@ -886,7 +886,10 @@ ${
 /** Renders one PDF (A4; the running footer carries the title and page number). */
 export async function render(browser, g, x, media) {
   const page = await browser.newPage();
-  await page.setContent(html(g, x, media), { waitUntil: "networkidle", timeout: 90_000 });
+  await page.setContent(media.html ?? html(g, x, media), {
+    waitUntil: "networkidle",
+    timeout: 90_000,
+  });
   // The page size and margins come from the CSS (@page): the cover has no margins.
   const pdf = await page.pdf({
     preferCSSPageSize: true,
@@ -935,7 +938,22 @@ async function main() {
               .replace(/[^a-z]+/g, "-")}.jpg`,
           ).catch(() => null)
         : null;
-      const pdf = await render(browser, g, x, { cover, homes, map, person });
+      // Market reports in Dutch: the magazine layout (report-pdf.mjs), with the team.
+      let custom = null;
+      if (g.landing && /^nl/.test(g.locale)) {
+        const { reportHtml, TEAMS, slugName, localTeamPhoto } = await import("./report-pdf.mjs");
+        const team = await Promise.all(
+          TEAMS[g.landing.market].map(async (t) => ({
+            ...t,
+            photo: t.file
+              ? localTeamPhoto(t.file)
+              : await dataUri(`${SITE}/team/${slugName(t.name)}.jpg`),
+          })),
+        );
+        const more = homes.length >= 9 ? homes : [...homes, ...(await homesFor(country, g.locale))];
+        custom = reportHtml({ g, report: g.landing, team, media: { cover, map }, homes: more });
+      }
+      const pdf = await render(browser, g, x, { cover, homes, map, person, html: custom });
       const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length || 1;
       const up = await api({ action: "guide_pdf_upload", post_id: g.id, locale: g.locale });
       const put = await fetch(up.url, {
