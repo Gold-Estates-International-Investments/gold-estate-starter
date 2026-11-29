@@ -63,6 +63,7 @@ export async function guidePdfTodo(force: boolean) {
       : p.cover_url;
     const report = reportOf(p);
     const other = report ? await reportLanding(report === "ae" ? "es" : "ae") : null;
+    const own = report ? await reportLanding(report) : null;
     for (const t of p.blog_post_translations) {
       const at = when.get(`${p.id}:${t.locale}`);
       if (!force && at && (!t.updated_at || at >= t.updated_at)) continue;
@@ -79,6 +80,8 @@ export async function guidePdfTodo(force: boolean) {
         other: other
           ? { market: other.market, edition: other.edition, key_stats: other.key_stats }
           : null,
+        // The specialist of a market report: on the cover and on a page of their own.
+        specialist: own?.specialist ?? null,
       });
     }
   }

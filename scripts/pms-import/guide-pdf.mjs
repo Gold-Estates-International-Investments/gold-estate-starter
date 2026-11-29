@@ -477,11 +477,11 @@ export async function homesFor(country, locale) {
         _locale: locale === "nl-be" ? "nl" : locale,
         _country: country,
         _featured_only: true,
-        _limit: 12,
+        _limit: 30,
       }),
     });
     let rows = (await res.json()).filter((r) => r.image_path || r.image_url);
-    if (rows.length < 3) {
+    if (rows.length < 15) {
       // Not enough featured homes with a photo: the newest others fill up.
       const more = await fetch(`${url}/rest/v1/rpc/search_properties`, {
         method: "POST",
@@ -493,7 +493,7 @@ export async function homesFor(country, locale) {
         body: JSON.stringify({
           _locale: locale === "nl-be" ? "nl" : locale,
           _country: country,
-          _limit: 24,
+          _limit: 40,
         }),
       });
       const extra = (await more.json()).filter(
@@ -502,9 +502,9 @@ export async function homesFor(country, locale) {
       rows = [...rows, ...extra];
     }
     const pick = rows
-      .slice(0, 12)
+      .slice(0, 30)
       .sort(() => Math.random() - 0.5)
-      .slice(0, 8);
+      .slice(0, 15);
     return Promise.all(
       pick.map(async (r) => ({
         title: r.title,
@@ -578,8 +578,9 @@ export function html(g, x, media) {
   const logo = readFileSync(join(here, "../../public/assets/logo-positive.svg"), "utf8");
   const heads = [];
   // Homes 1-3 on the "from our listings" page; the others (or, with few, all) as photos in the text.
-  const shown = media.homes.slice(0, 3);
-  const pool = (media.homes.length > 3 ? media.homes.slice(3) : media.homes).filter((h) => h.img);
+  // A page with 9 homes (3 × 3); the others for the photos in the text.
+  const shown = media.homes.slice(0, 9);
+  const pool = (media.homes.length > 9 ? media.homes.slice(9) : media.homes).filter((h) => h.img);
   const body = bodyHtml(g.html, heads, pool, w.homes);
   const date = new Date().toLocaleDateString(intl, { month: "long", year: "numeric" });
   const money = (v, cur) =>
@@ -707,7 +708,20 @@ main ul, main ol { overflow: hidden; }
 
 .homes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
 .home { break-inside: avoid; }
-.home img { width: 100%; height: 40mm; object-fit: cover; display: block; background: var(--paper); }
+.home img { width: 100%; height: 34mm; object-fit: cover; display: block; background: var(--paper); }
+.homes { row-gap: 6mm; }
+.cover-person { display: flex; align-items: center; gap: 4mm; margin-top: 6mm; }
+.cover-person img { width: 18mm; height: 18mm; border-radius: 50%; object-fit: cover; border: .8pt solid var(--gold); }
+.cover-person small { display: block; font-size: 7.6pt; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-ink); font-weight: 700; }
+.cover-person b { display: block; font-size: 12pt; font-weight: 600; color: var(--ink); }
+.cover-person span { font-size: 9pt; color: var(--ink-3); }
+.person-page { display: grid; grid-template-columns: 62mm 1fr; gap: 10mm; align-items: start; }
+.person-page img { width: 62mm; height: 62mm; border-radius: 50%; object-fit: cover; border: 1.2pt solid var(--gold); }
+.person-page .role { color: var(--gold-ink); font-size: 11pt; margin: 1mm 0 5mm; }
+.person-page p { font-size: 10.6pt; }
+.person-contact { margin-top: 8mm; padding: 6mm 7mm; background: var(--paper); }
+.person-contact dt { font-size: 7.8pt; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-ink); font-weight: 700; margin-top: 3mm; }
+.person-contact dd { margin: 0; font-size: 12pt; color: var(--ink); }
 .home h3 { font-size: 9.6pt; font-weight: 600; line-height: 1.3; margin: 2.5mm 0 1mm; }
 .home p { margin: 0; font-size: 8.6pt; color: var(--ink-3); }
 .home .price { color: var(--ink); font-weight: 600; font-size: 9.6pt; margin-top: 1mm; }
@@ -733,6 +747,11 @@ main ul, main ol { overflow: hidden; }
     <div class="cover-logo">${logo}</div>
     <h1>${esc(g.title)}</h1>
     <p>${esc(g.excerpt)}</p>
+    ${
+      g.specialist && media.person && /^nl/.test(g.locale)
+        ? `<div class="cover-person"><img src="${media.person}" alt=""><div><small>Samengesteld door je specialist</small><b>${esc(g.specialist.name)}</b><span>${esc(g.specialist.role)}</span></div></div>`
+        : ""
+    }
     <div class="cover-meta"><b>${esc(/^marktbarometer|^market barometer/i.test(g.title) ? "Marktbarometer" : w.free)}</b><span>${esc(w.stand)}: ${esc(date)} · gold-estates.com</span></div>
   </div>
 </section>
@@ -755,6 +774,11 @@ main ul, main ol { overflow: hidden; }
   ${(shown[1]?.img || media.cover) && heads.length <= 9 ? `<div class="band" style="background-image:url('${shown[1]?.img ?? media.cover}');background-position:center 70%"></div>` : ""}
 </section>
 
+${
+  g.specialist && media.person && /^nl/.test(g.locale)
+    ? `<section class="sheet"><div class="person-page"><img src="${media.person}" alt=""><div><p class="intro" style="margin:0;letter-spacing:.14em;text-transform:uppercase;font-size:8pt;font-weight:700;color:var(--gold-ink)">Je specialist</p><h2>${esc(g.specialist.name)}</h2><p class="role">${esc(g.specialist.role)}</p><p>${esc(g.specialist.text)}</p><p>Heb je een vraag over de cijfers in deze marktbarometer, of over een aankoop? Plan een vrijblijvend gesprek met ${esc(g.specialist.name.split(" ")[0])}.</p><dl class="person-contact"><dt>Bel of WhatsApp</dt><dd><a href="https://wa.me/32460256849">+32 460 25 68 49</a></dd><dt>Mail</dt><dd><a href="mailto:info@gold-estates.com">info@gold-estates.com</a></dd></dl></div></div></section>`
+    : ""
+}
 <main>${body}</main>
 
 ${
@@ -882,7 +906,9 @@ if (process.argv[1]?.endsWith("guide-pdf.mjs")) await main();
 async function main() {
   if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
   const { chromium } = await import("playwright");
-  const todo = await api({ action: "guide_pdf_todo", force: process.env.FORCE === "1" });
+  const all = await api({ action: "guide_pdf_todo", force: process.env.FORCE === "1" });
+  // ONLY_REPORTS=1: only the market reports (Marktbarometer).
+  const todo = process.env.ONLY_REPORTS === "1" ? all.filter((g) => g.report) : all;
   console.log(`${todo.length} PDF(s) to make.`);
   const browser = await chromium.launch();
   let failed = 0;
@@ -899,7 +925,17 @@ async function main() {
         g.report === "es"
           ? `data:image/svg+xml;base64,${readFileSync(join(here, "../../public/assets/maps/spain-coast.svg")).toString("base64")}`
           : null;
-      const pdf = await render(browser, g, x, { cover, homes, map });
+      // The specialist's photo from the team page of the site (market reports).
+      const person = g.specialist
+        ? await dataUri(
+            `${SITE}/team/${g.specialist.name
+              .toLowerCase()
+              .normalize("NFD")
+              .replace(/[\u0300-\u036f]/g, "")
+              .replace(/[^a-z]+/g, "-")}.jpg`,
+          ).catch(() => null)
+        : null;
+      const pdf = await render(browser, g, x, { cover, homes, map, person });
       const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length || 1;
       const up = await api({ action: "guide_pdf_upload", post_id: g.id, locale: g.locale });
       const put = await fetch(up.url, {

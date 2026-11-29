@@ -13,6 +13,11 @@ on:
         type: choice
         options: ["no", "yes"]
         default: "no"
+      only_reports:
+        description: "Only the market reports (Marktbarometer)"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
       target:
         description: "Site (default: the IMPORT_TARGET variable, else gold-estates.com when live)"
         type: choice
@@ -68,6 +73,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
           FORCE: ${{ inputs.force == 'yes' && '1' || '' }}
+          ONLY_REPORTS: ${{ inputs.only_reports == 'yes' && '1' || '' }}
         # The public database address and key (for photos of homes) come from the repo's .env.
         run: |
           set -a; . ../../.env; set +a
