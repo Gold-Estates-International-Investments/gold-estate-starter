@@ -291,6 +291,9 @@ export const pl: Dict = {
   },
   mail: {
     weeklySubject: "Nowe nieruchomości dla Ciebie w tym tygodniu",
+    readingTitle: "Nowości na naszej stronie",
+    readingGuide: "Poradnik",
+    readingPost: "Artykuł",
     weeklyIntro:
       "Na podstawie tego, co oglądałeś na naszej stronie, wybraliśmy dla Ciebie te nieruchomości. Najpierw nowe, a w przeciwnym razie podobne.",
     unsubscribe: "Wypisz się z tych cotygodniowych e-maili",
@@ -641,8 +644,6 @@ export const pl: Dict = {
     button: "Zadaj pytanie",
     lead: "Nasz doradca odpowie w ciągu jednego dnia roboczego, osobiście i bez zobowiązań.",
     yourQuestion: "Twoje pytanie",
-    marketing:
-      "Wysyłaj mi też nowe poradniki i wybrane nieruchomości (rezygnacja jednym kliknięciem).",
     homes: "Pasujące nieruchomości",
     allHomes: "Zobacz wszystkie nieruchomości",
   },

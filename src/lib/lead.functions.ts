@@ -54,11 +54,6 @@ const leadSchema = z.object({
     .optional(),
   /** Browser time zone of the visitor, for the XMS Messenger notification. */
   timezone: z.string().max(60).optional(),
-  /**
-   * The separate "also send me news" box (blog and guide forms). false: the visitor did not
-   * tick it, so no weekly mail. Absent (other forms): as before.
-   */
-  marketing: z.boolean().optional(),
   /** Guide download form (db/pms/071): which guide, in which language. */
   guide: z
     .object({
@@ -103,7 +98,6 @@ export const sendLead = createServerFn({ method: "POST" })
       behaviour,
       property,
       airport,
-      marketing,
       guide,
       ...lead
     } = data;
@@ -140,7 +134,7 @@ export const sendLead = createServerFn({ method: "POST" })
     // Weekly matching homes for everyone who sent a form (agreed to the policies; one-click
     // unsubscribe in every mail). Profile from what they looked at, searched and saved.
     let ids: { token: string; visitorId: string } | null = null;
-    if (marketing !== false) {
+    {
       const { subscribe } = await import("./weekly-mail.server");
       ids = await subscribe({
         email: lead.email,

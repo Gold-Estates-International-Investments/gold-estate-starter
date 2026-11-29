@@ -294,6 +294,9 @@ export const en = {
   },
   mail: {
     weeklySubject: "New homes for you this week",
+    readingTitle: "New on our site",
+    readingGuide: "Guide",
+    readingPost: "Article",
     weeklyIntro:
       "Based on what you looked at on our website, we selected these homes for you. New ones first, otherwise similar homes.",
     unsubscribe: "Unsubscribe from these weekly mails",
@@ -648,7 +651,6 @@ export const en = {
     button: "Ask your question",
     lead: "Our adviser replies within one working day, personally and without obligation.",
     yourQuestion: "Your question",
-    marketing: "Also send me new guides and selected homes (unsubscribe with one click).",
     homes: "Homes that fit this",
     allHomes: "See all homes",
   },

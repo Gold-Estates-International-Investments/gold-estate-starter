@@ -2,7 +2,7 @@
  * Guide downloads (db/pms/071): the button, the form (only opened by a click, never by
  * itself) and the boxes in the guide. After the form the PDF download starts at once and the
  * link is also mailed (7 days). The form is a normal lead ("gids"), with when and budget when
- * given; asking for news by e-mail is a separate, unticked box.
+ * given.
  */
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -112,7 +112,6 @@ export function DownloadDialog({
       language: locale.code,
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       website: String(data.get("website") ?? ""),
-      marketing: data.get("marketing") === "on",
     };
     if (lead.website) {
       void sendLead({ data: { ...lead, form: "gids", ...leadContext() } }).catch(() => {});
@@ -241,9 +240,6 @@ export function DownloadDialog({
             </label>
             <label className="dl-check">
               <input type="checkbox" required /> {t.talk.consent}
-            </label>
-            <label className="dl-check">
-              <input type="checkbox" name="marketing" /> {t.ask.marketing}
             </label>
             {guard.widget}
             <div className="dl-foot">

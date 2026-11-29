@@ -5909,9 +5909,6 @@
     line-height: 1.15;
     letter-spacing: -0.02em;
   }
-  .ask-section .consent + .consent {
-    padding-top: 0;
-  }
   /* Only the very first paragraph of the article is the larger introduction. */
   .article-body.article-body-b > p:first-child {
     color: var(--ink-2);

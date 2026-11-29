@@ -686,8 +686,52 @@ export interface QueuedMail {
  * while `more` is true). Acumbamail first, within its ramp-up allowance (prepared here, sent by
  * the Action over SMTP: `queued`); the rest through Resend within Resend's limits.
  */
+/** New guides and blog articles of the past 8 days, per language (for "new on our site"). */
+async function newReading() {
+  const since = Date.now() - 8 * 864e5;
+  const [{ guidesIndex }, { blogIndex }] = await Promise.all([
+    import("./guides.server"),
+    import("./blog-db.server"),
+  ]);
+  const [guides, posts] = await Promise.all([guidesIndex(), blogIndex()]);
+  const { guidePath } = await import("@/i18n");
+  const { postPath, postText } = await import("@/data/blog");
+  return (locale: Locale) => {
+    const m = dictionaries[locale].mail;
+    const text = locale === "fr-be" ? "fr" : locale;
+    const items: Array<{ label: string; title: string; excerpt: string; url: string }> = [];
+    for (const g of guides) {
+      if (!g.published || Date.parse(g.published) < since) continue;
+      const t =
+        g.text[text as keyof typeof g.text] ??
+        (text === "nl-be" ? g.text.nl : undefined) ??
+        g.text.en ??
+        g.text.nl;
+      if (t)
+        items.push({
+          label: m.readingGuide,
+          title: t.title,
+          excerpt: t.excerpt,
+          url: `${SITE()}${guidePath(locale, t.slug)}`,
+        });
+    }
+    for (const p of posts ?? []) {
+      if (!p.date || Date.parse(p.date) < since) continue;
+      const t = postText(p, locale);
+      items.push({
+        label: m.readingPost,
+        title: t.title,
+        excerpt: t.excerpt,
+        url: `${SITE()}${postPath(locale, p)}`,
+      });
+    }
+    return items.length ? { title: m.readingTitle, items: items.slice(0, 5) } : undefined;
+  };
+}
+
 export async function runWeekly(opts: { dryRun?: boolean; batch?: number } = {}) {
   const client = await db();
+  const readingFor = await newReading().catch(() => () => undefined);
   const counts = await mailCounts();
   const resendRoom = Math.max(
     0,
@@ -760,6 +804,7 @@ export async function runWeekly(opts: { dryRun?: boolean; batch?: number } = {})
       unsubscribeText: m.unsubscribe,
       prefsUrl: prefsUrl(s.token),
       prefsText: m.prefsLink,
+      reading: readingFor(locale),
     });
     const headers = {
       "List-Unsubscribe": `<${unsubscribeUrl}>`,
