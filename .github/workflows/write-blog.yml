@@ -29,6 +29,9 @@ on:
       days:
         description: "Series: spread the rest over this many days"
         default: "10"
+      topics:
+        description: "Optional: exactly these titles (one per line, separated by |)"
+        default: ""
       target:
         description: "Site (default: the IMPORT_TARGET variable, else gold-estates.com when live)"
         type: choice
@@ -85,4 +88,15 @@ jobs:
           COUNT: ${{ inputs.count || '1' }}
           LIVE_NOW: ${{ inputs.live_now || '5' }}
           DAYS: ${{ inputs.days || '10' }}
-        run: node write-blog.mjs
+          TOPICS_RAW: ${{ inputs.topics }}
+        run: |
+          export TOPICS="$(printf '%s' "$TOPICS_RAW" | tr '|' '\n')"
+          node write-blog.mjs
+      - name: Keep articles that could not be saved
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsaved-articles
+          path: scripts/pms-import/unsaved/
+          if-no-files-found: ignore
+          retention-days: 30
