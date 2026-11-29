@@ -312,6 +312,11 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("guide_pdf_todo"), force: z.boolean().optional() }),
   z.object({
+    action: z.literal("guide_pdf_link"),
+    post_id: z.number().int(),
+    locale: z.string().max(8),
+  }),
+  z.object({
     action: z.literal("guide_pdf_upload"),
     post_id: z.number().int(),
     locale: z.enum(["nl", "nl-be", "en", "fr", "es", "de", "pl"]),
@@ -730,6 +735,11 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "blog_cta_save": {
       const { blogCtaSave } = await import("@/lib/pms/blog-cta.server");
       return blogCtaSave(req.rows);
+    }
+
+    case "guide_pdf_link": {
+      const { guidePdfLink } = await import("@/lib/pms/guide-pdf.server");
+      return { url: await guidePdfLink(req.post_id, req.locale) };
     }
 
     case "guide_pdf_todo": {
