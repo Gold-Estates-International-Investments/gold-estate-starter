@@ -1905,6 +1905,7 @@ async function coversList(db: Db) {
       title:
         (p.blog_post_translations.find((t) => t.locale === "nl") ?? p.blog_post_translations[0])
           ?.title ?? "",
+      locales: p.blog_post_translations.map((t) => t.locale),
       image: p.cover_path
         ? `${base}/storage/v1/object/public/blog-images/${p.cover_path}`
         : p.cover_url,
