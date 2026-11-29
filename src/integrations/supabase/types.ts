@@ -2160,6 +2160,7 @@ export type Database = {
           status: string
           text: string
           title: string | null
+          voice: string
         }
         Insert: {
           campaign?: string | null
@@ -2176,6 +2177,7 @@ export type Database = {
           status?: string
           text: string
           title?: string | null
+          voice?: string
         }
         Update: {
           campaign?: string | null
@@ -2192,6 +2194,7 @@ export type Database = {
           status?: string
           text?: string
           title?: string | null
+          voice?: string
         }
         Relationships: []
       }
@@ -2509,6 +2512,7 @@ export type Database = {
           leads: number
           scheduled_at: string
           title: string
+          voice: string
         }[]
       }
       traffic_add: { Args: { _rows: Json }; Returns: undefined }
