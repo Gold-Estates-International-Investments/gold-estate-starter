@@ -120,7 +120,8 @@ const dir = join(here, "guides");
 const files = readdirSync(dir).filter(
   (f) => f.endsWith(".json") && (!only.length || only.includes(f.replace(/\.json$/, ""))),
 );
-if (!files.length) throw new Error(`No guides found${only.length ? ` for ${only.join(", ")}` : ""}.`);
+if (!files.length)
+  throw new Error(`No guides found${only.length ? ` for ${only.join(", ")}` : ""}.`);
 
 let failed = 0;
 for (const file of files) {

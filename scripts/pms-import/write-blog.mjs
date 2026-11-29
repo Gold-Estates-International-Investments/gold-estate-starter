@@ -13,6 +13,7 @@
  * Env: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY (opt. ANTHROPIC_WORKSPACE_ID).
  */
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
@@ -87,7 +88,7 @@ Rules for every text:
 - Use a figure (fee, percentage, threshold, amount, date, rule) only when an official or reputable source confirms it. If not verified, describe it without the number.
 - Taxes at home (Belgium, Netherlands): general terms only and always advise a tax adviser.
 - No promises of rental yield, price growth or visas; no "tax-free" marketing tone.
-- Never mention commission rates of Gold Estates, promotions, other agencies, portals or competitors.`;
+- Never mention commission rates of Gold Estates, promotions, other agencies, portals or competitors.${HOUSE_STYLE}`;
 
 const MARKET = {
   ae: {

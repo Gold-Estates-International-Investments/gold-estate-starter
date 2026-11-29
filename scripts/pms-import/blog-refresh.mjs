@@ -11,6 +11,7 @@
  * Env: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY (opt. ANTHROPIC_WORKSPACE_ID), COUNT (default 6).
  */
 import { appendFileSync } from "node:fs";
+import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
@@ -74,7 +75,7 @@ const MONTHS = {
 const today = new Date().toISOString().slice(0, 10);
 
 const RULES = `Gold Estates is a Belgian-run real estate company (offices in La Vila Joiosa, Spain, and Dubai) that helps Belgian and Dutch buyers buy homes in Spain (Costa Blanca, Costa del Sol, Costa Cálida, Almería, Tenerife) and Dubai.
-Rules: use a figure (tax rate, fee, threshold, price level, date, rule) only when a current official or reputable source confirms it; otherwise leave the number out. No promises of returns or price growth; never mention commission rates, promotions, other agencies, portals or competitors.`;
+Rules: use a figure (tax rate, fee, threshold, price level, date, rule) only when a current official or reputable source confirms it; otherwise leave the number out. No promises of returns or price growth; never mention commission rates, promotions, other agencies, portals or competitors.${HOUSE_STYLE}`;
 
 // ── 1. pick the articles ─────────────────────────────────────────────────────────────────
 

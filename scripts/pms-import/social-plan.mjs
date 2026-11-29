@@ -17,6 +17,7 @@
  * ANTHROPIC_WORKSPACE_ID), DRY_RUN=1 (plan and show, send nothing).
  */
 import { appendFileSync } from "node:fs";
+import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
@@ -380,7 +381,7 @@ async function write(p) {
       model: MODEL,
       max_tokens: 2000,
       output_config: { effort: "low", format: { type: "json_schema", schema } },
-      system: `${p.voice === "eigenaar" ? `${OWNER(targets.ownerFirst)}\n\n` : ""}You write social media posts for Gold Estates, a Belgian-run real estate company that helps Belgian and Dutch buyers buy homes in Spain and Dubai. Write in Dutch that reads well in Flanders and the Netherlands ("je"). No promises of returns, price growth or visas; never mention commissions, promotions or other companies. Only facts given to you.`,
+      system: `${p.voice === "eigenaar" ? `${OWNER(targets.ownerFirst)}\n\n` : ""}You write social media posts for Gold Estates, a Belgian-run real estate company that helps Belgian and Dutch buyers buy homes in Spain and Dubai. Write in Dutch that reads well in Flanders and the Netherlands ("je"). No promises of returns, price growth or visas; never mention commissions, promotions or other companies. Only facts given to you.${HOUSE_STYLE}`,
       messages: [
         {
           role: "user",

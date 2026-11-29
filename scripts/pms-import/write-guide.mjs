@@ -16,6 +16,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -94,7 +95,7 @@ Rules for every text:
 - Taxes at home (Belgium, Netherlands): explain in general terms and always advise a tax adviser; no personal advice and no promises.
 - Residence visas: only what official sources say, with the caveat that conditions change; never promise a visa.
 - No promises of rental yield or price growth, no "tax-free" marketing tone.
-- Never mention commission rates of Gold Estates, promotions, other agencies, portals or competitors.`;
+- Never mention commission rates of Gold Estates, promotions, other agencies, portals or competitors.${HOUSE_STYLE}`;
 
 // ── step 1: pick the topic ────────────────────────────────────────────────────────────────
 
