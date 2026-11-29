@@ -176,6 +176,42 @@ function BlogPostPage() {
   );
 }
 
+/**
+ * Which homes are shown under the article: chosen automatically from what the article is about
+ * (country and place; db/pms/070, nightly "blog CTA" run), not typed in by hand.
+ */
+function AutoPlace({ postId }: { postId: number }) {
+  const cta = useQuery({
+    queryKey: ["pms", "blog-cta", postId],
+    queryFn: async () => {
+      const r = await db
+        .from("blog_cta" as never)
+        .select("country, place")
+        .eq("post_id", postId)
+        .eq("locale", "nl")
+        .maybeSingle();
+      return (r.data ?? null) as { country: string; place: string | null } | null;
+    },
+  });
+  const land = (c: string) => (c === "ae" ? "Dubai" : c === "es" ? "Spanje" : "Spanje en Dubai");
+  return (
+    <div className="space-y-1.5">
+      <Label>Woningen onder dit artikel</Label>
+      <p className="text-sm">
+        {cta.isLoading
+          ? "Laden…"
+          : cta.data
+            ? `${cta.data.place ? `${cta.data.place}, ` : ""}${land(cta.data.country)}`
+            : "Nog niet bepaald"}
+      </p>
+      <p className="text-xs text-muted-foreground">
+        Automatisch gekozen uit de inhoud van het artikel (elke nacht). Hier hoef je niets in te
+        vullen.
+      </p>
+    </div>
+  );
+}
+
 function MetaEditor({
   post,
   authors,
@@ -322,16 +358,7 @@ function MetaEditor({
             ))}
           </select>
         </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="b-region">Regio (voor passende woningen)</Label>
-          <Input
-            id="b-region"
-            value={f.region}
-            disabled={!canEdit}
-            placeholder="Bv. Costa Blanca North"
-            onChange={(e) => set("region", e.target.value)}
-          />
-        </div>
+        <AutoPlace postId={post.id} />
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
