@@ -18,6 +18,10 @@ on:
         type: choice
         options: ["no", "yes"]
         default: "no"
+      landing_from_run:
+        description: "Run ID of a Market report run: use its magazine data (when the site has none yet)"
+        required: false
+        default: ""
       target:
         description: "Site (default: the IMPORT_TARGET variable, else gold-estates.com when live)"
         type: choice
@@ -30,6 +34,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   pdfs:
@@ -65,6 +70,14 @@ jobs:
           if [ "$target" = "prod" ]; then url="$PROD"; else url="$DEV"; fi
           if [ -z "$url" ]; then echo "::error::No URL configured for target '$target'"; exit 1; fi
           echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+      - name: Magazine data of an earlier Market report run
+        if: inputs.landing_from_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: market-report
+          run-id: ${{ inputs.landing_from_run }}
+          github-token: ${{ github.token }}
+          path: landing
       - name: Make the PDFs
         working-directory: scripts/pms-import
         env:
@@ -74,6 +87,7 @@ jobs:
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
           FORCE: ${{ inputs.force == 'yes' && '1' || '' }}
           ONLY_REPORTS: ${{ inputs.only_reports == 'yes' && '1' || '' }}
+          LANDING_DIR: ${{ inputs.landing_from_run != '' && format('{0}/landing/reports', github.workspace) || '' }}
         # The public database address and key (for photos of homes) come from the repo's .env.
         run: |
           set -a; . ../../.env; set +a

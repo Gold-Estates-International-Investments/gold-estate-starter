@@ -14,7 +14,7 @@
  * Env: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY (opt. ANTHROPIC_WORKSPACE_ID),
  *      SUPABASE_URL + SUPABASE_PUBLISHABLE_KEY (photos of homes), FORCE=1 to make all again.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
@@ -913,6 +913,15 @@ async function main() {
   const all = await api({ action: "guide_pdf_todo", force: process.env.FORCE === "1" });
   // ONLY_REPORTS=1: only the market reports (Marktbarometer).
   const todo = process.env.ONLY_REPORTS === "1" ? all.filter((g) => g.report) : all;
+  // LANDING_DIR: the landing data (with the magazine) of a Market report run, when the site
+  // could not store it yet.
+  if (process.env.LANDING_DIR) {
+    const file = { ae: "marktbarometer-dubai", es: "marktbarometer-spanje" };
+    for (const g of todo) {
+      const f = g.report && join(process.env.LANDING_DIR, `${file[g.report]}.json`);
+      if (f && existsSync(f)) g.landing = { ...g.landing, ...JSON.parse(readFileSync(f, "utf8")) };
+    }
+  }
   console.log(`${todo.length} PDF(s) to make.`);
   const browser = await chromium.launch();
   let failed = 0;
