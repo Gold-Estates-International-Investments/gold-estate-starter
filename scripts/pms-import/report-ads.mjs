@@ -69,7 +69,7 @@ h1 { margin-top:${px(18)}; font-weight:400; font-size:${px((wide ? 72 : 68) * (v
 .stat { border-top:2px solid var(--gold); padding:${px(16)} 0; }
 .stat b { display:block; white-space:nowrap; color:var(--gold-hi); font-weight:400; font-size:${px(54)}; line-height:1.1; }
 .stat span { display:block; margin-top:4px; font-size:${px(23)}; line-height:1.3; }
-.cta { display:inline-block; margin-top:${px(28)}; background:var(--gold); color:#0e0f11; font-weight:700; font-size:${px(26)}; letter-spacing:.1em; text-transform:uppercase; padding:${px(24)} ${px(38)}; }
+.cta { display:inline-block; white-space:nowrap; margin-top:${px(28)}; background:var(--gold); color:#0e0f11; font-weight:700; font-size:${px(tall ? 22 : 26)}; letter-spacing:.1em; text-transform:uppercase; padding:${px(24)} ${px(38)}; }
 .book { flex:none; position:relative; width:${bw}px; aspect-ratio:3/4; background:#16181b; transform:rotate(3deg); box-shadow:inset 8px 0 0 rgba(0,0,0,.35), 0 30px 60px -20px rgba(0,0,0,.8); overflow:hidden; margin-bottom:${px(30)}; }
 .book img { position:absolute; inset:0 0 45% 0; width:100%; height:55%; object-fit:cover; }
 .book::after { content:""; position:absolute; left:0; right:0; top:55%; height:5px; background:var(--gold); }
