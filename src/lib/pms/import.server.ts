@@ -223,6 +223,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
       .max(7),
   }),
   z.object({ action: z.literal("blog_refresh_candidates") }),
+  z.object({ action: z.literal("guides_all") }),
   z.object({ action: z.literal("blog_refresh_source"), post_id: z.number().int() }),
   z.object({
     action: z.literal("blog_refresh_save"),
@@ -685,6 +686,11 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       // Blog articles not yet brought up to date (db/pms/072).
       const { blogRefreshCandidates } = await import("@/lib/pms/blog-refresh.server");
       return blogRefreshCandidates();
+    }
+
+    case "guides_all": {
+      const { guidesAll } = await import("@/lib/pms/blog-refresh.server");
+      return guidesAll();
     }
 
     case "blog_refresh_source": {

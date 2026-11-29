@@ -1,4 +1,4 @@
--- 072: blog articles brought up to date. A night job (GitHub "Blog refresh") lets Claude check
+-- 072: blog articles brought up to date (and guides expanded, with their questions and answers). A night job (GitHub "Blog refresh") lets Claude check
 -- the facts of an existing article against current official sources and rewrite it for today,
 -- in every language the article has. The new version waits in blog_refresh ("te_keuren") until
 -- an editor approves it in PMS → Blog; approve_blog_refresh() then puts it online and sets
@@ -14,6 +14,8 @@ create table if not exists public.blog_refresh (
   excerpt text,
   html text not null,
   summary text,
+  -- Guides: the new questions and answers (null for blog articles: they keep theirs).
+  faq jsonb,
   sources jsonb not null default '[]'::jsonb,
   status text not null default 'te_keuren' check (status in ('te_keuren', 'goedgekeurd', 'afgewezen')),
   created_at timestamptz not null default now(),
@@ -21,6 +23,7 @@ create table if not exists public.blog_refresh (
   decided_by uuid,
   primary key (post_id, locale)
 );
+alter table public.blog_refresh add column if not exists faq jsonb;
 
 alter table public.blog_refresh enable row level security;
 revoke all on public.blog_refresh from anon;
@@ -46,7 +49,8 @@ begin
     raise exception 'not allowed';
   end if;
   update public.blog_post_translations t
-     set title = r.title, excerpt = coalesce(r.excerpt, t.excerpt), html = r.html, updated_at = now()
+     set title = r.title, excerpt = coalesce(r.excerpt, t.excerpt), html = r.html,
+         faq = coalesce(r.faq, t.faq), updated_at = now()
     from public.blog_refresh r
    where r.post_id = _post_id and r.status = 'te_keuren'
      and t.post_id = r.post_id and t.locale = r.locale;
