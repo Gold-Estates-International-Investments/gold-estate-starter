@@ -102,92 +102,173 @@ function nextItem(channel, at, filter = () => true) {
     )[0];
 }
 
-for (let d = 1; d <= 7; d++) {
-  const day = weekday(d);
-  // Facebook + Instagram (the same item on both).
-  const fbTime = { Mon: "18:30", Wed: "18:30", Fri: "18:30", Sun: "11:00" }[day];
-  if (fbTime) {
-    const at = brussels(d, fbTime);
-    const free = (ch) => !slotTaken.has(`${ch}|${at.slice(0, 10)}`);
-    const it = nextItem("facebook", at);
+// ── when: learned from the results ──────────────────────────────────────────────────────
+// Every post has its own link code; the site counts the visits by people through it and the
+// leads with that code (db/pms/074). Per channel the planner scores each weekday + hour by the
+// average result (visits + 25 × leads) of earlier posts at that time, and picks the best ones,
+// one per day. Times never tried get a bonus, and from 8 posts on one post a week goes to a
+// time that was tried least ("exploring"), so better times are found. Without results yet the
+// starting schedule below is used.
+const SLOTS = {
+  facebook: {
+    perWeek: 4,
+    hours: ["08:00", "12:30", "18:30", "20:30"],
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    start: ["Mon 18:30", "Wed 18:30", "Fri 18:30", "Sun 11:00"],
+  },
+  instagram: {
+    perWeek: 4,
+    hours: ["08:00", "12:30", "18:30", "20:30"],
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    start: ["Mon 18:30", "Wed 18:30", "Fri 18:30", "Sun 11:00"],
+  },
+  linkedin: {
+    perWeek: 2,
+    hours: ["08:30", "12:00", "17:30"],
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    start: ["Tue 08:30", "Thu 08:30"],
+  },
+  google: {
+    perWeek: 1,
+    hours: ["10:00", "15:00"],
+    days: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    start: ["Tue 10:00"],
+  },
+};
+const history = DRY ? [] : await api({ action: "social_history" }).catch(() => []);
+const slotKey = (iso) => {
+  const d = new Date(iso);
+  const wd = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Brussels",
+    weekday: "short",
+  }).format(d);
+  const hm = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Brussels",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(d);
+  return `${wd} ${hm}`;
+};
+const value = (h) => h.clicks + 25 * h.leads;
+
+/** The times for one channel in the coming 7 days, best first, one per day. */
+function chooseTimes(channel) {
+  const cfg = SLOTS[channel];
+  const past = history.filter(
+    (h) => h.channel === channel && Date.parse(h.scheduled_at) < Date.now() - 2 * 864e5,
+  );
+  const stats = new Map();
+  for (const h of past) {
+    const k = slotKey(h.scheduled_at);
+    const s0 = stats.get(k) ?? { n: 0, sum: 0 };
+    stats.set(k, { n: s0.n + 1, sum: s0.sum + value(h) });
+  }
+  const N = past.length;
+  const mean = N ? past.reduce((t, h) => t + value(h), 0) / N : 0;
+  const options = [];
+  for (let d = 1; d <= 7; d++) {
+    const day = weekday(d);
+    if (!cfg.days.includes(day)) continue;
+    const hours = new Set([
+      ...cfg.hours,
+      ...cfg.start.filter((x) => x.startsWith(day)).map((x) => x.slice(4)),
+    ]);
+    for (const hm of hours) {
+      const k = `${day} ${hm}`;
+      const st = stats.get(k);
+      const avg = st ? st.sum / st.n : mean;
+      const bonus = (mean || 1) * 0.6 * Math.sqrt(Math.log(N + 2) / ((st?.n ?? 0) + 1));
+      const startBonus = N < 8 && cfg.start.includes(k) ? 1000 : 0;
+      options.push({ d, k, at: brussels(d, hm), score: avg + bonus + startBonus, n: st?.n ?? 0 });
+    }
+  }
+  options.sort((x, y) => y.score - x.score);
+  const picked = [];
+  const days = new Set();
+  for (const o of options) {
+    if (picked.length >= cfg.perWeek) break;
+    if (days.has(o.d) || slotTaken.has(`${channel}|${o.at.slice(0, 10)}`)) continue;
+    picked.push(o);
+    days.add(o.d);
+  }
+  // Exploring: one post a week at the least-tried time (from 8 results on, 2+ posts a week).
+  if (N >= 8 && cfg.perWeek >= 2 && picked.length) {
+    const tryMe = options
+      .filter((o) => !days.has(o.d) && !slotTaken.has(`${channel}|${o.at.slice(0, 10)}`))
+      .sort((x, y) => x.n - y.n)[0];
+    if (tryMe) picked[picked.length - 1] = tryMe;
+  }
+  return picked.sort((x, y) => Date.parse(x.at) - Date.parse(y.at));
+}
+
+for (const channel of ["facebook", "instagram", "linkedin", "google"]) {
+  if (!on(channel)) continue;
+  const times = chooseTimes(channel);
+  times.forEach((t, i) => {
+    const at = t.at;
+    // LinkedIn: the second post of every other week is a carousel of four homes.
+    if (channel === "linkedin" && i === 1 && weekNo(at) % 2 === 0) {
+      const four = homes.filter((h) => !used("linkedin", "property", h.ref)).slice(0, 4);
+      if (four.length === 4) {
+        const ref = four
+          .map((h) => h.ref)
+          .join("+")
+          .slice(0, 200);
+        // The link goes to the listings page (the four homes are on it via the photos).
+        const list = new URL(four[0].link);
+        list.pathname = list.pathname.replace(/\/[^/]*$/, "");
+        plan.push({
+          channel,
+          kind: "carousel",
+          item: { ref, homes: four, link: list.toString() },
+          at,
+        });
+        four.forEach((h) => take("linkedin", "property", h.ref));
+        return;
+      }
+    }
+    const filter =
+      channel === "linkedin"
+        ? (x) => x.kind === "guide" || ["invest", "dubai"].includes(x.topic)
+        : channel === "google"
+          ? (x) => x.kind === "guide" || true
+          : () => true;
+    const it = nextItem(channel, at, filter);
     const pick = it
       ? { kind: it.kind, item: it }
       : (() => {
-          const h = nextHome("facebook");
+          const h = nextHome(channel);
           return h ? { kind: "property", item: h } : null;
         })();
-    if (pick)
-      for (const ch of ["facebook", "instagram"])
-        if (on(ch) && free(ch) && !used(ch, pick.kind, pick.item.ref)) {
-          plan.push({ channel: ch, kind: pick.kind, item: pick.item, at });
-          take(ch, pick.kind, pick.item.ref);
-        }
-  }
-  // LinkedIn.
-  if (on("linkedin") && (day === "Tue" || day === "Thu")) {
-    const at = brussels(d, "08:30");
-    if (!slotTaken.has(`linkedin|${at.slice(0, 10)}`)) {
-      const carousel = day === "Thu" && weekNo(at) % 2 === 0;
-      if (carousel) {
-        const four = homes.filter((h) => !used("linkedin", "property", h.ref)).slice(0, 4);
-        if (four.length === 4) {
-          const ref = four
-            .map((h) => h.ref)
-            .join("+")
-            .slice(0, 200);
-          plan.push({
-            channel: "linkedin",
-            kind: "carousel",
-            item: { ref, homes: four, link: four[0].link },
-            at,
-          });
-          four.forEach((h) => take("linkedin", "property", h.ref));
-        }
-      } else {
-        const it = nextItem(
-          "linkedin",
-          at,
-          (x) => x.kind === "guide" || ["invest", "dubai"].includes(x.topic),
-        );
-        if (it) {
-          plan.push({ channel: "linkedin", kind: it.kind, item: it, at });
-          take("linkedin", it.kind, it.ref);
-        }
-      }
-    }
-  }
-  // Google Business.
-  if (on("google") && day === "Tue") {
-    const at = brussels(d, "10:00");
-    if (!slotTaken.has(`google|${at.slice(0, 10)}`)) {
-      const it = nextItem("google", at, (x) => x.kind === "guide") ?? nextItem("google", at);
-      const pick = it
-        ? { kind: it.kind, item: it }
-        : (() => {
-            const h = nextHome("google");
-            return h ? { kind: "property", item: h } : null;
-          })();
-      if (pick) {
-        plan.push({ channel: "google", kind: pick.kind, item: pick.item, at });
-        take("google", pick.kind, pick.item.ref);
-      }
-    }
-  }
+    if (!pick) return;
+    plan.push({ channel, kind: pick.kind, item: pick.item, at, learned: history.length > 0 });
+    take(channel, pick.kind, pick.item.ref);
+  });
 }
 console.log(`${plan.length} post(s) planned for the coming 7 days.`);
 if (!plan.length) process.exit(0);
 
 // ── the texts ────────────────────────────────────────────────────────────────────────────
 
+// Every post ends with a call to action: to the website (where the leads come in) and to follow us.
+const CTA = {
+  guide:
+    "the reader downloads the free guide (as a pdf, with checklist and cost overview) on our website",
+  article: "the reader reads the full article on our website and asks our adviser a question there",
+  property: "the reader views the home on our website and asks for more information or a viewing",
+  carousel:
+    "the reader views these homes on our website and asks our adviser for a selection that fits",
+};
 const STYLE = {
   facebook:
-    "Facebook: warm and inviting, 2-4 short paragraphs, end with the link on its own line, 0-2 emoji, no hashtags.",
+    "Facebook: warm and inviting, 2-4 short paragraphs, 0-2 emoji, no hashtags. End with one clear call to action and the link on its own line, then one short line inviting people to follow the page for new homes and tips.",
   instagram:
-    "Instagram: an engaging first line, 2-3 short paragraphs, 'Link in bio' or 'Meer op gold-estates.com' (links are not clickable), then 6-10 relevant hashtags on the last line (#Dubai #Spanje #CostaBlanca #vastgoed …). No URL.",
+    "Instagram: an engaging first line (the hook), 2-3 short paragraphs, a clear call to action ('Link in bio' – links are not clickable here), one short line inviting people to follow @goldestatesspain and to save or share the post, then 6-10 relevant hashtags on the last line (#Dubai #Spanje #CostaBlanca #vastgoed …). No URL.",
   linkedin:
-    "LinkedIn: professional and factual, for investors and entrepreneurs, 3-5 short paragraphs with one concrete insight, end with the link. 2-4 hashtags.",
+    "LinkedIn: professional and factual, for investors and entrepreneurs, 3-5 short paragraphs with one concrete insight, a clear call to action with the link, and one line inviting people to follow the page. 2-4 hashtags.",
   google:
-    "Google Business: short (max 900 characters), factual, no hashtags, no emoji, no phone number; the button links to the page, so do not repeat the URL.",
+    "Google Business: short (max 900 characters), factual, no hashtags, no emoji, no phone number; end with a call to action that matches the 'Meer informatie' button (do not repeat the URL).",
 };
 const schema = {
   type: "object",
@@ -200,7 +281,7 @@ async function write(p) {
   const it = p.item;
   const about =
     p.kind === "carousel"
-      ? `A carousel of four homes we offer:\n${it.homes.map((h) => `- ${h.title} (${h.place}, from €${Math.round(h.price).toLocaleString("nl-BE")}${h.beds ? `, ${h.beds} slaapkamers` : ""})`).join("\n")}\nLink: ${it.link.replace(/\/[^/]*$/, "")}`
+      ? `A carousel of four homes we offer:\n${it.homes.map((h) => `- ${h.title} (${h.place}, from €${Math.round(h.price).toLocaleString("nl-BE")}${h.beds ? `, ${h.beds} slaapkamers` : ""})`).join("\n")}\nLink: ${it.link}`
       : p.kind === "property"
         ? `A home we offer: ${it.title}, ${it.place}, from €${Math.round(it.price).toLocaleString("nl-BE")}${it.beds ? `, ${it.beds} slaapkamers` : ""}${it.m2 ? `, ${Math.round(it.m2)} m²` : ""}. Link: ${it.link}`
         : `A new ${p.kind === "guide" ? "free guide" : "blog article"} on our site: "${it.title}". ${it.excerpt}\nLink: ${it.link}`;
@@ -210,7 +291,12 @@ async function write(p) {
       max_tokens: 2000,
       output_config: { effort: "low", format: { type: "json_schema", schema } },
       system: `You write social media posts for Gold Estates, a Belgian-run real estate company that helps Belgian and Dutch buyers buy homes in Spain and Dubai. Write in Dutch that reads well in Flanders and the Netherlands ("je"). No promises of returns, price growth or visas; never mention commissions, promotions or other companies. Only facts given to you.`,
-      messages: [{ role: "user", content: `${STYLE[p.channel]}\n\n${about}` }],
+      messages: [
+        {
+          role: "user",
+          content: `${STYLE[p.channel]}\nCall to action: ${CTA[p.kind]}. Use exactly the link given (it carries our tracking code).\n\n${about}`,
+        },
+      ],
     })
     .finalMessage();
   if (msg.stop_reason === "refusal") throw new Error("refusal");
@@ -220,6 +306,17 @@ async function write(p) {
       .map((b) => b.text)
       .join(""),
   ).text;
+}
+
+// Every post its own code (utm_campaign "sp-…"): the site counts visits and leads per post.
+const stamp = (iso) => iso.replace(/[^0-9]/g, "").slice(0, 12);
+for (const p of plan) {
+  p.campaign = `sp-${p.channel.slice(0, 2)}-${p.kind[0]}-${stamp(p.at)}`;
+  const u = new URL(p.item.link);
+  u.searchParams.set("utm_source", p.channel);
+  u.searchParams.set("utm_medium", "social");
+  u.searchParams.set("utm_campaign", p.campaign);
+  p.item = { ...p.item, link: u.toString() };
 }
 
 const rows = [];
@@ -241,6 +338,7 @@ for (const p of plan) {
             ? [it.image]
             : it.images,
       scheduled_at: p.at,
+      campaign: p.campaign,
     });
   } catch (err) {
     console.warn(`${p.channel} ${p.item.ref}: no text (${err.message})`);

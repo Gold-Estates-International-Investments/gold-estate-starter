@@ -19,6 +19,8 @@ interface Counter {
 }
 
 const counters = new Map<string, Counter>();
+/** Visits by people through a social post link (utm_campaign "sp-…", db/pms/074). */
+const campaigns = new Map<string, number>();
 let lastFlush = Date.now();
 let flushing = false;
 const FLUSH_MS = 60_000;
@@ -66,6 +68,9 @@ export function countRequest(request: Request, status: number, ms: number) {
       // Unknown addresses (bots trying paths) all count as one section.
       section: status === 404 ? "niet-gevonden" : sectionOf(url.pathname),
     };
+    const camp = url.searchParams.get("utm_campaign") ?? "";
+    if (c.kind === "mens" && /^sp-[a-z0-9-]{4,70}$/.test(camp) && campaigns.size < 500)
+      campaigns.set(camp, (campaigns.get(camp) ?? 0) + 1);
     const key = `${c.bucket}|${c.kind}|${c.section}`;
     let row = counters.get(key);
     if (!row) {
@@ -84,7 +89,12 @@ export function countRequest(request: Request, status: number, ms: number) {
 
 /** Sends the counters (about once a minute); waits at most 1 second. */
 export async function flushTraffic(ctx: unknown) {
-  if (flushing || Date.now() - lastFlush < FLUSH_MS || counters.size === 0) return;
+  if (
+    flushing ||
+    Date.now() - lastFlush < FLUSH_MS ||
+    (counters.size === 0 && campaigns.size === 0)
+  )
+    return;
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_SERVICE_ROLE_KEY"];
   if (!url || !key) return;
@@ -92,6 +102,22 @@ export async function flushTraffic(ctx: unknown) {
   lastFlush = Date.now();
   const rows = [...counters.values()];
   counters.clear();
+  const clicks = [...campaigns.entries()].map(([campaign, n]) => ({ campaign, clicks: n }));
+  campaigns.clear();
+  const clickTask = !clicks.length
+    ? Promise.resolve()
+    : fetch(`${url}/rest/v1/rpc/social_click_add`, {
+        method: "POST",
+        headers: {
+          apikey: key,
+          Authorization: `Bearer ${key}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ _rows: clicks }),
+        signal: AbortSignal.timeout(5_000),
+      })
+        .then(() => undefined)
+        .catch(() => undefined);
   const task = fetch(`${url}/rest/v1/rpc/traffic_add`, {
     method: "POST",
     headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -118,6 +144,7 @@ export async function flushTraffic(ctx: unknown) {
       flushing = false;
     });
   const waitUntil = (ctx as { waitUntil?: (p: Promise<unknown>) => void } | null)?.waitUntil;
-  if (typeof waitUntil === "function") waitUntil.call(ctx, task);
-  else await Promise.race([task, new Promise((r) => setTimeout(r, 1_000))]);
+  const both = Promise.all([task, clickTask]);
+  if (typeof waitUntil === "function") waitUntil.call(ctx, both);
+  else await Promise.race([both, new Promise((r) => setTimeout(r, 1_000))]);
 }

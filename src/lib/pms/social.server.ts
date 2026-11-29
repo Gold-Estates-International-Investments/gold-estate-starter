@@ -140,6 +140,8 @@ export interface SocialRow {
   link: string;
   images: string[];
   scheduled_at: string;
+  /** The post's own link code (utm_campaign "sp-…", db/pms/074). */
+  campaign?: string | undefined;
 }
 
 /** Saves the plan and sends every new post to HighLevel. */
@@ -276,4 +278,12 @@ async function pushToHighLevel(
   })) as { results?: { post?: { _id?: string; id?: string } }; id?: string };
   const id = r.results?.post?._id ?? r.results?.post?.id ?? r.id ?? "";
   return { ok: true, id };
+}
+
+/** Results of earlier posts: visits through their link and leads (db/pms/074). */
+export async function socialHistory() {
+  const db = await admin();
+  const r = await db.rpc("social_stats", { _days: 120 });
+  if (r.error) throw new Error(r.error.message);
+  return r.data ?? [];
 }

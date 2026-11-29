@@ -227,6 +227,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("social_candidates") }),
   z.object({ action: z.literal("social_accounts") }),
   z.object({ action: z.literal("social_channels") }),
+  z.object({ action: z.literal("social_history") }),
   z.object({
     action: z.literal("social_save"),
     dryRun: z.boolean().optional(),
@@ -241,6 +242,10 @@ export const importRequestSchema = z.discriminatedUnion("action", [
           link: z.string().url().max(600),
           images: z.array(z.string().url().max(1000)).max(10),
           scheduled_at: z.string().datetime({ offset: true }),
+          campaign: z
+            .string()
+            .regex(/^sp-[a-z0-9-]{4,70}$/)
+            .optional(),
         }),
       )
       .min(1)
@@ -724,6 +729,11 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "social_channels": {
       const { socialChannels } = await import("@/lib/pms/social.server");
       return socialChannels();
+    }
+
+    case "social_history": {
+      const { socialHistory } = await import("@/lib/pms/social.server");
+      return socialHistory();
     }
 
     case "social_save": {
