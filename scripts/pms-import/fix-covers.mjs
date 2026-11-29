@@ -61,7 +61,12 @@ for (let i = 0; i < list.length; i += 8) {
 // Oldest first (the list is ordered by date): the first with a photo keeps it.
 const doubles = [];
 for (let i = 0; i < prints.length; i++) {
-  const first = prints.slice(0, i).find((q) => same(q.fp, prints[i].fp));
+  // Only articles in the same language: the old articles exist once per language (separate
+  // posts that are each other's translation) and rightly share their photo.
+  const sharesLanguage = (q) =>
+    (q.locales ?? []).some((l) => (prints[i].locales ?? []).includes(l));
+  if (!prints[i].locales) throw new Error("covers_list without languages: Publish the site first.");
+  const first = prints.slice(0, i).find((q) => sharesLanguage(q) && same(q.fp, prints[i].fp));
   if (first) doubles.push({ ...prints[i], sameAs: first });
 }
 const summary = [`## Dubbele omslagfoto's${DRY ? " (test: niets aangepast)" : ""}`, ""];
