@@ -67,6 +67,7 @@ records it under `supabase/migrations/` and regenerates
 | `070_blog_cta.sql` | Blog: the adviser's question per article and language (Claude, mode "blogcta"), country and place for matching homes | no |
 | `071_guide_pdfs.sql` | Guide PDFs: private bucket "guide-pdfs" and the list of made PDFs (GitHub "Guide PDFs"); download after the form | no |
 | `072_blog_refresh.sql` | Blog articles brought up to date and guides expanded by Claude (GitHub "Blog refresh"), approved in PMS → Blog; site shows the new date as "Bijgewerkt" | no |
+| `073_social_posts.sql` | Social planner: posts for Facebook, Instagram, LinkedIn and Google Business via HighLevel (GitHub "Social planner"); PMS → SEO → Social | no |
 
 ## Notes
 

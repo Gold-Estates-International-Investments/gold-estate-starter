@@ -8,6 +8,7 @@ import { usePmsAuth } from "@/lib/pms/auth";
 import { getPageChances } from "@/lib/pms/security.functions";
 import { db } from "@/lib/pms/db";
 import { TrafficPanel } from "@/components/pms/traffic-panel";
+import { SocialPanel } from "@/components/pms/social-panel";
 import { LinksPanel } from "@/components/pms/links-panel";
 import { AREAS_WORD, REGIONS } from "@/lib/areas";
 import { locales } from "@/i18n/locales";
@@ -25,6 +26,7 @@ const searchSchema = z.object({
   tab: z
     .enum([
       "traffic",
+      "social",
       "content",
       "chances-pages",
       "links",
@@ -69,6 +71,11 @@ const pos = (n: number | null) =>
 
 const TABS: Array<[NonNullable<Search["tab"]>, string, string]> = [
   [
+    "social",
+    "Social",
+    "Wat er gepland en verstuurd is naar Facebook, Instagram, LinkedIn en Google Business (via de Social Planner van HighLevel).",
+  ],
+  [
     "traffic",
     "Verkeer",
     "Hoeveel verzoeken de site per uur kreeg van mensen, van Google en van andere bots, en hoeveel daarvan traag waren of mislukten. Zo zie je meteen of drukte de oorzaak is van een trage site.",
@@ -105,7 +112,7 @@ const TABS: Array<[NonNullable<Search["tab"]>, string, string]> = [
   ["countries", "Landen", "Waar de zoekers wonen."],
 ];
 const GROUP: Record<
-  Exclude<NonNullable<Search["tab"]>, "content" | "chances-pages" | "links" | "traffic">,
+  Exclude<NonNullable<Search["tab"]>, "content" | "chances-pages" | "links" | "traffic" | "social">,
   Record<string, unknown>
 > = {
   queries: { _by: "query" },
@@ -144,9 +151,20 @@ function SeoPage() {
   const table = useQuery({
     queryKey: ["pms", "seo", "group", tab, from, to],
     placeholderData: keepPreviousData,
-    enabled: tab !== "content" && tab !== "chances-pages" && tab !== "links" && tab !== "traffic",
+    enabled:
+      tab !== "content" &&
+      tab !== "chances-pages" &&
+      tab !== "links" &&
+      tab !== "traffic" &&
+      tab !== "social",
     queryFn: async () => {
-      if (tab === "content" || tab === "chances-pages" || tab === "links" || tab === "traffic")
+      if (
+        tab === "content" ||
+        tab === "chances-pages" ||
+        tab === "links" ||
+        tab === "traffic" ||
+        tab === "social"
+      )
         return [];
       const r = await db.rpc("seo_group", { _from: from, _to: to, _limit: 100, ...GROUP[tab] });
       if (r.error) throw r.error;
@@ -285,6 +303,8 @@ function SeoPage() {
             <LinksPanel />
           ) : tab === "traffic" ? (
             <TrafficPanel />
+          ) : tab === "social" ? (
+            <SocialPanel />
           ) : (
             <FigureTable
               rows={table.data ?? []}

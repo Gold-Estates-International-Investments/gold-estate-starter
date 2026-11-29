@@ -224,6 +224,27 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("blog_refresh_candidates") }),
   z.object({ action: z.literal("guides_all") }),
+  z.object({ action: z.literal("social_candidates") }),
+  z.object({ action: z.literal("social_accounts") }),
+  z.object({
+    action: z.literal("social_save"),
+    dryRun: z.boolean().optional(),
+    rows: z
+      .array(
+        z.object({
+          channel: z.enum(["facebook", "instagram", "linkedin", "google"]),
+          kind: z.enum(["article", "guide", "property", "carousel"]),
+          ref: z.string().min(1).max(200),
+          title: z.string().max(300),
+          text: z.string().min(10).max(3000),
+          link: z.string().url().max(600),
+          images: z.array(z.string().url().max(1000)).max(10),
+          scheduled_at: z.string().datetime({ offset: true }),
+        }),
+      )
+      .min(1)
+      .max(40),
+  }),
   z.object({ action: z.literal("blog_refresh_source"), post_id: z.number().int() }),
   z.object({
     action: z.literal("blog_refresh_save"),
@@ -686,6 +707,22 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       // Blog articles not yet brought up to date (db/pms/072).
       const { blogRefreshCandidates } = await import("@/lib/pms/blog-refresh.server");
       return blogRefreshCandidates();
+    }
+
+    case "social_candidates": {
+      // What can be posted, and what is already planned (db/pms/073).
+      const { socialCandidates } = await import("@/lib/pms/social.server");
+      return socialCandidates();
+    }
+
+    case "social_accounts": {
+      const { socialAccounts } = await import("@/lib/pms/social.server");
+      return socialAccounts();
+    }
+
+    case "social_save": {
+      const { socialSave } = await import("@/lib/pms/social.server");
+      return socialSave(req.rows, req.dryRun ?? false);
     }
 
     case "guides_all": {
