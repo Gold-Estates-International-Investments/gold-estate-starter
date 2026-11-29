@@ -280,7 +280,7 @@ export function GuideView({ g, others }: { g: GuideDetail | null; others: GuideS
         )}
         {pdf && (
           <div className="article-body-ask" lang={locale.htmlLang}>
-            <DownloadBox onClick={() => setOpen(true)} />
+            <DownloadBox onClick={() => setOpen(true)} end />
           </div>
         )}
         {g.faq.length > 0 && (

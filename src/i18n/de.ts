@@ -655,6 +655,18 @@ export const de: Dict = {
     allHomes: "Alle Immobilien ansehen",
   },
   library: {
+    moreTitle: "Im pdf steht mehr als auf dieser Seite",
+    thanksTitle: "Danke fürs Lesen",
+    thanksText:
+      "Nehmen Sie den Ratgeber als pdf mit. Er geht weiter als diese Seite und gehört Ihnen:",
+    extrasList: [
+      "Ein Rechenbeispiel mit Beträgen",
+      "Ein Schrittplan zum Abhaken, mit Daten",
+      "Eine Kostenübersicht zum Ausfüllen",
+      "Eine Seite für Ihre Situation, bereit für das erste Gespräch",
+      "Immobilien aus unserem Angebot",
+    ],
+    free: "Kostenlos. Wir möchten nur wissen, wer Sie sind.",
     download: "Ratgeber kostenlos herunterladen (pdf)",
     short: "Herunterladen (pdf)",
     readOnline: "Oder hier online lesen",

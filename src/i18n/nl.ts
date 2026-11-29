@@ -650,6 +650,17 @@ export const nl: Dict = {
     allHomes: "Bekijk alle woningen",
   },
   library: {
+    moreTitle: "In de pdf zit meer dan online",
+    thanksTitle: "Bedankt voor het lezen",
+    thanksText: "Neem de gids mee als pdf. Die is uitgebreider dan deze pagina en blijft van jou:",
+    extrasList: [
+      "Een rekenvoorbeeld met bedragen",
+      "Een stappenplan om af te vinken, met datums",
+      "Een kostenoverzicht om zelf in te vullen",
+      "Een pagina voor jouw situatie, klaar voor je eerste gesprek",
+      "Woningen uit ons aanbod",
+    ],
+    free: "Gratis. We vragen alleen wie je bent.",
     download: "Download de gids gratis (pdf)",
     short: "Download (pdf)",
     readOnline: "Of lees hem hier online",

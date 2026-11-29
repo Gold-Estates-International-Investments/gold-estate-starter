@@ -6262,3 +6262,87 @@
     }
   }
 }
+
+/* Guide text: what the PDF adds, halfway and after the text (src/components/guides/guide-download.tsx). */
+@layer components {
+  .dl-more {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 20px 32px;
+    align-items: end;
+    padding: 26px 28px;
+    border-top: 1px solid var(--gold);
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .dl-more .dl-more-title {
+    margin: 0 0 12px;
+    font-size: 21px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+  }
+  .dl-more-end .dl-more-title {
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 300;
+  }
+  .dl-more-lead {
+    margin: 0 0 14px;
+    color: var(--ink-2);
+    max-width: 52ch;
+  }
+  .dl-more ul {
+    display: grid;
+    gap: 7px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .dl-more li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+  .dl-more li .icon {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    color: var(--gold-ink);
+  }
+  .dl-more-act {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+  .dl-more-act p {
+    margin: 0;
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+  @media (max-width: 640px) {
+    .dl-more {
+      grid-template-columns: 1fr;
+      padding: 22px 20px;
+    }
+  }
+}
+@layer components {
+  .dl-more .btn,
+  .guide-get .btn {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+  .dl-more-act {
+    min-width: 0;
+  }
+}
+@layer components {
+  .dl-more.dl-more-end {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+}
