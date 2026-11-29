@@ -53,7 +53,29 @@ async function store(
     if (error && /tags|page/.test(error.message))
       ({ data, error } = await client.from("leads").insert(row).select("id").single());
     if (error) throw error;
-    return (data as { id: number }).id;
+    const id = (data as { id: number }).id;
+    // The consent this person agreed to: version, language, exact text and time (db/pms/078).
+    try {
+      const [{ dictionaries }, { CONSENT_VERSION, consentPlain }] = await Promise.all([
+        import("@/i18n"),
+        import("./consent-version"),
+      ]);
+      const dict =
+        (dictionaries as Record<string, { talk: { consent: string } }>)[lead.language] ??
+        dictionaries.nl;
+      await client
+        .from("leads")
+        .update({
+          consent_version: CONSENT_VERSION,
+          consent_locale: lead.language,
+          consent_text: consentPlain(dict.talk.consent),
+          consent_at: new Date().toISOString(),
+        })
+        .eq("id", id);
+    } catch {
+      // Before db/pms/078: no consent columns yet.
+    }
+    return id;
   } catch (err) {
     console.error("leads: could not store lead", err);
     return null;

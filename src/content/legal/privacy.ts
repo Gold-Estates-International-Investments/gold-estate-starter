@@ -17,7 +17,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
   nl: {
     slug: "privacy",
     title: "Privacy- en cookiebeleid",
-    updated: "Bijgewerkt op 25 november 2026",
+    updated: "Bijgewerkt op 29 november 2026",
     intro:
       "Gold Estates International Investments hecht veel belang aan je privacy. Hier lees je welke gegevens we via deze website verzamelen, waarom, hoe lang we ze bewaren en welke rechten je hebt.",
     sections: [
@@ -31,7 +31,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Waarvoor we je gegevens gebruiken",
-        html: "<ul><li>Je vraag beantwoorden, een bezichtiging plannen of je favorieten doorsturen.</li><li>Je als klant opvolgen en begeleiden bij een aankoop in Spanje of Dubai, per e-mail, telefoon of WhatsApp.</li><li>Onze website en ons aanbod verbeteren (statistieken, alleen met toestemming).</li><li>Relevante advertenties tonen (marketing, alleen met toestemming).</li><li>De website beveiligen tegen spam en misbruik.</li><li>Nadat je een formulier verstuurde: wekelijks (op wisselende dagen) een e-mail met 3 tot 6 woningen die passen bij wat je op de site bekeek en zocht. Daarvoor bewaren we welke woningen en zoekopdrachten je bekeek (regio, type, prijs, slaapkamers). Uitschrijven kan met één klik onderaan elke mail.</li></ul><p>We verkopen je gegevens nooit aan derden.</p>",
+        html: "<ul><li>Je vraag beantwoorden, een bezichtiging plannen of je favorieten doorsturen.</li><li>Je als klant opvolgen en begeleiden bij een aankoop in Spanje of Dubai, per e-mail, telefoon of WhatsApp.</li><li>Onze website en ons aanbod verbeteren (statistieken, alleen met toestemming).</li><li>Relevante advertenties tonen (marketing, alleen met toestemming).</li><li>De website beveiligen tegen spam en misbruik.</li><li>Nadat je een formulier verstuurde en het toestemmingsvakje aanvinkte: wekelijks (op wisselende dagen) woningvoorstellen per e-mail of WhatsApp, met 3 tot 6 woningen die passen bij wat je op de site bekeek en zocht. Daarvoor bewaren we welke woningen en zoekopdrachten je bekeek (regio, type, prijs, slaapkamers). We bewaren ook welke toestemmingstekst je aanvinkte, in welke taal en wanneer. Uitschrijven kan altijd: met één klik via de link onderaan elke mail, of met een bericht naar <a href=\"mailto:info@gold-estates.com\">info@gold-estates.com</a> (ook voor WhatsApp).</li></ul><p>We verkopen je gegevens nooit aan derden.</p>",
       },
       {
         h: "4. Rechtsgrond",
@@ -126,7 +126,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
   en: {
     slug: "privacy",
     title: "Privacy and cookie policy",
-    updated: "Updated on 25 November 2026",
+    updated: "Updated on 29 November 2026",
     intro:
       "Gold Estates International Investments takes your privacy seriously. Here you can read which data we collect through this website, why, how long we keep it and what your rights are.",
     sections: [
@@ -140,7 +140,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Why we use your data",
-        html: "<ul><li>To answer your question, plan a viewing or send you your favourites.</li><li>To follow up and assist you with a purchase in Spain or Dubai, by email, phone or WhatsApp.</li><li>To improve our website and offer (statistics, only with consent).</li><li>To show relevant advertising (marketing, only with consent).</li><li>To protect the website against spam and abuse.</li><li>After you send a form: a weekly email (on varying days) with 3 to 6 homes that match what you viewed and searched for on the site. For this we store which homes and searches you viewed (region, type, price, bedrooms). You can unsubscribe with one click at the bottom of every mail.</li></ul><p>We never sell your data to third parties.</p>",
+        html: "<ul><li>To answer your question, plan a viewing or send you your favourites.</li><li>To follow up and assist you with a purchase in Spain or Dubai, by email, phone or WhatsApp.</li><li>To improve our website and offer (statistics, only with consent).</li><li>To show relevant advertising (marketing, only with consent).</li><li>To protect the website against spam and abuse.</li><li>After you send a form and tick the consent box: weekly property suggestions (on varying days) by email or WhatsApp, with 3 to 6 homes that match what you viewed and searched for on the site. For this we store which homes and searches you viewed (region, type, price, bedrooms). We also keep which consent text you ticked, in which language and when. You can unsubscribe at any time: with one click via the link at the bottom of every mail, or with a message to <a href=\"mailto:info@gold-estates.com\">info@gold-estates.com</a> (also for WhatsApp).</li></ul><p>We never sell your data to third parties.</p>",
       },
       {
         h: "4. Legal basis",
@@ -235,7 +235,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
   fr: {
     slug: "confidentialite",
     title: "Politique de confidentialité et de cookies",
-    updated: "Mise à jour le 25 novembre 2026",
+    updated: "Mise à jour le 29 novembre 2026",
     intro:
       "Gold Estates International Investments accorde une grande importance à votre vie privée. Vous trouverez ici les données que nous collectons via ce site, pourquoi, combien de temps nous les conservons et quels sont vos droits.",
     sections: [
@@ -249,7 +249,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Pourquoi nous utilisons vos données",
-        html: "<ul><li>Répondre à votre question, organiser une visite ou vous envoyer vos favoris.</li><li>Vous suivre et vous accompagner lors d'un achat en Espagne ou à Dubaï, par e-mail, téléphone ou WhatsApp.</li><li>Améliorer notre site et notre offre (statistiques, uniquement avec accord).</li><li>Afficher des publicités pertinentes (marketing, uniquement avec accord).</li><li>Protéger le site contre le spam et les abus.</li><li>Après l’envoi d’un formulaire : un e-mail hebdomadaire (à des jours variables) avec 3 à 6 biens correspondant à ce que vous avez consulté et recherché sur le site. Pour cela, nous conservons les biens et recherches consultés (région, type, prix, chambres). Désinscription en un clic en bas de chaque e-mail.</li></ul><p>Nous ne vendons jamais vos données à des tiers.</p>",
+        html: "<ul><li>Répondre à votre question, organiser une visite ou vous envoyer vos favoris.</li><li>Vous suivre et vous accompagner lors d'un achat en Espagne ou à Dubaï, par e-mail, téléphone ou WhatsApp.</li><li>Améliorer notre site et notre offre (statistiques, uniquement avec accord).</li><li>Afficher des publicités pertinentes (marketing, uniquement avec accord).</li><li>Protéger le site contre le spam et les abus.</li><li>Après l’envoi d’un formulaire et la case de consentement cochée : des propositions de biens hebdomadaires (à des jours variables) par e-mail ou WhatsApp, avec 3 à 6 biens correspondant à ce que vous avez consulté et recherché sur le site. Pour cela, nous conservons les biens et recherches consultés (région, type, prix, chambres). Nous conservons aussi le texte de consentement coché, dans quelle langue et quand. Désinscription possible à tout moment : en un clic via le lien en bas de chaque e-mail, ou par un message à <a href=\"mailto:info@gold-estates.com\">info@gold-estates.com</a> (aussi pour WhatsApp).</li></ul><p>Nous ne vendons jamais vos données à des tiers.</p>",
       },
       {
         h: "4. Base juridique",
@@ -344,7 +344,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
   es: {
     slug: "privacidad",
     title: "Política de privacidad y cookies",
-    updated: "Actualizada el 25 de noviembre de 2026",
+    updated: "Actualizada el 29 de noviembre de 2026",
     intro:
       "Gold Estates International Investments se toma en serio su privacidad. Aquí puede leer qué datos recogemos a través de este sitio web, por qué, cuánto tiempo los conservamos y cuáles son sus derechos.",
     sections: [
@@ -358,7 +358,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Para qué usamos sus datos",
-        html: "<ul><li>Responder a su consulta, organizar una visita o enviarle sus favoritos.</li><li>Hacer el seguimiento y acompañarle en una compra en España o Dubái, por correo electrónico, teléfono o WhatsApp.</li><li>Mejorar nuestro sitio web y nuestra oferta (estadísticas, solo con consentimiento).</li><li>Mostrar publicidad relevante (marketing, solo con consentimiento).</li><li>Proteger el sitio web contra el spam y el abuso.</li><li>Tras enviar un formulario: un correo semanal (en días variables) con 3 a 6 viviendas que encajan con lo que vio y buscó en el sitio. Para ello guardamos qué viviendas y búsquedas consultó (región, tipo, precio, dormitorios). Puede darse de baja con un clic al pie de cada correo.</li></ul><p>Nunca vendemos sus datos a terceros.</p>",
+        html: "<ul><li>Responder a su consulta, organizar una visita o enviarle sus favoritos.</li><li>Hacer el seguimiento y acompañarle en una compra en España o Dubái, por correo electrónico, teléfono o WhatsApp.</li><li>Mejorar nuestro sitio web y nuestra oferta (estadísticas, solo con consentimiento).</li><li>Mostrar publicidad relevante (marketing, solo con consentimiento).</li><li>Proteger el sitio web contra el spam y el abuso.</li><li>Tras enviar un formulario y marcar la casilla de consentimiento: propuestas semanales de viviendas (en días variables) por correo electrónico o WhatsApp, con 3 a 6 viviendas que encajan con lo que vio y buscó en el sitio. Para ello guardamos qué viviendas y búsquedas consultó (región, tipo, precio, dormitorios). También guardamos qué texto de consentimiento marcó, en qué idioma y cuándo. Puede darse de baja en cualquier momento: con un clic en el enlace al pie de cada correo, o con un mensaje a <a href=\"mailto:info@gold-estates.com\">info@gold-estates.com</a> (también para WhatsApp).</li></ul><p>Nunca vendemos sus datos a terceros.</p>",
       },
       {
         h: "4. Base jurídica",
@@ -447,7 +447,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
   de: {
     slug: "datenschutz",
     title: "Datenschutz- und Cookie-Richtlinie",
-    updated: "Aktualisiert am 25. November 2026",
+    updated: "Aktualisiert am 29. November 2026",
     intro:
       "Gold Estates International Investments nimmt Ihre Privatsphäre ernst. Hier lesen Sie, welche Daten wir über diese Website erheben, warum, wie lange wir sie speichern und welche Rechte Sie haben.",
     sections: [
@@ -461,7 +461,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. Wofür wir Ihre Daten verwenden",
-        html: "<ul><li>Ihre Frage beantworten, eine Besichtigung planen oder Ihnen Ihre Favoriten senden.</li><li>Sie als Kunde betreuen und beim Kauf in Spanien oder Dubai begleiten, per E-Mail, Telefon oder WhatsApp.</li><li>Unsere Website und unser Angebot verbessern (Statistik, nur mit Einwilligung).</li><li>Relevante Werbung zeigen (Marketing, nur mit Einwilligung).</li><li>Die Website vor Spam und Missbrauch schützen.</li><li>Nachdem Sie ein Formular gesendet haben: wöchentlich (an wechselnden Tagen) eine E-Mail mit 3 bis 6 Immobilien, die zu dem passen, was Sie auf der Website angesehen und gesucht haben. Dafür speichern wir, welche Immobilien und Suchen Sie angesehen haben (Region, Typ, Preis, Schlafzimmer). Abmelden mit einem Klick unten in jeder E-Mail.</li></ul><p>Wir verkaufen Ihre Daten niemals an Dritte.</p>",
+        html: "<ul><li>Ihre Frage beantworten, eine Besichtigung planen oder Ihnen Ihre Favoriten senden.</li><li>Sie als Kunde betreuen und beim Kauf in Spanien oder Dubai begleiten, per E-Mail, Telefon oder WhatsApp.</li><li>Unsere Website und unser Angebot verbessern (Statistik, nur mit Einwilligung).</li><li>Relevante Werbung zeigen (Marketing, nur mit Einwilligung).</li><li>Die Website vor Spam und Missbrauch schützen.</li><li>Nachdem Sie ein Formular gesendet und das Einwilligungsfeld angekreuzt haben: wöchentliche Immobilienvorschläge (an wechselnden Tagen) per E-Mail oder WhatsApp, mit 3 bis 6 Immobilien, die zu dem passen, was Sie auf der Website angesehen und gesucht haben. Dafür speichern wir, welche Immobilien und Suchen Sie angesehen haben (Region, Typ, Preis, Schlafzimmer). Wir speichern auch, welchen Einwilligungstext Sie angekreuzt haben, in welcher Sprache und wann. Abmeldung jederzeit möglich: mit einem Klick über den Link unten in jeder E-Mail oder mit einer Nachricht an <a href=\"mailto:info@gold-estates.com\">info@gold-estates.com</a> (auch für WhatsApp).</li></ul><p>Wir verkaufen Ihre Daten niemals an Dritte.</p>",
       },
       {
         h: "4. Rechtsgrundlage",
@@ -556,7 +556,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
   pl: {
     slug: "prywatnosc",
     title: "Polityka prywatności i plików cookie",
-    updated: "Aktualizacja: 25 listopada 2026",
+    updated: "Aktualizacja: 29 listopada 2026",
     intro:
       "Gold Estates International Investments dba o Twoją prywatność. Tutaj przeczytasz, jakie dane zbieramy za pośrednictwem tej strony, w jakim celu, jak długo je przechowujemy i jakie masz prawa.",
     sections: [
@@ -570,7 +570,7 @@ export const PRIVACY: Record<"nl" | "en" | "fr" | "es" | "de" | "pl", PrivacyTex
       },
       {
         h: "3. W jakim celu używamy danych",
-        html: "<ul><li>Aby odpowiedzieć na pytanie, umówić oglądanie lub wysłać Twoje ulubione.</li><li>Aby wspierać Cię przy zakupie w Hiszpanii lub Dubaju — e-mailem, telefonicznie lub przez WhatsApp.</li><li>Aby ulepszać stronę i ofertę (statystyki, tylko za zgodą).</li><li>Aby wyświetlać trafne reklamy (marketing, tylko za zgodą).</li><li>Aby chronić stronę przed spamem i nadużyciami.</li><li>Po wysłaniu formularza: cotygodniowy e-mail (w różne dni) z 3–6 nieruchomościami pasującymi do tego, co oglądałeś i wyszukiwałeś na stronie. W tym celu zapisujemy oglądane nieruchomości i wyszukiwania (region, typ, cena, sypialnie). Wypisać się można jednym kliknięciem na dole każdego e-maila.</li></ul><p>Nigdy nie sprzedajemy Twoich danych osobom trzecim.</p>",
+        html: "<ul><li>Aby odpowiedzieć na pytanie, umówić oglądanie lub wysłać Twoje ulubione.</li><li>Aby wspierać Cię przy zakupie w Hiszpanii lub Dubaju — e-mailem, telefonicznie lub przez WhatsApp.</li><li>Aby ulepszać stronę i ofertę (statystyki, tylko za zgodą).</li><li>Aby wyświetlać trafne reklamy (marketing, tylko za zgodą).</li><li>Aby chronić stronę przed spamem i nadużyciami.</li><li>Po wysłaniu formularza i zaznaczeniu pola zgody: cotygodniowe propozycje nieruchomości (w różne dni) e-mailem lub przez WhatsApp, z 3–6 nieruchomościami pasującymi do tego, co oglądałeś i wyszukiwałeś na stronie. W tym celu zapisujemy oglądane nieruchomości i wyszukiwania (region, typ, cena, sypialnie). Zapisujemy też, jaki tekst zgody zaznaczyłeś, w jakim języku i kiedy. Zrezygnować można w każdej chwili: jednym kliknięciem przez link na dole każdego e-maila lub wiadomością na <a href=\"mailto:info@gold-estates.com\">info@gold-estates.com</a> (także dla WhatsApp).</li></ul><p>Nigdy nie sprzedajemy Twoich danych osobom trzecim.</p>",
       },
       {
         h: "4. Podstawa prawna",

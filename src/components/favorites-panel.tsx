@@ -1,4 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
+import { ConsentText } from "@/components/consent-text";
 import { behaviourFields, rememberVisitor } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { thumbPhoto } from "@/lib/photo";
@@ -185,7 +186,7 @@ function SendForm({ list }: { list: Favorite[] }) {
         />
       </label>
       <label className="fav-consent">
-        <input name="consent" type="checkbox" required /> <span>{t.talk.consent}</span>
+        <input name="consent" type="checkbox" required /> <ConsentText />
       </label>
       {/* Only shown when Cloudflare asks for a click: right above the send button. */}
       {guard.widget}
