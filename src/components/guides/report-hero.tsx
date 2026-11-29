@@ -1,7 +1,6 @@
 import { Icon } from "@/components/icons";
 import { team } from "@/data/gold-estates";
 import type { ReportLanding } from "@/lib/reports.server";
-import { DownloadButton } from "./guide-download";
 
 /**
  * Landing page on top of a market report ("Marktbarometer", src/lib/reports.server.ts): the
@@ -45,10 +44,12 @@ export function ReportHero({
             </dl>
             <div className="report-actions">
               {canDownload ? (
-                <DownloadButton onClick={onDownload} />
+                <button type="button" className="btn btn-gold" onClick={onDownload}>
+                  Download de marktbarometer <Icon name="arrow" />
+                </button>
               ) : (
                 <a className="btn" href="#lees">
-                  Lees het rapport
+                  Lees de marktbarometer
                 </a>
               )}
               <a className="report-read" href="#lees">
@@ -90,7 +91,7 @@ export function ReportHero({
             <p>{report.specialist.text}</p>
             {canDownload && (
               <button type="button" className="report-person-cta" onClick={onDownload}>
-                Download het rapport en stel je vraag aan {first} <Icon name="arrow" />
+                Download de marktbarometer en stel je vraag aan {first} <Icon name="arrow" />
               </button>
             )}
             <p className="report-licence">{report.licence}</p>

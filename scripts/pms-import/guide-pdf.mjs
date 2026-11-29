@@ -728,7 +728,7 @@ main ul, main ol { overflow: hidden; }
     <div class="cover-logo">${logo}</div>
     <h1>${esc(g.title)}</h1>
     <p>${esc(g.excerpt)}</p>
-    <div class="cover-meta"><b>${esc(w.free)}</b><span>${esc(w.stand)}: ${esc(date)} · gold-estates.com</span></div>
+    <div class="cover-meta"><b>${esc(/^marktbarometer|^market barometer/i.test(g.title) ? "Marktbarometer" : w.free)}</b><span>${esc(w.stand)}: ${esc(date)} · gold-estates.com</span></div>
   </div>
 </section>
 
