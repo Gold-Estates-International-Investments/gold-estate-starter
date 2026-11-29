@@ -3,7 +3,19 @@
 -- (social_clicks; bots that fetch link previews are not counted) and the leads with that
 -- campaign tag. social_stats() gives per post the visits and leads; the planner uses it to pick
 -- the days and hours that bring the most, per channel and kind of post.
+-- Also: posts in two voices. "bedrijf" goes to the Gold Estates pages; "eigenaar" is the
+-- founder's own version (his own text, in his own voice, about the same item) on his personal
+-- accounts. Which account is which, the site works out itself (PMS → SEO & Content → Social).
 -- Safe to run more than once.
+
+alter table public.social_posts add column if not exists voice text not null default 'bedrijf';
+alter table public.social_posts drop constraint if exists social_posts_voice_check;
+alter table public.social_posts add constraint social_posts_voice_check
+  check (voice in ('bedrijf', 'eigenaar'));
+-- The same item once per channel and voice (was: once per channel).
+alter table public.social_posts drop constraint if exists social_posts_channel_kind_ref_key;
+create unique index if not exists social_posts_item_key
+  on public.social_posts (channel, voice, kind, ref);
 
 alter table public.social_posts add column if not exists campaign text;
 create unique index if not exists social_posts_campaign_key
@@ -39,13 +51,14 @@ revoke all on function public.social_click_add(jsonb) from public, anon, authent
 grant execute on function public.social_click_add(jsonb) to service_role;
 
 -- Per post of the last _days: visits through its link and leads with its campaign tag.
-create or replace function public.social_stats(_days int default 90)
+drop function if exists public.social_stats(int);
+create function public.social_stats(_days int default 90)
 returns table (
-  id bigint, channel text, kind text, title text, scheduled_at timestamptz,
+  id bigint, channel text, voice text, kind text, title text, scheduled_at timestamptz,
   campaign text, clicks int, leads int
 )
 language sql stable security definer set search_path = public as $$
-  select p.id, p.channel, p.kind, p.title, p.scheduled_at, p.campaign,
+  select p.id, p.channel, p.voice, p.kind, p.title, p.scheduled_at, p.campaign,
          coalesce(c.clicks, 0),
          (select count(*)::int from public.leads l
            where p.campaign is not null and l.tags @> array['utm-campaign-' || p.campaign])

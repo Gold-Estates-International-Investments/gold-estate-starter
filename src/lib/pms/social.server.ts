@@ -3,7 +3,9 @@
  * (articles and guides that are or will soon be online, homes we offer), what is already planned,
  * saving the plan, and sending a post to HighLevel's Social Planner, which publishes it on its
  * date. HighLevel key: GHL_PRIVATE_TOKEN (scopes socialplanner/post.write, socialplanner/
- * account.readonly, users.readonly). Optional GHL_USER_ID: the HighLevel user the posts are made
+ * account.readonly, users.readonly). Posts go to the Gold Estates pages and, as the founder's own
+ * version, to his personal accounts; advisers' and project pages never (socialAccountRoles).
+ * Optional GHL_USER_ID: the HighLevel user the posts are made
  * as (else the first user of the sub-account).
  */
 import { crmFetch, ghlKey, TRACKING_IDS } from "@/lib/lead.server";
@@ -125,10 +127,19 @@ export async function socialCandidates() {
 
   const planned = await db
     .from("social_posts")
-    .select("channel, kind, ref, scheduled_at, status")
+    .select("*")
     .gte("scheduled_at", new Date(Date.now() - 60 * 864e5).toISOString());
   if (planned.error) throw new Error(planned.error.message);
-  return { items, homes: homeItems, planned: planned.data ?? [] };
+  // "voice" exists from db/pms/074 on; older rows are the company's.
+  const plannedRows = ((planned.data ?? []) as Array<Record<string, unknown>>).map((p) => ({
+    channel: p["channel"],
+    kind: p["kind"],
+    ref: p["ref"],
+    scheduled_at: p["scheduled_at"],
+    status: p["status"],
+    voice: (p["voice"] as string | undefined) ?? "bedrijf",
+  }));
+  return { items, homes: homeItems, planned: plannedRows };
 }
 
 export interface SocialRow {
@@ -142,6 +153,8 @@ export interface SocialRow {
   scheduled_at: string;
   /** The post's own link code (utm_campaign "sp-…", db/pms/074). */
   campaign?: string | undefined;
+  /** "bedrijf": the Gold Estates pages; "eigenaar": the founder's own version (db/pms/074). */
+  voice?: "bedrijf" | "eigenaar" | undefined;
 }
 
 /** Saves the plan and sends every new post to HighLevel. */
@@ -186,10 +199,14 @@ export async function socialSave(rows: SocialRow[], dryRun: boolean) {
   return { results: out };
 }
 
-let accountsCache: {
-  at: number;
-  list: Array<{ id: string; platform: string; isExpired?: boolean; name?: string }>;
-} | null = null;
+type Account = {
+  id: string;
+  platform: string;
+  isExpired?: boolean | undefined;
+  name?: string | undefined;
+  type?: string | undefined;
+};
+let accountsCache: { at: number; list: Account[] } | null = null;
 
 async function ghl(path: string, init: RequestInit = {}) {
   const key = ghlKey();
@@ -205,35 +222,105 @@ async function ghl(path: string, init: RequestInit = {}) {
 }
 
 /** The connected social accounts in HighLevel (cached 10 minutes). */
-export async function socialAccounts() {
+export async function socialAccounts(): Promise<Account[]> {
   if (accountsCache && Date.now() - accountsCache.at < 600_000) return accountsCache.list;
   const r = (await ghl(`/social-media-posting/${LOC()}/accounts`)) as {
-    results?: {
-      accounts?: Array<{ id: string; platform: string; isExpired?: boolean; name?: string }>;
-    };
+    results?: { accounts?: Account[] };
   };
-  const list = r.results?.accounts ?? [];
+  const list = (r.results?.accounts ?? []).map((a) => ({
+    id: a.id,
+    platform: a.platform,
+    isExpired: a.isExpired,
+    name: a.name,
+    type: a.type,
+  }));
   accountsCache = { at: Date.now(), list };
   return list;
 }
 
-/** The accounts chosen in PMS → SEO & Content → Social (pms_settings "social_accounts"). */
-export async function chosenAccounts(): Promise<string[]> {
-  const db = await admin();
-  const r = await db
-    .from("pms_settings")
-    .select("value")
-    .eq("key", "social_accounts")
-    .maybeSingle();
-  const ids = (r.data as { value?: { ids?: unknown } } | null)?.value?.ids;
-  return Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string") : [];
+// ── which account is whose ──────────────────────────────────────────────────────────────
+// "bedrijf": a Gold Estates page ("Gold Estates", "goldestatesspain", "Gold Estates, Sun
+//   Investments Spain"), not an adviser's page ("Gold Estates by …", "… van Gold Estates").
+// "eigenaar": the founder's own account: its name is the name of the PMS owner (the bootstrap
+//   admin in db/pms/001), e.g. his LinkedIn profile. Gets its own text in his voice.
+// Anything else (advisers, project pages) is never posted to. PMS → SEO & Content → Social can
+// override an account ("social_roles" in pms_settings).
+export type Role = "bedrijf" | "eigenaar" | "nooit";
+const norm = (x: string) =>
+  x
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z]/g, "");
+
+function autoRole(a: Account, owners: string[]): Role {
+  const n = norm(a.name ?? "");
+  if (n && owners.some((o) => o.length >= 6 && n === o)) return "eigenaar";
+  // An adviser's page: "Gold Estates by Danou", "Sylvia van Gold Estates", "goldestatesbymercedes".
+  const person = /\b(by|van)\b/i.test(a.name ?? "") || /goldestatesby|vangoldestates/.test(n);
+  if (n.startsWith("goldestates") && !person) return "bedrijf";
+  return "nooit";
 }
 
-/** Channels with at least one chosen, active account (only those are planned). */
+/** Names of the PMS owner(s), normalized ("brunodetroch"), and the first name for the texts. */
+async function owners() {
+  const db = await admin();
+  const b = await db.from("pms_bootstrap_admins").select("email");
+  const emails = ((b.data ?? []) as Array<{ email: string }>).map((x) => x.email.toLowerCase());
+  if (!emails.length) return { names: [] as string[], first: "" };
+  const p = await db.from("profiles").select("email, full_name").in("email", emails);
+  const full = ((p.data ?? []) as Array<{ full_name: string | null }>)
+    .map((x) => (x.full_name ?? "").trim())
+    .filter(Boolean);
+  // Also the HighLevel user with the same e-mail address (his name as HighLevel knows it).
+  try {
+    const r = (await ghl(`/users/?locationId=${LOC()}`)) as {
+      users?: Array<{ email?: string; name?: string; firstName?: string; lastName?: string }>;
+    };
+    for (const u of r.users ?? [])
+      if (u.email && emails.includes(u.email.toLowerCase())) {
+        const n = (u.name || `${u.firstName ?? ""} ${u.lastName ?? ""}`).trim();
+        if (n) full.push(n);
+      }
+  } catch {
+    // Without users.readonly: the PMS name alone.
+  }
+  return { names: full.map(norm), first: (full[0] ?? "").split(/\s+/)[0] ?? "" };
+}
+
+async function overrides(): Promise<Record<string, Role>> {
+  const db = await admin();
+  const r = await db.from("pms_settings").select("value").eq("key", "social_roles").maybeSingle();
+  const roles = (r.data as { value?: { roles?: Record<string, unknown> } } | null)?.value?.roles;
+  const out: Record<string, Role> = {};
+  for (const [id, v] of Object.entries(roles ?? {}))
+    if (v === "bedrijf" || v === "eigenaar" || v === "nooit") out[id] = v;
+  return out;
+}
+
+/** Every account with its role (automatic, or as set in the PMS). */
+export async function socialAccountRoles() {
+  const [list, own, over] = await Promise.all([socialAccounts(), owners(), overrides()]);
+  return list.map((a) => {
+    const auto = autoRole(a, own.names);
+    return { ...a, auto, role: over[a.id] ?? auto, overridden: a.id in over };
+  });
+}
+
+/** Where the planner may post: per voice the channels with an active account. */
+export async function socialTargets() {
+  const [roles, own] = await Promise.all([socialAccountRoles(), owners()]);
+  const active = roles.filter((a) => !a.isExpired);
+  const channels = (role: Role) =>
+    [...new Set(active.filter((a) => a.role === role).map((a) => a.platform))].filter((p) =>
+      (CHANNELS as readonly string[]).includes(p),
+    );
+  return { bedrijf: channels("bedrijf"), eigenaar: channels("eigenaar"), ownerFirst: own.first };
+}
+
+/** Channels with an active Gold Estates page (kept for older planner versions). */
 export async function socialChannels() {
-  const [accounts, chosen] = await Promise.all([socialAccounts(), chosenAccounts()]);
-  const active = accounts.filter((a) => chosen.includes(a.id) && !a.isExpired);
-  return [...new Set(active.map((a) => a.platform))];
+  return (await socialTargets()).bedrijf;
 }
 
 let userId: string | null = null;
@@ -249,11 +336,12 @@ async function postingUser() {
 async function pushToHighLevel(
   row: SocialRow,
 ): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
-  const accounts = (await socialAccounts()).filter(
-    (a) => a.platform === row.channel && !a.isExpired,
+  const voice = row.voice ?? "bedrijf";
+  const accounts = (await socialAccountRoles()).filter(
+    (a) => a.platform === row.channel && a.role === voice && !a.isExpired,
   );
   if (!accounts.length)
-    return { ok: false, error: `geen ${row.channel}-account gekoppeld in HighLevel` };
+    return { ok: false, error: `geen actief ${row.channel}-account (${voice}) in HighLevel` };
   const body = {
     accountIds: accounts.map((a) => a.id),
     summary: row.text,

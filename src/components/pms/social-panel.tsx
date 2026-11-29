@@ -22,6 +22,7 @@ interface Row {
   scheduled_at: string;
   status: string;
   error: string | null;
+  voice?: string;
 }
 const CH: Record<string, string> = {
   facebook: "Facebook",
@@ -42,7 +43,17 @@ const STATUS: Record<string, string> = {
   geannuleerd: "Geannuleerd",
 };
 
-/** Which of the accounts connected in HighLevel the planner posts to (pms_settings "social_accounts"). */
+const ROLE: Record<string, string> = {
+  bedrijf: "Gold Estates-pagina",
+  eigenaar: "Jouw eigen account (eigen tekst)",
+  nooit: "Niet posten",
+};
+
+/**
+ * Where the planner posts: worked out by the site itself (Gold Estates pages, the founder's own
+ * accounts; never advisers' or project pages). An account can be overridden here
+ * (pms_settings "social_roles").
+ */
 function AccountChoice() {
   const auth = usePmsAuth();
   const qc = useQueryClient();
@@ -51,44 +62,47 @@ function AccountChoice() {
     queryKey: ["pms", "social-accounts"],
     queryFn: () => fetchAccounts(),
   });
-  const chosen = useQuery({
-    queryKey: ["pms", "social-chosen"],
+  const overrides = useQuery({
+    queryKey: ["pms", "social-roles"],
     queryFn: async () => {
       const r = await db
         .from("pms_settings")
         .select("value")
-        .eq("key", "social_accounts")
+        .eq("key", "social_roles")
         .maybeSingle();
       if (r.error) throw r.error;
-      const ids = (r.data as { value?: { ids?: string[] } } | null)?.value?.ids;
-      return new Set(Array.isArray(ids) ? ids : []);
+      const roles = (r.data as { value?: { roles?: Record<string, string> } } | null)?.value?.roles;
+      return roles && typeof roles === "object" ? roles : {};
     },
   });
   const save = useMutation({
-    mutationFn: async (ids: string[]) => {
+    mutationFn: async (roles: Record<string, string>) => {
       const r = await db
         .from("pms_settings")
-        .upsert({ key: "social_accounts", value: { ids }, updated_at: new Date().toISOString() });
+        .upsert({ key: "social_roles", value: { roles }, updated_at: new Date().toISOString() });
       if (r.error) throw r.error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["pms", "social-chosen"] }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["pms", "social-roles"] });
+      void qc.invalidateQueries({ queryKey: ["pms", "social-accounts"] });
+    },
   });
   const list = accounts.data?.accounts ?? [];
-  const set = chosen.data ?? new Set<string>();
-  const toggle = (id: string, on: boolean) => {
-    const next = new Set(set);
-    if (on) next.add(id);
-    else next.delete(id);
-    save.mutate([...next]);
+  const set = (id: string, v: string) => {
+    const next = { ...(overrides.data ?? {}) };
+    if (v === "auto") delete next[id];
+    else next[id] = v;
+    save.mutate(next);
   };
   return (
     <section className="border border-line bg-white p-4">
-      <h3 className="font-medium">Op welke pagina's posten we?</h3>
+      <h3 className="font-medium">Waar posten we?</h3>
       <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
-        Dit zijn de accounts die in HighLevel gekoppeld zijn. De planning post alleen naar de
-        pagina's die je hier aanvinkt. Een verlopen account (rood) moet je in HighLevel opnieuw
-        koppelen (Marketing → Social Planner). Geen Google Business in de lijst? Koppel het daar
-        eerst.
+        De site bepaalt dit zelf. Naar de Gold Estates-pagina's gaat het bedrijfsbericht. Naar jouw
+        eigen accounts gaat een eigen bericht in jouw naam en stijl, een paar uur later, over
+        hetzelfde. Pagina's van adviseurs en projecten krijgen niets. Klopt een account niet? Kies
+        het hier anders. Een verlopen account (rood) koppel je opnieuw in HighLevel (Marketing →
+        Social Planner).
       </p>
       {accounts.data && !accounts.data.ok && (
         <p className="mt-2 text-sm text-[#b3261e]">HighLevel: {accounts.data.error}</p>
@@ -100,26 +114,29 @@ function AccountChoice() {
             <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               {CH[pf]}
             </div>
-            <ul className="mt-1 space-y-1">
+            <ul className="mt-1 space-y-2">
               {list
                 .filter((a) => a.platform === pf)
+                .sort((a, b) => (a.role === "nooit" ? 1 : 0) - (b.role === "nooit" ? 1 : 0))
                 .map((a) => (
-                  <li key={a.id}>
-                    <label
-                      className={`flex items-start gap-2 text-sm ${a.isExpired ? "text-[#b3261e]" : ""}`}
+                  <li key={a.id} className="text-sm">
+                    <div
+                      className={`${a.isExpired ? "text-[#b3261e]" : ""} ${a.role === "nooit" ? "text-muted-foreground" : "font-medium"}`}
                     >
-                      <input
-                        type="checkbox"
-                        className="mt-1"
-                        checked={set.has(a.id)}
-                        disabled={!auth.isEditor || save.isPending}
-                        onChange={(e) => toggle(a.id, e.target.checked)}
-                      />
-                      <span>
-                        {a.name}
-                        {a.isExpired ? " (verlopen)" : ""}
-                      </span>
-                    </label>
+                      {a.name}
+                      {a.isExpired ? " (verlopen)" : ""}
+                    </div>
+                    <select
+                      className="mt-0.5 w-full border border-line bg-white px-1 py-0.5 text-xs"
+                      value={a.overridden ? a.role : "auto"}
+                      disabled={!auth.isEditor || save.isPending}
+                      onChange={(e) => set(a.id, e.target.value)}
+                    >
+                      <option value="auto">Automatisch: {ROLE[a.auto]}</option>
+                      <option value="bedrijf">{ROLE["bedrijf"]}</option>
+                      <option value="eigenaar">{ROLE["eigenaar"]}</option>
+                      <option value="nooit">{ROLE["nooit"]}</option>
+                    </select>
                   </li>
                 ))}
               {!accounts.isLoading && !list.some((a) => a.platform === pf) && (
@@ -148,6 +165,7 @@ function useStats() {
 interface Stat {
   id: number;
   channel: string;
+  voice?: string;
   scheduled_at: string;
   clicks: number;
   leads: number;
@@ -163,11 +181,12 @@ function BestTimes({ stats }: { stats: Stat[] }) {
     });
   const per = new Map<string, Map<string, { n: number; v: number }>>();
   for (const s of stats) {
-    const m = per.get(s.channel) ?? new Map();
+    const ch = s.voice === "eigenaar" ? `${s.channel}|eigenaar` : s.channel;
+    const m = per.get(ch) ?? new Map();
     const k = key(s.scheduled_at);
     const cur = m.get(k) ?? { n: 0, v: 0 };
     m.set(k, { n: cur.n + 1, v: cur.v + s.clicks + 25 * s.leads });
-    per.set(s.channel, m);
+    per.set(ch, m);
   }
   if (!per.size) return null;
   return (
@@ -182,7 +201,8 @@ function BestTimes({ stats }: { stats: Stat[] }) {
         {[...per.entries()].map(([ch, m]) => (
           <div key={ch}>
             <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              {CH[ch] ?? ch}
+              {CH[ch.split("|")[0] ?? ch] ?? ch}
+              {ch.endsWith("|eigenaar") ? " · jouw account" : ""}
             </div>
             <ol className="mt-1 space-y-0.5 text-sm">
               {[...m.entries()]
@@ -210,7 +230,7 @@ export function SocialPanel() {
     queryFn: async () => {
       const r = await db
         .from("social_posts")
-        .select("id, channel, kind, title, text, link, images, scheduled_at, status, error")
+        .select("*")
         .gte("scheduled_at", new Date(Date.now() - 30 * 864e5).toISOString())
         .order("scheduled_at", { ascending: false })
         .limit(200);
@@ -232,10 +252,11 @@ export function SocialPanel() {
   return (
     <div className="mt-4 space-y-3">
       <p className="max-w-3xl text-xs text-muted-foreground">
-        Elke nacht plant de site de berichten voor de komende 7 dagen: Facebook en Instagram 4 keer
-        per week, LinkedIn 2 keer (om de week een carrousel met woningen), Google Business 1 keer.
-        Ze staan daarna in de Social Planner van HighLevel, die ze publiceert. Een bericht aanpassen
-        of schrappen doe je daar.
+        Elke nacht plant de site de berichten voor de komende 7 dagen. Op de Gold Estates-pagina's:
+        Facebook en Instagram 4 keer per week, LinkedIn 2 keer (om de week een carrousel met
+        woningen), Google Business 1 keer. Op jouw eigen accounts: per kanaal 2 keer per week een
+        eigen bericht in jouw stijl. Ze staan daarna in de Social Planner van HighLevel, die ze
+        publiceert. Een bericht aanpassen of schrappen doe je daar.
       </p>
       <AccountChoice />
       <BestTimes stats={stats.data ?? []} />
@@ -256,7 +277,12 @@ export function SocialPanel() {
             {rows.map((r) => (
               <tr key={r.id} className="border-b border-line align-top last:border-0">
                 <td className="whitespace-nowrap px-3 py-2 text-xs">{fmt(r.scheduled_at)}</td>
-                <td className="px-3 py-2 text-xs">{CH[r.channel] ?? r.channel}</td>
+                <td className="px-3 py-2 text-xs">
+                  {CH[r.channel] ?? r.channel}
+                  {r.voice === "eigenaar" && (
+                    <div className="text-muted-foreground">Jouw account</div>
+                  )}
+                </td>
                 <td className="max-w-[220px] px-3 py-2 text-xs">
                   <div className="text-muted-foreground">{KIND[r.kind] ?? r.kind}</div>
                   {r.link ? (
