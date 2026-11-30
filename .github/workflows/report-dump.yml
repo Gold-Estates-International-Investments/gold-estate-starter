@@ -1,0 +1,29 @@
+# Prints the report texts (reports/*.json) of a Market report run in the log, base64-encoded,
+# so they can be read where the artifact storage is not reachable (layout work on the PDF).
+name: Market report dump
+
+on:
+  workflow_dispatch:
+    inputs:
+      from_run:
+        description: "Run ID of a Market report run"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: market-report
+          run-id: ${{ inputs.from_run }}
+          github-token: ${{ github.token }}
+          path: art
+      - name: Print
+        run: |
+          for f in art/reports/*.json; do echo "FILE $(basename "$f")"; gzip -c "$f" | base64 -w0; echo; done
