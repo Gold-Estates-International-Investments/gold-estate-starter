@@ -7070,3 +7070,54 @@
     align-items: start;
   }
 }
+
+/* "Top 3" addition under a page (src/components/page-boost.tsx). */
+@layer components {
+  .page-boost {
+    padding-block: clamp(40px, 6vw, 80px);
+    border-top: 1px solid var(--line);
+  }
+  .page-boost-inner {
+    max-width: 760px;
+  }
+  .page-boost h2 {
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 500;
+    line-height: 1.2;
+    margin-bottom: 18px;
+  }
+  .page-boost p {
+    margin: 0 0 14px;
+    line-height: 1.7;
+  }
+  .page-boost-faq {
+    margin: 28px 0 0;
+    border-top: 1px solid var(--line);
+  }
+  .page-boost-faq > div {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .page-boost-faq dt {
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .page-boost-faq dd {
+    margin: 0;
+    line-height: 1.65;
+  }
+  .page-boost-links {
+    list-style: none;
+    padding: 0;
+    margin: 24px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+  }
+  .page-boost-links a {
+    color: var(--gold-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}

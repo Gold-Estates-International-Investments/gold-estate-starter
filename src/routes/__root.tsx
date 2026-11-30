@@ -17,6 +17,8 @@ import { ConsentBanner } from "../components/consent-banner";
 import { NavProgress } from "../components/nav-progress";
 import { LocaleHint } from "../components/locale-hint";
 import { initVisitor } from "../lib/interest";
+import { PageBoostBlock } from "../components/page-boost";
+import { getPageBoost } from "../lib/page-boost.functions";
 import { guidesPath, listingsPath, localeHome, useI18n, useLocale } from "../i18n";
 
 /**
@@ -101,6 +103,14 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // The approved "Top 3" addition of this page, if any (db/pms/081); never blocks the page.
+  loader: async ({ location }) => {
+    const path = location.pathname;
+    if (path.startsWith("/pms-admin") || /^\/[a-z-]+\/lp\//.test(path) || path.startsWith("/api"))
+      return { boost: null };
+    const boost = await getPageBoost({ data: { path } }).catch(() => null);
+    return { boost };
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -180,12 +190,15 @@ function RootComponent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const boost = Route.useLoaderData()?.boost ?? null;
+
   return (
     <QueryClientProvider client={queryClient}>
       <NavProgress />
       {!isPms && !isLanding && <SiteHeader />}
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      {!isPms && !isLanding && <PageBoostBlock boost={boost} />}
       {!isPms && !isLanding && <SiteFooter />}
       {!isPms && <ConsentBanner />}
       {!isPms && <LocaleHint />}
