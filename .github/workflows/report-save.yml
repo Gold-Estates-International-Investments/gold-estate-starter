@@ -28,7 +28,8 @@ jobs:
         if: inputs.from_run != ''
         uses: actions/download-artifact@v4
         with:
-          name: market-report
+          pattern: market-report*
+          merge-multiple: true
           run-id: ${{ inputs.from_run }}
           github-token: ${{ github.token }}
           path: art

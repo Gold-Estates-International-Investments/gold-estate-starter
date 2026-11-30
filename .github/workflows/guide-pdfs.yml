@@ -74,7 +74,8 @@ jobs:
         if: inputs.landing_from_run != ''
         uses: actions/download-artifact@v4
         with:
-          name: market-report
+          pattern: market-report*
+          merge-multiple: true
           run-id: ${{ inputs.landing_from_run }}
           github-token: ${{ github.token }}
           path: landing

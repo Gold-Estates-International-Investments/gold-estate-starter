@@ -84,7 +84,8 @@ async function translate(src, lang) {
   const msg = await anthropic.messages
     .stream({
       model: MODEL,
-      max_tokens: 32000,
+      // Long guides (the market report) need more than 32k tokens in some languages.
+      max_tokens: 64000,
       output_config: { effort: "medium", format: { type: "json_schema", schema } },
       system,
       messages: [

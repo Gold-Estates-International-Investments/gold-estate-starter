@@ -338,6 +338,13 @@ function problems(r) {
   if (r.seo_title.length > 60) bad.push("seo_title over 60 characters");
   if (r.seo_description.length > 155) bad.push("seo_description over 155 characters");
   if (r.headline.length > 60) bad.push("headline over 60 characters");
+  // The site's limits for the landing data (src/lib/pms/import.server.ts, report_save).
+  for (const k of r.key_stats ?? []) {
+    if (k.label.length > 80) bad.push(`key_stats label over 80 characters ("${k.label}")`);
+    if (k.value.length > 40) bad.push(`key_stats value over 40 characters ("${k.value}")`);
+    if (k.source.length > 200) bad.push("key_stats source over 200 characters");
+  }
+  if ((r.market?.lead ?? "").length > 3000) bad.push("market lead over 3000 characters");
   if (!r.sources.every((x) => /^https?:\/\//.test(x.url))) bad.push("a source without URL");
   const all = JSON.stringify(r);
   if (/commissie|commission|promotie|korting|bayut|property ?finder|idealista|fotocasa/i.test(all))
@@ -400,6 +407,8 @@ ${notes}`,
     const bad = problems(r);
     if (!bad.length) return r;
     console.warn(`  draft ${attempt + 1} needs work: ${bad.join("; ")}`);
+    // A second draft is enough: after that, stop with a clear message instead of waiting.
+    if (attempt >= 1) throw new Error(`the magazine still breaks the rules: ${bad.join("; ")}`);
     messages[0].content += `\n\nA first draft had these problems; avoid them: ${bad.join("; ")}.`;
   }
   throw new Error("the report did not meet the format after 3 drafts");
@@ -495,14 +504,17 @@ function html(m, r) {
 const markets = process.argv.slice(2).filter((a) => a === "ae" || a === "es");
 if (!markets.length) throw new Error("Give one or more markets: ae (Dubai), es (Spain).");
 const summary = [`## Marktbarometer ${EDITION}`, ""];
+const t0 = Date.now();
+const since = () => `[${Math.round((Date.now() - t0) / 60000)} min]`;
 let failed = 0;
 for (const market of markets) {
   const m = MARKET[market];
   try {
-    console.log(`\n${market}: researching the latest figures…`);
+    console.log(`\n${since()} ${market}: researching the latest figures…`);
     const notes = await research(m);
-    console.log(`  ${notes.length} characters of notes; writing the magazine…`);
+    console.log(`  ${since()} ${notes.length} characters of notes; writing the magazine…`);
     const r = await writeReport(m, notes);
+    console.log(`  ${since()} magazine written`);
     const nl = {
       title: r.title,
       slug: m.slug,
@@ -544,21 +556,24 @@ for (const market of markets) {
       `- **${r.title}**: ${r.key_stats.map((s) => `${s.value} ${s.label}`).join(" · ")}`,
     );
     if (!DRY) {
-      execFileSync("node", [join(here, "guides.mjs"), m.key], { stdio: "inherit" });
-      // The landing data; waits (up to an hour) for a site version that knows report_save.
+      // The landing data first: a refusal shows at once. Only a site that is busy (5xx, network)
+      // gets 3 more tries, 1 minute apart; any other refusal stops this market immediately.
       for (let i = 0; ; i++) {
         try {
           await api({ action: "report_save", market, data: landing });
-          console.log("  landing page data saved");
+          console.log(`  ${since()} landing page data saved`);
           break;
         } catch (err) {
-          if (i >= 30) throw err;
+          const busy = /\((5\d\d)\)|fetch failed|ECONN|ETIMEDOUT/.test(err.message);
+          if (!busy || i >= 3) throw err;
           console.log(
-            `  landing data not saved yet (${err.message.slice(0, 80)}); retrying in 2 minutes`,
+            `  landing data not saved (${err.message.slice(0, 80)}); retrying in 1 minute`,
           );
-          await new Promise((r) => setTimeout(r, 120_000));
+          await new Promise((r) => setTimeout(r, 60_000));
         }
       }
+      execFileSync("node", [join(here, "guides.mjs"), m.key], { stdio: "inherit" });
+      console.log(`  ${since()} translated and saved`);
     }
   } catch (err) {
     failed += 1;
