@@ -941,10 +941,21 @@ async function main() {
         dataUri(g.cover),
         homesFor(country, g.locale),
       ]);
-      // Marktbarometer Spanje: the map of the coast (public/assets/maps/spain-coast.svg).
+      // Marktbarometer Spanje: the map of the coast (public/assets/maps/spain-coast.svg), as a
+      // flat image: the SVG uses transparency, which some PDF readers draw in wrong colours.
       const map =
         g.report === "es"
-          ? `data:image/svg+xml;base64,${readFileSync(join(here, "../../public/assets/maps/spain-coast.svg")).toString("base64")}`
+          ? `data:image/png;base64,${(
+              await (
+                await import("sharp")
+              )
+                .default(readFileSync(join(here, "../../public/assets/maps/spain-coast.svg")), {
+                  density: 220,
+                })
+                .flatten({ background: "#ffffff" })
+                .png()
+                .toBuffer()
+            ).toString("base64")}`
           : null;
       // The specialist's photo from the team page of the site (market reports).
       const person = g.specialist
