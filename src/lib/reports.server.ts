@@ -29,8 +29,14 @@ export const REPORT_SLUGS: Record<string, "ae" | "es"> = {
   "marktbarometer-spanje": "es",
 };
 
-export function reportLanding(market: "ae" | "es"): Promise<ReportLanding | null> {
-  return memo(`report_${market}`, 5 * 60_000, async () => {
+/** `fresh`: straight from the database (the PDF maker must never get an older copy). */
+export function reportLanding(market: "ae" | "es", fresh = false): Promise<ReportLanding | null> {
+  if (fresh) return loadLanding(market);
+  return memo(`report_${market}`, 5 * 60_000, () => loadLanding(market));
+}
+
+async function loadLanding(market: "ae" | "es"): Promise<ReportLanding | null> {
+  {
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const db = supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient;
@@ -44,7 +50,7 @@ export function reportLanding(market: "ae" | "es"): Promise<ReportLanding | null
     } catch {
       return null;
     }
-  });
+  }
 }
 
 /** Saves the landing data of a report (import action report_save). */
