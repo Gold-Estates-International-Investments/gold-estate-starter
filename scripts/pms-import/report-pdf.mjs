@@ -159,7 +159,7 @@ a { color: var(--ink); }
 .cover .team div { flex: 1; display: flex; align-items: center; gap: 3mm; }
 .cover .team .face { border: 1pt solid var(--accent); }
 .cover .team b { display: block; font-size: 8.4pt; font-weight: 600; line-height: 1.2; }
-.cover .team span { display: block; font-size: 7pt; color: rgba(255,255,255,.7); line-height: 1.25; }
+.cover .team span { display: block; font-size: 7pt; color: ${mix("#ffffff", T.deep, 0.7)}; line-height: 1.25; }
 .face { border-radius: 50%; object-fit: cover; flex: none; background: rgba(255,255,255,.15); }
 .kicker { font-size: 7.6pt; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-ink); font-weight: 700; }
 .figures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 4mm 0 8mm; }
@@ -212,12 +212,12 @@ tr:nth-child(even) td { background: var(--soft); }
 .back .person { display: flex; gap: 7mm; align-items: center; margin-top: 18mm; }
 .back .person .face { border: 1.2pt solid var(--accent); }
 .back .person b { display: block; font-size: 15pt; font-weight: 600; }
-.back .person span { color: rgba(255,255,255,.75); }
+.back .person span { color: ${mix("#ffffff", T.ink, 0.75)}; }
 .back dl { margin: 14mm 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
 .back dt { font-size: 7.6pt; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
 .back dd { margin: 1mm 0 0; font-size: 13pt; }
 .back dd a { color: #fff; text-decoration: none; }
-.back .licence { position: absolute; left: 16mm; right: 16mm; bottom: 16mm; font-size: 7.6pt; color: rgba(255,255,255,.6); border-top: .4pt solid rgba(255,255,255,.2); padding-top: 3mm; }
+.back .licence { position: absolute; left: 16mm; right: 16mm; bottom: 16mm; font-size: 7.6pt; color: ${mix("#ffffff", T.deep, 0.6)}; border-top: .4pt solid ${mix("#ffffff", T.deep, 0.2)}; padding-top: 3mm; }
 </style></head><body>
 
 <section class="cover">
@@ -310,7 +310,7 @@ ${p.sources.length ? `<p class="kicker" style="margin-top:8mm">Bronnen</p><ol cl
   <div class="logo">${logoNeg}</div>
   <div class="inner">
     <p class="motto">We don't sell properties.<br><em>We change lives.</em></p>
-    <div class="person">${face(lead, "34mm")}<div><b>${esc(lead.name)}</b><span>${esc(lead.role)}</span><p style="margin:3mm 0 0;color:rgba(255,255,255,.85);max-width:110mm">Vragen over deze cijfers of over je aankoop in ${esc(place)}? Plan een vrijblijvend gesprek.</p></div></div>
+    <div class="person">${face(lead, "34mm")}<div><b>${esc(lead.name)}</b><span>${esc(lead.role)}</span><p style="margin:3mm 0 0;color:${mix("#ffffff", T.deep, 0.85)};max-width:110mm">Vragen over deze cijfers of over je aankoop in ${esc(place)}? Plan een vrijblijvend gesprek.</p></div></div>
     <dl><div><dt>Bel of WhatsApp</dt><dd><a href="https://wa.me/32460256849">+32 460 25 68 49</a></dd></div><div><dt>Mail</dt><dd><a href="mailto:info@gold-estates.com">info@gold-estates.com</a></dd></div></dl>
   </div>
   <div class="licence">${esc(report.licence)} · gold-estates.com</div>
@@ -325,6 +325,95 @@ ${p.sources.length ? `<p class="kicker" style="margin-top:8mm">Bronnen</p><ol cl
  * headings in two parts (black and gold italic), the market colour for boxes, a photo for every
  * author. `photos`: name → data URI; `homes`: from our offer (3 large as projects, 6 small).
  */
+/** "#rrggbb" mixed with a background: `a` of the colour, the rest background (solid, no alpha). */
+const mix = (fg, bg, a) => {
+  const h = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const [f, b] = [h(fg), h(bg)];
+  return `#${f
+    .map((x, i) =>
+      Math.round(x * a + b[i] * (1 - a))
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+};
+
+/**
+ * The magazine's photos with their treatment baked in (sharp), so the PDF holds plain images
+ * and no transparency: some PDF readers (Apple Preview, iOS) draw transparent gradients and
+ * blend modes in wrong colours. Cover: black and white, tinted in the market colour, darker at
+ * the top and bottom for the text. Column photo: darker at the bottom for the title.
+ */
+export async function bakeMagImages(market, { cover, column }) {
+  const sharp = (await import("sharp")).default;
+  const T = THEMES[market];
+  const buf = (uri) => (uri ? Buffer.from(uri.split(",")[1] ?? "", "base64") : null);
+  const out = (b) => `data:image/jpeg;base64,${b.toString("base64")}`;
+  const svg = (w, h, stops, tint) =>
+    Buffer.from(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">${stops
+        .map(([o, a]) => `<stop offset="${o}" stop-color="${T.deep}" stop-opacity="${a}"/>`)
+        .join(
+          "",
+        )}</linearGradient></defs>${tint ? `<rect width="100%" height="100%" fill="${T.ink}" fill-opacity="${tint}"/>` : ""}<rect width="100%" height="100%" fill="url(#g)"/></svg>`,
+    );
+  const res = {};
+  const c = buf(cover);
+  if (c) {
+    const [w, h] = [1240, 1754];
+    const gray = await sharp(c)
+      .resize(w, h, { fit: "cover" })
+      .grayscale()
+      .linear(1.3, -18)
+      .toBuffer();
+    res.cover = out(
+      await sharp(gray)
+        .composite([
+          {
+            input: svg(
+              w,
+              h,
+              [
+                [0, 0.7],
+                [0.2, 0],
+                [0.44, 0],
+                [0.62, 0.8],
+                [0.76, 0.96],
+                [1, 1],
+              ],
+              0.32,
+            ),
+          },
+        ])
+        .flatten({ background: T.deep })
+        .jpeg({ quality: 84, mozjpeg: true })
+        .toBuffer(),
+    );
+  }
+  const p = buf(column);
+  if (p) {
+    const [w, h] = [1240, 756];
+    res.column = out(
+      await sharp(p)
+        .resize(w, h, { fit: "cover", position: "attention" })
+        .composite([
+          {
+            input: svg(w, h, [
+              [0, 0],
+              [0.5, 0],
+              [0.78, 0.82],
+              [1, 0.95],
+            ]),
+          },
+        ])
+        .flatten({ background: T.deep })
+        .jpeg({ quality: 84, mozjpeg: true })
+        .toBuffer(),
+    );
+  }
+  return res;
+}
+
 export function magHtml({ g, report, mag, team, photos, homes, media }) {
   const market = report.market;
   const T = THEMES[market];
@@ -352,15 +441,17 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
   };
   // The barometer: the signature of the series (cover and back).
   const gauge = (size, light) => {
-    const c = light ? "#fff" : T.ink;
+    // Solid colours (no opacity: some PDF readers draw transparency in wrong colours).
+    const c7 = light ? mix("#ffffff", T.deep, 0.7) : mix(T.ink, "#ffffff", 0.7);
+    const c25 = light ? mix("#ffffff", T.deep, 0.25) : mix(T.ink, "#ffffff", 0.25);
     const ticks = Array.from({ length: 11 }, (_, i) => {
       const a = Math.PI * (1 - i / 10);
       const r1 = 40,
         r2 = i % 5 === 0 ? 31 : 35;
-      return `<line x1="${50 + r1 * Math.cos(a)}" y1="${50 - r1 * Math.sin(a)}" x2="${50 + r2 * Math.cos(a)}" y2="${50 - r2 * Math.sin(a)}" stroke="${c}" stroke-opacity=".7" stroke-width="${i % 5 === 0 ? 1.6 : 0.8}"/>`;
+      return `<line x1="${50 + r1 * Math.cos(a)}" y1="${50 - r1 * Math.sin(a)}" x2="${50 + r2 * Math.cos(a)}" y2="${50 - r2 * Math.sin(a)}" stroke="${c7}" stroke-width="${i % 5 === 0 ? 1.6 : 0.8}"/>`;
     }).join("");
     const a = Math.PI * 0.28;
-    return `<svg viewBox="0 0 100 56" width="${size}" aria-hidden="true"><path d="M6 50 A44 44 0 0 1 94 50" fill="none" stroke="${c}" stroke-opacity=".25" stroke-width="3"/><path d="M6 50 A44 44 0 0 1 ${50 + 44 * Math.cos(a)} ${50 - 44 * Math.sin(a)}" fill="none" stroke="${T.accent}" stroke-width="3"/>${ticks}<line x1="50" y1="50" x2="${50 + 30 * Math.cos(a)}" y2="${50 - 30 * Math.sin(a)}" stroke="${T.accent}" stroke-width="2.2" stroke-linecap="round"/><circle cx="50" cy="50" r="3.4" fill="${T.accent}"/></svg>`;
+    return `<svg viewBox="0 0 100 56" width="${size}" aria-hidden="true"><path d="M6 50 A44 44 0 0 1 94 50" fill="none" stroke="${c25}" stroke-width="3"/><path d="M6 50 A44 44 0 0 1 ${50 + 44 * Math.cos(a)} ${50 - 44 * Math.sin(a)}" fill="none" stroke="${T.accent}" stroke-width="3"/>${ticks}<line x1="50" y1="50" x2="${50 + 30 * Math.cos(a)}" y2="${50 - 30 * Math.sin(a)}" stroke="${T.accent}" stroke-width="2.2" stroke-linecap="round"/><circle cx="50" cy="50" r="3.4" fill="${T.accent}"/></svg>`;
   };
   const maxBar = Math.max(...mag.market.bars.rows.map((r) => r.value || 0), 1);
   const big = homes.slice(0, 3);
@@ -474,7 +565,7 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
   pages.push(
     page(
       chap("Uit de praktijk"),
-      `<div class="hero" style="${ph(A.column.name) ? `background-image:url('${ph(A.column.name)}')` : ""}"><div class="cap">${H(mag.column)}<p class="who"><b>${esc(A.column.name)}</b> · ${esc(A.column.role)}</p></div></div>
+      `<div class="hero" style="${media.column || ph(A.column.name) ? `background-image:url('${media.column ?? ph(A.column.name)}')` : ""}"><div class="cap">${H(mag.column)}<p class="who"><b>${esc(A.column.name)}</b> · ${esc(A.column.role)}</p></div></div>
   <blockquote class="pull">“${esc(mag.column.quote)}”</blockquote>
   <div class="cols2">${mag.column.paragraphs.map((x) => `<p>${esc(x)}</p>`).join("")}<p class="sig">${first(A.column.name)}<small>${esc(A.column.role)} · info@gold-estates.com</small></p></div>`,
       { cls: "col" },
@@ -590,7 +681,7 @@ p { margin: 0 0 2.4mm; }
 .tiles > div { background: var(--soft); padding: 4mm 4mm 3.5mm; border-top: 2pt solid var(--gold); }
 .tiles b { display: block; font-size: 25pt; font-weight: 600; color: var(--ink); line-height: 1; }
 .tiles span { display: block; font-size: 7.8pt; color: var(--muted); margin-top: 1.5mm; line-height: 1.35; }
-.tiles.bare > div { background: rgba(255,255,255,.08); border-top-color: var(--gold); } .tiles.bare b { color: #fff; } .tiles.bare span { color: rgba(255,255,255,.75); }
+.tiles.bare > div { background: ${mix("#ffffff", T.ink, 0.08)}; border-top-color: var(--gold); } .tiles.bare b { color: #fff; } .tiles.bare span { color: ${mix("#ffffff", T.ink, 0.75)}; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; margin-top: 4mm; }
 .two.stack { grid-template-columns: 1fr; gap: 7mm; } .two.stack .bar { grid-template-columns: 45mm 1fr 30mm; font-size: 9pt; margin: 3mm 0; } .two.stack .bar i { height: 4.5mm; }
 .panel { border: .5pt solid var(--line); padding: 5mm; }
@@ -627,7 +718,7 @@ p { margin: 0 0 2.4mm; }
 .vs .or { display: grid; place-items: center; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 14pt; color: var(--gold-ink); }
 .vs h3 { font-weight: 600; font-size: 21pt; margin: 0 0 1mm; color: var(--ink); }
 .vs .price { font-size: 20pt; color: var(--gold-ink); font-weight: 600; margin-bottom: 3mm; } .vs .dark .price { color: var(--gold); }
-.vs .price small { display: block; font-family: "Open Sans", sans-serif; font-size: 7.4pt; font-weight: 400; color: inherit; opacity: .8; }
+.vs .price small { display: block; font-family: "Open Sans", sans-serif; font-size: 7.4pt; font-weight: 400; color: var(--muted); } .vs .dark .price small { color: ${mix("#ffffff", T.ink, 0.8)}; }
 .vs ul { padding-left: 4mm; margin: 2mm 0 0; } .vs li { margin: 1.2mm 0; font-size: 8.4pt; }
 .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 5mm; font-size: 8.6pt; }
 .choose b { display: block; color: var(--ink); font-size: 8pt; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1mm; }
@@ -644,10 +735,10 @@ p { margin: 0 0 2.4mm; }
 .toc strong { display: block; color: var(--ink); font-size: 7.4pt; letter-spacing: .12em; text-transform: uppercase; }
 .col { padding-top: 0; }
 .hero { margin: 0 -18mm 0; height: 128mm; background: center 25%/cover no-repeat var(--deep); position: relative; }
-.col .hd { color: rgba(255,255,255,.85); z-index: 2; } .col .hd .ch { color: #fff; }
-.hero .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 30mm 18mm 7mm; background: linear-gradient(transparent, ${T.deep}ee); color: #fff; }
+.col .hd { color: ${mix("#ffffff", T.deep, 0.85)}; z-index: 2; } .col .hd .ch { color: #fff; }
+.hero .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 30mm 18mm 7mm; color: #fff; }
 .hero .t { color: #fff; } .hero .t em { color: var(--gold); } .hero .k { color: var(--gold); }
-.hero .who { font-size: 8.4pt; margin: 0; opacity: .9; }
+.hero .who { font-size: 8.4pt; margin: 0; color: ${mix("#ffffff", T.deep, 0.9)}; }
 .col .pull { margin: 6mm 6mm 5mm; font-size: 15pt; }
 .tiphead { display: grid; grid-template-columns: 1fr 40mm; gap: 8mm; align-items: end; }
 .tiphead .by { text-align: center; font-size: 8pt; margin-bottom: 6mm; } .tiphead .by b { display: block; color: var(--ink); margin-top: 2mm; } .tiphead .by span { color: var(--muted); font-size: 7.4pt; }
@@ -685,24 +776,23 @@ p { margin: 0 0 2.4mm; }
 .srcs { font-size: 7.6pt; line-height: 1.5; color: var(--muted); columns: 2; column-gap: 8mm; padding-left: 4mm; margin: 0; }
 /* Cover: one full photo, the barometer, the title at the bottom, a gold bookmark with the rules. */
 .cover { padding: 0; background: var(--deep); }
-.cover .photo { position: absolute; inset: 0; background: center/cover no-repeat var(--deep); filter: grayscale(1) contrast(1.3) brightness(1.18); }
-.cover .tint { position: absolute; inset: 0; background: var(--ink); mix-blend-mode: multiply; opacity: .38; }
+.cover .photo { position: absolute; inset: 0; background: center/cover no-repeat var(--deep); }
 .cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, ${T.deep}b3 0%, ${T.deep}00 20%, ${T.deep}00 44%, ${T.deep}cc 62%, ${T.deep}f5 76%, ${T.deep} 100%); }
 .cover .mast { position: absolute; left: 16mm; top: 14mm; display: flex; align-items: center; gap: 6mm; z-index: 2; }
 .cover .lg { width: 50mm; } .cover .lg svg { width: 100%; height: auto; display: block; }
-.cover .mast .series { display: flex; align-items: center; gap: 2.5mm; padding-left: 6mm; border-left: .5pt solid rgba(255,255,255,.4); font-size: 7.2pt; letter-spacing: .24em; text-transform: uppercase; font-weight: 700; color: var(--gold); }
+.cover .mast .series { display: flex; align-items: center; gap: 2.5mm; padding-left: 6mm; border-left: .5pt solid ${mix("#ffffff", T.deep, 0.4)}; font-size: 7.2pt; letter-spacing: .24em; text-transform: uppercase; font-weight: 700; color: var(--gold); }
 .cover .mark { position: absolute; top: 0; right: 18mm; width: 34mm; background: var(--gold); color: var(--deep); text-align: center; padding: 14mm 3mm 9mm; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 92%, 0 100%); z-index: 3; }
 .cover .mark b { display: block; font-family: "Cormorant Garamond", serif; font-size: 44pt; line-height: .9; font-weight: 600; }
 .cover .mark span { display: block; font-size: 6.8pt; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; line-height: 1.4; margin-top: 2mm; }
 .cover .body { position: absolute; left: 16mm; right: 16mm; bottom: 16mm; color: #fff; z-index: 2; }
 .cover h1 { font-family: "Cormorant Garamond", serif; font-weight: 500; font-size: 84pt; line-height: .9; margin: 2mm 0 0; color: #fff; }
 .cover h1 small { display: block; font-size: 22pt; font-style: italic; color: var(--gold); margin-top: 2mm; }
-.cover .hl { text-wrap: balance; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 21pt; line-height: 1.2; margin: 5mm 0 8mm; max-width: 150mm; color: rgba(255,255,255,.92); }
-.cover .ks { display: grid; grid-template-columns: repeat(3, 1fr); border-top: .5pt solid rgba(255,255,255,.35); }
-.cover .ks div { padding: 4mm 5mm 0 0; } .cover .ks div + div { padding-left: 5mm; border-left: .5pt solid rgba(255,255,255,.35); }
+.cover .hl { text-wrap: balance; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 21pt; line-height: 1.2; margin: 5mm 0 8mm; max-width: 150mm; color: ${mix("#ffffff", T.deep, 0.92)}; }
+.cover .ks { display: grid; grid-template-columns: repeat(3, 1fr); border-top: .5pt solid ${mix("#ffffff", T.deep, 0.35)}; }
+.cover .ks div { padding: 4mm 5mm 0 0; } .cover .ks div + div { padding-left: 5mm; border-left: .5pt solid ${mix("#ffffff", T.deep, 0.35)}; }
 .cover .ks b { display: block; font-family: "Cormorant Garamond", serif; font-size: 26pt; font-weight: 600; color: #fff; line-height: 1; }
-.cover .ks span { display: block; font-size: 7.4pt; color: rgba(255,255,255,.78); margin-top: 1.5mm; line-height: 1.35; }
-.cover .free { margin-top: 6mm; display: flex; justify-content: space-between; font-size: 7pt; letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+.cover .ks span { display: block; font-size: 7.4pt; color: ${mix("#ffffff", T.deep, 0.78)}; margin-top: 1.5mm; line-height: 1.35; }
+.cover .free { margin-top: 6mm; display: flex; justify-content: space-between; font-size: 7pt; letter-spacing: .16em; text-transform: uppercase; color: ${mix("#ffffff", T.deep, 0.7)}; }
 /* Back cover */
 .back { background: var(--deep); color: #fff; padding: 22mm 18mm; }
 .back .t { color: #fff; font-size: 34pt; } .back .t em { color: var(--gold); } .back .k { color: var(--gold); }
@@ -711,11 +801,11 @@ p { margin: 0 0 2.4mm; }
 .steps > div { border-top: 1pt solid var(--gold); padding-top: 3mm; font-size: 8.6pt; }
 .steps b { font-family: "Cormorant Garamond", serif; color: var(--gold); font-size: 24pt; font-weight: 600; display: block; line-height: 1; margin-bottom: 1mm; }
 .teamrow { display: grid; grid-template-columns: repeat(${Math.min(team.length, 4)}, 1fr); gap: 5mm; margin-top: 6mm; }
-.teamrow > div { text-align: center; font-size: 8.6pt; } .teamrow .arch { width: 30mm; height: 38mm; margin: 0 auto 2mm; background: rgba(255,255,255,.08); }
-.teamrow span { display: block; font-size: 7.2pt; opacity: .75; }
+.teamrow > div { text-align: center; font-size: 8.6pt; } .teamrow .arch { width: 30mm; height: 38mm; margin: 0 auto 2mm; background: ${mix("#ffffff", T.deep, 0.08)}; }
+.teamrow span { display: block; font-size: 7.2pt; color: ${mix("#ffffff", T.deep, 0.75)}; }
 .back .contact { font-family: "Cormorant Garamond", serif; font-size: 20pt; margin: 4mm 0; } .back .contact span { color: var(--gold); }
 .back .motto { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 17pt; margin-top: 8mm; } .back .motto span { color: var(--gold); }
-.back .pf2 { position: absolute; left: 18mm; right: 18mm; bottom: 10mm; display: flex; justify-content: space-between; font-size: 7pt; color: rgba(255,255,255,.6); border-top: .5pt solid rgba(255,255,255,.2); padding-top: 2mm; }
+.back .pf2 { position: absolute; left: 18mm; right: 18mm; bottom: 10mm; display: flex; justify-content: space-between; font-size: 7pt; color: ${mix("#ffffff", T.deep, 0.6)}; border-top: .5pt solid ${mix("#ffffff", T.deep, 0.2)}; padding-top: 2mm; }
 </style>
 <script>
 // Long editions: shrink a page's content a little until it fits above the footer.
@@ -737,8 +827,6 @@ addEventListener("load", () => document.fonts.ready.then(fitPages));
 
 <section class="pg cover">
   <div class="photo" style="${media.cover ? `background-image:url('${media.cover}')` : ""}"></div>
-  <div class="tint"></div>
-  <div class="shade"></div>
   <div class="mast"><div class="lg">${logoNeg}</div><div class="series">${gauge("13mm", true)}<span>Marktbarometer</span></div></div>
   <div class="mark"><b>${tipsCount}</b><span>gouden<br>regels<br>van ons<br>team</span></div>
   <div class="body">
@@ -757,8 +845,8 @@ ${pages.join("\n")}
 <section class="pg back">
   <div class="lg">${logoNeg}</div>
   <div style="margin-top:26mm">${gauge("26mm", true)}<h2 class="t">Kopen in ${esc(place)}, <em>met een Belgisch team</em></h2>
-  <p style="max-width:140mm;color:rgba(255,255,255,.85)">Gold Estates begeleidt Belgische en Nederlandse kopers in Spanje en Dubai: van de eerste vraag tot de sleuteloverdracht, in je eigen taal.</p>
-  <div class="steps"><div><b>01</b><strong>Kennismaken</strong><br><span style="opacity:.8">Een vrijblijvend gesprek over je plannen en budget.</span></div><div><b>02</b><strong>Selectie op maat</strong><br><span style="opacity:.8">De wijken en woningen die bij je passen.</span></div><div><b>03</b><strong>Begeleiding tot de sleutel</strong><br><span style="opacity:.8">Van bod en contract tot overdracht en verhuur.</span></div></div>
+  <p style="max-width:140mm;color:${mix("#ffffff", T.deep, 0.85)}">Gold Estates begeleidt Belgische en Nederlandse kopers in Spanje en Dubai: van de eerste vraag tot de sleuteloverdracht, in je eigen taal.</p>
+  <div class="steps"><div><b>01</b><strong>Kennismaken</strong><br><span style="color:${mix("#ffffff", T.deep, 0.8)}">Een vrijblijvend gesprek over je plannen en budget.</span></div><div><b>02</b><strong>Selectie op maat</strong><br><span style="color:${mix("#ffffff", T.deep, 0.8)}">De wijken en woningen die bij je passen.</span></div><div><b>03</b><strong>Begeleiding tot de sleutel</strong><br><span style="color:${mix("#ffffff", T.deep, 0.8)}">Van bod en contract tot overdracht en verhuur.</span></div></div>
   <p class="contact">Bel of WhatsApp <span>+32 460 25 68 49</span> · info@gold-estates.com</p>
   <div class="teamrow">${team.map((t) => `<div><div class="arch">${t.photo ? `<img src="${t.photo}" alt="">` : ""}</div><b>${esc(t.name)}</b><span>${esc(t.role)}</span></div>`).join("")}</div>
   <p class="motto">We don't sell properties. <span>We change lives.</span></p></div>

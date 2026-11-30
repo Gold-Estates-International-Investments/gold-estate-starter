@@ -981,6 +981,15 @@ async function main() {
               }),
             ),
           );
+          // Photo treatments baked into the images: no transparency in the PDF.
+          const { bakeMagImages } = await import("./report-pdf.mjs");
+          const baked = await bakeMagImages(g.landing.market, {
+            cover,
+            column: photos[g.landing.mag.authors.column.name],
+          }).catch((err) => {
+            console.warn(`  photos not treated (${err.message})`);
+            return {};
+          });
           custom = magHtml({
             g,
             report: g.landing,
@@ -988,7 +997,7 @@ async function main() {
             team,
             photos,
             homes: more,
-            media: { cover, map },
+            media: { cover: baked.cover ?? cover, column: baked.column, map },
           });
         } else
           custom = reportHtml({ g, report: g.landing, team, media: { cover, map }, homes: more });
