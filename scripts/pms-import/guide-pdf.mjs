@@ -890,6 +890,10 @@ export async function render(browser, g, x, media) {
     waitUntil: "networkidle",
     timeout: 90_000,
   });
+  // The magazine fits its pages itself (a script in report-pdf.mjs); wait until it is done.
+  await page
+    .waitForFunction(() => document.body.dataset.fit !== "wait", null, { timeout: 15_000 })
+    .catch(() => {});
   // The page size and margins come from the CSS (@page): the cover has no margins.
   const pdf = await page.pdf({
     preferCSSPageSize: true,
