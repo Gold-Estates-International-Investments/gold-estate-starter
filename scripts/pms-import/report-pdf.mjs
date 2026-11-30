@@ -311,7 +311,7 @@ ${p.sources.length ? `<p class="kicker" style="margin-top:8mm">Bronnen</p><ol cl
   <div class="inner">
     <p class="motto">We don't sell properties.<br><em>We change lives.</em></p>
     <div class="person">${face(lead, "34mm")}<div><b>${esc(lead.name)}</b><span>${esc(lead.role)}</span><p style="margin:3mm 0 0;color:${mix("#ffffff", T.deep, 0.85)};max-width:110mm">Vragen over deze cijfers of over je aankoop in ${esc(place)}? Plan een vrijblijvend gesprek.</p></div></div>
-    <dl><div><dt>Bel of WhatsApp</dt><dd><a href="https://wa.me/32460256849">+32 460 25 68 49</a></dd></div><div><dt>Mail</dt><dd><a href="mailto:info@gold-estates.com">info@gold-estates.com</a></dd></div></dl>
+    <dl><div><dt>Bel ons</dt><dd><a href="tel:+32460256849">+32 460 25 68 49</a></dd></div><div><dt>Mail</dt><dd><a href="mailto:info@gold-estates.com">info@gold-estates.com</a></dd></div></dl>
   </div>
   <div class="licence">${esc(report.licence)} · gold-estates.com</div>
 </section>
@@ -846,7 +846,7 @@ ${pages.join("\n")}
   <div style="margin-top:26mm">${gauge("26mm", true)}<h2 class="t">Kopen in ${esc(place)}, <em>met een Belgisch team</em></h2>
   <p style="max-width:140mm;color:${mix("#ffffff", T.deep, 0.85)}">Gold Estates begeleidt Belgische en Nederlandse kopers in Spanje en Dubai: van de eerste vraag tot de sleuteloverdracht, in je eigen taal.</p>
   <div class="steps"><div><b>01</b><strong>Kennismaken</strong><br><span style="color:${mix("#ffffff", T.deep, 0.8)}">Een vrijblijvend gesprek over je plannen en budget.</span></div><div><b>02</b><strong>Selectie op maat</strong><br><span style="color:${mix("#ffffff", T.deep, 0.8)}">De wijken en woningen die bij je passen.</span></div><div><b>03</b><strong>Begeleiding tot de sleutel</strong><br><span style="color:${mix("#ffffff", T.deep, 0.8)}">Van bod en contract tot overdracht en verhuur.</span></div></div>
-  <p class="contact">Bel of WhatsApp <span>+32 460 25 68 49</span> · info@gold-estates.com</p>
+  <p class="contact">Bel ons <span>+32 460 25 68 49</span> · info@gold-estates.com</p>
   <div class="teamrow">${team.map((t) => `<div><div class="arch">${t.photo ? `<img src="${t.photo}" alt="">` : ""}</div><b>${esc(t.name)}</b><span>${esc(t.role)}</span></div>`).join("")}</div>
   <p class="motto">We don't sell properties. <span>We change lives.</span></p></div>
   <div class="pf2"><span>${esc(report.licence)}</span><span>gold-estates.com</span></div>
