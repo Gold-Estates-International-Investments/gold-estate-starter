@@ -565,10 +565,9 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
   pages.push(
     page(
       chap("Uit de praktijk"),
-      `<div class="hero" style="${media.column || ph(A.column.name) ? `background-image:url('${media.column ?? ph(A.column.name)}')` : ""}"><div class="cap">${H(mag.column)}<p class="who"><b>${esc(A.column.name)}</b> · ${esc(A.column.role)}</p></div></div>
-  <blockquote class="pull">“${esc(mag.column.quote)}”</blockquote>
+      `<div class="tiphead"><div>${H(mag.column)}<blockquote class="pull left">“${esc(mag.column.quote)}”</blockquote></div>
+  <div class="by">${ph(A.column.name) ? `<div class="arch sm"><img src="${ph(A.column.name)}" alt=""></div>` : ""}<b>${esc(A.column.name)}</b><span>${esc(A.column.role)}</span></div></div>
   <div class="cols2">${mag.column.paragraphs.map((x) => `<p>${esc(x)}</p>`).join("")}<p class="sig">${first(A.column.name)}<small>${esc(A.column.role)} · info@gold-estates.com</small></p></div>`,
-      { cls: "col" },
     ),
   );
 
