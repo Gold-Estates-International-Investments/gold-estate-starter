@@ -88,7 +88,7 @@ const W = {
       "Onze adviseurs kennen Spanje en Dubai en begeleiden je persoonlijk, van de eerste vraag tot de sleutels. Vrijblijvend.",
     stand: "Stand",
     more: "Meer gidsen",
-    call: "Bel of whatsapp",
+    call: "Bel ons",
     mail: "Mail",
   },
   en: {
@@ -133,7 +133,7 @@ const W = {
       "Our advisers know Spain and Dubai and guide you personally, from the first question to the keys. Without obligation.",
     stand: "Status",
     more: "More guides",
-    call: "Call or WhatsApp",
+    call: "Call us",
     mail: "Email",
   },
   fr: {
@@ -179,7 +179,7 @@ const W = {
       "Nos conseillers connaissent l’Espagne et Dubaï et vous accompagnent personnellement, de la première question à la remise des clés. Sans engagement.",
     stand: "Situation",
     more: "Plus de guides",
-    call: "Appel ou WhatsApp",
+    call: "Appelez-nous",
     mail: "E-mail",
   },
   es: {
@@ -224,7 +224,7 @@ const W = {
       "Nuestros asesores conocen España y Dubái y te acompañan personalmente, desde la primera pregunta hasta las llaves. Sin compromiso.",
     stand: "Situación",
     more: "Más guías",
-    call: "Llama o WhatsApp",
+    call: "Llámanos",
     mail: "Correo",
   },
   de: {
@@ -269,7 +269,7 @@ const W = {
       "Unsere Berater kennen Spanien und Dubai und begleiten Sie persönlich, von der ersten Frage bis zur Schlüsselübergabe. Unverbindlich.",
     stand: "Stand",
     more: "Weitere Ratgeber",
-    call: "Anruf oder WhatsApp",
+    call: "Rufen Sie uns an",
     mail: "E-Mail",
   },
   pl: {
@@ -314,7 +314,7 @@ const W = {
       "Nasi doradcy znają Hiszpanię i Dubaj i prowadzą Cię osobiście, od pierwszego pytania do kluczy. Bez zobowiązań.",
     stand: "Stan",
     more: "Więcej poradników",
-    call: "Telefon lub WhatsApp",
+    call: "Zadzwoń do nas",
     mail: "E-mail",
   },
 };
@@ -776,7 +776,7 @@ main ul, main ol { overflow: hidden; }
 
 ${
   g.specialist && media.person && /^nl/.test(g.locale)
-    ? `<section class="sheet"><div class="person-page"><img src="${media.person}" alt=""><div><p class="intro" style="margin:0;letter-spacing:.14em;text-transform:uppercase;font-size:8pt;font-weight:700;color:var(--gold-ink)">Je specialist</p><h2>${esc(g.specialist.name)}</h2><p class="role">${esc(g.specialist.role)}</p><p>${esc(g.specialist.text)}</p><p>Heb je een vraag over de cijfers in deze marktbarometer, of over een aankoop? Plan een vrijblijvend gesprek met ${esc(g.specialist.name.split(" ")[0])}.</p><dl class="person-contact"><dt>Bel of WhatsApp</dt><dd><a href="https://wa.me/32460256849">+32 460 25 68 49</a></dd><dt>Mail</dt><dd><a href="mailto:info@gold-estates.com">info@gold-estates.com</a></dd></dl></div></div></section>`
+    ? `<section class="sheet"><div class="person-page"><img src="${media.person}" alt=""><div><p class="intro" style="margin:0;letter-spacing:.14em;text-transform:uppercase;font-size:8pt;font-weight:700;color:var(--gold-ink)">Je specialist</p><h2>${esc(g.specialist.name)}</h2><p class="role">${esc(g.specialist.role)}</p><p>${esc(g.specialist.text)}</p><p>Heb je een vraag over de cijfers in deze marktbarometer, of over een aankoop? Plan een vrijblijvend gesprek met ${esc(g.specialist.name.split(" ")[0])}.</p><dl class="person-contact"><dt>Bel ons</dt><dd><a href="tel:+32460256849">+32 460 25 68 49</a></dd><dt>Mail</dt><dd><a href="mailto:info@gold-estates.com">info@gold-estates.com</a></dd></dl></div></div></section>`
     : ""
 }
 <main>${body}</main>

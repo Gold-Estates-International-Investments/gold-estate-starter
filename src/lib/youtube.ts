@@ -234,14 +234,13 @@ export function ytFigures(lang: YtLang, f: YtFacts): string[] {
 
 /** The full YouTube description: Claude's sentences + figures, link, contact, about, hashtags. */
 export function ytDescription(lang: YtLang, f: YtFacts, t: YtTexts): string {
-  const wa = `https://wa.me/${contact.vipPhone.replace(/\D/g, "")}`;
   return [
     t.intro.trim(),
     ytFigures(lang, f)
       .map((x) => `• ${x}`)
       .join("\n"),
     `${L.more[lang]}:\n${ytLink(lang, f)}`,
-    `${L.contact[lang]}\n${L.phone[lang]}: ${contact.vipPhone}\nWhatsApp: ${wa}\nE-mail: ${contact.email}`,
+    `${L.contact[lang]}\n${L.phone[lang]}: ${contact.vipPhone}\nE-mail: ${contact.email}`,
     L.about[lang],
     t.hashtags.join(" "),
   ]
