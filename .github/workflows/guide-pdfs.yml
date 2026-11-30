@@ -18,6 +18,10 @@ on:
         type: choice
         options: ["no", "yes"]
         default: "no"
+      market:
+        description: "Only the report of this market: ae or es (empty: all)"
+        required: false
+        default: ""
       landing_from_run:
         description: "Run ID of a Market report run: use its magazine data (when the site has none yet)"
         required: false
@@ -87,7 +91,8 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
           FORCE: ${{ inputs.force == 'yes' && '1' || '' }}
-          ONLY_REPORTS: ${{ inputs.only_reports == 'yes' && '1' || '' }}
+          ONLY_REPORTS: ${{ (inputs.only_reports == 'yes' || inputs.market != '') && '1' || '' }}
+          ONLY_MARKET: ${{ inputs.market }}
           LANDING_DIR: ${{ inputs.landing_from_run != '' && format('{0}/landing/reports', github.workspace) || '' }}
         # The public database address and key (for photos of homes) come from the repo's .env.
         run: |
