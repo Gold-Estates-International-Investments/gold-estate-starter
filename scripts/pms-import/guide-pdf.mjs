@@ -983,10 +983,7 @@ async function main() {
           );
           // Photo treatments baked into the images: no transparency in the PDF.
           const { bakeMagImages } = await import("./report-pdf.mjs");
-          const baked = await bakeMagImages(g.landing.market, {
-            cover,
-            column: photos[g.landing.mag.authors.column.name],
-          }).catch((err) => {
+          const baked = await bakeMagImages(g.landing.market, { cover }).catch((err) => {
             console.warn(`  photos not treated (${err.message})`);
             return {};
           });
