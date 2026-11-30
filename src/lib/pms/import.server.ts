@@ -228,6 +228,27 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("blog_link_targets"), locale: z.string().max(8) }),
   z.object({ action: z.literal("blog_gsc_queries"), post_id: z.number().int() }),
   z.object({ action: z.literal("blog_targets_todo"), force: z.boolean().optional() }),
+  z.object({ action: z.literal("boost_candidates"), limit: z.number().int().optional() }),
+  z.object({
+    action: z.literal("boost_save"),
+    row: z.object({
+      path: z.string().max(400),
+      locale: z.string().max(8),
+      kind: z.string().max(20),
+      queries: z.array(z.unknown()).max(30),
+      mode: z.enum(["append", "rewrite"]),
+      reason: z.string().max(2000),
+      content: z.object({
+        heading: z.string().max(200),
+        paragraphs: z.array(z.string().max(2500)).max(8),
+        faq: z.array(z.object({ q: z.string().max(300), a: z.string().max(1500) })).max(8),
+        links: z.array(z.object({ label: z.string().max(120), href: z.string().max(400) })).max(8),
+        title_suggestion: z.string().max(120).optional(),
+        meta_suggestion: z.string().max(300).optional(),
+      }),
+      before: z.unknown(),
+    }),
+  }),
   z.object({
     action: z.literal("blog_targets_save"),
     rows: z
@@ -842,6 +863,16 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "blog_gsc_queries": {
       const r = await db.rpc("blog_gsc_queries", { _post_id: req.post_id, _days: 180 });
       return ((r.data ?? []) as Array<{ query: string }>).map((x) => x.query);
+    }
+
+    case "boost_candidates": {
+      const { pageBoostCandidates } = await import("@/lib/pms/page-boost.server");
+      return pageBoostCandidates(req.limit ?? 12);
+    }
+
+    case "boost_save": {
+      const { pageBoostSave } = await import("@/lib/pms/page-boost.server");
+      return pageBoostSave(req.row as Parameters<typeof pageBoostSave>[0]);
     }
 
     case "blog_link_targets": {

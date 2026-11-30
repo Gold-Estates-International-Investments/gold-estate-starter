@@ -10,6 +10,7 @@ import { db } from "@/lib/pms/db";
 import { TrafficPanel } from "@/components/pms/traffic-panel";
 import { SocialPanel } from "@/components/pms/social-panel";
 import { LinksPanel } from "@/components/pms/links-panel";
+import { Top3Panel } from "@/components/pms/top3-panel";
 import { AREAS_WORD, REGIONS } from "@/lib/areas";
 import { locales } from "@/i18n/locales";
 import { SchemaHint } from "@/lib/pms/schema-hint";
@@ -29,6 +30,7 @@ const searchSchema = z.object({
       "social",
       "content",
       "chances-pages",
+      "top3",
       "links",
       "queries",
       "chances",
@@ -91,6 +93,11 @@ const TABS: Array<[NonNullable<Search["tab"]>, string, string]> = [
     "Zoektermen uit Search Console met een gemeente, wijk of regio waarvoor we nog geen pagina hebben. Kies wat geschreven wordt; afgewezen kansen komen 3 maanden niet terug.",
   ],
   [
+    "top3",
+    "Top 3",
+    "Elke week schrijft Claude een aanvulling voor pagina's die Google al toont op positie 4 tot 20: de antwoorden die zoekers willen, een korte FAQ en links. Lees, pas aan en keur goed; na goedkeuring staat het binnen 10 minuten onder de pagina. Onderaan: wat het opleverde.",
+  ],
+  [
     "content",
     "Nieuwe pagina's",
     "De regio- en gemeentepagina's (sinds 28/11/2026): of Google ze toont, wat ze aan klikken en aanvragen opleveren. Per pagina alle taalversies samen; klik op een pagina voor de talen apart.",
@@ -112,7 +119,10 @@ const TABS: Array<[NonNullable<Search["tab"]>, string, string]> = [
   ["countries", "Landen", "Waar de zoekers wonen."],
 ];
 const GROUP: Record<
-  Exclude<NonNullable<Search["tab"]>, "content" | "chances-pages" | "links" | "traffic" | "social">,
+  Exclude<
+    NonNullable<Search["tab"]>,
+    "content" | "chances-pages" | "top3" | "links" | "traffic" | "social"
+  >,
   Record<string, unknown>
 > = {
   queries: { _by: "query" },
@@ -154,6 +164,7 @@ function SeoPage() {
     enabled:
       tab !== "content" &&
       tab !== "chances-pages" &&
+      tab !== "top3" &&
       tab !== "links" &&
       tab !== "traffic" &&
       tab !== "social",
@@ -161,6 +172,7 @@ function SeoPage() {
       if (
         tab === "content" ||
         tab === "chances-pages" ||
+        tab === "top3" ||
         tab === "links" ||
         tab === "traffic" ||
         tab === "social"
@@ -299,6 +311,8 @@ function SeoPage() {
             <ContentPanel from={from} to={to} />
           ) : tab === "chances-pages" ? (
             <ChancesPanel days={days} />
+          ) : tab === "top3" ? (
+            <Top3Panel />
           ) : tab === "links" ? (
             <LinksPanel />
           ) : tab === "traffic" ? (
