@@ -335,7 +335,7 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
   const first = (n) => esc(String(n).split(" ")[0]);
   const H = (t, tag = "h2") =>
     `<${tag} class="t">${esc(t.title_a)} <em>${esc(t.title_b)}</em></${tag}>`;
-  const kicker = (k) => `<p class="k">${esc(k)}</p>`;
+  const label = (k) => `<h3 class="lbl">${esc(k)}</h3>`;
   const ph = (name) => photos[name] ?? null;
   const src = (s) => `<p class="src">Bron: ${esc(s)}</p>`;
   let n = 1;
@@ -391,9 +391,9 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
       ["", "Voorwoord"],
       `<div class="fw">
     <div class="arch">${ph(A.foreword.name) ? `<img src="${ph(A.foreword.name)}" alt="">` : ""}</div>
-    <div>${kicker("Voorwoord")}${H(mag.foreword)}${mag.foreword.paragraphs.map((x) => `<p>${esc(x)}</p>`).join("")}<p class="sig">${esc(A.foreword.name)}<small>${esc(A.foreword.role)}</small></p></div>
+    <div>${H(mag.foreword)}${mag.foreword.paragraphs.map((x) => `<p>${esc(x)}</p>`).join("")}<p class="sig">${esc(A.foreword.name)}<small>${esc(A.foreword.role)}</small></p></div>
   </div>
-  <div class="toc">${kicker("In deze editie")}<ol>${sections
+  <div class="toc">${label("In deze editie")}<ol>${sections
     .map(
       ([k, x], i) =>
         `<li><b>${String(i + 1).padStart(2, "0")}</b><span><strong>${esc(k)}</strong>${esc(x.title_a)} ${esc(x.title_b)}</span></li>`,
@@ -405,7 +405,7 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
   pages.push(
     page(
       chap("De markt"),
-      `${kicker("Waar de markt staat")}${H(mag.market)}<p class="lead">${esc(mag.market.lead)}</p>
+      `${H(mag.market)}<p class="lead">${esc(mag.market.lead)}</p>
   <div class="tiles">${mag.market.stats.map((s) => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}</div>
   <div class="cols2">${mag.market.paragraphs.map((p) => `<p><b class="ink">${esc(p.bold)}</b> ${esc(p.text)}</p>`).join("")}</div>
   ${src(mag.market.source)}`,
@@ -415,9 +415,9 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
   pages.push(
     page(
       chap("De markt"),
-      `${kicker("De markt in cijfers")}<h2 class="t">${esc(place)} <em>in cijfers</em></h2>
+      `<h2 class="t">${esc(place)} <em>in cijfers</em></h2>
   <div class="two stack">
-    <div class="panel">${kicker(mag.market.bars.title)}<div class="bars">${mag.market.bars.rows
+    <div class="panel">${label(mag.market.bars.title)}<div class="bars">${mag.market.bars.rows
       .map(
         (r) =>
           `<div class="bar"><span>${esc(r.label)}</span><i><u style="width:${Math.max(6, Math.round((100 * (r.value || 0)) / maxBar))}%"></u></i><b>${esc(r.display)}</b></div>`,
@@ -425,7 +425,7 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
       .join(
         "",
       )}</div><p class="src">${esc(mag.market.bars.note)} Bron: ${esc(mag.market.bars.source)}</p></div>
-    <div class="panel rank">${kicker(mag.market.top.title)}${mag.market.top.items.map((x, i) => `<p><b>${i + 1}</b><span><strong>${esc(x.name)}</strong> ${esc(x.text)}</span></p>`).join("")}</div>
+    <div class="panel rank">${label(mag.market.top.title)}${mag.market.top.items.map((x, i) => `<p><b>${i + 1}</b><span><strong>${esc(x.name)}</strong> ${esc(x.text)}</span></p>`).join("")}</div>
   </div>
   <blockquote class="pull">${esc(report.headline)}</blockquote>`,
     ),
@@ -434,9 +434,9 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
   pages.push(
     page(
       chap("Wat wij verwachten"),
-      `${kicker("Wat wij verwachten")}${H(mag.expect)}<p class="lead">${esc(mag.expect.lead)}</p>
-  <div class="factors">${mag.expect.factors.map((f, i) => `<div><span class="fn">${i + 1}</span><h4>${esc(f.title)}</h4><p>${esc(f.text)}</p></div>`).join("")}</div>
-  <div class="short">${kicker("In het kort")}${mag.expect.points.map((p) => `<p><span class="ck">✓</span><span><b>${esc(p.bold)}</b> ${esc(p.text)}</span></p>`).join("")}</div>
+      `${H(mag.expect)}<p class="lead">${esc(mag.expect.lead)}</p>
+  <div class="factors">${mag.expect.factors.map((f, i) => `<div><h4>${esc(f.title)}</h4><p>${esc(f.text)}</p></div>`).join("")}</div>
+  <div class="short">${label("In het kort")}${mag.expect.points.map((p) => `<p><span class="ck"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>${esc(p.bold)}</b> ${esc(p.text)}</span></p>`).join("")}</div>
   <blockquote class="pull">${esc(mag.expect.quote)}</blockquote>`,
     ),
   );
@@ -444,11 +444,11 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
   pages.push(
     page(
       chap("Waar je geld het hardst werkt"),
-      `${kicker("Betaalbaar investeren")}${H(mag.picks)}<p class="lead">${esc(mag.picks.lead)}</p>
+      `${H(mag.picks)}<p class="lead">${esc(mag.picks.lead)}</p>
   <div class="areas">${mag.picks.areas
     .map(
       (a, i) =>
-        `<div class="area"><div class="ah"><span>${String(i + 1).padStart(2, "0")}</span><em>${esc(a.tag)}</em></div><h3>${esc(a.name)}</h3><p>${esc(a.text)}</p><table>${a.facts.map((f) => `<tr><td>${esc(f.label)}</td><td>${esc(f.value)}</td></tr>`).join("")}</table><div class="tip"><b>Tip</b>${esc(a.tip)}</div></div>`,
+        `<div class="area"><h3>${esc(a.name)}</h3><p class="tag">${esc(a.tag)}</p><p>${esc(a.text)}</p><table>${a.facts.map((f) => `<tr><td>${esc(f.label)}</td><td>${esc(f.value)}</td></tr>`).join("")}</table><div class="tip"><b>Tip</b>${esc(a.tip)}</div></div>`,
     )
     .join("")}</div>
   <p class="src">Bron: ${esc(mag.picks.source)} Prijzen en rendementen verschillen per gebouw; gemeten cijfers, geen belofte.</p>`,
@@ -458,11 +458,11 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
   pages.push(
     page(
       chap("Twee opties"),
-      `${kicker("Naast elkaar")}${H(mag.compare)}<p class="lead">${esc(mag.compare.lead)}</p>
+      `${H(mag.compare)}<p class="lead">${esc(mag.compare.lead)}</p>
   <div class="vs">${[mag.compare.a, mag.compare.b]
     .map(
       (x, i) =>
-        `<div class="${i ? "dark" : ""}"><span class="k">${esc(x.tag)}</span><h3>${esc(x.name)}</h3><div class="price">${esc(x.price)}<small>${esc(x.price_label)}</small></div><p>${esc(x.text)}</p><ul>${x.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>`,
+        `<div class="${i ? "dark" : ""}"><h3>${esc(x.name)}</h3><p class="tag">${esc(x.tag)}</p><div class="price">${esc(x.price)}<small>${esc(x.price_label)}</small></div><p>${esc(x.text)}</p><ul>${x.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>`,
     )
     .join('<div class="or">of</div>')}</div>
   <div class="choose"><div><b>Kies ${esc(mag.compare.a.name)} als</b>${esc(mag.compare.choose_a)}</div><div><b>Kies ${esc(mag.compare.b.name)} als</b>${esc(mag.compare.choose_b)}</div></div>
@@ -474,7 +474,7 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
   pages.push(
     page(
       chap("Uit de praktijk"),
-      `<div class="hero" style="${ph(A.column.name) ? `background-image:url('${ph(A.column.name)}')` : ""}"><div class="cap">${kicker("Uit de praktijk")}${H(mag.column)}<p class="who"><b>${esc(A.column.name)}</b> · ${esc(A.column.role)}</p></div></div>
+      `<div class="hero" style="${ph(A.column.name) ? `background-image:url('${ph(A.column.name)}')` : ""}"><div class="cap">${H(mag.column)}<p class="who"><b>${esc(A.column.name)}</b> · ${esc(A.column.role)}</p></div></div>
   <blockquote class="pull">“${esc(mag.column.quote)}”</blockquote>
   <div class="cols2">${mag.column.paragraphs.map((x) => `<p>${esc(x)}</p>`).join("")}<p class="sig">${first(A.column.name)}<small>${esc(A.column.role)} · info@gold-estates.com</small></p></div>`,
       { cls: "col" },
@@ -484,7 +484,7 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
   pages.push(
     page(
       chap("Gouden regels"),
-      `<div class="tiphead"><div>${kicker(`De regels van ${A.tips.name.split(" ")[0]}`)}${H(mag.tips)}<p class="lead">${esc(mag.tips.intro)}</p></div>
+      `<div class="tiphead"><div>${H(mag.tips)}<p class="lead">${esc(mag.tips.intro)}</p></div>
   <div class="by">${ph(A.tips.name) ? `<div class="arch sm"><img src="${ph(A.tips.name)}" alt=""></div>` : ""}<b>${esc(A.tips.name)}</b><span>${esc(A.tips.role)}</span></div></div>
   <div class="rules">${mag.tips.items.map((t, i) => `<div><b class="rn">${i + 1}</b><h4>${esc(t.title)}</h4><p>${esc(t.text)}</p></div>`).join("")}</div>
   <div class="bonus"><span>Bonustip</span><p>„${esc(mag.tips.bonus)}”</p></div>`,
@@ -494,10 +494,10 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
   pages.push(
     page(
       chap(mag.special.title_a),
-      `${kicker(market === "ae" ? "Verblijf" : "Praktisch")}${H(mag.special)}<p class="lead">${esc(mag.special.lead)}</p>
+      `${H(mag.special)}<p class="lead">${esc(mag.special.lead)}</p>
   <div class="tiles three">${mag.special.stats.map((s) => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}</div>
   <div class="factors plain">${mag.special.cards.map((c) => `<div><h4>${esc(c.title)}</h4><p>${esc(c.text)}</p></div>`).join("")}</div>
-  <div class="short">${kicker("Goed om te weten")}${mag.special.points.map((p) => `<p><span class="ck">✓</span><span><b>${esc(p.bold)}</b> ${esc(p.text)}</span></p>`).join("")}</div>
+  <div class="short">${label("Goed om te weten")}${mag.special.points.map((p) => `<p><span class="ck"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 6.5 4.8 9 10 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>${esc(p.bold)}</b> ${esc(p.text)}</span></p>`).join("")}</div>
   <p class="src">Bron: ${esc(mag.special.source)} Voorwaarden kunnen wijzigen; we helpen je graag met de actuele regels.</p>`,
     ),
   );
@@ -506,21 +506,21 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
     pages.push(
       page(
         chap("Projecten"),
-        `${kicker("Uit ons aanbod")}<h2 class="t">Drie projecten <em>om te volgen</em></h2>
+        `<h2 class="t">Drie projecten <em>om te volgen</em></h2>
   <div class="projs">${big
     .map(
       (h) =>
         `<div class="pj">${h.img ? `<div class="im" style="background-image:url('${h.img}')"><span>vanaf ${money(h.price)}</span></div>` : ""}<h3>${esc(h.title)}</h3><p class="town">${esc(h.town)}</p><p>${h.beds ? `${h.beds} slaapkamers` : ""}${h.beds && h.m2 ? " · " : ""}${h.m2 ? `${Math.round(h.m2)} m²` : ""}</p><a href="${esc(h.url)}">Bekijk op gold-estates.com →</a></div>`,
     )
     .join("")}</div>
-  ${small.length ? `<div class="more">${kicker("Nog meer uit ons aanbod")}<div class="homes">${small.map((h) => `<div>${h.img ? `<img src="${h.img}" alt="">` : ""}<div><h4>${esc(h.title)}</h4><p>${esc(h.town)}<br><b>vanaf ${money(h.price)}</b></p></div></div>`).join("")}</div></div>` : ""}`,
+  ${small.length ? `<div class="more">${label("Nog meer uit ons aanbod")}<div class="homes">${small.map((h) => `<div>${h.img ? `<img src="${h.img}" alt="">` : ""}<div><h4>${esc(h.title)}</h4><p>${esc(h.town)}<br><b>vanaf ${money(h.price)}</b></p></div></div>`).join("")}</div></div>` : ""}`,
       ),
     );
 
   pages.push(
     page(
       chap("Agenda"),
-      `${kicker("Om naar uit te kijken")}${H(mag.agenda)}<p class="lead">${esc(mag.agenda.lead)}</p>
+      `${H(mag.agenda)}<p class="lead">${esc(mag.agenda.lead)}</p>
   <div class="timeline">${mag.agenda.items.map((i) => `<div><b class="d">${esc(i.date)}</b><div><strong>${esc(i.title)}</strong><p>${esc(i.text)}</p></div></div>`).join("")}</div>`,
     ),
   );
@@ -528,7 +528,7 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
     pages.push(
       page(
         ["", "De kust in kaart"],
-        `${kicker("Waar wij actief zijn")}<h2 class="t">De Spaanse kust <em>in kaart</em></h2><p class="lead">Van Dénia tot Sotogrande, en Tenerife: de regio's en plaatsen in deze marktbarometer. Ons kantoor staat in La Vila Joiosa, aan de Costa Blanca.</p>
+        `<h2 class="t">De Spaanse kust <em>in kaart</em></h2><p class="lead">Van Dénia tot Sotogrande, en Tenerife: de regio's en plaatsen in deze marktbarometer. Ons kantoor staat in La Vila Joiosa, aan de Costa Blanca.</p>
   <div class="map"><img src="${media.map}" alt=""></div>`,
       ),
     );
@@ -536,7 +536,7 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
   pages.push(
     page(
       chap("Vooruitblik"),
-      `<div class="outl"><div>${kicker("Vooruitblik 2027")}${H(mag.outlook)}<blockquote class="pull left">“${esc(mag.outlook.quote)}”</blockquote>
+      `<div class="outl"><div>${H(mag.outlook)}<blockquote class="pull left">“${esc(mag.outlook.quote)}”</blockquote>
   ${mag.outlook.paragraphs.map((x) => `<p>${esc(x)}</p>`).join("")}<p class="sig">${first(A.outlook.name)}<small>${esc(A.outlook.name)} · ${esc(A.outlook.role)}</small></p></div>
   <div class="arch tall">${ph(A.outlook.name) ? `<img src="${ph(A.outlook.name)}" alt="">` : ""}</div></div>`,
     ),
@@ -545,7 +545,7 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
   pages.push(
     page(
       ["", "Veelgestelde vragen"],
-      `${kicker("Veelgestelde vragen")}<h2 class="t">Wat kopers <em>ons vragen</em></h2><div class="cols2 faq">${(mag.faq ?? []).map((f) => `<p><b class="ink">${esc(f.q)}</b><br>${esc(strip(f.a))}</p>`).join("")}</div>`,
+      `<h2 class="t">Wat kopers <em>ons vragen</em></h2><div class="cols2 faq">${(mag.faq ?? []).map((f) => `<p><b class="ink">${esc(f.q)}</b><br>${esc(strip(f.a))}</p>`).join("")}</div>`,
     ),
   );
 
@@ -554,10 +554,10 @@ export function magHtml({ g, report, mag, team, photos, homes, media }) {
       ["", "Bronnen"],
       `${
         g.other
-          ? `<div class="otherm"><div>${kicker("Ook interessant")}<h3>Marktbarometer <em>${g.other.market === "ae" ? "Dubai" : "Spanje"}</em></h3></div><div class="tiles three bare">${g.other.key_stats.map((s) => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}</div></div>`
+          ? `<div class="otherm"><div><h3>Marktbarometer <em>${g.other.market === "ae" ? "Dubai" : "Spanje"}</em></h3></div><div class="tiles three bare">${g.other.key_stats.map((s) => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}</div></div>`
           : ""
       }
-  ${kicker("Bronnen")}<h2 class="t">Alle cijfers, <em>met hun bron</em></h2><p class="lead">Elk cijfer in deze marktbarometer komt uit een officiële bron of een erkend onderzoeksbureau, met de periode erbij. Rendementen en prijsevoluties zijn gemeten cijfers uit het verleden, geen belofte voor de toekomst.</p><ol class="srcs">${(mag.sources ?? []).map((x) => `<li>${esc(x.title)}</li>`).join("")}</ol>`,
+  <h2 class="t">Alle cijfers, <em>met hun bron</em></h2><p class="lead">Elk cijfer in deze marktbarometer komt uit een officiële bron of een erkend onderzoeksbureau, met de periode erbij. Rendementen en prijsevoluties zijn gemeten cijfers uit het verleden, geen belofte voor de toekomst.</p><ol class="srcs">${(mag.sources ?? []).map((x) => `<li>${esc(x.title)}</li>`).join("")}</ol>`,
     ),
   );
 
@@ -577,9 +577,9 @@ p { margin: 0 0 2.4mm; }
 .hd .ch { color: var(--ink); font-weight: 700; } .hd .ch b { color: var(--gold-ink); margin-right: 3mm; }
 .pf { position: absolute; left: 18mm; right: 0; bottom: 0; height: 12mm; display: flex; justify-content: space-between; align-items: center; font-size: 7pt; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .pf .no { background: var(--ink); color: #fff; height: 12mm; width: 16mm; display: grid; place-items: center; font-size: 9pt; letter-spacing: 0; font-weight: 700; }
-.k { font-size: 7.2pt; letter-spacing: .24em; text-transform: uppercase; color: var(--gold-ink); font-weight: 700; margin-bottom: 2mm; display: flex; align-items: center; gap: 3mm; }
-.k::before { content: ""; width: 8mm; height: 1pt; background: var(--gold); }
-.t { font-weight: 500; font-size: 31pt; line-height: 1.02; color: var(--ink); margin: 0 0 4mm; }
+.lbl { font-family: "Open Sans", Arial, sans-serif; font-size: 9pt; font-weight: 700; color: var(--ink); margin: 0 0 2.5mm; letter-spacing: 0; }
+.k { font-size: 7.2pt; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-ink); font-weight: 700; margin-bottom: 1mm; }
+.t { text-wrap: balance; font-weight: 500; font-size: 31pt; line-height: 1.02; color: var(--ink); margin: 0 0 4mm; }
 .t em { color: var(--gold-ink); font-style: italic; }
 .lead { font-size: 11pt; line-height: 1.55; font-weight: 300; color: var(--text); margin-bottom: 6mm; max-width: 165mm; }
 .ink { color: var(--ink); }
@@ -601,12 +601,12 @@ p { margin: 0 0 2.4mm; }
 .rank p b { width: 6mm; height: 6mm; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 7.4pt; }
 .rank strong { color: var(--ink); display: block; }
 .factors { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm 8mm; margin-bottom: 6mm; }
-.factors > div { position: relative; padding-left: 12mm; }
+.factors > div { position: relative; border-top: 1pt solid var(--gold); padding-top: 3mm; }
 .factors.plain > div { padding-left: 0; border-top: .5pt solid var(--line); padding-top: 3mm; }
 .factors .fn { position: absolute; left: 0; top: -1mm; font-family: "Cormorant Garamond", serif; font-size: 30pt; line-height: 1; color: var(--gold); font-weight: 600; }
 .factors h4 { margin: 0 0 1.5mm; font-size: 10pt; color: var(--ink); }
-.short { background: var(--soft); border-left: 3pt solid var(--ink); padding: 5mm 6mm; }
-.short p { display: grid; grid-template-columns: 6mm 1fr; } .short .ck { color: var(--gold-ink); font-weight: 700; } .short b { color: var(--ink); }
+.short { background: var(--soft); padding: 5mm 6mm; }
+.short p { display: grid; grid-template-columns: 6mm 1fr; } .short .ck { color: var(--gold-ink); padding-top: .6mm; } .short b { color: var(--ink); }
 .pull { font-style: italic; font-weight: 500; font-size: 17pt; line-height: 1.3; color: var(--ink); text-align: center; margin: 7mm 12mm; padding: 4mm 0; border-top: .5pt solid var(--gold); border-bottom: .5pt solid var(--gold); }
 .pull.left { text-align: left; margin: 4mm 0 6mm; }
 .areas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
@@ -622,7 +622,8 @@ p { margin: 0 0 2.4mm; }
 .tip b { display: block; color: var(--gold); font-size: 6.6pt; letter-spacing: .18em; text-transform: uppercase; }
 .vs { display: grid; grid-template-columns: 1fr 10mm 1fr; align-items: stretch; }
 .vs > div:not(.or) { padding: 6mm; border: .5pt solid var(--line); }
-.vs .dark { background: var(--ink); color: #fff; border-color: var(--ink) !important; } .vs .dark .k { color: var(--gold); } .vs .dark h3 { color: #fff; }
+.vs .dark { background: var(--ink); color: #fff; border-color: var(--ink) !important; } .vs .dark .tag { color: var(--gold); } .vs .dark h3 { color: #fff; }
+.tag { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 12pt; color: var(--gold-ink); margin: 0 0 2.5mm; line-height: 1.2; }
 .vs .or { display: grid; place-items: center; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 14pt; color: var(--gold-ink); }
 .vs h3 { font-weight: 600; font-size: 21pt; margin: 0 0 1mm; color: var(--ink); }
 .vs .price { font-size: 20pt; color: var(--gold-ink); font-weight: 600; margin-bottom: 3mm; } .vs .dark .price { color: var(--gold); }
@@ -684,17 +685,19 @@ p { margin: 0 0 2.4mm; }
 .srcs { font-size: 7.6pt; line-height: 1.5; color: var(--muted); columns: 2; column-gap: 8mm; padding-left: 4mm; margin: 0; }
 /* Cover: one full photo, the barometer, the title at the bottom, a gold bookmark with the rules. */
 .cover { padding: 0; background: var(--deep); }
-.cover .photo { position: absolute; inset: 0; background: center/cover no-repeat var(--deep); }
-.cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, ${T.deep}cc 0%, ${T.deep}00 24%, ${T.deep}00 36%, ${T.deep}d9 58%, ${T.deep}f5 74%, ${T.deep} 100%); }
-.cover .lg { position: absolute; left: 16mm; top: 14mm; width: 50mm; } .cover .lg svg { width: 100%; height: auto; display: block; }
+.cover .photo { position: absolute; inset: 0; background: center/cover no-repeat var(--deep); filter: grayscale(1) contrast(1.3) brightness(1.18); }
+.cover .tint { position: absolute; inset: 0; background: var(--ink); mix-blend-mode: multiply; opacity: .38; }
+.cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, ${T.deep}b3 0%, ${T.deep}00 20%, ${T.deep}00 44%, ${T.deep}cc 62%, ${T.deep}f5 76%, ${T.deep} 100%); }
+.cover .mast { position: absolute; left: 16mm; top: 14mm; display: flex; align-items: center; gap: 6mm; z-index: 2; }
+.cover .lg { width: 50mm; } .cover .lg svg { width: 100%; height: auto; display: block; }
+.cover .mast .series { display: flex; align-items: center; gap: 2.5mm; padding-left: 6mm; border-left: .5pt solid rgba(255,255,255,.4); font-size: 7.2pt; letter-spacing: .24em; text-transform: uppercase; font-weight: 700; color: var(--gold); }
 .cover .mark { position: absolute; top: 0; right: 18mm; width: 34mm; background: var(--gold); color: var(--deep); text-align: center; padding: 14mm 3mm 9mm; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 92%, 0 100%); z-index: 3; }
 .cover .mark b { display: block; font-family: "Cormorant Garamond", serif; font-size: 44pt; line-height: .9; font-weight: 600; }
 .cover .mark span { display: block; font-size: 6.8pt; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; line-height: 1.4; margin-top: 2mm; }
 .cover .body { position: absolute; left: 16mm; right: 16mm; bottom: 16mm; color: #fff; z-index: 2; }
-.cover .series { display: flex; align-items: center; gap: 4mm; font-size: 7.6pt; letter-spacing: .3em; text-transform: uppercase; font-weight: 700; color: var(--gold); }
 .cover h1 { font-family: "Cormorant Garamond", serif; font-weight: 500; font-size: 84pt; line-height: .9; margin: 2mm 0 0; color: #fff; }
 .cover h1 small { display: block; font-size: 22pt; font-style: italic; color: var(--gold); margin-top: 2mm; }
-.cover .hl { font-family: "Cormorant Garamond", serif; font-size: 20pt; line-height: 1.2; margin: 6mm 0 7mm; max-width: 150mm; border-left: 2pt solid var(--gold); padding-left: 5mm; }
+.cover .hl { text-wrap: balance; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 21pt; line-height: 1.2; margin: 5mm 0 8mm; max-width: 150mm; color: rgba(255,255,255,.92); }
 .cover .ks { display: grid; grid-template-columns: repeat(3, 1fr); border-top: .5pt solid rgba(255,255,255,.35); }
 .cover .ks div { padding: 4mm 5mm 0 0; } .cover .ks div + div { padding-left: 5mm; border-left: .5pt solid rgba(255,255,255,.35); }
 .cover .ks b { display: block; font-family: "Cormorant Garamond", serif; font-size: 26pt; font-weight: 600; color: #fff; line-height: 1; }
@@ -734,11 +737,11 @@ addEventListener("load", () => document.fonts.ready.then(fitPages));
 
 <section class="pg cover">
   <div class="photo" style="${media.cover ? `background-image:url('${media.cover}')` : ""}"></div>
+  <div class="tint"></div>
   <div class="shade"></div>
-  <div class="lg">${logoNeg}</div>
+  <div class="mast"><div class="lg">${logoNeg}</div><div class="series">${gauge("13mm", true)}<span>Marktbarometer</span></div></div>
   <div class="mark"><b>${tipsCount}</b><span>gouden<br>regels<br>van ons<br>team</span></div>
   <div class="body">
-    <div class="series">${gauge("16mm", true)}<span>Gold Estates Marktbarometer</span></div>
     <h1>${esc(place)}<small>Editie ${esc(report.edition)}</small></h1>
     <p class="hl">${esc(report.headline)}</p>
     <div class="ks">${(report.key_stats ?? [])
@@ -753,7 +756,7 @@ ${pages.join("\n")}
 
 <section class="pg back">
   <div class="lg">${logoNeg}</div>
-  <div style="margin-top:26mm">${gauge("26mm", true)}${kicker("Je volgende stap")}<h2 class="t">Kopen in ${esc(place)}, <em>met een Belgisch team</em></h2>
+  <div style="margin-top:26mm">${gauge("26mm", true)}<h2 class="t">Kopen in ${esc(place)}, <em>met een Belgisch team</em></h2>
   <p style="max-width:140mm;color:rgba(255,255,255,.85)">Gold Estates begeleidt Belgische en Nederlandse kopers in Spanje en Dubai: van de eerste vraag tot de sleuteloverdracht, in je eigen taal.</p>
   <div class="steps"><div><b>01</b><strong>Kennismaken</strong><br><span style="opacity:.8">Een vrijblijvend gesprek over je plannen en budget.</span></div><div><b>02</b><strong>Selectie op maat</strong><br><span style="opacity:.8">De wijken en woningen die bij je passen.</span></div><div><b>03</b><strong>Begeleiding tot de sleutel</strong><br><span style="opacity:.8">Van bod en contract tot overdracht en verhuur.</span></div></div>
   <p class="contact">Bel of WhatsApp <span>+32 460 25 68 49</span> · info@gold-estates.com</p>
