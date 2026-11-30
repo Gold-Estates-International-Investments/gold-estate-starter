@@ -916,7 +916,11 @@ async function main() {
   const { chromium } = await import("playwright");
   const all = await api({ action: "guide_pdf_todo", force: process.env.FORCE === "1" });
   // ONLY_REPORTS=1: only the market reports (Marktbarometer).
-  const todo = process.env.ONLY_REPORTS === "1" ? all.filter((g) => g.report) : all;
+  // ONLY_MARKET=ae|es: only that market's report (the Market report job of that market).
+  const only = process.env.ONLY_MARKET;
+  const todo = (process.env.ONLY_REPORTS === "1" ? all.filter((g) => g.report) : all).filter(
+    (g) => !only || g.report === only,
+  );
   // LANDING_DIR: the landing data (with the magazine) of a Market report run, when the site
   // could not store it yet.
   if (process.env.LANDING_DIR) {

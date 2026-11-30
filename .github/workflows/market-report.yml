@@ -28,9 +28,24 @@ permissions:
   contents: read
 
 jobs:
-  report:
+  # The markets side by side (one job each), so Spain does not wait for Dubai.
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    outputs:
+      markets: ${{ steps.m.outputs.markets }}
+    steps:
+      - id: m
+        env:
+          MARKETS: ${{ inputs.markets || 'ae es' }}
+        run: echo "markets=$(echo "$MARKETS" | tr ' ' '\n' | grep -E '^(ae|es)$' | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+  report:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        market: ${{ fromJSON(needs.plan.outputs.markets) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -68,9 +83,8 @@ jobs:
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
-          MARKETS: ${{ inputs.markets || 'ae es' }}
           DRY_RUN: ${{ inputs.dry_run == 'yes' && '1' || '' }}
-        run: node write-report.mjs $MARKETS
+        run: node write-report.mjs ${{ matrix.market }}
       - name: Make the PDFs right away (also of the concepts, to read before approving)
         if: ${{ inputs.dry_run != 'yes' }}
         working-directory: scripts/pms-import
@@ -79,6 +93,9 @@ jobs:
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
+          ONLY_REPORTS: "1"
+          ONLY_MARKET: ${{ matrix.market }}
+          FORCE: "1"
         run: |
           set -a; . ../../.env; set +a
           node guide-pdf.mjs
@@ -95,14 +112,14 @@ jobs:
         if: ${{ inputs.dry_run != 'yes' }}
         uses: actions/upload-artifact@v4
         with:
-          name: marktbarometer-advertenties
+          name: marktbarometer-advertenties-${{ matrix.market }}
           path: scripts/pms-import/ads/*.png
           retention-days: 90
       - name: Keep the report texts and landing data
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: market-report
+          name: market-report-${{ matrix.market }}
           path: |
             scripts/pms-import/guides/marktbarometer-*.json
             scripts/pms-import/reports/*.json
