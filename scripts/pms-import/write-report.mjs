@@ -106,9 +106,10 @@ const MARKET = {
       "Dubai Land Department (dubailand.gov.ae, including its open data and monthly/annual reports), Dubai Statistics Center, RERA, the Department of Economy and Tourism, and established data and research firms (Property Monitor, ValuStrat, CBRE, Knight Frank, Cavendish Maxwell, JLL)",
     special: "Golden Visa via vastgoed",
     authors: {
-      foreword: { name: "Bruno De Troch", role: "Oprichter Gold Estates" },
-      column: { name: "Vanessa Aerens", role: "Specialist internationaal vastgoed · Dubai" },
-      tips: { name: "Pieter Moyson", role: "Sales Manager Dubai" },
+      // Vanessa leads Dubai: she opens the magazine (her photo first).
+      foreword: { name: "Vanessa Aerens", role: "Specialist internationaal vastgoed · Dubai" },
+      column: { name: "Pieter Moyson", role: "Sales Manager" },
+      tips: { name: "Joost Busschaert", role: "Bedrijfsadviseur Dubai" },
       outlook: { name: "Bruno Van Den Driessche", role: "Medeoprichter · International Sales" },
     },
     wanted: [
@@ -147,10 +148,11 @@ const MARKET = {
       "the Spanish notaries (notariado.org, Portal Estadístico del Notariado), the land registrars (registradores.org, Estadística Registral Inmobiliaria), INE (ine.es), the Ministry of Housing (mivau.gob.es: valor tasado, transacciones), Banco de España, the regional governments (gva.es, juntadeandalucia.es) and established research firms (Tinsa, CBRE, Knight Frank)",
     special: "Kopen in Spanje: de kosten, het NIE en de verhuur",
     authors: {
-      foreword: { name: "Bruno De Troch", role: "Oprichter Gold Estates" },
-      column: { name: "Nicolas Devriendt", role: "Sales Manager Spanje" },
-      tips: { name: "Sylvia Vandenberghe", role: "Sales Spanje" },
-      outlook: { name: "Bruno Van Den Driessche", role: "Medeoprichter · International Sales" },
+      // Nicolas leads Spain: he opens the magazine (his photo first).
+      foreword: { name: "Nicolas Devriendt", role: "Sales Manager Spanje" },
+      column: { name: "Sylvia Vandenberghe", role: "Sales Spanje" },
+      tips: { name: "Pieter Moyson", role: "Sales Manager" },
+      outlook: { name: "Nicolas Devriendt", role: "Sales Manager Spanje" },
     },
     wanted: [
       "home sales in Spain and to foreigners this year (notaries, registrars, INE), and how strong this is historically",
@@ -350,7 +352,7 @@ async function writeReport(m, notes) {
       role: "user",
       content: `Write the Dutch market magazine "Marktbarometer ${m.place}", edition ${EDITION}, for Belgian and Dutch buyers and investors, in the style of a positive, advisory property magazine (like a quarterly guide of a good agency): confident about the opportunities, practical, every figure true and with its source.
 Sections (each title in two parts: title_a in normal type, title_b the part in gold italic, e.g. "Van recordjaar naar" + "volwassen markt"):
-- foreword: a short welcome letter (3-4 paragraphs, "je"), signed later by ${A.foreword.name} (${A.foreword.role}): why now is a good moment to look at ${m.place}, what is in this edition, an invitation to talk. Positive and personal, no figures that are not in the notes.
+- foreword: a short welcome letter (3-4 paragraphs, "je"), written in the first person by ${A.foreword.name} (${A.foreword.role}), the reader's contact person for ${m.place}, who introduces herself or himself in one sentence (role only, no invented personal facts) and never refers to herself or himself in the third person: why now is a good moment to look at ${m.place}, what is in this edition, an invitation to talk. Positive and personal, no figures that are not in the notes.
 - market: "De markt": lead (2-3 sentences, positive), 4 striking stats (short value, label 3-8 words), 4 paragraphs each starting with a bold lead ("Sterk jaar, rustiger kwartaal." style) and text; bars: one small bar chart (3-5 rows, number values) e.g. sales value per year to date; top: the 3-4 most traded or most popular areas with one line each.
 - expect: "Wat wij verwachten": lead, 4 factors (title + 2-3 sentences), 5 points "In het kort" (bold + text), a closing quote.
 - picks: "Waar je geld het hardst werkt": the 3 most affordable areas with good rental demand: tag (e.g. "De publiekslieveling"), name, text, 3 facts (label + value: price per m²/sq ft, entry price, gross yield as measured), a tip.
