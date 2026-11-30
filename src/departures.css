@@ -144,6 +144,9 @@
     text-wrap: balance;
     text-align: left;
     max-width: 100%;
+    /* One long word (German "Herunterladen") in a narrow button: hyphenate, or break. */
+    hyphens: auto;
+    overflow-wrap: anywhere;
     transition:
       background-color 0.25s var(--ease),
       color 0.25s var(--ease);
@@ -5933,7 +5936,7 @@
 @layer components {
   .bookshelf {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
     gap: clamp(32px, 4vw, 56px) clamp(24px, 3vw, 40px);
     padding-block: clamp(24px, 3vw, 40px) clamp(64px, 8vw, 112px);
   }
@@ -6935,6 +6938,15 @@
       grid-template-columns: 120px minmax(0, 1fr);
       gap: 20px;
       align-items: start;
+    }
+    /* Small phones: the cover above, the text and the button over the full width. */
+    @media (max-width: 420px) {
+      .guide-get {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .guide-get .book-cover {
+        width: 132px;
+      }
     }
     /* The small cover: a lower photo, so the title (max 3 lines) never runs into it. */
     .book-cover-lg img {
