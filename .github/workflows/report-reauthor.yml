@@ -1,0 +1,85 @@
+# Other authors for a written market report (scripts/pms-import/report-reauthor.mjs), without
+# researching and writing it again: the texts of an earlier "Market report" run, names replaced,
+# translated and stored again, the landing data saved, then the PDF of that market.
+name: Market report authors
+
+on:
+  workflow_dispatch:
+    inputs:
+      from_run:
+        description: "Run ID of a Market report run"
+        required: true
+      market:
+        description: "ae or es"
+        required: true
+      change:
+        description: 'JSON: {"authors":{"tips":{"name":"…","role":"…"}},"replace":[["old","new"]]}'
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  reauthor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/pms-import/package-lock.json
+      - name: Install
+        working-directory: scripts/pms-import
+        run: |
+          npm ci
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: market-report*
+          merge-multiple: true
+          run-id: ${{ inputs.from_run }}
+          github-token: ${{ github.token }}
+          path: art
+      - name: New authors, translate, store
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
+          MARKET: ${{ inputs.market }}
+          CHANGE: ${{ inputs.change }}
+        run: |
+          node report-reauthor.mjs ../../art "$MARKET" "$CHANGE"
+          key=$([ "$MARKET" = ae ] && echo marktbarometer-dubai || echo marktbarometer-spanje)
+          BODY=$(jq -cn --arg m "$MARKET" --slurpfile d "reports/$key.json" '{action: "report_save", market: $m, data: ($d[0] | del(.other))}')
+          curl -sS --fail-with-body --max-time 60 -X POST "${SITE_URL%/}/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" -d "$BODY" | cut -c1-300
+          echo
+          node guides.mjs "$key"
+      - name: The PDF
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
+          ONLY_REPORTS: "1"
+          ONLY_MARKET: ${{ inputs.market }}
+          FORCE: "1"
+        run: |
+          set -a; . ../../.env; set +a
+          node guide-pdf.mjs
+      - name: Keep the texts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-report-reauthored-${{ inputs.market }}
+          path: |
+            scripts/pms-import/guides/marktbarometer-*.json
+            scripts/pms-import/reports/*.json
+          retention-days: 90

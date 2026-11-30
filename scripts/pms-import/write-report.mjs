@@ -150,8 +150,8 @@ const MARKET = {
     authors: {
       // Nicolas leads Spain: he opens the magazine (his photo first).
       foreword: { name: "Nicolas Devriendt", role: "Sales Manager Spanje" },
-      column: { name: "Sylvia Vandenberghe", role: "Sales Spanje" },
-      tips: { name: "Pieter Moyson", role: "Sales Manager" },
+      column: { name: "Sylvia Vandenberghe", role: "Sales Advisor" },
+      tips: { name: "Vanessa Aerens", role: "Zaakvoerder" },
       outlook: { name: "Nicolas Devriendt", role: "Sales Manager Spanje" },
     },
     wanted: [

@@ -39,8 +39,8 @@ export const TEAMS = {
   ],
   es: [
     { name: "Nicolas Devriendt", role: "Sales Manager Spanje", lead: true },
-    { name: "Sylvia Vandenberghe", role: "Sales Spanje" },
-    { name: "Pieter Moyson", role: "Sales Manager" },
+    { name: "Sylvia Vandenberghe", role: "Sales Advisor" },
+    { name: "Vanessa Aerens", role: "Zaakvoerder" },
   ],
 };
 export const slugName = (n) =>
