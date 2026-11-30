@@ -62,8 +62,8 @@ export async function guidePdfTodo(force: boolean) {
       ? `${base}/storage/v1/object/public/blog-images/${p.cover_path}`
       : p.cover_url;
     const report = reportOf(p);
-    const other = report ? await reportLanding(report === "ae" ? "es" : "ae") : null;
-    const own = report ? await reportLanding(report) : null;
+    const other = report ? await reportLanding(report === "ae" ? "es" : "ae", true) : null;
+    const own = report ? await reportLanding(report, true) : null;
     for (const t of p.blog_post_translations) {
       const at = when.get(`${p.id}:${t.locale}`);
       if (!force && at && (!t.updated_at || at >= t.updated_at)) continue;
