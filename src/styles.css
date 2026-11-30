@@ -92,4 +92,17 @@
     color: var(--color-foreground);
     font-family: var(--font-body);
   }
+
+  /* A long word (German, French, Polish titles) breaks instead of widening the page. */
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  li,
+  dt,
+  dd,
+  blockquote {
+    overflow-wrap: break-word;
+  }
 }

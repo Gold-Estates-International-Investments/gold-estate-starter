@@ -138,7 +138,12 @@
     font-size: 14px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    white-space: nowrap;
+    /* Never text outside a button: a long label (other languages, small screens) wraps onto
+       a second line and the button grows; it never gets wider than its container. */
+    white-space: normal;
+    text-wrap: balance;
+    text-align: left;
+    max-width: 100%;
     transition:
       background-color 0.25s var(--ease),
       color 0.25s var(--ease);
@@ -566,8 +571,8 @@
     opacity: 0;
   }
   .ask .btn {
-    height: 56px;
-    padding: 0 28px;
+    min-height: 56px;
+    padding: 6px 28px;
     font-size: 14px;
   }
   .ask-hint {
@@ -690,8 +695,8 @@
     gap: 10px 14px;
   }
   .cookie-actions .btn {
-    height: 44px;
-    padding: 0 18px;
+    min-height: 44px;
+    padding: 6px 18px;
     font-size: 13px;
   }
   .cookie-actions .btn-line {
@@ -889,6 +894,9 @@
   }
   .legal-table-wrap {
     overflow-x: auto;
+    /* A grid item: without this the wide table stretches the page instead of scrolling. */
+    min-width: 0;
+    max-width: 100%;
     margin: 16px 0 20px;
   }
   .legal-table {
@@ -1078,8 +1086,8 @@
     cursor: pointer;
   }
   .ask-manual-actions .btn {
-    height: 44px;
-    padding: 0 20px;
+    min-height: 44px;
+    padding: 6px 20px;
     font-size: 13px;
   }
   @media (max-width: 1000px) {
@@ -1470,8 +1478,8 @@
     letter-spacing: -0.01em;
   }
   .card-foot .btn {
-    height: 48px;
-    padding: 0 18px;
+    min-height: 48px;
+    padding: 6px 18px;
     font-size: 13px;
   }
 
@@ -2477,7 +2485,7 @@
       font-size: 16px;
     }
     .ask .btn {
-      height: 56px;
+      min-height: 56px;
     }
     .ask-hint {
       flex-direction: column;
@@ -2602,7 +2610,7 @@
       transform: none;
     }
     .mobile-cta .btn {
-      height: 52px;
+      min-height: 52px;
       justify-content: center;
     }
     .mobile-cta .btn-ink {
@@ -2661,9 +2669,10 @@
   }
   .pager {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 18px;
+    gap: 12px 18px;
     margin-top: 48px;
     font-size: 14px;
   }
@@ -5930,7 +5939,7 @@
   }
   .book {
     display: grid;
-    grid-template-columns: 132px 1fr;
+    grid-template-columns: 132px minmax(0, 1fr);
     gap: 22px;
     align-items: start;
   }
@@ -6915,7 +6924,7 @@
   }
   @media (max-width: 640px) {
     .book {
-      grid-template-columns: 104px 1fr;
+      grid-template-columns: 104px minmax(0, 1fr);
       gap: 16px;
     }
     /* Too small for the title, which stands right next to it. */
@@ -6923,8 +6932,29 @@
       display: none;
     }
     .guide-get {
-      grid-template-columns: 120px 1fr;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 20px;
       align-items: start;
+    }
+    /* The small cover: a lower photo, so the title (max 3 lines) never runs into it. */
+    .book-cover-lg img {
+      height: 40%;
+      inset: 0 0 60% 0;
+    }
+    .book-cover-lg::after {
+      top: 40%;
+    }
+    .book-cover-lg .book-title {
+      font-size: 12px;
+      -webkit-line-clamp: 4;
+      left: 10px;
+      right: 8px;
+      bottom: 26px;
+    }
+    .book-cover-lg .book-brand {
+      left: 10px;
+      bottom: 10px;
+      font-size: 7px;
     }
     .guide-get-lead {
       font-size: 16px;

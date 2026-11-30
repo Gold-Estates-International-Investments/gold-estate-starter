@@ -685,7 +685,7 @@ p { margin: 0 0 2.4mm; }
 /* Cover: one full photo, the barometer, the title at the bottom, a gold bookmark with the rules. */
 .cover { padding: 0; background: var(--deep); }
 .cover .photo { position: absolute; inset: 0; background: center/cover no-repeat var(--deep); }
-.cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, ${T.deep}cc 0%, ${T.deep}00 26%, ${T.deep}00 42%, ${T.deep}f2 72%, ${T.deep} 100%); }
+.cover .shade { position: absolute; inset: 0; background: linear-gradient(180deg, ${T.deep}cc 0%, ${T.deep}00 24%, ${T.deep}00 36%, ${T.deep}d9 58%, ${T.deep}f5 74%, ${T.deep} 100%); }
 .cover .lg { position: absolute; left: 16mm; top: 14mm; width: 50mm; } .cover .lg svg { width: 100%; height: auto; display: block; }
 .cover .mark { position: absolute; top: 0; right: 18mm; width: 34mm; background: var(--gold); color: var(--deep); text-align: center; padding: 14mm 3mm 9mm; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 92%, 0 100%); z-index: 3; }
 .cover .mark b { display: block; font-family: "Cormorant Garamond", serif; font-size: 44pt; line-height: .9; font-weight: 600; }
