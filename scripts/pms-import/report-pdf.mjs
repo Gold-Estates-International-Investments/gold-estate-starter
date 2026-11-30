@@ -33,14 +33,14 @@ export const THEMES = {
 export const TEAMS = {
   ae: [
     { name: "Vanessa Aerens", role: "Specialist internationaal vastgoed · Dubai", lead: true },
+    { name: "Pieter Moyson", role: "Sales Manager" },
     { name: "Bruno Van Den Driessche", role: "Medeoprichter · International Sales" },
-    { name: "Pieter Moyson", role: "Sales Manager Dubai" },
-    { name: "Joost Busschaert", role: "Adviseur Dubai", file: "joost-busschaert.jpg" },
+    { name: "Joost Busschaert", role: "Bedrijfsadviseur Dubai", file: "joost-busschaert.jpg" },
   ],
   es: [
     { name: "Nicolas Devriendt", role: "Sales Manager Spanje", lead: true },
     { name: "Sylvia Vandenberghe", role: "Sales Spanje" },
-    { name: "Bruno Van Den Driessche", role: "Medeoprichter · International Sales" },
+    { name: "Pieter Moyson", role: "Sales Manager" },
   ],
 };
 export const slugName = (n) =>
