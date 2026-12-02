@@ -60,6 +60,7 @@ const KIND = {
   project: "a new-build project",
   regio: "a region or town page with homes for sale",
   gids: "a buyer's guide",
+  blog: "a blog article",
   overig: "a page",
 };
 
@@ -210,8 +211,7 @@ for (const c of candidates) {
     if (page.path !== c.path) {
       // The language and kind of the page it lands on (old addresses carry neither).
       c.lang = page.path.match(/^\/(nl-be|nl|fr-be|fr|es|de|pl)(\/|$)/)?.[1] ?? "en";
-      if (/\/blog\/|\/[0-9]{2,6}-/.test(page.path))
-        throw new Error(`now a blog article (${page.path}): the blog refresh handles it`);
+      if (/\/blog\/|\/[0-9]{2,6}-/.test(page.path)) c.kind = "blog";
       c.kind = /\/(aanbod|biens|properties|propiedades|nieruchomosci|immobilien)\//.test(page.path)
         ? "woning"
         : c.kind;

@@ -7,8 +7,8 @@ async function admin() {
   return supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient;
 }
 
-/** Blog articles have their own refresh (blog-refresh); the home page stays as designed. */
-const SKIP_KINDS = new Set(["blog", "home"]);
+/** The home page stays as designed; blog articles get an addition too (in their language). */
+const SKIP_KINDS = new Set(["home"]);
 
 export async function pageBoostCandidates(limit = 12) {
   const db = await admin();
