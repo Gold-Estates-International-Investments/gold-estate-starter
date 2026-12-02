@@ -202,6 +202,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
   z.object({ action: z.literal("leads_retry") }),
   z.object({ action: z.literal("leads_check") }),
+  z.object({ action: z.literal("leads_stats"), days: z.number().int().min(1).max(365).optional() }),
   z.object({ action: z.literal("guide_brief") }),
   z.object({
     action: z.literal("article_upsert"),
@@ -766,6 +767,12 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       } catch (err) {
         return { checked: 0, sent: 0, failed: 0, error: String(err).slice(0, 200) };
       }
+    }
+
+    case "leads_stats": {
+      // Counts only, no names or addresses.
+      const { leadsStats } = await import("@/lib/pms/lead-check.server");
+      return leadsStats(req.days ?? 60);
     }
 
     case "leads_check": {

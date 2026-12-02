@@ -126,3 +126,53 @@ export async function checkLeads(limit = 200): Promise<LeadCheckResult> {
   }
   return out;
 }
+
+/**
+ * Lead figures without personal data (import action leads_stats): per day, form, language and
+ * page kind over the last `days` days, and how many reached the CRM.
+ */
+export async function leadsStats(days = 60) {
+  const db = await admin();
+  const since = new Date(Date.now() - days * 864e5).toISOString();
+  const { data, error } = await db
+    .from("leads")
+    .select("created_at, form, language, page, crm_status")
+    .gte("created_at", since)
+    .order("created_at", { ascending: true })
+    .limit(5000);
+  if (error) throw new Error(error.message);
+  const rows = (data ?? []) as Array<{
+    created_at: string;
+    form: string;
+    language: string | null;
+    page: string | null;
+    crm_status: string;
+  }>;
+  const count = (key: (r: (typeof rows)[number]) => string) =>
+    rows.reduce<Record<string, number>>((m, r) => {
+      const k = key(r) || "–";
+      m[k] = (m[k] ?? 0) + 1;
+      return m;
+    }, {});
+  const kind = (p: string | null) => {
+    const path = (p ?? "").replace(/^https?:\/\/[^/]+/, "");
+    if (/\/lp\//.test(path)) return "landingspagina";
+    if (/\/(blog)\/|\/[0-9]{2,6}-/.test(path)) return "blog";
+    if (/\/(gidsen|guides|guias|ratgeber|poradniki)\//.test(path)) return "gids";
+    if (/\/(aanbod|properties|biens|propiedades|immobilien|nieruchomosci)\//.test(path))
+      return "woning";
+    if (/\/(projecten|projects|projets|proyectos|projekte|inwestycje)\//.test(path))
+      return "project";
+    if (/\/(regios|regions|regiones|regionen|regiony)\//.test(path)) return "regio";
+    return path ? "home/overig" : "–";
+  };
+  return {
+    days,
+    total: rows.length,
+    perDay: count((r) => r.created_at.slice(0, 10)),
+    perForm: count((r) => r.form),
+    perLanguage: count((r) => r.language ?? ""),
+    perPageKind: count((r) => kind(r.page)),
+    crm: count((r) => r.crm_status),
+  };
+}
