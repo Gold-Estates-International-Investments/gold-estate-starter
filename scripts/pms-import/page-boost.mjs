@@ -197,6 +197,19 @@ const WEIGHT = { "nl-be": 1.5, nl: 1.5, en: 1.3, de: 1, es: 1, pl: 1, "fr-be": 0
 const candidates = (await api({ action: "boost_candidates", limit: 40 }))
   .map((c) => ({ ...c, score: c.impressions * (WEIGHT[c.lang] ?? 1) }))
   .sort((a, b) => b.score - a.score)
+  // One page per search: pages found for the same main search (e.g. four homes in San Cayetano
+  // for "nieuwbouw san cayetano") would get the same text and compete with each other; only the
+  // strongest page gets the addition.
+  .filter(
+    ((seen) => (c) => {
+      const key = `${c.lang}|${String(c.queries?.[0]?.query ?? c.path)
+        .toLowerCase()
+        .trim()}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })(new Set()),
+  )
   .slice(0, COUNT);
 console.log(`${candidates.length} page(s) with searches at positions 4–20.`);
 const summary = [];
