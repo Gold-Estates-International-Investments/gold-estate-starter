@@ -69,6 +69,8 @@ async function pageText(path) {
     headers: { "user-agent": "GoldEstatesTop3/1.0" },
   });
   if (!res.ok) throw new Error(`page ${res.status}`);
+  // Old addresses of the previous site redirect: the addition belongs to the page they land on.
+  const finalPath = new URL(res.url).pathname.replace(/\/+$/, "") || "/";
   const html = await res.text();
   const title = (html.match(/<title>([^<]*)<\/title>/i)?.[1] ?? "").trim();
   const desc = (html.match(/<meta name="description" content="([^"]*)"/i)?.[1] ?? "").trim();
@@ -84,7 +86,7 @@ async function pageText(path) {
     .replace(/[ \t]+/g, " ")
     .replace(/\n\s*\n+/g, "\n")
     .trim();
-  return { title, desc, body: body.slice(0, 14000) };
+  return { title, desc, body: body.slice(0, 14000), path: finalPath };
 }
 
 const str = { type: "string" };
@@ -193,12 +195,19 @@ const candidates = await api({ action: "boost_candidates", limit: COUNT });
 console.log(`${candidates.length} page(s) with searches at positions 4–20.`);
 const summary = [];
 const links = new Map();
+const done = new Set();
 for (const c of candidates) {
   try {
     console.log(
       `\n${c.path} (${c.kind}, ${c.lang}): ${c.impressions} impressions, position ${Number(c.avg_position).toFixed(1)}`,
     );
     const page = await pageText(c.path);
+    if (page.path !== c.path) {
+      if (done.has(page.path)) throw new Error(`same page as ${page.path}, done already`);
+      console.log(`  old address, now ${page.path}`);
+      c.path = page.path;
+    }
+    done.add(c.path);
     if (!links.has(c.lang)) links.set(c.lang, await linkTargets(c.lang));
     const targets = links.get(c.lang).filter((l) => l.href !== c.path);
     const r = await write(c, page, targets);
