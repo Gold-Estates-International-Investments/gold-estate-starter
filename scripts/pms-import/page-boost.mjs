@@ -203,11 +203,21 @@ for (const c of candidates) {
     );
     const page = await pageText(c.path);
     if (page.path !== c.path) {
+      // The language and kind of the page it lands on (old addresses carry neither).
+      c.lang = page.path.match(/^\/(nl-be|nl|fr-be|fr|es|de|pl)(\/|$)/)?.[1] ?? "en";
+      if (/\/blog\/|\/[0-9]{2,6}-/.test(page.path))
+        throw new Error(`now a blog article (${page.path}): the blog refresh handles it`);
+      c.kind = /\/(aanbod|biens|properties|propiedades|nieruchomosci|immobilien)\//.test(page.path)
+        ? "woning"
+        : c.kind;
       if (done.has(page.path)) throw new Error(`same page as ${page.path}, done already`);
       console.log(`  old address, now ${page.path}`);
       c.path = page.path;
     }
     done.add(c.path);
+    // Already an addition for this page in the last 28 days (reached through another address).
+    const recent = await api({ action: "boost_recent", paths: [c.path] }).catch(() => []);
+    if (recent.includes(c.path)) throw new Error("this page already has a recent addition");
     if (!links.has(c.lang)) links.set(c.lang, await linkTargets(c.lang));
     const targets = links.get(c.lang).filter((l) => l.href !== c.path);
     const r = await write(c, page, targets);

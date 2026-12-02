@@ -46,3 +46,30 @@ export async function pageBoostSave(row: {
   if (r.error) throw new Error(r.error.message);
   return { id: (r.data as { id: number }).id };
 }
+
+/** Pages that already have an addition (not rejected) from the last 28 days. */
+export async function pageBoostRecent(paths: string[]) {
+  const db = await admin();
+  const since = new Date(Date.now() - 28 * 864e5).toISOString();
+  const r = await db
+    .from("page_boosts")
+    .select("path")
+    .in("path", paths)
+    .neq("status", "rejected")
+    .gte("created_at", since);
+  if (r.error) throw new Error(r.error.message);
+  return [...new Set(((r.data ?? []) as Array<{ path: string }>).map((x) => x.path))];
+}
+
+/** Rejects concepts (e.g. written in the wrong language); live additions stay. */
+export async function pageBoostReject(ids: number[]) {
+  const db = await admin();
+  const r = await db
+    .from("page_boosts")
+    .update({ status: "rejected" })
+    .in("id", ids)
+    .eq("status", "concept")
+    .select("id");
+  if (r.error) throw new Error(r.error.message);
+  return { rejected: ((r.data ?? []) as Array<{ id: number }>).map((x) => x.id) };
+}
