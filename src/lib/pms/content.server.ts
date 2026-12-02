@@ -21,6 +21,10 @@ export const BUYING =
 // Searches for a business or a thing, not a place to live ("istanbul grill la nucia").
 const NOT_A_PLACE =
   /grill|restaurant|restaurante|bar\b|cafe|café|pizzeria|hotel|hostal|camping|supermarkt|supermarket|mercadona|lidl|carrefour|hospital|ziekenhuis|clinic|kliniek|apotheek|farmacia|tandarts|dentist|gym|kapper|peluqueria|tapas|chiringuito|bakkerij|panaderia|ikea|decathlon|leroy|bricomart|tankstation|gasolinera|parking|station|estación|bus\b|tram|ferry|veerboot|vlucht|flight|vuelo|airport|luchthaven|aeropuerto/i;
+// Words that make the rest of a search a real place, community or development
+// ("urbanización bonalba", "jardines sostenibles", "east crescent", "arabian ranches").
+const PLACE_WORDS =
+  /urbani[sz]aci[oó]n|urbanisatie|residencial|residence|resort|playa|cala\b|puerto|port\b|marina|coto|jardin|garden|golf|pueblo|village|barrio|wijk|centro|centre|casco|old town|oude stad|parque|park|hills|heights|bay|beach|island|crescent|ranches|district|square|towers?|lakes?|creek|downtown|city walk|mansion|villas|estate/i;
 // Our own name: never a chance.
 const BRAND = /gold\s*estate/i;
 // Words that are no place name (link words, countries, coasts, buying words …).
@@ -112,7 +116,9 @@ export async function pageChances(days = 90): Promise<PageChance[]> {
       if (withPage.has(p.label)) {
         // A community or residence inside a town with a page ("cerros del aguila mijas").
         const rest = nameWords(m.rest);
-        if (rest.split(" ").length >= 2)
+        // Only when the rest is a place or development, or the search is about buying or
+        // living there ("webshop laten bouwen calpe" is neither).
+        if (rest.split(" ").length >= 2 && (PLACE_WORDS.test(rest) || BUYING.test(q.key)))
           add(
             {
               subject: `${titleCase(rest)} (${p.label})`,
