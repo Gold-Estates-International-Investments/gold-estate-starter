@@ -1236,6 +1236,57 @@ export type Database = {
         }
         Relationships: []
       }
+      page_boosts: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          before: Json | null
+          content: Json
+          created_at: string
+          id: number
+          kind: string
+          locale: string
+          mode: string
+          path: string
+          queries: Json
+          reason: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          before?: Json | null
+          content?: Json
+          created_at?: string
+          id?: never
+          kind?: string
+          locale?: string
+          mode?: string
+          path: string
+          queries?: Json
+          reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          before?: Json | null
+          content?: Json
+          created_at?: string
+          id?: never
+          kind?: string
+          locale?: string
+          mode?: string
+          path?: string
+          queries?: Json
+          reason?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       photo_main: {
         Row: {
           bytes: number | null
@@ -2356,6 +2407,34 @@ export type Database = {
       log_not_found: {
         Args: { _path: string; _referrer?: string }
         Returns: undefined
+      }
+      page_boost_candidates: {
+        Args: { _days?: number; _limit?: number }
+        Returns: {
+          avg_position: number
+          clicks: number
+          impressions: number
+          kind: string
+          lang: string
+          path: string
+          queries: Json
+        }[]
+      }
+      page_boost_effect: {
+        Args: { _days?: number }
+        Returns: {
+          approved_at: string
+          clicks_after: number
+          clicks_before: number
+          id: number
+          impressions_after: number
+          impressions_before: number
+          path: string
+          position_after: number
+          position_before: number
+          target_position_after: number
+          target_position_before: number
+        }[]
       }
       partner_page: { Args: { _slug: string; _token?: string }; Returns: Json }
       partner_pages: {
