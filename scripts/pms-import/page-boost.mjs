@@ -192,8 +192,8 @@ async function linkTargets(lang) {
 }
 
 const t0 = Date.now();
-// Our buyers are Belgian and Dutch: pages in their languages first (weight × impressions).
-const WEIGHT = { "nl-be": 2.5, nl: 2.5, "fr-be": 1.8, fr: 1.3, en: 1, de: 0.8, es: 0.6, pl: 0.5 };
+// Every searcher can be a buyer; Belgium and the Netherlands (our ad markets) a little first.
+const WEIGHT = { "nl-be": 1.5, nl: 1.5, "fr-be": 1.3, fr: 1.1, en: 1, de: 1, es: 1, pl: 1 };
 const candidates = (await api({ action: "boost_candidates", limit: 40 }))
   .map((c) => ({ ...c, score: c.impressions * (WEIGHT[c.lang] ?? 1) }))
   .sort((a, b) => b.score - a.score)
