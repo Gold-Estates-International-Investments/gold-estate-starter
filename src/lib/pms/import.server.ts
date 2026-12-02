@@ -229,6 +229,8 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("blog_gsc_queries"), post_id: z.number().int() }),
   z.object({ action: z.literal("blog_targets_todo"), force: z.boolean().optional() }),
   z.object({ action: z.literal("boost_candidates"), limit: z.number().int().optional() }),
+  z.object({ action: z.literal("boost_recent"), paths: z.array(z.string().max(400)).max(50) }),
+  z.object({ action: z.literal("boost_reject"), ids: z.array(z.number().int()).max(50) }),
   z.object({
     action: z.literal("boost_save"),
     row: z.object({
@@ -868,6 +870,16 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "boost_candidates": {
       const { pageBoostCandidates } = await import("@/lib/pms/page-boost.server");
       return pageBoostCandidates(req.limit ?? 12);
+    }
+
+    case "boost_recent": {
+      const { pageBoostRecent } = await import("@/lib/pms/page-boost.server");
+      return pageBoostRecent(req.paths);
+    }
+
+    case "boost_reject": {
+      const { pageBoostReject } = await import("@/lib/pms/page-boost.server");
+      return pageBoostReject(req.ids);
     }
 
     case "boost_save": {

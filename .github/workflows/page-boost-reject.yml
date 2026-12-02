@@ -1,0 +1,28 @@
+# Top 3: reject concepts by id (e.g. written in the wrong language), so the page can get a new
+# proposal at the next run. Live additions are not touched.
+name: Top 3 reject
+
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "Concept ids, comma-separated (e.g. 11,12,15)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  reject:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Reject
+        env:
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          IDS: ${{ inputs.ids }}
+        run: |
+          BODY=$(jq -cn --arg ids "$IDS" '{action: "boost_reject", ids: ($ids | split(",") | map(gsub(" "; "") | select(. != "") | tonumber))}')
+          curl -sS --fail-with-body --max-time 60 -w "\nHTTP %{http_code}\n" -X POST "${PROD%/}/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" -d "$BODY"
