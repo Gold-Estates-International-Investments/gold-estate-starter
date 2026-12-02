@@ -3,9 +3,8 @@
  * "Kansen voor pagina's"). A search term that names
  * - a town or community of ours without a page → "town" / "zone" (with homes there),
  * - a place of ours with no homes now → "nearby" (homes close by),
- * - a region where we do not sell (Costa Brava, Mallorca, Algarve …) together with a buying
- *   word → "compare" (honest comparison with our regions),
- * becomes a chance. Chosen and rejected subjects (rejected: three months) are left out.
+ * becomes a chance. Only places in our regions (Costa Blanca, Costa Cálida, Costa de Almería,
+ * Costa del Sol, Tenerife and Dubai): regions where we do not sell are never proposed. Chosen and rejected subjects (rejected: three months) are left out.
  */
 import { MIN_HOMES } from "@/lib/areas";
 import { findPlace } from "@/lib/places";
@@ -19,38 +18,14 @@ async function admin() {
 // Words of someone who wants to buy or live there, in the site languages.
 export const BUYING =
   /nieuwbouw|te koop|kopen|huis|woning|appartement|villa|penthouse|vastgoed|wonen|emigr|new build|for sale|property|buy|apartment|house|real estate|live in|immobilier|acheter|maison|à vendre|vivre|obra nueva|comprar|piso|casa|venta|neubau|kaufen|immobilie|wohnung|haus|nieruchom|kupi|dom|mieszkan/i;
-// Regions and places where Gold Estates does not sell (for an honest comparison page).
-const OTHER_REGIONS: Array<[string, RegExp]> = [
-  ["Costa Brava", /costa brava/i],
-  ["Costa Dorada", /costa dau?rada|costa dorada/i],
-  ["Costa de la Luz", /costa de la luz/i],
-  ["Costa Verde", /costa verde/i],
-  ["Costa del Azahar", /costa (del )?azahar/i],
-  ["Mallorca", /mallorca|majorca/i],
-  ["Ibiza", /ibiza|eivissa/i],
-  ["Menorca", /menorca|minorca/i],
-  ["Gran Canaria", /gran canaria/i],
-  ["Lanzarote", /lanzarote/i],
-  ["Fuerteventura", /fuerteventura/i],
-  ["Barcelona", /barcelona/i],
-  ["Madrid", /madrid/i],
-  ["Sevilla", /sevilla|seville|s[eé]ville/i],
-  ["Valencia (stad)", /\bvalencia stad|valencia city|ville de valence/i],
-  ["Algarve", /algarve/i],
-  ["Portugal", /portugal/i],
-  ["Madeira", /madeira/i],
-  ["Côte d'Azur", /c[oô]te d.azur|french riviera/i],
-  ["Italië", /itali[eë]|italy|italie|toscane|tuscany|sicili/i],
-  ["Griekenland", /grieken|greece|gr[eè]ce|kreta|crete/i],
-  ["Kroatië", /kroati|croatia|croatie/i],
-  ["Turkije", /turkije|turkey|turquie|alanya|antalya/i],
-  ["Cyprus", /cyprus|chypre/i],
-];
+// Searches for a business or a thing, not a place to live ("istanbul grill la nucia").
+const NOT_A_PLACE =
+  /grill|restaurant|restaurante|bar\b|cafe|café|pizzeria|hotel|hostal|camping|supermarkt|supermarket|mercadona|lidl|carrefour|hospital|ziekenhuis|clinic|kliniek|apotheek|farmacia|tandarts|dentist|gym|kapper|peluqueria|tapas|chiringuito|bakkerij|panaderia|ikea|decathlon|leroy|bricomart|tankstation|gasolinera|parking|station|estación|bus\b|tram|ferry|veerboot|vlucht|flight|vuelo|airport|luchthaven|aeropuerto/i;
 // Our own name: never a chance.
 const BRAND = /gold\s*estate/i;
 // Words that are no place name (link words, countries, coasts, buying words …).
 const NOT_A_NAME =
-  /^(de|het|een|del|dels|la|las|los|el|les|le|l|des|du|y|i|e|en|in|te|op|aan|bij|van|voor|met|the|of|for|to|a|an|à|au|aux|und|im|am|w|na|z|spanje|spain|espagne|espana|españa|spanien|hiszpania|hiszpanii|costa|blanca|sol|calida|cálida|almeria|almería|murcia|alicante|malaga|málaga|nieuw|nieuwe|new|neu|neue|nueva|nuevo|nouveau|neuf|kopen|koop|obra|vente|venta|buy|sale|kaufen|comprar|acheter|prijs|price|prix|precio|preis|cena|zee|sea|mer|mar|meer|strand|beach|plage|playa|golf|zwembad|pool|piscina|weer|weather|sonne|sun|soleil|mercadillo|markt|market|marché|wat|what|hoe|how|is|ist|es|est)$/i;
+  /^(de|het|een|del|dels|la|las|los|el|les|le|l|des|du|y|i|e|en|in|te|op|aan|bij|van|voor|met|the|of|for|to|a|an|à|au|aux|und|im|am|w|na|z|spanje|spain|espagne|espana|españa|spanien|hiszpania|hiszpanii|costa|blanca|sol|calida|cálida|almeria|almería|murcia|alicante|malaga|málaga|nieuw|nieuwe|new|neu|neue|nueva|nuevo|nouveau|neuf|kopen|koop|obra|vente|venta|buy|sale|kaufen|comprar|acheter|prijs|price|prix|precio|preis|cena|zee|sea|mer|mar|meer|strand|beach|plage|playa|golf|zwembad|pool|piscina|weer|weather|sonne|sun|soleil|mercadillo|markt|market|marché|wat|what|hoe|how|is|ist|es|est|premiere|première|primera|ligne|line|linea|línea|frontline|first|eerste|lijn)$/i;
 
 /** Words of a search term that may form a place name ("cerros del aguila"), or "". */
 export function nameWords(text: string): string {
@@ -130,7 +105,7 @@ export async function pageChances(days = 90): Promise<PageChance[]> {
   };
   type Row = { key: string; clicks: number; impressions: number; avg_position: number | null };
   for (const q of (rows.data ?? []) as Row[]) {
-    if (!q.key || BRAND.test(q.key)) continue;
+    if (!q.key || BRAND.test(q.key) || NOT_A_PLACE.test(q.key)) continue;
     const m = index ? findPlace(index, q.key) : null;
     if (m) {
       const p = m.place;
@@ -153,9 +128,6 @@ export async function pageChances(days = 90): Promise<PageChance[]> {
       add({ subject: p.label, kind, region: p.region, homes: p.available }, q);
       continue;
     }
-    const other = OTHER_REGIONS.find(([, re]) => re.test(q.key));
-    if (other && BUYING.test(q.key))
-      add({ subject: other[0], kind: "compare", region: null, homes: 0 }, q);
   }
   return [...out.values()]
     .map(({ posSum, ...x }) => ({ ...x, position: x.impressions ? posSum / x.impressions : null }))
