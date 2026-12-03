@@ -16,6 +16,69 @@ async function db() {
 
 const TAG_UNVERIFIED = "website-lead-unverified";
 
+/** Where a website lead came from (Meta ad, UTM, pixel cookies), from sendLead. */
+export interface LeadOrigin {
+  campaign_id?: string | undefined;
+  adset_id?: string | undefined;
+  ad_id?: string | undefined;
+  fbclid?: string | undefined;
+  clicked_at?: number | undefined;
+  utm_source?: string | undefined;
+  utm_medium?: string | undefined;
+  utm_campaign?: string | undefined;
+  utm_content?: string | undefined;
+  utm_term?: string | undefined;
+  fbp?: string | undefined;
+  fbc?: string | undefined;
+  country?: string | undefined;
+}
+
+/**
+ * Saves the origin of a lead and the home it was about (db/pms/086). Never breaks the form:
+ * before 086 the columns do not exist and nothing happens.
+ */
+async function storeOrigin(id: number, origin: LeadOrigin | undefined, propertyRef: string | undefined) {
+  try {
+    const client = await db();
+    const { fbcFromClick } = await import("./meta/attribution");
+    const blank = (v: string | undefined) => (v && v.trim() ? v.trim() : null);
+    let propertyId: number | null = null;
+    if (propertyRef) {
+      const ref = propertyRef.trim().slice(0, 80);
+      for (const col of ["reference", "legacy_reference"]) {
+        const { data } = await client.from("properties").select("id").eq(col, ref).limit(1);
+        propertyId = (data as Array<{ id: number }> | null)?.[0]?.id ?? null;
+        if (propertyId) break;
+      }
+    }
+    const country = blank(origin?.country);
+    await client
+      .from("leads")
+      .update({
+        lead_source: "website",
+        meta_campaign_id: blank(origin?.campaign_id),
+        meta_adset_id: blank(origin?.adset_id),
+        meta_ad_id: blank(origin?.ad_id),
+        fbclid: blank(origin?.fbclid),
+        // The pixel's _fbc cookie when there is one, else built from the click ID.
+        fbc:
+          blank(origin?.fbc) ??
+          fbcFromClick(blank(origin?.fbclid), origin?.clicked_at ?? Date.now()),
+        fbp: blank(origin?.fbp),
+        utm_source: blank(origin?.utm_source),
+        utm_medium: blank(origin?.utm_medium),
+        utm_campaign: blank(origin?.utm_campaign),
+        utm_content: blank(origin?.utm_content),
+        utm_term: blank(origin?.utm_term),
+        country: country && /^[A-Z]{2}$/i.test(country) && country !== "XX" ? country.toUpperCase() : null,
+        property_id: propertyId,
+      })
+      .eq("id", id);
+  } catch {
+    // Before db/pms/086: no origin columns yet.
+  }
+}
+
 /** Stores the lead; returns its id, or null when the table is not there (before 018). */
 async function store(
   lead: LeadInput,
@@ -121,8 +184,10 @@ export async function acceptLead(
   page?: string,
   airport?: { code: string; chosen: boolean },
   journey?: XmsJourney | null,
+  origin?: LeadOrigin,
 ): Promise<LeadResult> {
   const id = await store(lead, form, verified, tags, page, airport);
+  if (id != null) await storeOrigin(id, origin, journey?.property_ref);
   const result = await submitLead(lead, [...tags, ...(verified === false ? [TAG_UNVERIFIED] : [])]);
   if (id != null) await mark(id, result, 1);
   // XMS Messenger: notify staff on WhatsApp about the new lead. Never breaks the form.
