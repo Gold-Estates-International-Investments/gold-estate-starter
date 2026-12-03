@@ -99,17 +99,19 @@ dubbel naar HighLevel stuurt.
 ## 5. GOAT: van lead naar verkoop
 
 De PMS leest elke nacht `get-all-leads` (docs/goat-api.md), zoekt per lead het contact op
-e-mail of gsm en bewaart het GOAT-ID, de fase (`stage`) en status. Welke fase een
-bezichtiging, een gekwalificeerde lead of een verkoop is, staat in secrets (komma-gescheiden,
-hoofdletters maken niet uit):
+e-mail of gsm en bewaart het GOAT-ID, de fase (`stage`) en de pipeline. Welke fase wat betekent,
+staat vast in de code (`GOAT_STAGES` in `src/lib/meta/goat-sync.server.ts`, geen geheim):
 
-- `GOAT_QUALIFIED_STAGES` (bv. "Qualified,Appointment Set")
-- `GOAT_VIEWING_STAGES` (bv. "Viewing Planned,Viewing Done")
-- `GOAT_SALE_STAGES` (bv. "Won,Reservation")
+| GOAT                                                       | Mijlpaal in de PMS                         | Naar Meta (CAPI) |
+| ---------------------------------------------------------- | ------------------------------------------ | ---------------- |
+| fase _Hot Leads_, pipeline _Intake_ (o.a. _Intake Booked_) | gekwalificeerd                             | `QualifiedLead`  |
+| pipeline _Infotrip_ (o.a. _Trip booked_)                   | bezichtiging (telt ook als gekwalificeerd) | `QualifiedLead`  |
+| fase _Sold_                                                | verkocht                                   | `Purchase`       |
 
-Zolang ze leeg zijn, bewaart de PMS alleen de fase als tekst en telt ze **geen** bezichtigingen
-of verkopen (we gokken niet). In de PMS kan een medewerker een lead ook met de hand op
-"bezichtiging" of "verkocht" zetten (met verkoopprijs).
+Hot lead, intake en infotrip vormen samen één signaal voor Meta. Hernoemt GOAT een fase, dan kan
+een secret met dezelfde naam (`GOAT_QUALIFIED_STAGES`, `GOAT_VIEWING_STAGES`, `GOAT_SALE_STAGES`)
+de lijst tijdelijk overschrijven. In de PMS kan een medewerker een lead ook met de hand op
+"bezichtiging" of "verkocht" zetten (met verkoopprijs); dat wordt nooit overschreven.
 
 **Nodig van Goat Marketing** (de documentatie zegt het niet):
 

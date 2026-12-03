@@ -131,8 +131,9 @@ Bij Bruno:
 - Meta: db/pms/086_meta_ads.sql laten uitvoeren; token van "XMS OS – API" maken en als
   enige secret `META_SYSTEM_USER_TOKEN` in AI Studio zetten (de ID's staan in de code); daarna
   GitHub → Actions → "Meta ads" eenmaal met 90 dagen draaien.
-- Goat Marketing: antwoordformaat van get-all-leads, lijst van fases en een veld voor verkoop
-  (datum, prijs, woning) — zie docs/meta-ads.md §5; daarna GOAT_*_STAGES invullen.
+- GOAT-fases staan in de code (hot lead + intake + infotrip = gekwalificeerd, Sold = verkoop);
+  geen secrets meer nodig. Verkoopprijs, woning en herkomst komen uit GHL en de sheet
+  "Commissies overzicht", niet uit GOAT.
 
 Bij Claude (voorgesteld of afgesproken, nog te doen):
 

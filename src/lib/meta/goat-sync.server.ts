@@ -2,8 +2,7 @@
  * GOAT → PMS: the stage of every lead's contact (docs/meta-ads.md §5). Reads get-all-leads
  * (docs/goat-api.md), matches contacts to our leads on e-mail or the last 8 digits of the phone
  * number and saves the GOAT ID, stage and status. Which stage means qualified / viewing / sale
- * is configured in the secrets GOAT_QUALIFIED_STAGES, GOAT_VIEWING_STAGES and GOAT_SALE_STAGES;
- * while empty, only the stage text is saved and nothing is counted (no guessing).
+ * is fixed in GOAT_STAGES below (hot lead/intake = qualified, infotrip = viewing, sold = sale).
  * Milestones set by hand in the PMS (milestones_by = 'manual') are never overwritten.
  * Response (checked 3 Dec 2026): { success, total_leads, contacts: [{ id, full_name, email, phone,
  * pipeline, stage, lead_source, call_counter, meeting_counter, plane_counter, drop_reason,
@@ -61,19 +60,33 @@ export function parseGoatContacts(body: unknown): GoatContact[] {
     });
 }
 
-const stages = (name: string) =>
-  (process.env[name] ?? "")
+/**
+ * Which GOAT stage or pipeline means which milestone (checked on the real data, 3 Dec 2026).
+ * Not secret, so it lives here. Hot leads count as qualified on purpose: hot lead + intake +
+ * infotrip together are the "qualified lead" signal for Meta (one CAPI event, QualifiedLead).
+ * A secret with the same name still overrides a list, should GOAT rename a stage.
+ */
+export const GOAT_STAGES = {
+  qualified: ["hot leads", "intake booked", "intake"],
+  viewing: ["trip booked", "infotrip"],
+  sale: ["sold"],
+} as const;
+
+const stages = (name: string, fallback: readonly string[]) => {
+  const own = (process.env[name] ?? "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
+  return own.length ? own : [...fallback];
+};
 
 /** Which milestone a GOAT stage/status means, from the configured lists. */
 export function milestoneOf(
   c: Pick<GoatContact, "stage" | "status">,
   lists = {
-    qualified: stages("GOAT_QUALIFIED_STAGES"),
-    viewing: stages("GOAT_VIEWING_STAGES"),
-    sale: stages("GOAT_SALE_STAGES"),
+    qualified: stages("GOAT_QUALIFIED_STAGES", GOAT_STAGES.qualified),
+    viewing: stages("GOAT_VIEWING_STAGES", GOAT_STAGES.viewing),
+    sale: stages("GOAT_SALE_STAGES", GOAT_STAGES.sale),
   },
 ): "sale" | "viewing" | "qualified" | null {
   const values = [c.stage, c.status].filter(Boolean).map((v) => v!.toLowerCase());
@@ -99,12 +112,6 @@ export async function syncGoat() {
     if (c.email) byEmail.set(c.email, c);
     if (c.phone8) byPhone.set(c.phone8, c);
   }
-  const configured =
-    stages("GOAT_QUALIFIED_STAGES").length +
-      stages("GOAT_VIEWING_STAGES").length +
-      stages("GOAT_SALE_STAGES").length >
-    0;
-
   const db = await admin();
   const since = new Date(Date.now() - 400 * 864e5).toISOString();
   const { data, error } = await db
@@ -175,7 +182,6 @@ export async function syncGoat() {
     goatContacts: contacts.length,
     matched,
     updated,
-    stagesConfigured: configured,
     stages: Object.fromEntries([...seenStages.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30)),
   };
 }
