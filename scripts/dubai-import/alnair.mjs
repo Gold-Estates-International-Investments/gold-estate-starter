@@ -34,7 +34,10 @@ const GAP_MS = 1000;
 if (!DRY && TOKEN.length < 24) throw new Error("IMPORT_TOKEN is required.");
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const sha1 = (v) => createHash("sha1").update(typeof v === "string" ? v : JSON.stringify(v)).digest("hex");
+const sha1 = (v) =>
+  createHash("sha1")
+    .update(typeof v === "string" ? v : JSON.stringify(v))
+    .digest("hex");
 
 async function api(body) {
   const res = await fetch(`${SITE_URL}/api/pms/import`, {
@@ -112,23 +115,33 @@ function nearbyLines(d, lat, lng) {
   for (const r of d.facilities_routes ?? []) {
     const min = Math.max(1, Math.round(Number(r.duration) / 60));
     const km = Number(r.distance) / 1000;
-    if (r.facility_title && min) lines.push(`${r.facility_title} (${r.category_title ?? r.category_key}): ${min} min drive, ${km.toFixed(1)} km`);
+    if (r.facility_title && min)
+      lines.push(
+        `${r.facility_title} (${r.category_title ?? r.category_key}): ${min} min drive, ${km.toFixed(1)} km`,
+      );
   }
   const rad = (x) => (x * Math.PI) / 180;
   const dist = (a, b) => {
     const dLat = rad(b.lat - a.lat);
     const dLng = rad(b.lng - a.lng);
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+    const h =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
     return 2 * 6371 * Math.asin(Math.sqrt(h));
   };
   if (lat && lng) {
     for (const group of d.facilities_surrounding ?? []) {
       const best = (group.facilities ?? [])
-        .map((f) => ({ f, km: dist({ lat, lng }, { lat: Number(f.latitude), lng: Number(f.longitude) }) }))
+        .map((f) => ({
+          f,
+          km: dist({ lat, lng }, { lat: Number(f.latitude), lng: Number(f.longitude) }),
+        }))
         .filter((x) => Number.isFinite(x.km))
         .sort((a, b) => a.km - b.km)[0];
       if (best && best.km < 25)
-        lines.push(`${best.f.title} (${group.category?.title ?? "place"}): ${best.km.toFixed(1)} km as the crow flies`);
+        lines.push(
+          `${best.f.title} (${group.category?.title ?? "place"}): ${best.km.toFixed(1)} km as the crow flies`,
+        );
     }
   }
   return lines.slice(0, 12);
@@ -148,12 +161,15 @@ function highlights(p, d, statusKeys) {
   // DLD fee (normally 4%): part of the booking amount in Alnair, but not part of the
   // "60/40" split buyers talk about. A waiver only when the plan says it is 0 or waived.
   const steps = Object.values(plan?.items ?? {}).flat();
-  const dld = steps.filter((s) => s?.key === "payment_plan_when_tax_fee" || /dld/i.test(s?.milestone ?? ""));
+  const dld = steps.filter(
+    (s) => s?.key === "payment_plan_when_tax_fee" || /dld/i.test(s?.milestone ?? ""),
+  );
   const dldPct = dld.reduce((n, s) => n + num(s.percent), 0);
   if (
     /waiv/i.test(plan?.title ?? "") ||
     dld.some((s) => /waiv/i.test(s?.milestone ?? "")) ||
-    (dld.length && dld.every((s) => num(s.percent) === 0 && num(s.price) === 0 && num(s.total_percent) === 0))
+    (dld.length &&
+      dld.every((s) => num(s.percent) === 0 && num(s.price) === 0 && num(s.total_percent) === 0))
   )
     out.dldWaiver = true;
   const booking = Math.max(0, num(info.on_booking_percent) - dldPct);
@@ -169,7 +185,8 @@ function highlights(p, d, statusKeys) {
     if (post > 0) out.post = post;
     out.plan = `${Math.round(booking + construction)}/${Math.round(handoverPct + post)}`;
     const after = info.period_after_handover;
-    if (post > 0 && after?.count && after?.period) out.postPeriod = `${after.count} ${after.period}`;
+    if (post > 0 && after?.count && after?.period)
+      out.postPeriod = `${after.count} ${after.period}`;
   }
   if (statusKeys.includes("project_sales_status_eoi")) out.stage = "eoi";
   else if (statusKeys.includes("project_sales_status_new_launch")) out.stage = "launch";
@@ -193,7 +210,8 @@ function item(p, d, statusKeys) {
     .map((u) => Number(u?.area_from))
     .filter((n) => n > 0);
   const villas = Boolean(p.statistics?.villas) || d.type === "compound";
-  const developer = typeof p.builder === "string" ? p.builder : (d.builder?.title ?? p.builder?.title ?? null);
+  const developer =
+    typeof p.builder === "string" ? p.builder : (d.builder?.title ?? p.builder?.title ?? null);
   const community = d.district?.title ?? p.district?.title ?? "Dubai";
   const presale = statusKeys.some((k) => PRESALE.has(k));
   const forSale = Number(total.count) > 0 || presale;
@@ -209,7 +227,9 @@ function item(p, d, statusKeys) {
     Number(total.count) > 0 ? `Units for sale: ${total.count}` : presale ? "Pre-sale" : null,
     handover(d) ? `Handover: ${handover(d)}` : null,
     plan ? `Payment plan: ${plan}` : null,
-    d.construction_percent ? `Construction progress: ${Math.round(Number(d.construction_percent))}%` : null,
+    d.construction_percent
+      ? `Construction progress: ${Math.round(Number(d.construction_percent))}%`
+      : null,
     developer ? `Developer: ${developer}` : null,
     `Community: ${community}`,
   ].filter(Boolean);
@@ -271,18 +291,32 @@ function item(p, d, statusKeys) {
     sold: !forSale,
     highlights: highlights(p, d, statusKeys),
   };
-  out.text_hash = sha1([title, description]);
+  // Only the developer's own text decides whether our texts are written again: the price,
+  // units for sale and construction progress change all the time and are shown from the data
+  // (they are not part of the written text's identity).
+  out.text_hash = `v2:${sha1([title, plain(d.description)])}`;
   return out;
 }
 
 /** Fingerprint of a project as listed: unchanged → no detail request needed. */
 const fingerprint = (p) =>
-  sha1([MAPPING_VERSION, p.id, p.updated_at, p.statistics?.total, (p.photos ?? []).length, p.catalogs]);
+  sha1([
+    MAPPING_VERSION,
+    p.id,
+    p.updated_at,
+    p.statistics?.total,
+    (p.photos ?? []).length,
+    p.catalogs,
+  ]);
 
 // 1. All Dubai projects (prices in EUR).
 const list = [];
 for (let page = 1; ; page++) {
-  const res = await alnair("/client/v1/projects", { limit: "100", page: String(page), currency: "EUR" });
+  const res = await alnair("/client/v1/projects", {
+    limit: "100",
+    page: String(page),
+    currency: "EUR",
+  });
   list.push(...(res?.data ?? []));
   if (page >= (res?.pages ?? 1) || !(res?.data ?? []).length) break;
 }
@@ -292,7 +326,8 @@ console.log(`Alnair: ${list.length} Dubai projects${LIMIT ? ` (test: first ${LIM
 const catalogs = await alnair("/client/v1/catalogs");
 const cat = catalogs?.data ?? catalogs ?? {};
 const statusKey = new Map((cat.project_sales_status?.options ?? []).map((o) => [o.id, o.key]));
-const keysOf = (p) => (p.catalogs?.project_sales_status ?? []).map((id) => statusKey.get(id)).filter(Boolean);
+const keysOf = (p) =>
+  (p.catalogs?.project_sales_status ?? []).map((id) => statusKey.get(id)).filter(Boolean);
 
 // 2. Which projects changed since the last import.
 let feed = null;
@@ -312,13 +347,22 @@ if (!DRY) {
     for (let i = 0; i < live.length; i += 400) {
       await api({ action: "touch", feedId: feed.id, refs: live.slice(i, i + 400) });
     }
-    await api({ action: "finish", feedId: feed.id, runId, sourceCount: projects.length, latestDate: null, errors: [msg] });
+    await api({
+      action: "finish",
+      feedId: feed.id,
+      runId,
+      sourceCount: projects.length,
+      latestDate: null,
+      errors: [msg],
+    });
     process.exit(1);
   }
 }
 
 const changed = projects.filter((p) => hashes[`alnair:${p.id}`] !== fingerprint(p));
-const unchanged = projects.filter((p) => hashes[`alnair:${p.id}`] === fingerprint(p)).map((p) => `alnair:${p.id}`);
+const unchanged = projects
+  .filter((p) => hashes[`alnair:${p.id}`] === fingerprint(p))
+  .map((p) => `alnair:${p.id}`);
 console.log(`  ${changed.length} new or changed, ${unchanged.length} unchanged`);
 
 // 3. Details (English text; the PMS writes the other languages) for changed projects.
