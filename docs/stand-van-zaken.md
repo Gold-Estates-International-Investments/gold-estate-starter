@@ -40,6 +40,10 @@ geldt. Laatste grote update: 3 december 2026 (Meta-advertenties).
 - Bedrijfsgegevens: `docs/bedrijfsgegevens.md`. GOAT-endpoints: `docs/goat-api.md` (het
   GOAT-dashboard op gold-estates.vercel.app bestaat niet meer; nieuw adres vragen aan Goat
   Marketing).
+- Cloudsessies (omgeving "Accenta") hebben netwerkgeheimen voor GOAT en GHL
+  (services.leadconnectorhq.com, integratie "GHL alleen lezen"): de proxy voegt de sleutel toe,
+  Claude ziet hem nooit. Claude gebruikt GHL alleen om te lezen en toont enkel totalen, geen
+  namen of contactgegevens. Sleutel intrekken in GHL stopt alleen deze toegang.
 - Regio's waar we actief zijn: Costa Blanca, Costa Cálida, Costa de Almería, Costa del Sol,
   Tenerife (Costa Adeje) en Dubai. Geen voorstellen of pagina's over andere regio's.
 
@@ -108,7 +112,9 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   (naam `[PMS] …`, max. € 50/dag, HOUSING BE+NL, 18–65+), past alleen `[PMS]`/`[PMS-BDT]`-
   campagnes aan, raakt campagne 120251920916900389 nooit aan en zet **nooit** iets aan: dat doet
   Bruno met "ja" via de Meta Ads-connector. Alle campagnes zijn wel zichtbaar (PMS →
-  Meta-advertenties). Zonder token: demomodus.
+  Meta-advertenties). Zonder token: demomodus. Drie varianten: landingspagina, Meta-formulier en
+  WhatsApp (gesprek met de bot, geen formulier); WhatsApp pas inzetten als de eerste twee niet
+  volstaan. Beslissingen WhatsApp: docs/meta-ads.md §9b.
 
 ## 6. Lopende zaken
 
@@ -125,8 +131,14 @@ Bij Bruno:
 - Meta: db/pms/086_meta_ads.sql laten uitvoeren; token van "XMS OS – API" maken en als
   enige secret `META_SYSTEM_USER_TOKEN` in AI Studio zetten (de ID's staan in de code); daarna
   GitHub → Actions → "Meta ads" eenmaal met 90 dagen draaien.
-- Goat Marketing: antwoordformaat van get-all-leads, lijst van fases en een veld voor verkoop
-  (datum, prijs, woning) — zie docs/meta-ads.md §5; daarna GOAT_*_STAGES invullen.
+- GOAT-fases staan in de code (hot lead + intake + infotrip = gekwalificeerd, Sold = verkoop);
+  geen secrets meer nodig. Verkoopprijs, woning en herkomst komen uit GHL en de sheet
+  "Commissies overzicht", niet uit GOAT.
+- Conversions API: er loopt al een serverflow naar dataset "GOAT | Gold Estates V1"
+  (INTAKE_BOOKED, INTAKE_DONE, INFOTRIP_BOOKED, SALE, LOST; vermoedelijk GHL-workflow
+  "[BDT] GOAT2META => DYNAMIC CONVERSIONS"). De PMS-CAPI (QualifiedLead/Purchase) zou dezelfde
+  momenten dubbel sturen. Beslissen: één eigenaar per event (advies: bestaande flow houden, PMS
+  stuurt niets). Bruno: in GHL nakijken welke workflow deze events stuurt.
 
 Bij Claude (voorgesteld of afgesproken, nog te doen):
 

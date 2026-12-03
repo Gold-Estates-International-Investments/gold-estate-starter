@@ -6,6 +6,7 @@
 import { propertyPath } from "@/i18n";
 import { siteUrl } from "@/lib/site-url.server";
 import { PMS_URL_TAGS } from "./attribution";
+import { destinationSpec, whatsappGreeting, type Destination } from "./destinations";
 import { metaConfig } from "./config.server";
 import {
   createAd,
@@ -102,6 +103,7 @@ export async function draftDefaults(propertyId: number) {
       ? `${firstSentences(t.description)}\n\nBekijk alle foto's en vraag vrijblijvend info aan.`
       : "Bekijk alle foto's en vraag vrijblijvend info aan.",
     link: `${siteUrl()}${propertyPath("nl-be", p.reference, t?.title)}`,
+    whatsappText: whatsappGreeting(p.reference, p.town),
     image,
     reference: p.reference,
   };
@@ -110,8 +112,10 @@ export async function draftDefaults(propertyId: number) {
 export interface DraftInput {
   propertyId: number;
   dailyBudgetEuro: number;
-  destination: "website" | "form";
+  destination: Destination;
   leadFormId?: string | undefined;
+  /** WhatsApp: the opening message typed in the visitor's WhatsApp (with the home's reference). */
+  whatsappText?: string | undefined;
   suffix?: string | undefined;
   headline: string;
   primaryText: string;
@@ -120,13 +124,20 @@ export interface DraftInput {
 /** Creates campaign → ad set → creative → ad, all PAUSED, and saves the draft. */
 export async function createDraftFromProperty(input: DraftInput, userId: string) {
   const cents = euroToCents(input.dailyBudgetEuro); // throws above € 50
-  if (input.destination === "form" && !/^\d{6,25}$/.test(input.leadFormId ?? ""))
-    throw new Error("Kies een Meta-leadformulier (ID) voor een advertentie met formulier.");
   const d = await draftDefaults(input.propertyId);
+  const c = metaConfig();
+  // Throws on a missing lead form ID or WhatsApp opening message, before anything is made.
+  const spec = destinationSpec({
+    destination: input.destination,
+    pageId: c.pageId,
+    datasetId: c.datasetId,
+    link: d.link,
+    leadFormId: input.leadFormId,
+    whatsappText: input.whatsappText ?? d.whatsappText,
+  });
   const name = input.suffix?.trim()
     ? `${d.name} - ${input.suffix.trim().replace(/[[\]]/g, "")}`
     : d.name;
-  const c = metaConfig();
   const db = await admin();
   const row = {
     property_id: input.propertyId,
@@ -134,6 +145,10 @@ export async function createDraftFromProperty(input: DraftInput, userId: string)
     daily_budget_cents: cents,
     destination: input.destination,
     lead_form_id: input.destination === "form" ? input.leadFormId : null,
+    // Only for WhatsApp drafts, so the other two keep working before db/pms/087.
+    ...(input.destination === "whatsapp"
+      ? { whatsapp_text: input.whatsappText ?? d.whatsappText }
+      : {}),
     headline: input.headline,
     primary_text: input.primaryText,
     link_url: d.link,
@@ -154,7 +169,6 @@ export async function createDraftFromProperty(input: DraftInput, userId: string)
       is_adset_budget_sharing_enabled: false,
     });
     ids["meta_campaign_id"] = campaign.id;
-    const website = input.destination === "website";
     const adset = await createAdSet({
       _campaign_name: name,
       name: `${name} - BE+NL`,
@@ -163,11 +177,7 @@ export async function createDraftFromProperty(input: DraftInput, userId: string)
       daily_budget: cents,
       billing_event: "IMPRESSIONS",
       bid_strategy: "LOWEST_COST_WITHOUT_CAP",
-      destination_type: website ? "WEBSITE" : "ON_AD",
-      optimization_goal: website ? "OFFSITE_CONVERSIONS" : "LEAD_GENERATION",
-      promoted_object: website
-        ? { pixel_id: c.datasetId, custom_event_type: "LEAD" }
-        : { page_id: c.pageId },
+      ...spec.adset,
       targeting: housingTargeting(),
     });
     ids["meta_adset_id"] = adset.id;
@@ -181,11 +191,11 @@ export async function createDraftFromProperty(input: DraftInput, userId: string)
           message: input.primaryText,
           name: input.headline,
           ...(d.image ? { picture: d.image } : {}),
-          call_to_action: website
-            ? { type: "LEARN_MORE", value: { link: d.link } }
-            : { type: "SIGN_UP", value: { lead_gen_form_id: input.leadFormId } },
+          call_to_action: spec.callToAction,
         },
       },
+      ...spec.extraCreative,
+      // URL tags only matter for visits to the site; harmless on the other destinations.
       url_tags: PMS_URL_TAGS,
     });
     ids["meta_creative_id"] = creative.id;
