@@ -395,57 +395,70 @@ export async function socialHistory() {
 }
 
 /**
- * Thins out the posts that are already planned (import action social_thin): per account at
- * most `perWeek[voice|channel]` posts in any 7 days and never two days in a row. The posts that
- * go are deleted in HighLevel and marked "geannuleerd". With dryRun nothing changes.
+ * Spreads the posts that are already planned (import action social_thin): per account at most
+ * `perWeek[voice|channel]` posts in any 7 days and never two days in a row. Nothing is thrown
+ * away: a post that is too close to another moves to the next free day, at the same time of
+ * day (a new post in HighLevel first, then the old one is removed there). With dryRun nothing
+ * changes; the result lists what moves where.
  */
 export async function socialThin(perWeek: Record<string, number>, dryRun: boolean) {
   const db = await admin();
   const r = await db
     .from("social_posts")
-    .select("id, channel, voice, scheduled_at, status, ghl_post_id, title")
+    .select(
+      "id, channel, kind, ref, title, text, link, images, scheduled_at, campaign, voice, status, ghl_post_id",
+    )
     .in("status", ["gepland", "verstuurd"])
     .gte("scheduled_at", new Date(Date.now() - 7 * 864e5).toISOString())
     .order("scheduled_at", { ascending: true });
   if (r.error) throw new Error(r.error.message);
-  type P = {
-    id: number;
-    channel: string;
-    voice: string | null;
-    scheduled_at: string;
-    status: string;
-    ghl_post_id: string | null;
-    title: string | null;
-  };
+  type P = SocialRow & { id: number; status: string; ghl_post_id: string | null };
   const day = (iso: string) =>
     new Date(iso).toLocaleDateString("en-CA", { timeZone: "Europe/Brussels" });
-  const dayNo = (d: string) => Math.round(Date.parse(`${d}T12:00:00Z`) / 864e5);
+  const dayNo = (iso: string) => Math.round(Date.parse(`${day(iso)}T12:00:00Z`) / 864e5);
   const soon = Date.now() + 30 * 60_000;
   const kept = new Map<string, number[]>();
-  const cancel: P[] = [];
-  const keep: P[] = [];
+  const moves: Array<{ p: P; key: string }> = [];
+  const ok = (list: number[], d: number, max: number) =>
+    !list.some((x) => Math.abs(x - d) <= 1) &&
+    list.filter((x) => x > d - 7 && x < d + 7).length < max;
   for (const p of (r.data ?? []) as P[]) {
     const key = `${p.voice ?? "bedrijf"}|${p.channel}`;
-    const max = perWeek[key] ?? 4;
     const list = kept.get(key) ?? [];
-    const d = dayNo(day(p.scheduled_at));
-    const future = Date.parse(p.scheduled_at) > soon;
-    const tooClose = list.some((x) => Math.abs(x - d) <= 1);
-    const inWeek = list.filter((x) => x > d - 7).length;
-    if (future && (tooClose || inWeek >= max)) cancel.push(p);
+    const d = dayNo(p.scheduled_at);
+    if (Date.parse(p.scheduled_at) > soon && !ok(list, d, perWeek[key] ?? 4))
+      moves.push({ p, key });
     else {
-      keep.push(p);
       list.push(d);
       kept.set(key, list);
     }
   }
+  const plan: Array<{ p: P; to: string }> = [];
+  for (const { p, key } of moves) {
+    const list = kept.get(key) ?? [];
+    let shift = 1;
+    const d0 = dayNo(p.scheduled_at);
+    while (!ok(list, d0 + shift, perWeek[key] ?? 4) && shift < 120) shift++;
+    list.push(d0 + shift);
+    kept.set(key, list);
+    plan.push({ p, to: new Date(Date.parse(p.scheduled_at) + shift * 864e5).toISOString() });
+  }
   const errors: string[] = [];
   if (!dryRun)
-    for (const p of cancel) {
+    for (const { p, to } of plan) {
       try {
+        const sent = await pushToHighLevel({ ...p, scheduled_at: to });
+        if (!sent.ok) throw new Error(sent.error);
         if (p.ghl_post_id)
-          await ghl(`/social-media-posting/${LOC()}/posts/${p.ghl_post_id}`, { method: "DELETE" });
-        await db.from("social_posts").update({ status: "geannuleerd" }).eq("id", p.id);
+          await ghl(`/social-media-posting/${LOC()}/posts/${p.ghl_post_id}`, {
+            method: "DELETE",
+          }).catch((err: unknown) =>
+            errors.push(`${p.id}: old post not removed (${String(err).slice(0, 120)})`),
+          );
+        await db
+          .from("social_posts")
+          .update({ scheduled_at: to, ghl_post_id: sent.id, status: "verstuurd" })
+          .eq("id", p.id);
       } catch (err) {
         errors.push(`${p.id}: ${String(err).slice(0, 160)}`);
       }
@@ -453,8 +466,7 @@ export async function socialThin(perWeek: Record<string, number>, dryRun: boolea
   const line = (p: P) => `${day(p.scheduled_at)} ${p.voice ?? "bedrijf"} ${p.channel}`;
   return {
     dryRun,
-    cancelled: cancel.map(line),
-    kept: keep.filter((p) => Date.parse(p.scheduled_at) > Date.now()).map(line),
+    moved: plan.map(({ p, to }) => `${line(p)} → ${day(to)}`),
     errors,
   };
 }
