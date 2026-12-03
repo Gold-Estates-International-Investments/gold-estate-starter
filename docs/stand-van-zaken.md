@@ -141,8 +141,8 @@ Bij Bruno:
   momenten dubbel sturen. Beslissen: één eigenaar per event (advies: bestaande flow houden, PMS
   stuurt niets). Bruno: in GHL nakijken welke workflow deze events stuurt.
 - CAPI-beslissing (3 dec 2026): **de PMS wordt de enige afzender**; GHL-workflow gaat uit op de dag dat de PMS start. Nog nodig:
-  screenshot van de workflow, token + migraties 086/087, en GOAT-only leads importeren vóór de omschakeling.
-  Toestemming: optie a gekozen en gebouwd. Meta-formulierleads zonder toestemming gaan mee met alleen de Meta lead-ID.
+  screenshot van de workflow, toestemmingsbeslissing voor Meta-formulierleads (die hebben geen consent_at, dus de PMS
+  stuurt ze nu niet), token + migraties 086/087, en GOAT-only leads importeren vóór de omschakeling.
 - Huisvesting (HOUSING): geen lookalikes, geen uitsluitingen, leeftijd 18–65 vast. Enkel eigen lijsten als inclusie.
 - Testcampagne als concept (niet live) in GE Sun Investments: "[PMS] Blue Line Residences met verhuurservice -
   Villajoyosa - test leadformulier - BE+NL" (campagne 120253178636990389, advertentieset 120253178639030389),

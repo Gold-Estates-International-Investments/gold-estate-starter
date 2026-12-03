@@ -20,7 +20,6 @@ export interface CapiLead {
   fbp?: string | null;
   meta_leadgen_id?: string | null;
   page?: string | null;
-  lead_source?: string | null;
 }
 
 export async function sha256(value: string): Promise<string> {
@@ -56,26 +55,9 @@ export const normName = (n: string | null | undefined) =>
     .toLowerCase()
     .replace(/[^a-z]/g, "");
 
-/**
- * A lead from a Meta instant form without our consent box (decision Bruno, 3 Dec 2026): it may be
- * sent, but with Meta's own lead ID only and no contact details. Meta already knows that person
- * from its own form.
- */
-export function isLeadIdOnly(
-  lead: Pick<CapiLead, "consent_at" | "lead_source" | "meta_leadgen_id">,
-): boolean {
-  return !lead.consent_at && lead.lead_source === "meta_form" && Boolean(lead.meta_leadgen_id);
-}
-
-/**
- * Never tests. Leads that agreed to the consent text (db/pms/078), or Meta form leads with a
- * lead ID (sent with that ID only, see isLeadIdOnly).
- */
-export function mayBeSent(
-  lead: Pick<CapiLead, "consent_at" | "is_test" | "lead_source" | "meta_leadgen_id">,
-): boolean {
-  if (lead.is_test) return false;
-  return Boolean(lead.consent_at) || isLeadIdOnly(lead);
+/** Only leads that agreed to the consent text (db/pms/078) and are not tests. */
+export function mayBeSent(lead: Pick<CapiLead, "consent_at" | "is_test">): boolean {
+  return Boolean(lead.consent_at) && !lead.is_test;
 }
 
 export const eventId = (leadId: number, name: CapiEventName) => `pms-lead-${leadId}-${name}`;
@@ -90,9 +72,21 @@ export async function buildEvent(
   opts: { value?: number | null; now?: Date } = {},
 ): Promise<Record<string, unknown>> {
   if (!mayBeSent(lead)) throw new Error("Lead zonder toestemming of testlead: niet versturen.");
+  const first = lead.first_name ?? (lead.name ?? "").trim().split(/\s+/)[0] ?? "";
+  const last = lead.last_name ?? (lead.name ?? "").trim().split(/\s+/).slice(1).join(" ");
   const user: Record<string, unknown> = {};
-  if (isLeadIdOnly(lead)) user["lead_id"] = lead.meta_leadgen_id;
-  else await addIdentifiers(user, lead);
+  const email = normEmail(lead.email);
+  if (email) user["em"] = [await sha256(email)];
+  const phone = normPhone(lead.phone, lead.country);
+  if (phone) user["ph"] = [await sha256(phone)];
+  if (normName(first)) user["fn"] = [await sha256(normName(first))];
+  if (normName(last)) user["ln"] = [await sha256(normName(last))];
+  if (lead.country && /^[a-z]{2}$/i.test(lead.country))
+    user["country"] = [await sha256(lead.country.toLowerCase())];
+  if (lead.fbc) user["fbc"] = lead.fbc;
+  if (lead.fbp) user["fbp"] = lead.fbp;
+  if (lead.meta_leadgen_id) user["lead_id"] = lead.meta_leadgen_id;
+  user["external_id"] = [await sha256(`gold-estates-lead-${lead.id}`)];
 
   const custom: Record<string, unknown> = {
     event_source: "crm",
@@ -110,24 +104,6 @@ export async function buildEvent(
     user_data: user,
     custom_data: custom,
   };
-}
-
-/** Hashed contact details, click IDs and our own ID, for leads that gave consent. */
-async function addIdentifiers(user: Record<string, unknown>, lead: CapiLead) {
-  const first = lead.first_name ?? (lead.name ?? "").trim().split(/\s+/)[0] ?? "";
-  const last = lead.last_name ?? (lead.name ?? "").trim().split(/\s+/).slice(1).join(" ");
-  const email = normEmail(lead.email);
-  if (email) user["em"] = [await sha256(email)];
-  const phone = normPhone(lead.phone, lead.country);
-  if (phone) user["ph"] = [await sha256(phone)];
-  if (normName(first)) user["fn"] = [await sha256(normName(first))];
-  if (normName(last)) user["ln"] = [await sha256(normName(last))];
-  if (lead.country && /^[a-z]{2}$/i.test(lead.country))
-    user["country"] = [await sha256(lead.country.toLowerCase())];
-  if (lead.fbc) user["fbc"] = lead.fbc;
-  if (lead.fbp) user["fbp"] = lead.fbp;
-  if (lead.meta_leadgen_id) user["lead_id"] = lead.meta_leadgen_id;
-  user["external_id"] = [await sha256(`gold-estates-lead-${lead.id}`)];
 }
 
 export function isTooOld(at: Date, now = new Date()): boolean {

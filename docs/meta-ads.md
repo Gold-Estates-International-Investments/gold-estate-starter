@@ -139,11 +139,9 @@ Gehasht (SHA-256, genormaliseerd): e-mail, gsm, voornaam, achternaam, land. Daar
 heeft een vast `event_id` (`pms-lead-<id>-<event>`), zodat Meta dubbels weggooit. Meta aanvaardt
 events tot 7 dagen oud; oudere worden als `too_old` genoteerd en niet verstuurd.
 
-Meta-formulierleads (`lead_source = meta_form`) zonder toestemming in de PMS worden wél
-verstuurd, maar **alleen met de Meta `lead_id`**: geen e-mail, gsm, naam, land of eigen ID.
-Meta kent die persoon al uit zijn eigen formulier (beslissing Bruno, 3 dec 2026, optie a).
-Formulierleads zonder `lead_id` gaan niet mee. De PMS is de enige afzender: de GHL-workflow
-"[BDT] GOAT2META => DYNAMIC CONVERSIONS" gaat uit op de dag dat de PMS echt begint te sturen.
+Meta-formulierleads hebben geen toestemmingstekst in de PMS en worden dus **niet** verstuurd.
+Wil Bruno dat wel: in elk Meta-formulier een eigen toestemmingsvakje zetten; dan kan de PMS dat
+antwoord bewaren (open punt).
 
 ## 7. Dashboard
 

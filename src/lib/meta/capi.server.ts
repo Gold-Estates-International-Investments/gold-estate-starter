@@ -2,8 +2,7 @@
  * Sends qualified-lead and sale events to the Conversions API of dataset META_DATASET_ID
  * ("GOAT | Gold Estates V1"), docs/meta-ads.md §6. Only leads with consent (db/pms/078) that are
  * not tests; hashed identifiers only (capi.ts); one event per lead and kind (meta_capi_events,
- * event_id is what Meta deduplicates on). Meta form leads without consent go with their lead ID
- * only (capi.ts isLeadIdOnly). In demo mode nothing is sent and nothing is noted.
+ * event_id is what Meta deduplicates on). In demo mode nothing is sent and nothing is noted.
  */
 import {
   buildEvent,
@@ -47,16 +46,16 @@ async function post(datasetId: string, events: unknown[], testCode: string | nul
 }
 
 /** Sends the events that are due (max. `limit` leads per run). */
-export async function sendConversions(limit = 500) {
+export async function sendConversions(limit = 200) {
   const c = metaConfig();
   const db = await admin();
   const since = new Date(Date.now() - 8 * 864e5).toISOString();
   const { data, error } = await db
     .from("leads")
     .select(
-      "id, name, email, phone, country, consent_at, is_test, fbc, fbp, meta_leadgen_id, lead_source, page, qualified_at, viewing_at, sold_at, sale_value",
+      "id, name, email, phone, country, consent_at, is_test, fbc, fbp, meta_leadgen_id, page, qualified_at, viewing_at, sold_at, sale_value",
     )
-    // Consent is checked per lead with mayBeSent (consent, or a Meta form lead with a lead ID).
+    .not("consent_at", "is", null)
     .eq("is_test", false)
     .or(`qualified_at.gte."${since}",viewing_at.gte."${since}",sold_at.gte."${since}"`)
     .limit(limit);
