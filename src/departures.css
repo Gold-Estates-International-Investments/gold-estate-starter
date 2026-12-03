@@ -4692,37 +4692,52 @@
     white-space: normal;
     min-width: 260px;
   }
-  .project-units-head {
+  /* Count + sort/filter, like the listings results bar: plain text, bold selects without a box. */
+  .project-units-bar {
     display: flex;
     flex-wrap: wrap;
-    align-items: end;
+    align-items: center;
     justify-content: space-between;
-    gap: 12px 24px;
+    gap: 8px 24px;
+    margin: 12px 0 14px;
+  }
+  .project-units-count {
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-2);
   }
   .project-units-tools {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 16px;
-  }
-  .project-units-tools label {
-    display: grid;
-    gap: 4px;
-    font-size: 12px;
-    color: var(--muted, #6b6b6b);
+    align-items: center;
+    gap: 4px 28px;
   }
   .project-units-tools select {
-    min-height: 40px;
-    padding: 6px 32px 6px 12px;
-    border: 1px solid var(--line);
-    background: #fff;
+    appearance: none;
+    -webkit-appearance: none;
+    min-height: 44px;
+    max-width: 100%;
+    padding: 8px 22px 8px 0;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: transparent
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23111' stroke-width='1.5'/%3E%3C/svg%3E")
+      no-repeat right 2px center / 10px 6px;
     color: var(--ink);
     font: inherit;
     font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    /* As wide as the chosen option (browsers without it keep the widest option). */
+    field-sizing: content;
+    transition: border-color 0.2s var(--ease);
   }
-  .project-units-shown {
-    margin: 8px 0 0;
-    font-size: 13px;
-    color: var(--gold-ink);
+  .project-units-tools select:hover {
+    border-bottom-color: var(--gold);
+  }
+  .project-units-tools select:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
   }
   .project-unit-name {
     display: grid;
