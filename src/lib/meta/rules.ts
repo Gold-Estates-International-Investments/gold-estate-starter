@@ -261,6 +261,23 @@ export function campaignName(p: {
   return clean(p.suffix) ? `${base} - ${clean(p.suffix)}` : base;
 }
 
+/** Dutch plural for a campaign name, from the English type name ("Apartment" → "Appartementen"). */
+export function typePlural(type: string | null | undefined): string {
+  const t = (type ?? "").toLowerCase();
+  const map: Array<[RegExp, string]> = [
+    [/penthouse/, "Penthouses"],
+    [/apartment|flat|appartement/, "Appartementen"],
+    [/villa/, "Villa's"],
+    [/town ?house|terraced|semi/, "Rijwoningen"],
+    [/bungalow/, "Bungalows"],
+    [/duplex/, "Duplexen"],
+    [/studio/, "Studio's"],
+    [/plot|land/, "Bouwgronden"],
+    [/finca|country/, "Fincas"],
+  ];
+  return map.find(([re]) => re.test(t))?.[1] ?? "Woningen";
+}
+
 /** The targeting every PMS ad set gets: housing rules, BE + NL, 18–65+. */
 export function housingTargeting(): Record<string, unknown> {
   return {
