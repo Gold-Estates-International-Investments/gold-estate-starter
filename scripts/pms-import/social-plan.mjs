@@ -93,9 +93,6 @@ const on = (ch) => targets.bedrijf.includes(ch);
 const { items, homes, planned } = await api({ action: "social_candidates" });
 const vk = (voice) => (voice === "eigenaar" ? "e|" : "");
 const done = new Set(planned.map((p) => `${vk(p.voice)}${p.channel}|${p.kind}|${p.ref}`));
-const slotTaken = new Set(
-  planned.map((p) => `${vk(p.voice)}${p.channel}|${p.scheduled_at.slice(0, 10)}`),
-);
 const used = (channel, kind, ref, voice) => done.has(`${vk(voice)}${channel}|${kind}|${ref}`);
 const take = (channel, kind, ref, voice) => done.add(`${vk(voice)}${channel}|${kind}|${ref}`);
 
@@ -224,22 +221,45 @@ function chooseTimes(channel, voice = "bedrijf") {
     }
   }
   options.sort((x, y) => y.score - x.score);
+  // The planner runs every night: count what is already planned for the coming 7 days, so the
+  // week never gets more than perWeek posts, and never two days in a row on one account.
+  const dayOf = (iso) => iso.slice(0, 10);
+  const plannedDays = new Set(
+    planned
+      .filter(
+        (p) =>
+          p.channel === channel &&
+          (p.voice ?? "bedrijf") === voice &&
+          Date.parse(p.scheduled_at) > Date.now() - 864e5 &&
+          Date.parse(p.scheduled_at) < Date.now() + 8 * 864e5,
+      )
+      .map((p) => dayOf(p.scheduled_at)),
+  );
+  const near = (iso) => {
+    const t = Date.parse(`${dayOf(iso)}T12:00:00Z`);
+    return [-1, 0, 1].some((k) => taken.has(new Date(t + k * 864e5).toISOString().slice(0, 10)));
+  };
+  const taken = new Set(plannedDays);
+  const room = Math.max(
+    0,
+    cfg.perWeek - [...plannedDays].filter((d) => d >= dayOf(new Date().toISOString())).length,
+  );
   const picked = [];
   const days = new Set();
   for (const o of options) {
-    if (picked.length >= cfg.perWeek) break;
-    if (days.has(o.d) || slotTaken.has(`${vk(voice)}${channel}|${o.at.slice(0, 10)}`)) continue;
+    if (picked.length >= room) break;
+    if (days.has(o.d) || near(o.at)) continue;
     picked.push(o);
     days.add(o.d);
+    taken.add(dayOf(o.at));
   }
   // Exploring: one post a week at the least-tried time (from 8 results on, 2+ posts a week).
   if (N >= 8 && cfg.perWeek >= 2 && picked.length) {
-    const tryMe = options
-      .filter(
-        (o) => !days.has(o.d) && !slotTaken.has(`${vk(voice)}${channel}|${o.at.slice(0, 10)}`),
-      )
-      .sort((x, y) => x.n - y.n)[0];
+    const last = picked[picked.length - 1];
+    taken.delete(dayOf(last.at));
+    const tryMe = options.filter((o) => !days.has(o.d) && !near(o.at)).sort((x, y) => x.n - y.n)[0];
     if (tryMe) picked[picked.length - 1] = tryMe;
+    taken.add(dayOf(picked[picked.length - 1].at));
   }
   return picked.sort((x, y) => Date.parse(x.at) - Date.parse(y.at));
 }
