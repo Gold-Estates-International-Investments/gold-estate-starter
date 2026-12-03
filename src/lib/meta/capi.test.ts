@@ -62,6 +62,33 @@ test("only leads with consent, never tests", () => {
   return assert.rejects(buildEvent({ ...lead, consent_at: null }, "QualifiedLead", new Date()));
 });
 
+test("Meta form leads without consent go with the Meta lead ID only", async () => {
+  const form = {
+    ...lead,
+    consent_at: null,
+    lead_source: "meta_form",
+    meta_leadgen_id: "987654321",
+  };
+  assert.equal(mayBeSent(form), true);
+  assert.equal(mayBeSent({ ...form, meta_leadgen_id: null }), false);
+  assert.equal(mayBeSent({ ...form, lead_source: "website" }), false);
+  assert.equal(mayBeSent({ ...form, is_test: true }), false);
+  const e = await buildEvent(form, "QualifiedLead", new Date("2026-12-02T10:00:00Z"));
+  assert.deepEqual(e["user_data"], { lead_id: "987654321" });
+  assert.equal(e["event_id"], "pms-lead-42-QualifiedLead");
+});
+
+test("a Meta form lead that gave consent keeps its hashed details", async () => {
+  const e = await buildEvent(
+    { ...lead, lead_source: "meta_form", meta_leadgen_id: "987654321" },
+    "QualifiedLead",
+    new Date("2026-12-02T10:00:00Z"),
+  );
+  const user = e["user_data"] as Record<string, unknown>;
+  assert.equal(user["lead_id"], "987654321");
+  assert.deepEqual(user["em"], [await sha256("jan@example.be")]);
+});
+
 test("events are hashed, deduplicated and never contain plain personal data", async () => {
   const e = await buildEvent(lead, "Purchase", new Date("2026-12-02T10:00:00Z"), { value: 350000 });
   const json = JSON.stringify(e);
