@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { Destination } from "@/lib/meta/destinations";
 import { createMetaDraft, getDraftDefaults, getPropertyMeta } from "@/lib/meta/meta.functions";
 
 const eur = (n: number | null | undefined, digits = 0) =>
@@ -43,7 +44,8 @@ export function MetaPanel({ propertyId, canEdit }: { propertyId: number; canEdit
   });
 
   const [budget, setBudget] = useState("20");
-  const [destination, setDestination] = useState<"website" | "form">("website");
+  const [destination, setDestination] = useState<Destination>("website");
+  const [waText, setWaText] = useState("");
   const [formId, setFormId] = useState("");
   const [suffix, setSuffix] = useState("");
   const [headline, setHeadline] = useState("");
@@ -52,6 +54,7 @@ export function MetaPanel({ propertyId, canEdit }: { propertyId: number; canEdit
     if (defaults.data) {
       setHeadline((h) => h || defaults.data.headline);
       setText((t) => t || defaults.data.primaryText);
+      setWaText((w) => w || defaults.data.whatsappText);
     }
   }, [defaults.data]);
 
@@ -71,6 +74,7 @@ export function MetaPanel({ propertyId, canEdit }: { propertyId: number; canEdit
           dailyBudgetEuro: budgetNumber,
           destination,
           ...(destination === "form" ? { leadFormId: formId.trim() } : {}),
+          ...(destination === "whatsapp" ? { whatsappText: waText.trim() } : {}),
           ...(suffix.trim() ? { suffix: suffix.trim() } : {}),
           headline,
           primaryText: text,
@@ -223,6 +227,32 @@ export function MetaPanel({ propertyId, canEdit }: { propertyId: number; canEdit
                   placeholder="ID van het formulier"
                   inputMode="numeric"
                 />
+              )}
+              <label className="flex min-h-8 items-center gap-2">
+                <input
+                  type="radio"
+                  name="meta-dest"
+                  checked={destination === "whatsapp"}
+                  onChange={() => setDestination("whatsapp")}
+                />
+                Een WhatsApp-gesprek met de bot (geen formulier)
+              </label>
+              {destination === "whatsapp" && (
+                <div className="mt-1">
+                  <Label htmlFor="meta-wa">Openingszin die al klaarstaat in WhatsApp</Label>
+                  <textarea
+                    id="meta-wa"
+                    rows={3}
+                    value={waText}
+                    maxLength={300}
+                    onChange={(e) => setWaText(e.target.value)}
+                    className="w-full border border-input bg-white px-3 py-2 text-sm"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Laat de referentie van de woning erin staan: zo weet de bot over welke woning
+                    het gaat.
+                  </p>
+                </div>
               )}
             </fieldset>
             <div>

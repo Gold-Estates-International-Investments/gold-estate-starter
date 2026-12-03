@@ -16,6 +16,21 @@ op elke woning). Beslist op 3 december 2026. Code: `src/lib/meta/`, migratie
 5. **Dashboard** per campagne en per woning: uitgaven, leads, bezichtigingen, verkopen, kost per
    lead en kost per verkoop, voor **alle** campagnen van het account (alleen lezen).
 
+### Drie varianten voor de testronde
+
+| Variant        | Wat de lead doet                                                                         | Status                                                                             |
+| -------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Landingspagina | tikt → pagina van de woning op onze site → formulier                                     | klaar                                                                              |
+| Meta-formulier | tikt → formulier in Facebook/Instagram                                                   | klaar (formulier-ID nodig)                                                         |
+| **WhatsApp**   | tikt → zit meteen in een WhatsApp-gesprek met de bot van XMS Messenger, zonder formulier | klaar in de PMS, **pas inzetten als de eerste twee niet volstaan** (Bruno, 3 dec.) |
+
+WhatsApp-variant: zelfde campagne (OUTCOME_LEADS, HOUSING BE+NL, max. € 50/dag, gepauzeerd);
+advertentieset met bestemming WHATSAPP en optimalisatie op gesprekken; knop "WhatsApp-bericht
+sturen"; in WhatsApp staat al een openingszin klaar met de referentie van de woning
+("Hallo! Ik heb interesse in woning GE_APP_… (Estepona). …"), zodat de bot weet over welke
+woning het gaat. Gebouwd volgens de documentatie van Meta, **nog niet live getest**. Nodig vóór
+de eerste test: db/pms/087 en de beslissingen in §9b.
+
 ## 2. Vaste regels (in de code afgedwongen, met tests: `src/lib/meta/rules.test.ts`)
 
 - Nieuwe namen beginnen met `[PMS] `, bv. `[PMS] 350K - Appartementen - Estepona - Malaga`.
@@ -145,6 +160,20 @@ De cijfers komen elke nacht binnen (GitHub-taak "Meta ads", actie `meta_sync`) e
 4. GOAT — `goat-sync.server.ts`.
 5. Conversions API — `capi.ts`, `capi.server.ts`.
 6. Dashboard — `insights.server.ts`, `meta.functions.ts`, `/pms-admin/meta`, blok op de woning.
+
+## 9b. Beslissingen voor de WhatsApp-variant (Bruno)
+
+1. **Nummer**: welk WhatsApp Business-nummer van XMS Messenger koppelen we aan de pagina Gold
+   Estates? (Niet +32 460 25 68 49: dat is alleen om te bellen.)
+2. **Wat de bot vraagt**: naam, e-mail, budget, regio, en één toestemmingsvraag (nodig om de lead
+   naar de Conversions API en de wekelijkse mail te mogen sturen)?
+3. **Herkomst in de PMS**: Meta geeft bij het eerste bericht mee uit welke advertentie het gesprek
+   komt (advertentie-ID en `ctwa_clid`). XMS Messenger moet dat doorgeven aan de PMS; dat is een
+   aanpassing in het XMS-project, niet in deze repository. Zonder dat zie je in het dashboard wel
+   de gesprekken volgens Meta, maar geen leads, bezichtigingen of verkopen per WhatsApp-campagne.
+4. **Overnemen door een adviseur**: wanneer neemt een mens het gesprek over (meteen, na de
+   vragen, alleen tijdens kantooruren)?
+5. **Openingszin en taal**: standaard Nederlands met de referentie; ook Franstalig voor België?
 
 ## 9. Open punten
 
