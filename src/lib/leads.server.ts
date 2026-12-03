@@ -5,6 +5,7 @@
  */
 import { ghlKey, leadNote, submitLead, type LeadInput, type LeadResult } from "./lead.server";
 import { formInfo } from "./forms";
+import type { XmsJourney } from "./xms-journey";
 import { getRequest } from "@tanstack/react-start/server";
 import { xms, describeVisitor } from "@/server/xms-messenger";
 
@@ -119,6 +120,7 @@ export async function acceptLead(
   tags: string[] = [],
   page?: string,
   airport?: { code: string; chosen: boolean },
+  journey?: XmsJourney | null,
 ): Promise<LeadResult> {
   const id = await store(lead, form, verified, tags, page, airport);
   const result = await submitLead(lead, [...tags, ...(verified === false ? [TAG_UNVERIFIED] : [])]);
@@ -134,6 +136,37 @@ export async function acceptLead(
     // Everything XMS needs for the WhatsApp messages, the tags and the GOAT webhook: which form
     // (own ID and name per form, src/lib/forms.ts), all tags, the page and a ready-made note.
     const info = formInfo(form);
+    // The visitor's journey as a readable note (stap 4a): one fact per line.
+    const journeyNote = journey
+      ? [
+          journey.property_title
+            ? `Woning van het formulier: ${[
+                journey.property_title,
+                journey.property_ref,
+                journey.property_price,
+              ]
+                .filter(Boolean)
+                .join(", ")}`
+            : "",
+          journey.page_url ? `Pagina: ${journey.page_url}` : "",
+          journey.referrer ? `Herkomst: ${journey.referrer}` : "",
+          journey.utm_campaign || journey.utm_source
+            ? `Campagne: ${[journey.utm_source, journey.utm_medium, journey.utm_campaign]
+                .filter(Boolean)
+                .join(" / ")}`
+            : "",
+          journey.visits
+            ? `Bezoeken: ${journey.visits}${journey.first_visit ? ` (eerste bezoek: ${journey.first_visit})` : ""}`
+            : "",
+          journey.viewed
+            ? `Bekeken woningen: ${journey.viewed_count ?? "?"} — ${journey.viewed}`
+            : "",
+          journey.favorites_count ? `Favorieten: ${journey.favorites_count}` : "",
+          journey.budget_hint ? `Budget: ${journey.budget_hint}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n")
+      : "";
     await xms.newLead({
       name: lead.name,
       phone: lead.phone,
@@ -155,7 +188,11 @@ export async function acceptLead(
         current_location: visitor.label,
         departure_airport: airport?.code ?? null,
         departure_airport_chosen: airport ? airport.chosen : null,
-        note: leadNote(lead, tags, info.name, page),
+        note: leadNote(lead, tags, info.name, page) + (journeyNote ? `\n\n${journeyNote}` : ""),
+        // The visitor's search behaviour (stap 4a): only what the browser sent, all as text.
+        ...Object.fromEntries(
+          Object.entries(journey ?? {}).filter(([, v]) => v != null && v !== ""),
+        ),
       },
     });
   } catch (err) {
