@@ -101,7 +101,8 @@ const draftSchema = z.object({
   propertyId: z.number().int().positive(),
   // The rules refuse above € 50 too; this is only the first check.
   dailyBudgetEuro: z.number().min(1).max(50),
-  destination: z.enum(["website", "form"]),
+  destination: z.enum(["website", "form", "whatsapp"]),
+  whatsappText: z.string().min(5).max(300).optional(),
   leadFormId: z
     .string()
     .regex(/^\d{6,25}$/)

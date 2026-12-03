@@ -108,7 +108,9 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   (naam `[PMS] …`, max. € 50/dag, HOUSING BE+NL, 18–65+), past alleen `[PMS]`/`[PMS-BDT]`-
   campagnes aan, raakt campagne 120251920916900389 nooit aan en zet **nooit** iets aan: dat doet
   Bruno met "ja" via de Meta Ads-connector. Alle campagnes zijn wel zichtbaar (PMS →
-  Meta-advertenties). Zonder token: demomodus.
+  Meta-advertenties). Zonder token: demomodus. Drie varianten: landingspagina, Meta-formulier en
+  WhatsApp (gesprek met de bot, geen formulier); WhatsApp pas inzetten als de eerste twee niet
+  volstaan. Beslissingen WhatsApp: docs/meta-ads.md §9b.
 
 ## 6. Lopende zaken
 
