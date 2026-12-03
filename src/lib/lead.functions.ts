@@ -71,6 +71,25 @@ const leadSchema = z.object({
       regions: z.array(z.string().max(80)).max(6),
     })
     .optional(),
+  /** XMS Messenger journey (stap 4a, src/lib/xms-journey.ts): all browser data, as text. */
+  journey: z
+    .object({
+      property_title: z.string().max(300).optional(),
+      property_ref: z.string().max(80).optional(),
+      property_price: z.string().max(60).optional(),
+      page_url: z.string().max(500).optional(),
+      referrer: z.string().max(200).optional(),
+      utm_source: z.string().max(100).optional(),
+      utm_medium: z.string().max(100).optional(),
+      utm_campaign: z.string().max(100).optional(),
+      visits: z.string().max(10).optional(),
+      first_visit: z.string().max(40).optional(),
+      viewed_count: z.string().max(10).optional(),
+      viewed: z.string().max(2000).optional(),
+      favorites_count: z.string().max(10).optional(),
+      budget_hint: z.string().max(120).optional(),
+    })
+    .optional(),
   /** Honeypot field: always empty for real visitors. */
   website: z.string().max(500).optional().default(""),
   /** Cloudflare Turnstile token from the form. */
@@ -109,6 +128,7 @@ export const sendLead = createServerFn({ method: "POST" })
       airport,
       guide,
       alert,
+      journey,
       ...lead
     } = data;
     // A filled honeypot means a bot: pretend it worked, but never touch the CRM.
@@ -140,7 +160,7 @@ export const sendLead = createServerFn({ method: "POST" })
       tags.push(`luchthaven-${airport.code}`);
       if (airport.chosen) tags.push("luchthaven-gekozen");
     }
-    const result = await acceptLead(lead, form, guard.verified, tags, page, airport);
+    const result = await acceptLead(lead, form, guard.verified, tags, page, airport, journey);
     // Weekly matching homes for everyone who sent a form (agreed to the policies; one-click
     // unsubscribe in every mail). Profile from what they looked at, searched and saved.
     let ids: { token: string; visitorId: string } | null = null;

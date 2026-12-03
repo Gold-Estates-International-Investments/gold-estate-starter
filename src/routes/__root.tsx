@@ -6,6 +6,7 @@ import {
   HeadContent,
   Scripts,
   useRouterState,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -64,7 +65,11 @@ function NotFoundBody() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent(props: ErrorComponentProps) {
+  const { reset } = props;
+  // The upgraded router passes `error` as unknown: narrow it first.
+  const error =
+    props.error instanceof Error ? props.error : new Error(String(props.error ?? "Unknown error"));
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -190,7 +195,10 @@ function RootComponent() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const boost = Route.useLoaderData()?.boost ?? null;
+  // The upgrade infers this as never on the root route: type it explicitly.
+  const boost =
+    (Route.useLoaderData() as { boost?: import("../lib/page-boost.server").PageBoost | null })
+      ?.boost ?? null;
 
   return (
     <QueryClientProvider client={queryClient}>

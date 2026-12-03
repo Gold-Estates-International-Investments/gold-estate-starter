@@ -6,6 +6,7 @@
  * privacy policy. At most the last 30 homes and 10 searches are kept.
  */
 import { airportShown } from "./airport";
+import { xmsJourneySnapshot } from "./xms-journey";
 
 const KEY = "ge.interest.v1";
 const VISITOR = "ge.visitor.v1";
@@ -195,5 +196,10 @@ export function interestSnapshot() {
 export function behaviourFields() {
   // Departure airport shown on the board, or chosen by the visitor (src/lib/airport.ts).
   const airport = airportShown();
-  return { behaviour: interestSnapshot(), ...(airport ? { airport } : {}) };
+  // XMS Messenger journey: what was viewed, where they came from (stap 4a, src/lib/xms-journey.ts).
+  return {
+    behaviour: interestSnapshot(),
+    ...(airport ? { airport } : {}),
+    journey: xmsJourneySnapshot(),
+  };
 }
