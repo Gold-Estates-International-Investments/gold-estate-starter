@@ -128,7 +128,8 @@ Bij Bruno:
 - Abonnement: Claude Pro is te klein; advies Max 20x met een limiet op extra verbruik.
 - GOAT-dashboardadres opvragen bij Goat Marketing; API-sleutel uit het Google Doc halen of
   laten vernieuwen.
-- Meta: db/pms/086_meta_ads.sql laten uitvoeren; token van "XMS OS – API" maken en als
+- Meta: PR #2 (fases in code, WhatsApp-variant) is samengevoegd (3 dec 2026). db/pms/086_meta_ads.sql
+  en daarna 087_meta_whatsapp.sql laten uitvoeren; token van "XMS OS – API" maken en als
   enige secret `META_SYSTEM_USER_TOKEN` in AI Studio zetten (de ID's staan in de code); daarna
   GitHub → Actions → "Meta ads" eenmaal met 90 dagen draaien.
 - GOAT-fases staan in de code (hot lead + intake + infotrip = gekwalificeerd, Sold = verkoop);
