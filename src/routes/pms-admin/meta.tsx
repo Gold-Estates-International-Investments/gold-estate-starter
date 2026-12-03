@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ChevronDown, ChevronRight, Pause, RefreshCw } from "lucide-react";
 import { Fragment, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { DESTINATION_LABELS, type Destination } from "@/lib/meta/destinations";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { formatDate } from "@/lib/pms/db";
 import {
@@ -298,7 +299,7 @@ function MetaPage() {
                       <div className="font-medium">{d.name}</div>
                       <div className="mt-0.5 text-xs text-muted-foreground">
                         {DRAFT_STATUS[d.status] ?? d.status} · {eur(d.daily_budget_cents / 100)}/dag
-                        · {d.destination === "form" ? "Meta-formulier" : "naar de website"} ·{" "}
+                        · {DESTINATION_LABELS[d.destination as Destination] ?? d.destination} ·{" "}
                         {formatDate(d.created_at)}
                         {d.property_id && (
                           <>

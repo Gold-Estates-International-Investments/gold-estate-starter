@@ -23,6 +23,24 @@ test("GOAT answers in several shapes are read", () => {
   assert.deepEqual(parseGoatContacts({ message: "error" }), []);
 });
 
+test("the real GOAT shape: contacts with pipeline and stage", () => {
+  const [c] = parseGoatContacts({
+    success: true,
+    total_leads: 1,
+    contacts: [
+      { id: "x1", email: "a@b.be", phone: "0470123456", pipeline: "Intake", stage: "Follow up" },
+    ],
+  });
+  assert.equal(c?.stage, "Follow up");
+  assert.equal(c?.status, "Intake");
+  const lists = {
+    qualified: ["intake", "intake booked"],
+    viewing: ["trip booked"],
+    sale: ["sold"],
+  };
+  assert.equal(milestoneOf(c!, lists), "qualified");
+});
+
 test("no configured stages: no milestone (no guessing)", () => {
   const empty = { qualified: [], viewing: [], sale: [] };
   assert.equal(milestoneOf({ stage: "Won", status: null }, empty), null);
@@ -38,4 +56,18 @@ test("configured stages map to milestones, sale first", () => {
   assert.equal(milestoneOf({ stage: "Viewing Planned", status: null }, lists), "viewing");
   assert.equal(milestoneOf({ stage: "Viewing Planned", status: "Won" }, lists), "sale");
   assert.equal(milestoneOf({ stage: "New Leads", status: "Active" }, lists), null);
+});
+
+test("built-in GOAT stages: hot lead and intake qualify, infotrip is a viewing, sold a sale", () => {
+  const m = (pipeline: string, stage: string) => milestoneOf({ stage, status: pipeline });
+  assert.equal(m("Call", "Hot Leads"), "qualified");
+  assert.equal(m("Intake", "Intake Booked"), "qualified");
+  assert.equal(m("Intake", "Follow up"), "qualified");
+  assert.equal(m("Infotrip", "Trip booked"), "viewing");
+  assert.equal(m("Infotrip", "Follow Up"), "viewing");
+  assert.equal(m("Infotrip", "Sold"), "sale");
+  assert.equal(m("Call", "Follow Up"), null);
+  assert.equal(m("Call", "Call Attempts"), null);
+  assert.equal(m("Call", "Rustperiode"), null);
+  assert.equal(m("Call", "Extra Leads"), null);
 });
