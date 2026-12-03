@@ -1499,8 +1499,9 @@ async function upsertOwn(db: Db, items: OwnItem[]) {
     } = i;
     return {
       ...rest,
-      // The database assigns the GE reference code; the Mediaelx reference is kept as legacy.
-      legacy_reference: reference,
+      // The database assigns the GE reference code; the Mediaelx reference is kept as legacy,
+      // written one way: "GE-ICO_2 - 5.07" (db/pms/085).
+      legacy_reference: unitNumber(reference),
       source: "mediaelx",
       feed_id: null,
       project_id: project_mediaelx_id ? (projectId.get(project_mediaelx_id) ?? null) : null,
@@ -1623,6 +1624,15 @@ async function upsertOwn(db: Db, items: OwnItem[]) {
 }
 
 /** Properties waiting for unique texts, with their facts and source texts. */
+/** Our unit numbering written one way: "GE-ICO_2 - 5.07", single spaces (db/pms/085). */
+function unitNumber(ref: string | null | undefined): string | null {
+  if (!ref) return null;
+  return ref
+    .trim()
+    .replace(/\s+/g, " ")
+    .replace(/^(GE-[A-Z]+(?:_[0-9]+)?(?: [IVX]+)?)\s*-\s*/, "$1 - ");
+}
+
 async function rewriteQueue(db: Db, limit: number, afterId: number, ids?: number[]) {
   const columns =
     "id, reference, source, operation, condition, country_code, province, town, area, costa, lat, lng, bedrooms, bathrooms, toilets, built_m2, useful_m2, plot_m2, terrace_m2, garden_m2, solarium_m2, pool, parking, floor, year_built, delivery_date, energy_consumption, distance_beach_m, distance_golf_m, distance_airport_m, text_source_hash, property_types(code, name_i18n), projects(name), property_features(features(name_i18n)), property_source_texts(locale, title, description)";
