@@ -87,34 +87,87 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   return (await res.json()) as T;
 }
 
-/** All visible photos per unit (for the partner XML feed), in their order. */
-export async function unitPhotos(ids: number[]): Promise<Map<number, string[]>> {
-  const out = new Map<number, string[]>();
-  if (!ids.length) return out;
+/** Everything the PMS has about units, for the partner XML feed (src/lib/project-feed.server.ts). */
+export interface UnitDetail {
+  photos: string[];
+  plans: Array<{ url: string; title: string }>;
+  row: Record<string, unknown>;
+  features: Array<Record<string, string>>;
+  texts: Record<string, { title: string | null; description: string | null }>;
+}
+
+export async function unitDetails(
+  units: Array<{ id: number; reference: string }>,
+): Promise<Map<number, UnitDetail>> {
+  const out = new Map<number, UnitDetail>();
+  if (!units.length) return out;
   const { url, key } = dbConfig();
+  const headers = { apikey: key, Authorization: `Bearer ${key}` };
   const res = await fetch(
-    `${url}/rest/v1/properties?select=id,property_images(position,source_url,storage_path,hidden)&id=in.(${ids.join(",")})`,
-    { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+    `${url}/rest/v1/properties?select=*,property_images(position,source_url,storage_path,hidden),property_features(features(name_i18n)),property_translations(locale,title,description)&id=in.(${units.map((u) => u.id).join(",")})`,
+    { headers },
   );
   if (!res.ok) return out;
-  const rows = (await res.json()) as Array<{
-    id: number;
-    property_images?: Array<{
-      position: number;
-      source_url: string | null;
-      storage_path: string | null;
-      hidden?: boolean | null;
-    }>;
-  }>;
-  for (const r of rows)
-    out.set(
-      r.id,
-      [...(r.property_images ?? [])]
+  type Img = {
+    position: number;
+    source_url: string | null;
+    storage_path: string | null;
+    hidden?: boolean | null;
+  };
+  const rows = (await res.json()) as Array<
+    Record<string, unknown> & {
+      id: number;
+      property_images?: Img[];
+      property_features?: Array<{ features: { name_i18n: Record<string, string> } | null }>;
+      property_translations?: Array<{
+        locale: string;
+        title: string | null;
+        description: string | null;
+      }>;
+    }
+  >;
+  const plans = new Map(
+    await Promise.all(
+      units.map(async (u) => {
+        const r = await fetch(`${url}/rest/v1/rpc/property_plans`, {
+          method: "POST",
+          headers: { ...headers, "Content-Type": "application/json" },
+          body: JSON.stringify({ _reference: u.reference }),
+        }).catch(() => null);
+        const list = r?.ok
+          ? ((await r.json()) as Array<{ image_url: string; title_i18n: Record<string, string> }>)
+          : [];
+        return [
+          u.id,
+          list.map((pl) => ({
+            url: pl.image_url,
+            title: pl.title_i18n?.["en"] ?? pl.title_i18n?.["nl"] ?? "",
+          })),
+        ] as const;
+      }),
+    ),
+  );
+  for (const r of rows) {
+    const { property_images, property_features, property_translations, ...row } = r;
+    out.set(r.id, {
+      photos: [...(property_images ?? [])]
         .filter((i) => !i.hidden)
         .sort((a, b) => a.position - b.position)
         .map((i) => photoUrl({ url: i.source_url, path: i.storage_path }))
         .filter((x): x is string => !!x),
-    );
+      plans: plans.get(r.id) ?? [],
+      row,
+      features: (property_features ?? [])
+        .map((f) => f.features?.name_i18n)
+        .filter((x): x is Record<string, string> => !!x),
+      texts: Object.fromEntries(
+        (property_translations ?? []).map((t) => [
+          t.locale,
+          { title: t.title, description: t.description },
+        ]),
+      ),
+    });
+  }
   return out;
 }
 
