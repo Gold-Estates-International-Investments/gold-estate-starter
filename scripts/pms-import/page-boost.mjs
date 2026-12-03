@@ -14,6 +14,7 @@
 import { appendFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import { HOUSE_STYLE } from "./house-style.mjs";
+import { trackUsage } from "./usage.mjs";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const PUBLIC_URL = (process.env.PUBLIC_URL || SITE_URL).replace(/\/$/, "");
@@ -23,12 +24,15 @@ if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN a
 const MODEL = "claude-sonnet-5-5";
 const COUNT = Math.max(1, Math.min(20, Number(process.env.COUNT ?? 8)));
 
-const anthropic = new Anthropic({
-  maxRetries: 6,
-  ...(process.env.ANTHROPIC_WORKSPACE_ID
-    ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
-    : {}),
-});
+const anthropic = trackUsage(
+  new Anthropic({
+    maxRetries: 6,
+    ...(process.env.ANTHROPIC_WORKSPACE_ID
+      ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
+      : {}),
+  }),
+  "top3",
+);
 
 async function api(body) {
   const res = await fetch(`${SITE_URL}/api/pms/import`, {

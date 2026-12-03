@@ -1,5 +1,6 @@
 import {
   Building2,
+  Coins,
   Newspaper,
   Landmark,
   LayoutDashboard,
@@ -100,6 +101,14 @@ export const PMS_NAV: PmsNavItem[] = [
     label: "Feeds",
     icon: Rss,
     motion: "pulse",
+  },
+  {
+    key: "costs",
+    to: "/pms-admin/kosten",
+    label: "Kosten",
+    icon: Coins,
+    motion: "pulse",
+    adminOnly: true,
   },
   {
     key: "users",
