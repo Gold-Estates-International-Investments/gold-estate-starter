@@ -1238,8 +1238,13 @@ async function upsertBatch(db: Db, feedId: number, runId: number, items: ImportI
     mediaelx_id: i.mediaelx_id,
     feed_hash: i.hash,
     text_source_hash: i.text_hash,
-    // New or changed source text: the rewrite pipeline writes fresh unique texts.
-    ...(knownTextHash.get(i.external_ref) === i.text_hash
+    // New or changed source text: the rewrite pipeline writes fresh unique texts. A switch to
+    // a new fingerprint scheme ("v2:" from the Dubai import: without price, units and
+    // construction progress) is not a text change: the written texts stay.
+    ...(knownTextHash.get(i.external_ref) === i.text_hash ||
+    (i.text_hash.startsWith("v2:") &&
+      knownTextHash.has(i.external_ref) &&
+      !String(knownTextHash.get(i.external_ref) ?? "").startsWith("v2:"))
       ? {}
       : { text_status: "pending", text_batch_id: null }),
     feed_seen_at: now,
