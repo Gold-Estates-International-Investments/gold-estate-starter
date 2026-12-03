@@ -1093,6 +1093,19 @@
     padding: 6px 20px;
     font-size: 13px;
   }
+  /* The hero has a fixed height and clips its overflow: with the filter panel open it grows
+     instead, so the lower rows (beds, price, extras, buttons) are not cut off. */
+  @media (min-width: 761px) {
+    .hero:has(.ask-manual) {
+      height: auto;
+      min-height: max(680px, min(100svh, 1040px));
+      max-height: none;
+    }
+    .hero:has(.ask-manual) .hero-inner {
+      height: auto;
+      min-height: calc(max(680px, min(100svh, 1040px)) - 72px);
+    }
+  }
   @media (max-width: 1000px) {
     .ask-manual {
       grid-template-columns: repeat(3, minmax(0, 1fr));
