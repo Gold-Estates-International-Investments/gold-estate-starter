@@ -8,6 +8,7 @@ const areaOf = (p: { areaTown?: { region: string }; region: string | null }) =>
   p.areaTown ? REGIONS.find((r) => r.key === p.areaTown!.region) : regionByDb(p.region);
 import { useEffect } from "react";
 import { recordView } from "@/lib/interest";
+import { recordXmsView } from "@/lib/xms-journey";
 import { Bath, BedDouble, House, LandPlot, Sun, Waves, type LucideIcon } from "lucide-react";
 import { PaymentPlan } from "@/components/listings/offer";
 import { Icon } from "@/components/icons";
@@ -205,6 +206,13 @@ export function PropertyView({
           : "apartment",
       ...(p.price ? { price: p.price } : {}),
       ...(p.bedrooms ? { beds: p.bedrooms } : {}),
+    });
+    // For the XMS Messenger lead data: what was looked at (stap 4a, src/lib/xms-journey.ts).
+    recordXmsView({
+      title: p.text?.title ?? p.reference,
+      ref: p.reference,
+      ...(p.price ? { price: p.price } : {}),
+      url: window.location.href,
     });
   }, [p]);
 
