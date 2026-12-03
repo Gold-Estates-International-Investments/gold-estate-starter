@@ -4692,6 +4692,38 @@
     white-space: normal;
     min-width: 260px;
   }
+  .project-units-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+  .project-units-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+  .project-units-tools label {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--muted, #6b6b6b);
+  }
+  .project-units-tools select {
+    min-height: 40px;
+    padding: 6px 32px 6px 12px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+  }
+  .project-units-shown {
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--gold-ink);
+  }
   .project-unit-name {
     display: grid;
     gap: 2px;

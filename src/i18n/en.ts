@@ -468,6 +468,13 @@ export const en = {
     location: "Location",
     photo: "Photo",
     availability: (available: number, total: number) => `${available} of ${total} available`,
+    sortLabel: "Sort",
+    sortNumber: "By number",
+    sortPriceAsc: "Price low → high",
+    sortPriceDesc: "Price high → low",
+    filterLabel: "Show",
+    filterAll: "All units",
+    shown: (n: number, total: number) => `${n} of ${total} units shown`,
   },
   gone: {
     sold: "This home has been sold.",

@@ -467,6 +467,13 @@ export const es: Dict = {
     location: "Ubicación",
     photo: "Foto",
     availability: (available: number, total: number) => `${available} de ${total} disponibles`,
+    sortLabel: "Ordenar",
+    sortNumber: "Por número",
+    sortPriceAsc: "Precio de menor a mayor",
+    sortPriceDesc: "Precio de mayor a menor",
+    filterLabel: "Mostrar",
+    filterAll: "Todas las unidades",
+    shown: (n: number, total: number) => `${n} de ${total} unidades`,
   },
   gone: {
     sold: "Esta vivienda ya se ha vendido.",

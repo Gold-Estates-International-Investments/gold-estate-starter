@@ -465,6 +465,13 @@ export const nl: Dict = {
     location: "Ligging",
     photo: "Foto",
     availability: (available: number, total: number) => `${available} van ${total} beschikbaar`,
+    sortLabel: "Sorteren",
+    sortNumber: "Op nummer",
+    sortPriceAsc: "Prijs laag → hoog",
+    sortPriceDesc: "Prijs hoog → laag",
+    filterLabel: "Tonen",
+    filterAll: "Alle units",
+    shown: (n: number, total: number) => `${n} van ${total} units getoond`,
   },
   gone: {
     sold: "Deze woning is inmiddels verkocht.",

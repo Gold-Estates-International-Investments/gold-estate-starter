@@ -467,6 +467,13 @@ export const fr: Dict = {
     location: "Emplacement",
     photo: "Photo",
     availability: (available: number, total: number) => `${available} sur ${total} disponibles`,
+    sortLabel: "Trier",
+    sortNumber: "Par numéro",
+    sortPriceAsc: "Prix croissant",
+    sortPriceDesc: "Prix décroissant",
+    filterLabel: "Afficher",
+    filterAll: "Toutes les unités",
+    shown: (n: number, total: number) => `${n} unités affichées sur ${total}`,
   },
   gone: {
     sold: "Ce bien a été vendu.",
