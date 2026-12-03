@@ -4692,6 +4692,18 @@
     white-space: normal;
     min-width: 260px;
   }
+  .project-unit-name {
+    display: grid;
+    gap: 2px;
+  }
+  /* Our unit numbering (GE-ICO_3 - 6.01): small, above the unit's name. */
+  .project-unit-no {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--gold-ink);
+    font-variant-numeric: tabular-nums;
+  }
   .project-unit img,
   .project-unit-ph {
     flex: none;
