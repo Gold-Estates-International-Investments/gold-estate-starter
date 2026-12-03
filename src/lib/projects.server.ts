@@ -87,6 +87,37 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   return (await res.json()) as T;
 }
 
+/** All visible photos per unit (for the partner XML feed), in their order. */
+export async function unitPhotos(ids: number[]): Promise<Map<number, string[]>> {
+  const out = new Map<number, string[]>();
+  if (!ids.length) return out;
+  const { url, key } = dbConfig();
+  const res = await fetch(
+    `${url}/rest/v1/properties?select=id,property_images(position,source_url,storage_path,hidden)&id=in.(${ids.join(",")})`,
+    { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+  );
+  if (!res.ok) return out;
+  const rows = (await res.json()) as Array<{
+    id: number;
+    property_images?: Array<{
+      position: number;
+      source_url: string | null;
+      storage_path: string | null;
+      hidden?: boolean | null;
+    }>;
+  }>;
+  for (const r of rows)
+    out.set(
+      r.id,
+      [...(r.property_images ?? [])]
+        .filter((i) => !i.hidden)
+        .sort((a, b) => a.position - b.position)
+        .map((i) => photoUrl({ url: i.source_url, path: i.storage_path }))
+        .filter((x): x is string => !!x),
+    );
+  return out;
+}
+
 /** Public address of a photo (copy in storage, else its source). */
 export function photoUrl(photo: ProjectPhoto | null | undefined): string | null {
   if (!photo) return null;

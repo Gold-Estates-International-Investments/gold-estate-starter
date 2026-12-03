@@ -5,7 +5,13 @@
  * themselves. Only units "available" (and "option" when asked with ?option=1).
  */
 import { projectPath, type Locale } from "@/i18n";
-import { photoUrl, siteProject, siteProjects, type SiteProjectDetail } from "./projects.server";
+import {
+  photoUrl,
+  siteProject,
+  siteProjects,
+  unitPhotos,
+  type SiteProjectDetail,
+} from "./projects.server";
 import { memo } from "./memo.server";
 
 const SITE = "https://gold-estates.com";
@@ -62,9 +68,17 @@ async function build(name: string, withOption: boolean): Promise<string | null> 
     const base = per.get("en") ?? [...per.values()][0];
     if (!base) continue;
     const projectImages = base.images.map((i) => photoUrl(i)).filter(Boolean) as string[];
+    // Every unit's own photo series (as on its property page), then the project's photos.
+    const photos = await unitPhotos(base.units.map((u) => u.id));
     for (const u of base.units) {
       if (u.status === "sold" || (u.status === "option" && !withOption)) continue;
-      const images = [photoUrl(u.image), ...projectImages].filter(Boolean).slice(0, 30) as string[];
+      const images = [
+        ...new Set(
+          [...(photos.get(u.id) ?? []), photoUrl(u.image), ...projectImages].filter(
+            (x): x is string => !!x,
+          ),
+        ),
+      ].slice(0, 30);
       const desc = LANGS.map(([tag, code]) => {
         const d = per.get(code);
         if (!d) return "";
