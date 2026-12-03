@@ -52,13 +52,13 @@ geldt. Laatste grote update: 3 december 2026.
 
 | Taak                         | Wanneer                  | Model                   | Wat                                                                                                                         |
 | ---------------------------- | ------------------------ | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| PMS import (+ woningteksten) | elke nacht               | Sonnet (batch)          | feeds; nieuwe woningen herschrijven, max. 150/nacht                                                                         |
-| Social planner               | elke nacht               | Sonnet                  | max. per week: FB 4, IG 4, LinkedIn 2, Google 1, Bruno's accounts 2; nooit 2 dagen na elkaar                                |
+| PMS import (+ woningteksten) | elke nacht               | Opus (batch)            | feeds; nieuwe woningen herschrijven, max. 150/nacht                                                                         |
+| Social planner               | elke nacht               | Opus                    | max. per week: FB 4, IG 4, LinkedIn 2, Google 1, Bruno's accounts 2; nooit 2 dagen na elkaar                                |
 | Blogindeling (blog-targets)  | elke nacht               | Haiku                   | plaatsen/regio/soort per artikel                                                                                            |
 | Blog-CTA's                   | op vraag/nacht           | Haiku                   | één vraag van de adviseur per artikel                                                                                       |
 | Blogvernieuwing              | maandag                  | Opus (vertalen: Sonnet) | top 50 Search Console, 10/week; daarna enkel 1e maandag van de maand                                                        |
 | Nieuwe blogs                 | maandag                  | Opus                    | concepten                                                                                                                   |
-| Top 3 (page-boost)           | dinsdag                  | Sonnet                  | aanvulling onder pagina's op positie 4–20; NL/VL ×1,5, EN ×1,3, FR ×0,8; één pagina per zoekopdracht; nooit nieuwe pagina's |
+| Top 3 (page-boost)           | dinsdag                  | Opus                    | aanvulling onder pagina's op positie 4–20; NL/VL ×1,5, EN ×1,3, FR ×0,8; één pagina per zoekopdracht; nooit nieuwe pagina's |
 | Gids-pdf's                   | elke nacht               | Sonnet                  | pdf's van gewijzigde gidsen                                                                                                 |
 | Gidsen                       | 1e en 15e                | Opus                    | nieuwe gidsen                                                                                                               |
 | SEO (Search Console)         | elke nacht               | Opus (ideeën)           | cijfers + wekelijkse ideeën                                                                                                 |
