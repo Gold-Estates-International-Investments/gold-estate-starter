@@ -57,3 +57,17 @@ test("configured stages map to milestones, sale first", () => {
   assert.equal(milestoneOf({ stage: "Viewing Planned", status: "Won" }, lists), "sale");
   assert.equal(milestoneOf({ stage: "New Leads", status: "Active" }, lists), null);
 });
+
+test("built-in GOAT stages: hot lead and intake qualify, infotrip is a viewing, sold a sale", () => {
+  const m = (pipeline: string, stage: string) => milestoneOf({ stage, status: pipeline });
+  assert.equal(m("Call", "Hot Leads"), "qualified");
+  assert.equal(m("Intake", "Intake Booked"), "qualified");
+  assert.equal(m("Intake", "Follow up"), "qualified");
+  assert.equal(m("Infotrip", "Trip booked"), "viewing");
+  assert.equal(m("Infotrip", "Follow Up"), "viewing");
+  assert.equal(m("Infotrip", "Sold"), "sale");
+  assert.equal(m("Call", "Follow Up"), null);
+  assert.equal(m("Call", "Call Attempts"), null);
+  assert.equal(m("Call", "Rustperiode"), null);
+  assert.equal(m("Call", "Extra Leads"), null);
+});
