@@ -10,4 +10,10 @@
   explain around it in Dutch.
 - Code, comments and commit messages stay in English, as in the rest of the repository.
 
+## Read first in every new conversation
+
+`docs/stand-van-zaken.md` holds the agreements, decisions, team and open items across all
+conversations. Read it before starting, follow it, and update it when something is decided or
+finished (in Dutch, short).
+
 See also `AGENTS.md` for the project rules.
