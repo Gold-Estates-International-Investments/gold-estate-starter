@@ -80,6 +80,11 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
 - **Marktbarometer-pdf**: magazinelayout (report-pdf.mjs, magHtml), cover zwart-wit getint in
   de marktkleur, foto's met bewerking ingebakken, geen doorzichtigheid, auteur in een klein
   kader, "Bel ons".
+- **XML-feeds voor makelaars** (`/feeds/<project>.xml`, bv. /feeds/iconic.xml, Kyero v3): altijd
+  live uit de PMS, alleen beschikbare units (`?option=1` ook optie), en **alles wat de PMS heeft**:
+  alle foto's, plannen, video en virtuele tour, prijs, oppervlaktes, energielabel, kenmerken,
+  afstanden, oplevering, eigen teksten per taal + projecttekst. Nieuwe velden in de PMS horen
+  er ook in (src/lib/project-feed.server.ts).
 - **Testleads**: knop "Test" in PMS → Aanvragen; testen tellen nergens mee (db/pms/082).
 - **Knoppen** breken nooit uit hun kader (min-height, tekst mag op twee regels).
 
