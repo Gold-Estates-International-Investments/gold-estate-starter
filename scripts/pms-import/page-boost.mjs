@@ -20,8 +20,8 @@ const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const PUBLIC_URL = (process.env.PUBLIC_URL || SITE_URL).replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
 if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
-// Copy and translation: Sonnet (half the price of Opus); research and long writing stay on Opus.
-const MODEL = "claude-sonnet-5-5";
+// Opus on purpose (owner's choice): the quality of these texts matters most.
+const MODEL = "claude-opus-5-5";
 const COUNT = Math.max(1, Math.min(20, Number(process.env.COUNT ?? 8)));
 
 const anthropic = trackUsage(

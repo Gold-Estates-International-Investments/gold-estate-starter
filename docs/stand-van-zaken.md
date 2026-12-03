@@ -73,9 +73,9 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
 - **Woningteksten**: alleen herschrijven bij een echt nieuwe of echt gewijzigde tekst van de
   bron. Prijs, units of bouwvoortgang mogen nooit een nieuwe tekst uitlokken (fout in de
   Dubai-import, hersteld met de "v2:"-vingerafdruk en db/pms/084).
-- **Goedkopere modellen**: Haiku voor eenvoudige taken, Sonnet voor teksten en vertalingen,
-  Opus voor marktbarometer, gidsen, nieuwe blogs en onderzoek. Kwaliteitsvergelijking
-  Opus/Sonnet voor woningteksten is voorgesteld, nog niet gedaan.
+- **Modellen** (beslist door Bruno, 3 dec.): **Opus** voor social posts, Top 3, woningteksten,
+  marktbarometer, gidsen, nieuwe blogs en onderzoek; **Sonnet** voor vertalingen en pdf-teksten;
+  **Haiku** voor blog-CTA's en de blogindeling.
 - **Social posts** worden nooit verwijderd, alleen verschoven (workflow "Social spread out").
 - **Marktbarometer-pdf**: magazinelayout (report-pdf.mjs, magHtml), cover zwart-wit getint in
   de marktkleur, foto's met bewerking ingebakken, geen doorzichtigheid, auteur in een klein
@@ -102,7 +102,6 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
 
 - Conversie verhogen: brochure-download op woning- en projectpagina's, vaste knop op gsm,
   marktbarometer-aanbod op blogs/gidsen, meetoverzicht per pagina (bezoekers vs. leads).
-- Kwaliteitsvergelijking Opus vs. Sonnet voor woningteksten en social posts.
 - Advertentiebeelden Dubai opnieuw met de nieuwe kerncijfers; campagnedocument bijwerken.
 - Trage databankvragen in de PMS aanpakken (tot 5 s).
 - Later: Meta-advertenties, video-ecosysteem, WhatsApp-meldingen via XMS.

@@ -35,8 +35,8 @@ const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name)
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
-// Copy and translation: Sonnet (half the price of Opus); research and long writing stay on Opus.
-const MODEL = "claude-sonnet-5-5";
+// Opus on purpose (owner's choice): the quality of these texts matters most.
+const MODEL = "claude-opus-5-5";
 let LIMIT = Number(value("--limit", process.env.REWRITE_LIMIT || "100000"));
 const FORCE = flag("--force");
 const WAIT_MIN = Number(value("--wait", "0"));
