@@ -1,0 +1,44 @@
+# Meta ads (docs/meta-ads.md): every night the PMS reads all campaigns and their figures from
+# the ad account (read-only), the Meta lead form leads, the GOAT stages of the leads, and sends
+# qualified-lead and sale events to the Conversions API. Light (a few calls), so also allowed by
+# day on demand. Never creates, changes or switches on a campaign. The log has totals only
+# (no names, e-mails or numbers). Without META_SYSTEM_USER_TOKEN in AI Studio it runs in demo mode.
+name: Meta ads
+
+on:
+  schedule:
+    - cron: "43 3 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Days of figures to (re)load (1-400; first run: 90)"
+        required: false
+        default: "7"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Sync Meta figures, lead forms, GOAT and Conversions API
+        env:
+          TARGET: ${{ vars.IMPORT_TARGET || secrets.IMPORT_TARGET }}
+          DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          DAYS: ${{ github.event.inputs.days || '7' }}
+        run: |
+          case "$DAYS" in ''|*[!0-9]*) DAYS=7;; esac
+          # Same site choice as "PMS import": gold-estates.com once it runs the new site, else
+          # the preview address (or IMPORT_TARGET when set).
+          target="$TARGET"
+          if [ -z "$target" ]; then
+            target=dev
+            if [ -n "$PROD" ] && curl -fsS --max-time 20 "${PROD%/}/api/mail/me?v=probe" | grep -q '"favorites"'; then target=prod; fi
+          fi
+          if [ "$target" = "prod" ]; then url="$PROD"; else url="$DEV"; fi
+          echo "Meta sync on $target"
+          curl -fsS --max-time 600 -X POST "${url%/}/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" \
+            -d "{\"action\":\"meta_sync\",\"days\":$DAYS}"
+          echo

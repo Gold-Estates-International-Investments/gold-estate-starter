@@ -5,6 +5,7 @@ import {
   Landmark,
   LayoutDashboard,
   Mail,
+  Megaphone,
   Rss,
   ShieldCheck,
   Sparkles,
@@ -80,6 +81,13 @@ export const PMS_NAV: PmsNavItem[] = [
     label: "Aanvragen",
     icon: ShieldCheck,
     motion: "pulse",
+  },
+  {
+    key: "meta",
+    to: "/pms-admin/meta",
+    label: "Meta-advertenties",
+    icon: Megaphone,
+    motion: "wiggle",
   },
   {
     key: "mail",
