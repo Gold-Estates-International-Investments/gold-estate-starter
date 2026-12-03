@@ -88,7 +88,8 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
 - **Unitnummering** van eigen projecten (GE-ICO_3 - 6.01, GE-PS 0.01, GE-BLR J6 …) is dé
   referentie van een projectunit: in het unit-overzicht, op de pagina van de unit (veld
   Referentie) en als `ref` in de XML-feed. De interne codes (GE_APP_…) zijn voor het gewone
-  aanbod. In de PMS staat de nummering in het veld legacy_reference.
+  aanbod. In de PMS staat de nummering in het veld legacy_reference, altijd geschreven als
+  "GE-ICO_2 - 5.07" (db/pms/085).
 - **Testleads**: knop "Test" in PMS → Aanvragen; testen tellen nergens mee (db/pms/082).
 - **Knoppen** breken nooit uit hun kader (min-height, tekst mag op twee regels).
 
