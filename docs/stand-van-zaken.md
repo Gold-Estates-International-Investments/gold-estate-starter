@@ -87,8 +87,6 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
 
 Bij Bruno:
 
-- SQL **084** uitvoeren + Publish; daarna zet Claude de Dubai-import met "v2:"-vingerafdruk
-  online (bestand klaar, nog niet gepusht: eerst 084 en Publish).
 - Instagram → Facebook doordelen uitzetten voor Gold Estates (Accountcentrum).
 - Testleads van 25 november als test markeren (PMS → Aanvragen, 30 dagen).
 - Top 3-voorstellen nalezen en goedkeuren (PMS → SEO & Content → Top 3).
