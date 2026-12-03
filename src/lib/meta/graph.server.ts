@@ -81,7 +81,8 @@ async function call<T>(method: "GET" | "POST", path: string, params: Params = {}
     error?: { message?: string; code?: number; error_user_msg?: string };
   };
   if (!res.ok || json.error) {
-    const msg = json.error?.error_user_msg || json.error?.message || `Meta antwoordde ${res.status}`;
+    const msg =
+      json.error?.error_user_msg || json.error?.message || `Meta antwoordde ${res.status}`;
     throw new MetaApiError(scrub(msg, c).slice(0, 400), res.status, json.error?.code);
   }
   return json;
@@ -97,10 +98,10 @@ export async function graphList<T>(path: string, params: Params = {}, maxPages =
   const out: T[] = [];
   let after: string | undefined;
   for (let i = 0; i < maxPages; i++) {
-    const page = await graphGet<{ data?: T[]; paging?: { cursors?: { after?: string }; next?: string } }>(
-      path,
-      { limit: 200, ...params, ...(after ? { after } : {}) },
-    );
+    const page = await graphGet<{
+      data?: T[];
+      paging?: { cursors?: { after?: string }; next?: string };
+    }>(path, { limit: 200, ...params, ...(after ? { after } : {}) });
     out.push(...(page.data ?? []));
     after = page.paging?.next ? page.paging.cursors?.after : undefined;
     if (!after) break;

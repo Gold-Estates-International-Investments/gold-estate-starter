@@ -38,7 +38,9 @@ function field(lead: MetaLead, ...names: string[]): string | null {
 export function leadRow(l: MetaLead, formName: string | null) {
   const first = field(l, "first_name", "voornaam");
   const last = field(l, "last_name", "achternaam");
-  const name = field(l, "full_name", "naam", "name") ?? ([first, last].filter(Boolean).join(" ") || "Meta-lead");
+  const name =
+    field(l, "full_name", "naam", "name") ??
+    ([first, last].filter(Boolean).join(" ") || "Meta-lead");
   const country = field(l, "country", "land");
   return {
     created_at: l.created_time,
@@ -86,9 +88,14 @@ export async function syncLeadForms(days = 3) {
     const { data: known, error } = await db
       .from("leads")
       .select("meta_leadgen_id")
-      .in("meta_leadgen_id", leads.map((l) => l.id));
+      .in(
+        "meta_leadgen_id",
+        leads.map((l) => l.id),
+      );
     if (error) throw new Error(error.message);
-    const seen = new Set(((known ?? []) as Array<{ meta_leadgen_id: string }>).map((k) => k.meta_leadgen_id));
+    const seen = new Set(
+      ((known ?? []) as Array<{ meta_leadgen_id: string }>).map((k) => k.meta_leadgen_id),
+    );
     const rows = leads.filter((l) => !seen.has(l.id)).map((l) => leadRow(l, form.name ?? null));
     if (!rows.length) continue;
     const ins = await db.from("leads").insert(rows);

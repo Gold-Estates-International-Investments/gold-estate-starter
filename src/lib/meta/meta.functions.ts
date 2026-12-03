@@ -61,7 +61,9 @@ export const getMetaOverview = createServerFn({ method: "GET" })
 export const getPropertyMeta = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .validator((d: { propertyId: number; days: number }) =>
-    z.object({ propertyId: z.number().int().positive(), days: z.number().int().min(1).max(400) }).parse(d),
+    z
+      .object({ propertyId: z.number().int().positive(), days: z.number().int().min(1).max(400) })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
     await assertStaff(context.userId);
@@ -86,7 +88,9 @@ export const getPropertyMeta = createServerFn({ method: "GET" })
 /** Name, texts, link and photo a new draft starts with. */
 export const getDraftDefaults = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .validator((d: { propertyId: number }) => z.object({ propertyId: z.number().int().positive() }).parse(d))
+  .validator((d: { propertyId: number }) =>
+    z.object({ propertyId: z.number().int().positive() }).parse(d),
+  )
   .handler(async ({ data, context }) => {
     await assertStaff(context.userId);
     const { draftDefaults } = await import("./campaigns.server");
@@ -98,7 +102,10 @@ const draftSchema = z.object({
   // The rules refuse above € 50 too; this is only the first check.
   dailyBudgetEuro: z.number().min(1).max(50),
   destination: z.enum(["website", "form"]),
-  leadFormId: z.string().regex(/^\d{6,25}$/).optional(),
+  leadFormId: z
+    .string()
+    .regex(/^\d{6,25}$/)
+    .optional(),
   suffix: z.string().max(60).optional(),
   headline: z.string().min(3).max(120),
   primaryText: z.string().min(10).max(2000),
@@ -142,10 +149,9 @@ export const syncMetaNow = createServerFn({ method: "POST" })
     const { syncAll } = await import("./insights.server");
     // A plain summary per step (counts or an error), as text for the PMS.
     const out = await syncAll({ days: data.days });
-    return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, JSON.stringify(v)])) as Record<
-      string,
-      string
-    >;
+    return Object.fromEntries(
+      Object.entries(out).map(([k, v]) => [k, JSON.stringify(v)]),
+    ) as Record<string, string>;
   });
 
 /** The leads of one campaign, newest first (staff see leads in Aanvragen as well). */
@@ -167,8 +173,23 @@ export const getCampaignLeads = createServerFn({ method: "GET" })
     const cols =
       "id, created_at, name, form, lead_source, meta_ad_id, goat_stage, qualified_at, viewing_at, sold_at, sale_value, milestones_by, consent_at";
     const [byId, byName] = await Promise.all([
-      db.from("leads").select(cols).eq("meta_campaign_id", data.campaignId).eq("is_test", false).gte("created_at", since).order("created_at", { ascending: false }).limit(200),
-      db.from("leads").select(cols).is("meta_campaign_id", null).eq("utm_campaign", data.campaignName).eq("is_test", false).gte("created_at", since).order("created_at", { ascending: false }).limit(200),
+      db
+        .from("leads")
+        .select(cols)
+        .eq("meta_campaign_id", data.campaignId)
+        .eq("is_test", false)
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .limit(200),
+      db
+        .from("leads")
+        .select(cols)
+        .is("meta_campaign_id", null)
+        .eq("utm_campaign", data.campaignName)
+        .eq("is_test", false)
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .limit(200),
     ]);
     if (byId.error) throw new Error(byId.error.message);
     return [...(byId.data ?? []), ...(byName.data ?? [])] as CampaignLead[];
@@ -196,7 +217,11 @@ export const setLeadMilestone = createServerFn({ method: "POST" })
       .eq("id", data.leadId)
       .maybeSingle();
     if (cur.error) throw new Error(cur.error.message);
-    const row = cur.data as { qualified_at: string | null; viewing_at: string | null; sold_at: string | null } | null;
+    const row = cur.data as {
+      qualified_at: string | null;
+      viewing_at: string | null;
+      sold_at: string | null;
+    } | null;
     if (!row) throw new Error("Lead niet gevonden.");
     const now = new Date().toISOString();
     const viewing = data.viewing || data.sold;

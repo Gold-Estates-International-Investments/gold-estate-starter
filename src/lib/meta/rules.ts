@@ -61,8 +61,7 @@ export function assertCanModifyCampaign(campaign: { id: string; name: string | n
 export function assertNewName(name: unknown): void {
   if (typeof name !== "string" || !name.startsWith(NEW_NAME_PREFIX))
     fail(`De naam moet beginnen met "${NEW_NAME_PREFIX}".`);
-  if ((name as string).slice(NEW_NAME_PREFIX.length).trim().length < 3)
-    fail("De naam is te kort.");
+  if ((name as string).slice(NEW_NAME_PREFIX.length).trim().length < 3) fail("De naam is te kort.");
   if ((name as string).length > 250) fail("De naam is te lang (max. 250 tekens).");
 }
 
@@ -240,10 +239,7 @@ export function priceLabel(price: number | null | undefined): string {
 
 /** Plain text for a name part: no brackets (they would mimic the prefix), single spaces. */
 const clean = (s: string | null | undefined) =>
-  (s ?? "")
-    .replace(/[[\]]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  (s ?? "").replace(/[[\]]/g, "").replace(/\s+/g, " ").trim();
 
 /** "[PMS] 350K - Appartementen - Estepona - Malaga" */
 export function campaignName(p: {
@@ -253,7 +249,12 @@ export function campaignName(p: {
   province: string | null | undefined;
   suffix?: string | null | undefined;
 }): string {
-  const parts = [priceLabel(p.price), clean(p.typePlural) || "Woningen", clean(p.town), clean(p.province)]
+  const parts = [
+    priceLabel(p.price),
+    clean(p.typePlural) || "Woningen",
+    clean(p.town),
+    clean(p.province),
+  ]
     .filter(Boolean)
     // "Málaga" → "Malaga": plain names, as in the existing campaigns.
     .map((x) => x.normalize("NFD").replace(/[̀-ͯ]/g, ""));

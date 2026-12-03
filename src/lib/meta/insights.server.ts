@@ -13,7 +13,9 @@ async function admin() {
 }
 
 /** Leads in Meta's action list: "lead" is the total; otherwise the largest specific one. */
-export function leadsFromActions(actions: Array<{ action_type: string; value: string }> | undefined) {
+export function leadsFromActions(
+  actions: Array<{ action_type: string; value: string }> | undefined,
+) {
   if (!actions?.length) return 0;
   const total = actions.find((a) => a.action_type === "lead");
   if (total) return Number(total.value) || 0;
@@ -53,7 +55,9 @@ export async function syncCampaigns() {
   }));
   const db = await admin();
   for (let i = 0; i < rows.length; i += 200) {
-    const r = await db.from("meta_campaigns").upsert(rows.slice(i, i + 200), { onConflict: "meta_id" });
+    const r = await db
+      .from("meta_campaigns")
+      .upsert(rows.slice(i, i + 200), { onConflict: "meta_id" });
     if (r.error) throw new Error(r.error.message);
   }
   return { demo: false, campaigns: rows.length };
@@ -154,7 +158,9 @@ export async function dashboard(days = 30) {
   const db = await admin();
   const since = new Date(Date.now() - (days - 1) * 864e5);
   const [campaigns, insights, leads, drafts] = await Promise.all([
-    db.from("meta_campaigns").select("meta_id, name, status, effective_status, daily_budget_cents, managed"),
+    db
+      .from("meta_campaigns")
+      .select("meta_id, name, status, effective_status, daily_budget_cents, managed"),
     db
       .from("meta_insights_daily")
       .select("campaign_id, spend, impressions, clicks, leads")
@@ -174,7 +180,8 @@ export async function dashboard(days = 30) {
       .order("created_at", { ascending: false })
       .limit(200),
   ]);
-  for (const r of [campaigns, insights, leads, drafts]) if (r.error) throw new Error(r.error.message);
+  for (const r of [campaigns, insights, leads, drafts])
+    if (r.error) throw new Error(r.error.message);
 
   const { isProtectedCampaign } = await import("./rules");
   const byId = new Map<string, CampaignFigures>();
@@ -246,7 +253,10 @@ export async function dashboard(days = 30) {
     f.clicks += Number(i.clicks);
     f.metaLeads += Number(i.leads);
   }
-  const perProperty = new Map<number, { leads: number; viewings: number; sales: number; saleValue: number }>();
+  const perProperty = new Map<
+    number,
+    { leads: number; viewings: number; sales: number; saleValue: number }
+  >();
   for (const l of (leads.data ?? []) as Array<{
     meta_campaign_id: string | null;
     utm_campaign: string | null;
@@ -294,14 +304,19 @@ export async function dashboard(days = 30) {
       p.campaigns.push(f.id);
       properties.set(pid, p);
     }
-  for (const pid of perProperty.keys()) if (!properties.has(pid)) properties.set(pid, { spend: 0, campaigns: [] });
+  for (const pid of perProperty.keys())
+    if (!properties.has(pid)) properties.set(pid, { spend: 0, campaigns: [] });
   const refs = new Map<number, string>();
-  for (const d of (drafts.data ?? []) as Array<{ property_id: number | null; properties?: { reference?: string } | null }>)
+  for (const d of (drafts.data ?? []) as Array<{
+    property_id: number | null;
+    properties?: { reference?: string } | null;
+  }>)
     if (d.property_id && d.properties?.reference) refs.set(d.property_id, d.properties.reference);
   const missing = [...properties.keys()].filter((id) => !refs.has(id));
   if (missing.length) {
     const r = await db.from("properties").select("id, reference").in("id", missing.slice(0, 500));
-    for (const p of (r.data ?? []) as Array<{ id: number; reference: string }>) refs.set(p.id, p.reference);
+    for (const p of (r.data ?? []) as Array<{ id: number; reference: string }>)
+      refs.set(p.id, p.reference);
   }
   const propertyList = [...properties.entries()]
     .map(([id, p]) => {

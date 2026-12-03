@@ -4,7 +4,14 @@
  * not tests; hashed identifiers only (capi.ts); one event per lead and kind (meta_capi_events,
  * event_id is what Meta deduplicates on). In demo mode nothing is sent and nothing is noted.
  */
-import { buildEvent, eventId, isTooOld, mayBeSent, type CapiEventName, type CapiLead } from "./capi";
+import {
+  buildEvent,
+  eventId,
+  isTooOld,
+  mayBeSent,
+  type CapiEventName,
+  type CapiLead,
+} from "./capi";
 import { metaConfig } from "./config.server";
 import { MetaApiError, graphGet } from "./graph.server";
 
@@ -31,7 +38,9 @@ async function post(datasetId: string, events: unknown[], testCode: string | nul
   const json = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
   if (!res.ok || json.error)
     throw new MetaApiError(
-      (json.error?.message ?? `Meta antwoordde ${res.status}`).split(c.token ?? "\u0000").join("<token>"),
+      (json.error?.message ?? `Meta antwoordde ${res.status}`)
+        .split(c.token ?? "\u0000")
+        .join("<token>"),
       res.status,
     );
 }
@@ -57,7 +66,10 @@ export async function sendConversions(limit = 200) {
   const { data: done } = await db
     .from("meta_capi_events")
     .select("event_id")
-    .in("lead_id", rows.map((r) => r.id));
+    .in(
+      "lead_id",
+      rows.map((r) => r.id),
+    );
   const sentIds = new Set(((done ?? []) as Array<{ event_id: string }>).map((d) => d.event_id));
 
   const due: Array<{ lead: Row; name: CapiEventName; at: Date }> = [];
@@ -100,7 +112,8 @@ export async function sendConversions(limit = 200) {
         failed += events.length;
         const msg = String((err as Error)?.message ?? err).slice(0, 300);
         // Failed events are not logged as done, so the next run tries again.
-        for (const l of log) if (l["status"] === "sent") Object.assign(l, { status: "failed", error: msg });
+        for (const l of log)
+          if (l["status"] === "sent") Object.assign(l, { status: "failed", error: msg });
       }
     }
     // Demo events are not remembered either: once the token is there they are sent for real.

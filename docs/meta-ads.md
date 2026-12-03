@@ -39,18 +39,18 @@ elke aanpassing de campagne bij Meta opvraagt en de regels toetst.
 
 ## 3. Instellingen en geheimen (AI Studio → Secrets)
 
-| Naam | Waarde | Nodig voor |
-| --- | --- | --- |
-| `META_SYSTEM_USER_TOKEN` | token van systeemgebruiker "XMS OS – API" (61575372540815). **Bruno maakt die later zelf aan; nooit in de chat of de repo.** | alles live |
-| `META_APP_ID` | `1398512392213553` (app "XMS Marketing & Sales OS") | appsecret_proof |
-| `META_APP_SECRET` | (optioneel) geheim van de app; dan stuurt de PMS `appsecret_proof` mee | beveiliging |
-| `META_BUSINESS_ID` | `1142932884712563` | info |
-| `META_AD_ACCOUNT_ID` | `act_1329197531843839` | campagnes, cijfers |
-| `META_PAGE_ID` | `984326594756154` (Gold Estates) | advertenties, leadformulieren |
-| `META_DATASET_ID` | `1045833471745308` ("GOAT \| Gold Estates V1", opgezocht 3 dec. 2026) | Conversions API |
-| `META_INSTAGRAM_ID` | (optioneel) Instagram-account @goldestatesspain | advertenties ook op Instagram |
-| `META_CAPI_TEST_CODE` | (optioneel) testcode uit Events Manager; dan komen events alleen bij "Test events" | testen |
-| `META_GRAPH_VERSION` | (optioneel) standaard `v23.0` | — |
+| Naam                     | Waarde                                                                                                                       | Nodig voor                    |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `META_SYSTEM_USER_TOKEN` | token van systeemgebruiker "XMS OS – API" (61575372540815). **Bruno maakt die later zelf aan; nooit in de chat of de repo.** | alles live                    |
+| `META_APP_ID`            | `1398512392213553` (app "XMS Marketing & Sales OS")                                                                          | appsecret_proof               |
+| `META_APP_SECRET`        | (optioneel) geheim van de app; dan stuurt de PMS `appsecret_proof` mee                                                       | beveiliging                   |
+| `META_BUSINESS_ID`       | `1142932884712563`                                                                                                           | info                          |
+| `META_AD_ACCOUNT_ID`     | `act_1329197531843839`                                                                                                       | campagnes, cijfers            |
+| `META_PAGE_ID`           | `984326594756154` (Gold Estates)                                                                                             | advertenties, leadformulieren |
+| `META_DATASET_ID`        | `1045833471745308` ("GOAT \| Gold Estates V1", opgezocht 3 dec. 2026)                                                        | Conversions API               |
+| `META_INSTAGRAM_ID`      | (optioneel) Instagram-account @goldestatesspain                                                                              | advertenties ook op Instagram |
+| `META_CAPI_TEST_CODE`    | (optioneel) testcode uit Events Manager; dan komen events alleen bij "Test events"                                           | testen                        |
+| `META_GRAPH_VERSION`     | (optioneel) standaard `v23.0`                                                                                                | —                             |
 
 Zonder token draait de module in **demomodus** (zoals XMS Messenger): concepten worden alleen in
 de PMS bewaard met gesimuleerde ID's, er gaat niets naar Meta, er komen geen cijfers binnen en er
@@ -58,11 +58,11 @@ gaan geen events naar de Conversions API. De PMS toont dat duidelijk bovenaan.
 
 ## 4. Hoe leads vandaag binnenkomen (nagekeken 3 dec. 2026)
 
-| Bron | Weg | Herkomst bewaard |
-| --- | --- | --- |
-| Formulieren op de website | `sendLead` → tabel `leads` → HighLevel + XMS Messenger → GOAT | UTM (eerste bezoek), nu ook `fbclid`, `utm_id`, advertentieset en advertentie, `_fbp`/`_fbc` |
-| Meta-leadformulieren (instant forms) | rechtstreeks naar HighLevel/GOAT, **niet** in de PMS | nieuw: de PMS haalt ze elke nacht op via de Graph API (`/{page}/leadgen_forms` → `/{form}/leads`), met campagne, advertentieset, advertentie, formulier en leadgen-ID |
-| WhatsApp (XMS Messenger) | in de hub, niet in de PMS | nog niet (zie open punten) |
+| Bron                                 | Weg                                                           | Herkomst bewaard                                                                                                                                                      |
+| ------------------------------------ | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Formulieren op de website            | `sendLead` → tabel `leads` → HighLevel + XMS Messenger → GOAT | UTM (eerste bezoek), nu ook `fbclid`, `utm_id`, advertentieset en advertentie, `_fbp`/`_fbc`                                                                          |
+| Meta-leadformulieren (instant forms) | rechtstreeks naar HighLevel/GOAT, **niet** in de PMS          | nieuw: de PMS haalt ze elke nacht op via de Graph API (`/{page}/leadgen_forms` → `/{form}/leads`), met campagne, advertentieset, advertentie, formulier en leadgen-ID |
+| WhatsApp (XMS Messenger)             | in de hub, niet in de PMS                                     | nog niet (zie open punten)                                                                                                                                            |
 
 Voor websiteleads uit advertenties krijgt elke PMS-advertentie deze URL-tags (Meta vult ze in):
 

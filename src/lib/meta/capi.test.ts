@@ -19,7 +19,9 @@ test("attribution from the PMS URL tags", () => {
 
 test("unfilled placeholders and non-ids are ignored", () => {
   const a = attributionFromParams(
-    new URLSearchParams("utm_id={{campaign.id}}&fb_ad_id=abc&utm_content={{ad.name}}&utm_source=google"),
+    new URLSearchParams(
+      "utm_id={{campaign.id}}&fb_ad_id=abc&utm_content={{ad.name}}&utm_source=google",
+    ),
   );
   assert.equal(a.meta_campaign_id, null);
   assert.equal(a.meta_ad_id, null);

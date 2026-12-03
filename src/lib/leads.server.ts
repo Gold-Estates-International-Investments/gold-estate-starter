@@ -37,7 +37,11 @@ export interface LeadOrigin {
  * Saves the origin of a lead and the home it was about (db/pms/086). Never breaks the form:
  * before 086 the columns do not exist and nothing happens.
  */
-async function storeOrigin(id: number, origin: LeadOrigin | undefined, propertyRef: string | undefined) {
+async function storeOrigin(
+  id: number,
+  origin: LeadOrigin | undefined,
+  propertyRef: string | undefined,
+) {
   try {
     const client = await db();
     const { fbcFromClick } = await import("./meta/attribution");
@@ -70,7 +74,8 @@ async function storeOrigin(id: number, origin: LeadOrigin | undefined, propertyR
         utm_campaign: blank(origin?.utm_campaign),
         utm_content: blank(origin?.utm_content),
         utm_term: blank(origin?.utm_term),
-        country: country && /^[A-Z]{2}$/i.test(country) && country !== "XX" ? country.toUpperCase() : null,
+        country:
+          country && /^[A-Z]{2}$/i.test(country) && country !== "XX" ? country.toUpperCase() : null,
         property_id: propertyId,
       })
       .eq("id", id);
