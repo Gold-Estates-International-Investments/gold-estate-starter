@@ -1,7 +1,8 @@
 /**
- * Meta settings, read only from the environment (AI Studio → Secrets) at call time; nothing is
- * hard-coded and no token is ever committed. Without META_SYSTEM_USER_TOKEN (or with a required
- * ID missing) the module runs in demo mode: nothing is sent to Meta. docs/meta-ads.md §3.
+ * Meta settings (docs/meta-ads.md §3). The IDs below are not secret (they show in Ads Manager
+ * URLs), so they live here; a secret with the same name in AI Studio overrides them. The token
+ * (and the optional app secret) only ever come from AI Studio → Secrets and are never committed.
+ * Without META_SYSTEM_USER_TOKEN the module runs in demo mode: nothing is sent to Meta.
  */
 export interface MetaConfig {
   token: string | null;
@@ -24,28 +25,31 @@ const env = (name: string) => {
   return v ? v : null;
 };
 
-const REQUIRED = [
-  "META_SYSTEM_USER_TOKEN",
-  "META_APP_ID",
-  "META_BUSINESS_ID",
-  "META_AD_ACCOUNT_ID",
-  "META_PAGE_ID",
-  "META_DATASET_ID",
-] as const;
+/** Gold Estates' Meta IDs (decided 3 Dec 2026; dataset "GOAT | Gold Estates V1"). */
+const IDS = {
+  META_APP_ID: "1398512392213553", // app "XMS Marketing & Sales OS"
+  META_BUSINESS_ID: "1142932884712563",
+  META_AD_ACCOUNT_ID: "act_1329197531843839",
+  META_PAGE_ID: "984326594756154", // Gold Estates
+  META_DATASET_ID: "1045833471745308", // GOAT | Gold Estates V1
+} as const;
+
+const id = (name: keyof typeof IDS) => env(name) ?? IDS[name];
 
 export function metaConfig(): MetaConfig {
-  const missing = REQUIRED.filter((n) => !env(n));
-  const account = env("META_AD_ACCOUNT_ID") ?? "";
+  const token = env("META_SYSTEM_USER_TOKEN");
+  const missing = token ? [] : ["META_SYSTEM_USER_TOKEN"];
+  const account = id("META_AD_ACCOUNT_ID");
   return {
-    token: env("META_SYSTEM_USER_TOKEN"),
+    token,
     demo: missing.length > 0,
     missing,
-    appId: env("META_APP_ID") ?? "",
+    appId: id("META_APP_ID"),
     appSecret: env("META_APP_SECRET"),
-    businessId: env("META_BUSINESS_ID") ?? "",
-    adAccountId: !account || account.startsWith("act_") ? account : `act_${account}`,
-    pageId: env("META_PAGE_ID") ?? "",
-    datasetId: env("META_DATASET_ID") ?? "",
+    businessId: id("META_BUSINESS_ID"),
+    adAccountId: account.startsWith("act_") ? account : `act_${account}`,
+    pageId: id("META_PAGE_ID"),
+    datasetId: id("META_DATASET_ID"),
     instagramId: env("META_INSTAGRAM_ID"),
     capiTestCode: env("META_CAPI_TEST_CODE"),
     // Same Graph API version as the rest of the Meta code (XMS Messenger).
