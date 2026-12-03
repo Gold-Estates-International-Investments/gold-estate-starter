@@ -18,6 +18,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
+import { trackUsage } from "./usage.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
@@ -26,12 +27,15 @@ if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN a
 const MODEL = "claude-opus-5-5";
 const DRY = process.env.DRY_RUN === "1";
 
-const anthropic = new Anthropic({
-  maxRetries: 6,
-  ...(process.env.ANTHROPIC_WORKSPACE_ID
-    ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
-    : {}),
-});
+const anthropic = trackUsage(
+  new Anthropic({
+    maxRetries: 6,
+    ...(process.env.ANTHROPIC_WORKSPACE_ID
+      ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
+      : {}),
+  }),
+  "write-guide",
+);
 
 async function api(body) {
   const res = await fetch(`${SITE_URL}/api/pms/import`, {

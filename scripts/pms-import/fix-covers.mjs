@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { appendFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import sharp from "sharp";
+import { trackUsage } from "./usage.mjs";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
@@ -84,12 +85,15 @@ console.log(`${doubles.length} article(s) with a photo that another article alre
 
 if (!DRY && doubles.length) {
   // A fitting stock-photo search per article (English words work best on Pexels).
-  const anthropic = new Anthropic({
-    maxRetries: 6,
-    ...(process.env.ANTHROPIC_WORKSPACE_ID
-      ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
-      : {}),
-  });
+  const anthropic = trackUsage(
+    new Anthropic({
+      maxRetries: 6,
+      ...(process.env.ANTHROPIC_WORKSPACE_ID
+        ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
+        : {}),
+    }),
+    "fix-covers",
+  );
   // Searches per 40 articles.
   const queries = new Map();
   for (let b = 0; b < doubles.length; b += 40) {

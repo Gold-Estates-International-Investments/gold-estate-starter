@@ -8,6 +8,7 @@
  *   node blog-cta.mjs          all articles without a question (at most MAX, default 400)
  */
 import Anthropic from "@anthropic-ai/sdk";
+import { trackUsage } from "./usage.mjs";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
@@ -17,12 +18,15 @@ const MODEL = "claude-haiku-5-5";
 const MAX = Number(process.env.MAX ?? 400);
 const PARALLEL = 4;
 
-const anthropic = new Anthropic({
-  maxRetries: 6,
-  ...(process.env.ANTHROPIC_WORKSPACE_ID
-    ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
-    : {}),
-});
+const anthropic = trackUsage(
+  new Anthropic({
+    maxRetries: 6,
+    ...(process.env.ANTHROPIC_WORKSPACE_ID
+      ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
+      : {}),
+  }),
+  "blog-cta",
+);
 
 async function api(body) {
   const res = await fetch(`${SITE_URL}/api/pms/import`, {

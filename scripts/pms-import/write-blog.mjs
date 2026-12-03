@@ -15,6 +15,7 @@
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
+import { trackUsage } from "./usage.mjs";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
@@ -26,12 +27,15 @@ const LIVE_NOW = Math.max(0, Number(process.env.LIVE_NOW ?? 5));
 const DAYS = Math.max(1, Number(process.env.DAYS ?? 10));
 const PARALLEL = 3;
 
-const anthropic = new Anthropic({
-  maxRetries: 6,
-  ...(process.env.ANTHROPIC_WORKSPACE_ID
-    ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
-    : {}),
-});
+const anthropic = trackUsage(
+  new Anthropic({
+    maxRetries: 6,
+    ...(process.env.ANTHROPIC_WORKSPACE_ID
+      ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
+      : {}),
+  }),
+  "write-blog",
+);
 
 async function api(body) {
   const res = await fetch(`${SITE_URL}/api/pms/import`, {

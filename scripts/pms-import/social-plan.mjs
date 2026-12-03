@@ -19,6 +19,7 @@
 import { appendFileSync } from "node:fs";
 import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
+import { trackUsage } from "./usage.mjs";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
@@ -26,12 +27,15 @@ if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN a
 const DRY = process.env.DRY_RUN === "1";
 // Copy and translation: Sonnet (half the price of Opus); research and long writing stay on Opus.
 const MODEL = "claude-sonnet-5-5";
-const anthropic = new Anthropic({
-  maxRetries: 6,
-  ...(process.env.ANTHROPIC_WORKSPACE_ID
-    ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
-    : {}),
-});
+const anthropic = trackUsage(
+  new Anthropic({
+    maxRetries: 6,
+    ...(process.env.ANTHROPIC_WORKSPACE_ID
+      ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
+      : {}),
+  }),
+  "social",
+);
 
 async function api(body) {
   const res = await fetch(`${SITE_URL}/api/pms/import`, {

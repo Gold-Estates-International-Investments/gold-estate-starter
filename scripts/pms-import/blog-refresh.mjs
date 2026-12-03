@@ -13,6 +13,7 @@
 import { appendFileSync } from "node:fs";
 import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
+import { trackUsage } from "./usage.mjs";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
@@ -20,12 +21,15 @@ if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN a
 const MODEL = "claude-opus-5-5";
 const COUNT = Math.max(1, Math.min(20, Number(process.env.COUNT ?? 10)));
 
-const anthropic = new Anthropic({
-  maxRetries: 6,
-  ...(process.env.ANTHROPIC_WORKSPACE_ID
-    ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
-    : {}),
-});
+const anthropic = trackUsage(
+  new Anthropic({
+    maxRetries: 6,
+    ...(process.env.ANTHROPIC_WORKSPACE_ID
+      ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
+      : {}),
+  }),
+  "blog-refresh",
+);
 
 async function api(body) {
   const res = await fetch(`${SITE_URL}/api/pms/import`, {
@@ -259,7 +263,8 @@ async function translate(a, from, to) {
   const msg = check(
     await anthropic.messages
       .stream({
-        model: MODEL,
+        // Translating: Sonnet (half the price of Opus); the research and writing stay on Opus.
+        model: "claude-sonnet-5-5",
         max_tokens: 32000,
         output_config: { effort: "medium", format: { type: "json_schema", schema: trSchema } },
         system: `You translate blog articles of Gold Estates faithfully and naturally. Keep every fact, number, name and the HTML exactly (translate only text; keep href and img src unchanged). Spanish and Emirati legal terms (NIE, escritura, arras, nota simple, ITP, IVA, AJD, IBI, plusvalía, DLD, RERA, Oqood) stay as they are. Never mention competitors, commissions or promotions.`,
@@ -293,7 +298,19 @@ const ranked = candidates
   .sort((a, b) => a.rank - b.rank)
   .map((c) => c.id);
 let ids = ranked.slice(0, COUNT);
-if (ids.length < COUNT) {
+// The top 50 is done: from then on only the first Monday of the month, and only articles that
+// Google shows (they lost ground or came up since); no more filling up with other subjects.
+const firstWeek = new Date().getUTCDate() <= 7;
+if (!ranked.length) {
+  const shown = candidates.filter((c) => c.rank).sort((a, b) => a.rank - b.rank);
+  if (!firstWeek || !shown.length) {
+    console.log(
+      "The Search Console top 50 is up to date: next run on the first Monday of the month.",
+    );
+    process.exit(0);
+  }
+  ids = shown.slice(0, COUNT).map((c) => c.id);
+} else if (ids.length < COUNT) {
   const rest = candidates.filter((c) => !ids.includes(c.id));
   const regionsFirst = [
     ...rest.filter((c) => c.topic === "regions"),

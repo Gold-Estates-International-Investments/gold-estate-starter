@@ -26,6 +26,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
+import { addUsage, trackUsage } from "./usage.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -55,12 +56,15 @@ const FORBIDDEN_CASED = /\bHIP\b/;
 
 // A key made outside a workspace needs the workspace id (GitHub variable/secret ANTHROPIC_WORKSPACE_ID).
 // The SDK retries short outages itself (5xx, 429) with growing pauses.
-const anthropic = new Anthropic({
-  maxRetries: 6,
-  ...(process.env.ANTHROPIC_WORKSPACE_ID
-    ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
-    : {}),
-});
+const anthropic = trackUsage(
+  new Anthropic({
+    maxRetries: 6,
+    ...(process.env.ANTHROPIC_WORKSPACE_ID
+      ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
+      : {}),
+  }),
+  "property-texts",
+);
 
 /** A temporary Anthropic problem (overloaded, 5xx, rate limit): try again later, not a failure. */
 const transient = (err) => {
@@ -441,8 +445,14 @@ async function collectBatch(batchId, meta = {}) {
   }
   await progress({ ...base, phase: "saving" });
   const results = new Map();
-  for await (const r of await anthropic.messages.batches.results(batchId))
+  for await (const r of await anthropic.messages.batches.results(batchId)) {
     results.set(r.custom_id, parseResult(r));
+    // Batch results cost half; counted when they are collected (PMS → Kosten).
+    if (r.result.type === "succeeded")
+      addUsage("property-texts", r.result.message.model ?? MODEL, r.result.message.usage, {
+        batch: true,
+      });
+  }
 
   const { members } = await api({ action: "rewrite_members", batchId });
   const ready = [];

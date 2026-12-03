@@ -49,12 +49,16 @@ async function syncDays(dates) {
 
 async function ideas() {
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
-  const anthropic = new Anthropic({
-    maxRetries: 4,
-    ...(process.env.ANTHROPIC_WORKSPACE_ID
-      ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
-      : {}),
-  });
+  const { trackUsage } = await import("../pms-import/usage.mjs");
+  const anthropic = trackUsage(
+    new Anthropic({
+      maxRetries: 4,
+      ...(process.env.ANTHROPIC_WORKSPACE_ID
+        ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID } }
+        : {}),
+    }),
+    "seo-ideas",
+  );
   const summary = await api({ action: "seo_summary" });
   const schema = {
     type: "object",
@@ -124,7 +128,11 @@ async function report() {
     for (const r of rows) {
       const ctr = r.impressions ? ((100 * r.clicks) / r.impressions).toFixed(1) + "%" : "-";
       console.log(
-        `${n(r.clicks).padStart(7)}  ${n(r.impressions).padStart(11)}  ${ctr.padStart(5)}  ${Number(r.avg_position ?? r.position ?? 0).toFixed(1).padStart(7)}  ${r.key ?? r.label ?? JSON.stringify(r)}`,
+        `${n(r.clicks).padStart(7)}  ${n(r.impressions).padStart(11)}  ${ctr.padStart(5)}  ${Number(
+          r.avg_position ?? r.position ?? 0,
+        )
+          .toFixed(1)
+          .padStart(7)}  ${r.key ?? r.label ?? JSON.stringify(r)}`,
       );
     }
   };

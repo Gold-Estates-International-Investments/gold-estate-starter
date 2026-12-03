@@ -202,6 +202,24 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
   z.object({ action: z.literal("leads_retry") }),
   z.object({ action: z.literal("leads_check") }),
+  z.object({
+    action: z.literal("usage_save"),
+    run: z.string().max(40).nullable().optional(),
+    rows: z
+      .array(
+        z.object({
+          task: z.string().max(40),
+          model: z.string().max(60),
+          calls: z.number().int().min(0),
+          input_tokens: z.number().int().min(0),
+          output_tokens: z.number().int().min(0),
+          cache_read_tokens: z.number().int().min(0),
+          web_searches: z.number().int().min(0),
+          cost_usd: z.number().min(0).max(100000),
+        }),
+      )
+      .max(50),
+  }),
   z.object({ action: z.literal("leads_stats"), days: z.number().int().min(1).max(365).optional() }),
   z.object({ action: z.literal("guide_brief") }),
   z.object({
@@ -778,6 +796,15 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       // Counts only, no names or addresses.
       const { leadsStats } = await import("@/lib/pms/lead-check.server");
       return leadsStats(req.days ?? 60);
+    }
+
+    case "usage_save": {
+      // What a script run cost (scripts/pms-import/usage.mjs, db/pms/083).
+      const r = await db
+        .from("api_usage")
+        .insert(req.rows.map((row) => ({ ...row, run_id: req.run ?? null })));
+      if (r.error) fail(r.error.message);
+      return { saved: req.rows.length };
     }
 
     case "leads_check": {
