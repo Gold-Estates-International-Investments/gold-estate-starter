@@ -37,7 +37,11 @@ interface PropertyForAd {
   province: string | null;
   bedrooms: number | null;
   property_types: { code: string; name_i18n: Record<string, string> } | null;
-  property_translations: Array<{ locale: string; title: string | null; description: string | null }>;
+  property_translations: Array<{
+    locale: string;
+    title: string | null;
+    description: string | null;
+  }>;
   property_images: Array<{
     position: number;
     source_url: string | null;
@@ -61,7 +65,10 @@ async function loadProperty(id: number): Promise<PropertyForAd> {
 }
 
 const firstSentences = (text: string, max = 300) => {
-  const plain = text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const plain = text
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   if (plain.length <= max) return plain;
   const cut = plain.slice(0, max);
   const end = cut.lastIndexOf(". ");

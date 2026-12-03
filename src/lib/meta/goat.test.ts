@@ -4,7 +4,13 @@ import assert from "node:assert/strict";
 import { milestoneOf, parseGoatContacts } from "./goat-sync.server.ts";
 
 test("GOAT answers in several shapes are read", () => {
-  const row = { id: 7, email: "A@B.be", phone: "+32 470 12 34 56", stage: "Won", deal_value: "350000" };
+  const row = {
+    id: 7,
+    email: "A@B.be",
+    phone: "+32 470 12 34 56",
+    stage: "Won",
+    deal_value: "350000",
+  };
   for (const body of [[row], { data: [row] }, { leads: [row] }, [{ json: row }]]) {
     const [c] = parseGoatContacts(body);
     assert.equal(c?.id, "7");
@@ -23,7 +29,11 @@ test("no configured stages: no milestone (no guessing)", () => {
 });
 
 test("configured stages map to milestones, sale first", () => {
-  const lists = { qualified: ["qualified"], viewing: ["viewing planned"], sale: ["won", "reservation"] };
+  const lists = {
+    qualified: ["qualified"],
+    viewing: ["viewing planned"],
+    sale: ["won", "reservation"],
+  };
   assert.equal(milestoneOf({ stage: "Qualified", status: null }, lists), "qualified");
   assert.equal(milestoneOf({ stage: "Viewing Planned", status: null }, lists), "viewing");
   assert.equal(milestoneOf({ stage: "Viewing Planned", status: "Won" }, lists), "sale");

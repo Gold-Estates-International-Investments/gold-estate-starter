@@ -30,9 +30,7 @@ const text = (v: string | null | undefined, max = 200) => {
 };
 
 /** From the landing page's query parameters (first page of the visit). */
-export function attributionFromParams(q: {
-  get(name: string): string | null;
-}): MetaAttribution {
+export function attributionFromParams(q: { get(name: string): string | null }): MetaAttribution {
   return {
     meta_campaign_id: metaId(q.get("utm_id")) ?? metaId(q.get("fb_campaign_id")),
     // Older ads sometimes put the ad set in utm_term and the ad in utm_content.
@@ -51,9 +49,9 @@ export function attributionFromParams(q: {
 export function isMetaTraffic(a: Partial<MetaAttribution>): boolean {
   return Boolean(
     a.meta_campaign_id ||
-      a.meta_ad_id ||
-      a.fbclid ||
-      /^(facebook|fb|instagram|ig|meta)$/i.test(a.utm_source ?? ""),
+    a.meta_ad_id ||
+    a.fbclid ||
+    /^(facebook|fb|instagram|ig|meta)$/i.test(a.utm_source ?? ""),
   );
 }
 

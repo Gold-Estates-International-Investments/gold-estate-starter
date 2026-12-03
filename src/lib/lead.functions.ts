@@ -111,9 +111,18 @@ const leadSchema = z.object({
   /** Meta ad of the visit and the pixel cookies (src/lib/lead-context.ts, docs/meta-ads.md §4). */
   meta: z
     .object({
-      campaign_id: z.string().regex(/^\d{6,25}$/).optional(),
-      adset_id: z.string().regex(/^\d{6,25}$/).optional(),
-      ad_id: z.string().regex(/^\d{6,25}$/).optional(),
+      campaign_id: z
+        .string()
+        .regex(/^\d{6,25}$/)
+        .optional(),
+      adset_id: z
+        .string()
+        .regex(/^\d{6,25}$/)
+        .optional(),
+      ad_id: z
+        .string()
+        .regex(/^\d{6,25}$/)
+        .optional(),
       fbclid: z.string().max(500).optional(),
       clicked_at: z.number().int().min(0).optional(),
       utm_content: z.string().max(200).optional(),

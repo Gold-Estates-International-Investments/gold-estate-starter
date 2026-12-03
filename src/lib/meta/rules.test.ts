@@ -39,7 +39,10 @@ const goodAdSet = () => ({
 });
 
 const rejects = (fn: () => void, pattern?: RegExp) =>
-  assert.throws(fn, (err: unknown) => err instanceof MetaRuleError && (!pattern || pattern.test(err.message)));
+  assert.throws(
+    fn,
+    (err: unknown) => err instanceof MetaRuleError && (!pattern || pattern.test(err.message)),
+  );
 
 test("names: [PMS] and [PMS-BDT] are managed, everything else read-only", () => {
   assert.equal(isManagedName("[PMS] x"), true);
@@ -133,7 +136,10 @@ test("housing targeting: 18–65+, all genders, no postcodes, exclusions or look
   rejects(() => validateHousingTargeting({ ...t, age_max: 55 }), /65/);
   rejects(() => validateHousingTargeting({ ...t, genders: [1] }), /genders/);
   rejects(() =>
-    validateHousingTargeting({ ...t, geo_locations: { countries: ["BE"], zips: [{ key: "BE:9000" }] } }),
+    validateHousingTargeting({
+      ...t,
+      geo_locations: { countries: ["BE"], zips: [{ key: "BE:9000" }] },
+    }),
   );
   rejects(() =>
     validateHousingTargeting({
@@ -147,18 +153,30 @@ test("housing targeting: 18–65+, all genders, no postcodes, exclusions or look
   rejects(() => validateHousingTargeting({ ...t, flexible_spec: [{ interests: [] }] }));
   rejects(() => validateHousingTargeting({ ...t, exclusions: {} }));
   rejects(() => validateHousingTargeting({ ...t, geo_locations: { countries: ["FR"] } }));
-  rejects(() => validateHousingTargeting({ ...t, targeting_automation: { advantage_audience: 1 } }));
+  rejects(() =>
+    validateHousingTargeting({ ...t, targeting_automation: { advantage_audience: 1 } }),
+  );
   rejects(() => validateHousingTargeting(undefined));
 });
 
 test("campaign names follow the house pattern", () => {
   assert.equal(
-    campaignName({ price: 350000, typePlural: "Appartementen", town: "Estepona", province: "Málaga" }),
+    campaignName({
+      price: 350000,
+      typePlural: "Appartementen",
+      town: "Estepona",
+      province: "Málaga",
+    }),
     "[PMS] 350K - Appartementen - Estepona - Malaga",
   );
   assert.equal(priceLabel(1_250_000), "1,3M");
   assert.equal(priceLabel(null), "Prijs op aanvraag");
-  const n = campaignName({ price: 95000, typePlural: "[Villa's]", town: null, province: "Alicante" });
+  const n = campaignName({
+    price: 95000,
+    typePlural: "[Villa's]",
+    town: null,
+    province: "Alicante",
+  });
   assert.equal(n, "[PMS] 95K - Villa's - Alicante");
   assert.ok(isManagedName(n));
   assert.equal(typePlural("Apartment"), "Appartementen");

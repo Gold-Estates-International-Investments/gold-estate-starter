@@ -27,7 +27,8 @@ export interface GoatContact {
   value: number | null;
 }
 
-const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : typeof v === "number" ? String(v) : null);
+const str = (v: unknown) =>
+  typeof v === "string" && v.trim() ? v.trim() : typeof v === "number" ? String(v) : null;
 
 /** Reads GOAT's answer whatever its shape: a list, or a list under data/leads/contacts. */
 export function parseGoatContacts(body: unknown): GoatContact[] {
@@ -39,7 +40,9 @@ export function parseGoatContacts(body: unknown): GoatContact[] {
           .find(Array.isArray) ?? [])
       : [];
   return (list as Array<Record<string, unknown>>)
-    .map((r) => (r && typeof r === "object" && "json" in r ? (r["json"] as Record<string, unknown>) : r))
+    .map((r) =>
+      r && typeof r === "object" && "json" in r ? (r["json"] as Record<string, unknown>) : r,
+    )
     .filter((r) => r && typeof r === "object")
     .map((r) => {
       const digits = (str(r["phone"]) ?? str(r["phone_number"]) ?? "").replace(/\D/g, "");
@@ -95,13 +98,18 @@ export async function syncGoat() {
     if (c.phone8) byPhone.set(c.phone8, c);
   }
   const configured =
-    stages("GOAT_QUALIFIED_STAGES").length + stages("GOAT_VIEWING_STAGES").length + stages("GOAT_SALE_STAGES").length > 0;
+    stages("GOAT_QUALIFIED_STAGES").length +
+      stages("GOAT_VIEWING_STAGES").length +
+      stages("GOAT_SALE_STAGES").length >
+    0;
 
   const db = await admin();
   const since = new Date(Date.now() - 400 * 864e5).toISOString();
   const { data, error } = await db
     .from("leads")
-    .select("id, email, phone, goat_stage, goat_lead_status, qualified_at, viewing_at, sold_at, sale_value, milestones_by")
+    .select(
+      "id, email, phone, goat_stage, goat_lead_status, qualified_at, viewing_at, sold_at, sale_value, milestones_by",
+    )
     .eq("is_test", false)
     .gte("created_at", since)
     .limit(10000);
@@ -142,7 +150,10 @@ export async function syncGoat() {
     };
     const m = milestoneOf(c);
     if (m && l.milestones_by !== "manual") {
-      const at = c.updatedAt && !Number.isNaN(Date.parse(c.updatedAt)) ? new Date(c.updatedAt).toISOString() : now;
+      const at =
+        c.updatedAt && !Number.isNaN(Date.parse(c.updatedAt))
+          ? new Date(c.updatedAt).toISOString()
+          : now;
       // A viewing or sale also means the lead was qualified; a sale also means a viewing.
       if (!l.qualified_at) patch["qualified_at"] = at;
       if ((m === "viewing" || m === "sale") && !l.viewing_at) patch["viewing_at"] = at;
