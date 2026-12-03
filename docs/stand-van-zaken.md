@@ -140,6 +140,12 @@ Bij Bruno:
   "[BDT] GOAT2META => DYNAMIC CONVERSIONS"). De PMS-CAPI (QualifiedLead/Purchase) zou dezelfde
   momenten dubbel sturen. Beslissen: één eigenaar per event (advies: bestaande flow houden, PMS
   stuurt niets). Bruno: in GHL nakijken welke workflow deze events stuurt.
+- CAPI-richting (3 dec 2026): Bruno wil de GHL-workflow afbouwen en alles via de PMS laten lopen. Nog nodig:
+  screenshot van de workflow, toestemmingsbeslissing GOAT-leads, en GOAT-only leads importeren vóór de omschakeling.
+- Huisvesting (HOUSING): geen lookalikes, geen uitsluitingen, leeftijd 18–65 vast. Enkel eigen lijsten als inclusie.
+- Testcampagne als concept (niet live) in GE Sun Investments: "[PMS] Blue Line Residences met verhuurservice -
+  Villajoyosa - test leadformulier - BE+NL" (campagne 120253178636990389, advertentieset 120253178639030389),
+  €50/dag, optimalisatie Leads. Advertentie ontbreekt nog: foto's van GE_APP_ALICA_I7474, leadformulier-ID en prijs.
 
 Bij Claude (voorgesteld of afgesproken, nog te doen):
 
