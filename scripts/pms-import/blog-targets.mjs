@@ -82,7 +82,8 @@ for (let i = 0; i < items.length; i += 12) {
   try {
     const msg = await anthropic.messages
       .stream({
-        model: "claude-opus-5-5",
+        model:
+          "claude-haiku-5-5" /* Short, simple task: the low-cost model (about 40x cheaper than Opus). */,
         max_tokens: 8000,
         output_config: { effort: "low", format: { type: "json_schema", schema } },
         system,
