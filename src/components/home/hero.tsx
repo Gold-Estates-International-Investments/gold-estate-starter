@@ -11,10 +11,7 @@ const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const TZ: Record<Country, string> = { es: "Europe/Madrid", ae: "Asia/Dubai" };
 const HERO_IMAGES: Array<{ dest: Country; src: string }> = [
   { dest: "es", src: "/assets/spain-cove.jpg" },
-  {
-    dest: "ae",
-    src: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=2000&q=80&auto=format&fit=crop",
-  },
+  { dest: "ae", src: "/assets/dubai-skyline.jpg" },
 ];
 
 /**

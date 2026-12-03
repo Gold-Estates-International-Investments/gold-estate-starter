@@ -25,7 +25,7 @@ const jobs: Array<{ dest: Country; img: string; regions: string; flight: string 
   },
   {
     dest: "ae",
-    img: "https://images.unsplash.com/photo-1518684079-3c830dcef090?w=1600&q=80&auto=format&fit=crop",
+    img: "/assets/dubai-marina.jpg",
     regions: "Dubai Marina, Palm Jumeirah, Downtown, Dubai Hills",
     flight: "≈ 6 h 30",
   },
