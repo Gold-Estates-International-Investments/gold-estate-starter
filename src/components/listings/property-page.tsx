@@ -417,7 +417,7 @@ export function PropertyView({
               <dl className="pd-facts">
                 <div>
                   <dt>{t.detail.reference}</dt>
-                  <dd className="num">{p.reference}</dd>
+                  <dd className="num">{p.unitNumber ?? p.reference}</dd>
                 </div>
                 {p.project && (
                   <div>
