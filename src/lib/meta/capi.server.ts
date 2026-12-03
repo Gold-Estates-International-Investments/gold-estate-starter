@@ -57,7 +57,7 @@ export async function sendConversions(limit = 200) {
     )
     .not("consent_at", "is", null)
     .eq("is_test", false)
-    .or(`qualified_at.gte.${since},viewing_at.gte.${since},sold_at.gte.${since}`)
+    .or(`qualified_at.gte."${since}",viewing_at.gte."${since}",sold_at.gte."${since}"`)
     .limit(limit);
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as Row[];
