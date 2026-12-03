@@ -202,6 +202,8 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
   z.object({ action: z.literal("leads_retry") }),
   z.object({ action: z.literal("leads_check") }),
+  // Meta ads (docs/meta-ads.md): campaigns, figures, lead form leads, GOAT stages, Conversions API.
+  z.object({ action: z.literal("meta_sync"), days: z.number().int().min(1).max(400).optional() }),
   z.object({
     action: z.literal("usage_save"),
     run: z.string().max(40).nullable().optional(),
@@ -807,6 +809,10 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       return { saved: req.rows.length };
     }
 
+    case "meta_sync": {
+      const { syncAll } = await import("@/lib/meta/insights.server");
+      return syncAll({ days: req.days ?? 7 });
+    }
     case "leads_check": {
       // Are the leads that were not sent in HighLevel and GOAT after all (db/pms/065)?
       const { checkLeads } = await import("@/lib/pms/lead-check.server");
