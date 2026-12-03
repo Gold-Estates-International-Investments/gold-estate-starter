@@ -10,6 +10,12 @@ geldt. Laatste grote update: 3 december 2026 (Meta-advertenties).
   Engels, in een eigen blok, met uitleg in het Nederlands. Code en commits in het Engels.
 - **Per onderwerp een nieuw, kort gesprek** (social, marktbarometer, SEO, leads, …). Lange
   gesprekken zijn veel duurder. Eén gesprek tegelijk laten werken aan dezelfde bestanden.
+- **Werkwijze** (Bruno, 3 dec.): Claude doet alles wat kan (code, PR's samenvoegen na akkoord,
+  connectoren); Bruno doet alleen wat Claude niet kan of mag: SQL + Publish in AI Studio,
+  tokens/wachtwoorden zelf invullen, "ja" bij wat online gaat of geld kost. Elke taak eindigt met
+  één kort lijstje "Jouw stappen" met kopieerblokken. In cloudsessies geen pagina's in de
+  zijbalk (werkt daar niet). Niet-geheime ID's mogen in de code; alleen echte geheimen in
+  Secrets.
 - **Online zetten**: `main` synchroniseert met AI Studio. Een SQL-bestand laat Bruno uitvoeren
   in AI Studio met de prompt "Run the SQL file db/pms/0XX_….sql, unchanged.", daarna klikt hij
   **Publish**. Geef die prompt altijd letterlijk. Wat de site nodig heeft (nieuwe import-acties,
@@ -116,9 +122,9 @@ Bij Bruno:
 - Abonnement: Claude Pro is te klein; advies Max 20x met een limiet op extra verbruik.
 - GOAT-dashboardadres opvragen bij Goat Marketing; API-sleutel uit het Google Doc halen of
   laten vernieuwen.
-- Meta: db/pms/086_meta_ads.sql laten uitvoeren; token van "XMS OS – API" maken en de
-  Meta-secrets in AI Studio zetten (lijst in docs/meta-ads.md §3); daarna GitHub → Actions →
-  "Meta ads" eenmaal met 90 dagen draaien.
+- Meta: db/pms/086_meta_ads.sql laten uitvoeren; token van "XMS OS – API" maken en als
+  enige secret `META_SYSTEM_USER_TOKEN` in AI Studio zetten (de ID's staan in de code); daarna
+  GitHub → Actions → "Meta ads" eenmaal met 90 dagen draaien.
 - Goat Marketing: antwoordformaat van get-all-leads, lijst van fases en een veld voor verkoop
   (datum, prijs, woning) — zie docs/meta-ads.md §5; daarna GOAT_*_STAGES invullen.
 

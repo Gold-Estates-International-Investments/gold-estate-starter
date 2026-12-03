@@ -37,20 +37,24 @@ op elke woning). Beslist op 3 december 2026. Code: `src/lib/meta/`, migratie
 Alle schrijfacties naar Meta lopen door één poort (`src/lib/meta/graph.server.ts`), die vóór
 elke aanpassing de campagne bij Meta opvraagt en de regels toetst.
 
-## 3. Instellingen en geheimen (AI Studio → Secrets)
+## 3. Instellingen en geheimen
 
-| Naam                     | Waarde                                                                                                                       | Nodig voor                    |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `META_SYSTEM_USER_TOKEN` | token van systeemgebruiker "XMS OS – API" (61575372540815). **Bruno maakt die later zelf aan; nooit in de chat of de repo.** | alles live                    |
-| `META_APP_ID`            | `1398512392213553` (app "XMS Marketing & Sales OS")                                                                          | appsecret_proof               |
-| `META_APP_SECRET`        | (optioneel) geheim van de app; dan stuurt de PMS `appsecret_proof` mee                                                       | beveiliging                   |
-| `META_BUSINESS_ID`       | `1142932884712563`                                                                                                           | info                          |
-| `META_AD_ACCOUNT_ID`     | `act_1329197531843839`                                                                                                       | campagnes, cijfers            |
-| `META_PAGE_ID`           | `984326594756154` (Gold Estates)                                                                                             | advertenties, leadformulieren |
-| `META_DATASET_ID`        | `1045833471745308` ("GOAT \| Gold Estates V1", opgezocht 3 dec. 2026)                                                        | Conversions API               |
-| `META_INSTAGRAM_ID`      | (optioneel) Instagram-account @goldestatesspain                                                                              | advertenties ook op Instagram |
-| `META_CAPI_TEST_CODE`    | (optioneel) testcode uit Events Manager; dan komen events alleen bij "Test events"                                           | testen                        |
-| `META_GRAPH_VERSION`     | (optioneel) standaard `v23.0`                                                                                                | —                             |
+De ID's zijn niet geheim en staan in de code (`src/lib/meta/config.server.ts`); een secret met
+dezelfde naam in AI Studio gaat voor, mocht er ooit iets veranderen. **In AI Studio → Secrets
+hoeft alleen het token** (beslist door Bruno, 3 dec. 2026).
+
+| Naam                     | Waarde                                                                                                                                         | Waar      |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| `META_SYSTEM_USER_TOKEN` | token van systeemgebruiker "XMS OS – API" (61575372540815). **Bruno maakt het zelf aan en zet het in AI Studio; nooit in de chat of de repo.** | AI Studio |
+| `META_APP_SECRET`        | (optioneel) geheim van de app; dan stuurt de PMS `appsecret_proof` mee                                                                         | AI Studio |
+| `META_CAPI_TEST_CODE`    | (optioneel) testcode uit Events Manager; events komen dan alleen bij "Test events"                                                             | AI Studio |
+| `META_INSTAGRAM_ID`      | (optioneel) Instagram-account @goldestatesspain, voor advertenties ook op Instagram                                                            | AI Studio |
+| `META_APP_ID`            | `1398512392213553` (app "XMS Marketing & Sales OS")                                                                                            | code      |
+| `META_BUSINESS_ID`       | `1142932884712563`                                                                                                                             | code      |
+| `META_AD_ACCOUNT_ID`     | `act_1329197531843839`                                                                                                                         | code      |
+| `META_PAGE_ID`           | `984326594756154` (Gold Estates)                                                                                                               | code      |
+| `META_DATASET_ID`        | `1045833471745308` ("GOAT \| Gold Estates V1", opgezocht 3 dec. 2026)                                                                          | code      |
+| `META_GRAPH_VERSION`     | (optioneel) standaard `v23.0`                                                                                                                  | —         |
 
 Zonder token draait de module in **demomodus** (zoals XMS Messenger): concepten worden alleen in
 de PMS bewaard met gesimuleerde ID's, er gaat niets naar Meta, er komen geen cijfers binnen en er
