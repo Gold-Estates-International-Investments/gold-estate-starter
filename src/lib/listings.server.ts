@@ -397,6 +397,8 @@ export interface PropertyDetail {
   reserved: boolean;
   nearby: NearbyPlace[];
   project: string | null;
+  /** A unit of one of our projects: our numbering ("GE-ICO_3 - 6.01"), shown as its reference. */
+  unitNumber?: string;
   text: {
     locale: string;
     title: string | null;
@@ -475,6 +477,18 @@ export async function propertyDetail(reference: string, locale: string) {
     // The first photo (top of the page) from the ready-made files when there is one.
     if (images[0]) images[0] = mainPhoto(ready, images[0]);
     const offer = offers.get(raw.id);
+    // Units of our own projects are known by our numbering, not by the internal reference.
+    let unitNumber: string | null = null;
+    if (raw.project) {
+      const r = await fetch(
+        `${dbConfig().url}/rest/v1/properties?select=legacy_reference&id=eq.${raw.id}`,
+        { headers: { apikey: dbConfig().key, Authorization: `Bearer ${dbConfig().key}` } },
+      ).catch(() => null);
+      const lr = r?.ok
+        ? ((await r.json()) as Array<{ legacy_reference: string | null }>)[0]?.legacy_reference
+        : null;
+      if (lr && /^GE[-_ ]/i.test(lr)) unitNumber = lr.trim();
+    }
     const offMarketSince = raw.sold || raw.gone ? since : null;
     return {
       ...raw,
@@ -486,6 +500,7 @@ export async function propertyDetail(reference: string, locale: string) {
       images,
       nearby: readNearby(raw.nearby),
       ...(offer ? { offer } : {}),
+      ...(unitNumber ? { unitNumber } : {}),
     } as PropertyDetail;
   } catch (err) {
     console.error("propertyDetail failed:", err);

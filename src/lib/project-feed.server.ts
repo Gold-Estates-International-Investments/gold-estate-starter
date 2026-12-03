@@ -136,7 +136,8 @@ async function build(name: string, withOption: boolean): Promise<string | null> 
           "<property>",
           el("id", u.id),
           el("date", updated.toISOString().slice(0, 19).replace("T", " ")),
-          el("ref", u.reference),
+          // Units of our projects are known by our numbering (GE-ICO_3 - 6.01).
+          el("ref", u.number ?? u.reference),
           el("unit_number", u.number),
           el("price", num(u.price ?? row["price"])),
           "<currency>EUR</currency>",
