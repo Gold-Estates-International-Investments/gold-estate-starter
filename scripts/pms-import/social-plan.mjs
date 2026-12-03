@@ -24,7 +24,8 @@ const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
 if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
 const DRY = process.env.DRY_RUN === "1";
-const MODEL = "claude-opus-5-5";
+// Copy and translation: Sonnet (half the price of Opus); research and long writing stay on Opus.
+const MODEL = "claude-sonnet-5-5";
 const anthropic = new Anthropic({
   maxRetries: 6,
   ...(process.env.ANTHROPIC_WORKSPACE_ID

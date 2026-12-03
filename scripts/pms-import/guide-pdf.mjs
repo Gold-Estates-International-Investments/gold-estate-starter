@@ -22,7 +22,8 @@ import Anthropic from "@anthropic-ai/sdk";
 const here = dirname(fileURLToPath(import.meta.url));
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
-const MODEL = "claude-opus-5-5";
+// Copy and translation: Sonnet (half the price of Opus); research and long writing stay on Opus.
+const MODEL = "claude-sonnet-5-5";
 const SITE = "https://gold-estates.com";
 
 const anthropic = new Anthropic({

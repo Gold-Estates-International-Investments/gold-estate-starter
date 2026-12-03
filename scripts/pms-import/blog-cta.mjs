@@ -12,7 +12,8 @@ import Anthropic from "@anthropic-ai/sdk";
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
 if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
-const MODEL = "claude-opus-5-5";
+// Short, simple task: the low-cost model (about 40x cheaper than Opus).
+const MODEL = "claude-haiku-5-5";
 const MAX = Number(process.env.MAX ?? 400);
 const PARALLEL = 4;
 

@@ -1,0 +1,27 @@
+# Checks that the cheaper models the scripts use (Haiku 5.5, Sonnet 5.5) answer correctly.
+name: Model check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/pms-import/package-lock.json
+      - working-directory: scripts/pms-import
+        run: npm ci
+      - working-directory: scripts/pms-import
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
+        run: node model-check.mjs

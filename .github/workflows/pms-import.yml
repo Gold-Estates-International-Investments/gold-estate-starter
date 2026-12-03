@@ -26,7 +26,8 @@ on:
       mode:
         description: "What to import"
         type: choice
-        options: ["feeds", "projects", "rewrite", "blog", "dubai", "images", "guides", "photos", "blogcta"]
+        options:
+          ["feeds", "projects", "rewrite", "blog", "dubai", "images", "guides", "photos", "blogcta"]
         default: "feeds"
       target:
         description: "Site to import into (default: the IMPORT_TARGET variable, else dev)"
@@ -241,6 +242,7 @@ jobs:
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
-          REWRITE_LIMIT: ${{ inputs.rewrite_limit }}
+          # At most 150 homes a night (cost); a manual run can ask for more.
+          REWRITE_LIMIT: ${{ inputs.rewrite_limit || '150' }}
         # Nightly runs wait up to 90 minutes so progress shows in the PMS and results land the same night.
         run: node rewrite.mjs --wait "${{ inputs.rewrite_wait || '90' }}" ${{ inputs.mode == 'rewrite' && inputs.rewrite_limit != '' && '--force' || '' }}
