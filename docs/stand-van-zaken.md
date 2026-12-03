@@ -134,6 +134,11 @@ Bij Bruno:
 - GOAT-fases staan in de code (hot lead + intake + infotrip = gekwalificeerd, Sold = verkoop);
   geen secrets meer nodig. Verkoopprijs, woning en herkomst komen uit GHL en de sheet
   "Commissies overzicht", niet uit GOAT.
+- Conversions API: er loopt al een serverflow naar dataset "GOAT | Gold Estates V1"
+  (INTAKE_BOOKED, INTAKE_DONE, INFOTRIP_BOOKED, SALE, LOST; vermoedelijk GHL-workflow
+  "[BDT] GOAT2META => DYNAMIC CONVERSIONS"). De PMS-CAPI (QualifiedLead/Purchase) zou dezelfde
+  momenten dubbel sturen. Beslissen: één eigenaar per event (advies: bestaande flow houden, PMS
+  stuurt niets). Bruno: in GHL nakijken welke workflow deze events stuurt.
 
 Bij Claude (voorgesteld of afgesproken, nog te doen):
 
