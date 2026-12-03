@@ -85,6 +85,8 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   alle foto's, plannen, video en virtuele tour, prijs, oppervlaktes, energielabel, kenmerken,
   afstanden, oplevering, eigen teksten per taal + projecttekst. Nieuwe velden in de PMS horen
   er ook in (src/lib/project-feed.server.ts).
+- **Unitnummering** van eigen projecten (GE-ICO_3 - 6.01, GE-PS 0.01, GE-BLR J6 …) = de oude
+  referentie in de PMS; staat in het unit-overzicht van elke projectpagina en in de XML-feed.
 - **Testleads**: knop "Test" in PMS → Aanvragen; testen tellen nergens mee (db/pms/082).
 - **Knoppen** breken nooit uit hun kader (min-height, tekst mag op twee regels).
 

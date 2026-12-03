@@ -108,7 +108,7 @@ async function build(name: string, withOption: boolean): Promise<string | null> 
       const desc = LANGS.map(([tag, code, textLocale]) => {
         const own = d?.texts[textLocale] ?? (textLocale === "nl" ? d?.texts["nl-be"] : undefined);
         const proj = per.get(code);
-        const head = own?.title ?? proj?.title ?? base.title;
+        const head = `${u.number ? `${u.number} · ` : ""}${own?.title ?? proj?.title ?? base.title}`;
         const body = own?.description ? plain(own.description) : plain(proj?.content);
         const about =
           own?.description && proj?.content ? `\n\n${proj.title}\n${plain(proj.content)}` : "";
@@ -137,6 +137,7 @@ async function build(name: string, withOption: boolean): Promise<string | null> 
           el("id", u.id),
           el("date", updated.toISOString().slice(0, 19).replace("T", " ")),
           el("ref", u.reference),
+          el("unit_number", u.number),
           el("price", num(u.price ?? row["price"])),
           "<currency>EUR</currency>",
           "<price_freq>sale</price_freq>",

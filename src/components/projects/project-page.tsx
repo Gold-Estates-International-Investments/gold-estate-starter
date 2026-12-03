@@ -189,7 +189,10 @@ export function ProjectView({ p }: { p: SiteProjectDetail | null }) {
                             ) : (
                               <span className="project-unit-ph" />
                             )}
-                            {href ? <a href={href}>{u.title}</a> : <span>{u.title}</span>}
+                            <span className="project-unit-name">
+                              {u.number && <span className="project-unit-no">{u.number}</span>}
+                              {href ? <a href={href}>{u.title}</a> : <span>{u.title}</span>}
+                            </span>
                           </div>
                         </td>
                         <td>{u.floor ?? "—"}</td>

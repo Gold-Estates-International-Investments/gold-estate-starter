@@ -34,6 +34,8 @@ export interface SiteProject {
 export interface ProjectUnit {
   id: number;
   reference: string;
+  /** Our unit numbering (e.g. "GE-ICO_3 - 6.01", "GE-BLR J6"): the PMS's legacy reference. */
+  number?: string | null;
   title: string;
   type_code: string | null;
   floor: string | null;
@@ -85,6 +87,22 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   });
   if (!res.ok) throw new Error(`${fn} failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
   return (await res.json()) as T;
+}
+
+/** Our unit numbering per unit ("GE-ICO_3 - 6.01"), from the legacy reference in the PMS. */
+async function unitNumbers(ids: number[]): Promise<Map<number, string>> {
+  const out = new Map<number, string>();
+  if (!ids.length) return out;
+  const { url, key } = dbConfig();
+  const res = await fetch(
+    `${url}/rest/v1/properties?select=id,legacy_reference&id=in.(${ids.join(",")})`,
+    { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+  ).catch(() => null);
+  if (!res?.ok) return out;
+  for (const r of (await res.json()) as Array<{ id: number; legacy_reference: string | null }>)
+    if (r.legacy_reference && /^GE[-_ ]/i.test(r.legacy_reference))
+      out.set(r.id, r.legacy_reference.trim());
+  return out;
 }
 
 /** Everything the PMS has about units, for the partner XML feed (src/lib/project-feed.server.ts). */
@@ -473,10 +491,12 @@ export async function siteProject(slug: string, locale: string): Promise<SitePro
     // Same unique addresses as on the overview.
     const listed = (await siteProjects(locale)).find((x) => x.id === p.id);
     if (listed) p.slug_i18n = listed.slug_i18n;
+    const numbers = await unitNumbers(p.units.map((u) => u.id));
     return {
       ...withUrls(p),
       units: p.units.map((u) => ({
         ...u,
+        number: numbers.get(u.id) ?? null,
         image: u.image ? { url: photoUrl(u.image), path: null } : null,
       })),
     };
