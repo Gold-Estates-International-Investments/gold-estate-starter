@@ -108,6 +108,20 @@ const leadSchema = z.object({
   utm_source: z.string().max(100).optional(),
   utm_medium: z.string().max(100).optional(),
   utm_campaign: z.string().max(100).optional(),
+  /** Meta ad of the visit and the pixel cookies (src/lib/lead-context.ts, docs/meta-ads.md §4). */
+  meta: z
+    .object({
+      campaign_id: z.string().regex(/^\d{6,25}$/).optional(),
+      adset_id: z.string().regex(/^\d{6,25}$/).optional(),
+      ad_id: z.string().regex(/^\d{6,25}$/).optional(),
+      fbclid: z.string().max(500).optional(),
+      clicked_at: z.number().int().min(0).optional(),
+      utm_content: z.string().max(200).optional(),
+      utm_term: z.string().max(200).optional(),
+      fbp: z.string().max(300).optional(),
+      fbc: z.string().max(600).optional(),
+    })
+    .optional(),
 });
 
 export const sendLead = createServerFn({ method: "POST" })
@@ -129,6 +143,7 @@ export const sendLead = createServerFn({ method: "POST" })
       guide,
       alert,
       journey,
+      meta,
       ...lead
     } = data;
     // A filled honeypot means a bot: pretend it worked, but never touch the CRM.
@@ -160,7 +175,13 @@ export const sendLead = createServerFn({ method: "POST" })
       tags.push(`luchthaven-${airport.code}`);
       if (airport.chosen) tags.push("luchthaven-gekozen");
     }
-    const result = await acceptLead(lead, form, guard.verified, tags, page, airport, journey);
+    const result = await acceptLead(lead, form, guard.verified, tags, page, airport, journey, {
+      ...meta,
+      utm_source,
+      utm_medium,
+      utm_campaign,
+      country: getRequest()?.headers.get("cf-ipcountry") ?? undefined,
+    });
     // Weekly matching homes for everyone who sent a form (agreed to the policies; one-click
     // unsubscribe in every mail). Profile from what they looked at, searched and saved.
     let ids: { token: string; visitorId: string } | null = null;
