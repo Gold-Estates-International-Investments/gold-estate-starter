@@ -136,12 +136,13 @@ export async function leadsStats(days = 60) {
   const since = new Date(Date.now() - days * 864e5).toISOString();
   const { data, error } = await db
     .from("leads")
-    .select("created_at, form, language, page, crm_status")
+    .select("created_at, form, language, page, crm_status, is_test")
     .gte("created_at", since)
     .order("created_at", { ascending: true })
     .limit(5000);
   if (error) throw new Error(error.message);
-  const rows = (data ?? []) as Array<{
+  const tests = ((data ?? []) as Array<{ is_test?: boolean }>).filter((r) => r.is_test).length;
+  const rows = ((data ?? []) as Array<{ is_test?: boolean }>).filter((r) => !r.is_test) as Array<{
     created_at: string;
     form: string;
     language: string | null;
@@ -169,6 +170,7 @@ export async function leadsStats(days = 60) {
   return {
     days,
     total: rows.length,
+    tests,
     perDay: count((r) => r.created_at.slice(0, 10)),
     perForm: count((r) => r.form),
     perLanguage: count((r) => r.language ?? ""),

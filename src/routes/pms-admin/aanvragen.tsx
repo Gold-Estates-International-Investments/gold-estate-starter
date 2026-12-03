@@ -47,6 +47,7 @@ interface Lead {
   goat_status?: "found" | "missing" | "error" | null;
   goat_note?: string | null;
   handled_at?: string | null;
+  is_test?: boolean;
   /** The consent the visitor agreed to (db/pms/078). */
   consent_version?: string | null;
   consent_locale?: string | null;
@@ -144,8 +145,13 @@ function RequestsPage() {
           .order("created_at", { ascending: false })
           .limit(500);
       let { data, error } = await load(
-        ", airport, airport_chosen, goat_status, goat_note, handled_at, consent_version, consent_locale, consent_text, consent_at",
+        ", airport, airport_chosen, goat_status, goat_note, handled_at, consent_version, consent_locale, consent_text, consent_at, is_test",
       );
+      // Before db/pms/082 (test requests).
+      if (error && /is_test/.test(error.message))
+        ({ data, error } = await load(
+          ", airport, airport_chosen, goat_status, goat_note, handled_at, consent_version, consent_locale, consent_text, consent_at",
+        ));
       // Before db/pms/078 (consent), 065 (checks) and 054 (airport columns).
       if (error && /consent/.test(error.message))
         ({ data, error } = await load(
@@ -206,7 +212,11 @@ function RequestsPage() {
     onSettled: () => qc.invalidateQueries({ queryKey: ["pms", "leads"] }),
   });
 
-  const list = useMemo(() => leads.data ?? [], [leads.data]);
+  const [showTests, setShowTests] = useState(false);
+  const all = useMemo(() => leads.data ?? [], [leads.data]);
+  const tests = all.filter((l) => l.is_test).length;
+  // Test requests (db/pms/082) are hidden and left out of the counts unless asked for.
+  const list = useMemo(() => (showTests ? all : all.filter((l) => !l.is_test)), [all, showTests]);
   const blocked = useMemo(() => blocks.data ?? [], [blocks.data]);
   const verified = list.filter((l) => l.verified === true).length;
   const unverified = list.filter((l) => l.verified !== true).length;
@@ -217,6 +227,13 @@ function RequestsPage() {
   const checkNow = useServerFn(checkLeadsNow);
   const check = useMutation({
     mutationFn: () => checkNow(),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["pms", "leads"] }),
+  });
+  const markTest = useMutation({
+    mutationFn: async ({ id, test }: { id: number; test: boolean }) => {
+      const r = await db.from("leads").update({ is_test: test }).eq("id", id);
+      if (r.error) throw r.error;
+    },
     onSettled: () => qc.invalidateQueries({ queryKey: ["pms", "leads"] }),
   });
   const handle = useMutation({
@@ -513,6 +530,15 @@ function RequestsPage() {
               />
               Enkel echt gemist ({notInCrm})
             </label>
+            <label className="flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                className="pms-check"
+                checked={showTests}
+                onChange={(e) => setShowTests(e.target.checked)}
+              />
+              Toon testen ({tests})
+            </label>
             {check.data && (
               <span className="text-xs text-muted-foreground" role="status">
                 {check.data.checked} nagekeken: {check.data.foundInHighLevel} gevonden in HighLevel,{" "}
@@ -651,6 +677,24 @@ function RequestsPage() {
                       )}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2 text-right">
+                      {auth.isEditor && (
+                        <button
+                          type="button"
+                          className="mr-2 border border-line px-2 py-1 text-xs hover:bg-white disabled:opacity-50"
+                          disabled={markTest.isPending}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            markTest.mutate({ id: l.id, test: !l.is_test });
+                          }}
+                          title={
+                            l.is_test
+                              ? "Toch een echte aanvraag"
+                              : "Een test: uit de lijst en uit de cijfers"
+                          }
+                        >
+                          {l.is_test ? "Geen test" : "Test"}
+                        </button>
+                      )}
                       {missed(l) && auth.isEditor && (
                         <button
                           type="button"
