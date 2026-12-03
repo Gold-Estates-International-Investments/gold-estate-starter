@@ -1,0 +1,108 @@
+# Stand van zaken en afspraken (Gold Estates)
+
+Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
+eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
+geldt. Laatste grote update: 3 december 2026.
+
+## 1. Hoe we samenwerken
+
+- **Altijd Nederlands** naar Bruno. Prompts voor andere systemen (AI Studio, scripts) mogen
+  Engels, in een eigen blok, met uitleg in het Nederlands. Code en commits in het Engels.
+- **Per onderwerp een nieuw, kort gesprek** (social, marktbarometer, SEO, leads, …). Lange
+  gesprekken zijn veel duurder. Eén gesprek tegelijk laten werken aan dezelfde bestanden.
+- **Online zetten**: `main` synchroniseert met AI Studio. Een SQL-bestand laat Bruno uitvoeren
+  in AI Studio met de prompt "Run the SQL file db/pms/0XX_….sql, unchanged.", daarna klikt hij
+  **Publish**. Geef die prompt altijd letterlijk. Wat de site nodig heeft (nieuwe import-acties,
+  pagina's), werkt pas na Publish: houd daar rekening mee bij de volgorde.
+- **Nooit gepubliceerde git-geschiedenis herschrijven** (geen force push, rebase, amend).
+- **Niets online zonder goedkeuring van een mens**: teksten komen als concept in de PMS.
+- **Eerlijk melden**: zeggen wat getest is en wat niet; pdf's en pagina's nakijken zoals de
+  gebruiker ze ziet (ook in Apple-pdf-lezers: geen doorzichtigheid in pdf's).
+- **Design**: voor alles wat de gebruiker ziet de skill `impeccable` gebruiken; content via de
+  skill `gold-estates-content` (huisstijl: commercieel, positief, hoek → CTA → waarde → CTA →
+  aanbod; nooit dalingen als kop; geen concurrenten, geen commissie, geen promoties).
+- **Zware jobs** (imports, grote herschrijvingen) alleen 's nachts (22:00–06:59 Brussel) of
+  met akkoord.
+
+## 2. Vaste regels
+
+- Geheimen nooit in de repository of in de chat; ze staan in AI Studio (Secrets) of GitHub
+  Secrets (o.a. `ANTHROPIC_API_KEY`, `IMPORT_TOKEN`, `GOAT_API_KEY`, `GHL_PRIVATE_TOKEN`).
+- Persoonsgegevens (namen, e-mails, gsm's van leads) nooit in logboeken van GitHub-taken.
+- Eén toestemmingsvakje op formulieren; de toestemming wordt per lead bewaard (db/pms/078).
+- Het nummer **+32 460 25 68 49** is enkel om te **bellen**, niet voor WhatsApp.
+- Bedrijfsgegevens: `docs/bedrijfsgegevens.md`. GOAT-endpoints: `docs/goat-api.md` (het
+  GOAT-dashboard op gold-estates.vercel.app bestaat niet meer; nieuw adres vragen aan Goat
+  Marketing).
+- Regio's waar we actief zijn: Costa Blanca, Costa Cálida, Costa de Almería, Costa del Sol,
+  Tenerife (Costa Adeje) en Dubai. Geen voorstellen of pagina's over andere regio's.
+
+## 3. Het team (zoals in de pdf's en op naam van teksten)
+
+- **Dubai**: Vanessa Aerens (specialist internationaal vastgoed, leidt Dubai, opent het
+  magazine), Pieter Moyson (Sales Manager), Bruno Van Den Driessche (medeoprichter,
+  International Sales), Joost Busschaert (titel voorlopig "Bedrijfsadviseur Dubai", te
+  bevestigen; niet op de website, wel in de pdf).
+- **Spanje**: Nicolas Devriendt (Sales Manager Spanje, leidt Spanje), Sylvia Vandenberghe
+  (Sales Advisor), Vanessa Aerens (zaakvoerder).
+- **Bruno De Troch** (oprichter) staat niet in de marktbarometers.
+- Teksten op naam van een teamlid: alleen advies en mening, en laten nalezen.
+
+## 4. Wat er draait (GitHub Actions)
+
+| Taak                         | Wanneer                  | Model                   | Wat                                                                                                                         |
+| ---------------------------- | ------------------------ | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| PMS import (+ woningteksten) | elke nacht               | Sonnet (batch)          | feeds; nieuwe woningen herschrijven, max. 150/nacht                                                                         |
+| Social planner               | elke nacht               | Sonnet                  | max. per week: FB 4, IG 4, LinkedIn 2, Google 1, Bruno's accounts 2; nooit 2 dagen na elkaar                                |
+| Blogindeling (blog-targets)  | elke nacht               | Haiku                   | plaatsen/regio/soort per artikel                                                                                            |
+| Blog-CTA's                   | op vraag/nacht           | Haiku                   | één vraag van de adviseur per artikel                                                                                       |
+| Blogvernieuwing              | maandag                  | Opus (vertalen: Sonnet) | top 50 Search Console, 10/week; daarna enkel 1e maandag van de maand                                                        |
+| Nieuwe blogs                 | maandag                  | Opus                    | concepten                                                                                                                   |
+| Top 3 (page-boost)           | dinsdag                  | Sonnet                  | aanvulling onder pagina's op positie 4–20; NL/VL ×1,5, EN ×1,3, FR ×0,8; één pagina per zoekopdracht; nooit nieuwe pagina's |
+| Gids-pdf's                   | elke nacht               | Sonnet                  | pdf's van gewijzigde gidsen                                                                                                 |
+| Gidsen                       | 1e en 15e                | Opus                    | nieuwe gidsen                                                                                                               |
+| SEO (Search Console)         | elke nacht               | Opus (ideeën)           | cijfers + wekelijkse ideeën                                                                                                 |
+| Marktbarometer               | met de hand, maandelijks | Opus                    | Dubai en Spanje tegelijk; pdf + advertenties                                                                                |
+| Wekelijkse mail              | dagelijks                | –                       | woningvoorstellen                                                                                                           |
+
+Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik via
+`scripts/pms-import/usage.mjs`.
+
+## 5. Belangrijke beslissingen
+
+- **Woningteksten**: alleen herschrijven bij een echt nieuwe of echt gewijzigde tekst van de
+  bron. Prijs, units of bouwvoortgang mogen nooit een nieuwe tekst uitlokken (fout in de
+  Dubai-import, hersteld met de "v2:"-vingerafdruk en db/pms/084).
+- **Goedkopere modellen**: Haiku voor eenvoudige taken, Sonnet voor teksten en vertalingen,
+  Opus voor marktbarometer, gidsen, nieuwe blogs en onderzoek. Kwaliteitsvergelijking
+  Opus/Sonnet voor woningteksten is voorgesteld, nog niet gedaan.
+- **Social posts** worden nooit verwijderd, alleen verschoven (workflow "Social spread out").
+- **Marktbarometer-pdf**: magazinelayout (report-pdf.mjs, magHtml), cover zwart-wit getint in
+  de marktkleur, foto's met bewerking ingebakken, geen doorzichtigheid, auteur in een klein
+  kader, "Bel ons".
+- **Testleads**: knop "Test" in PMS → Aanvragen; testen tellen nergens mee (db/pms/082).
+- **Knoppen** breken nooit uit hun kader (min-height, tekst mag op twee regels).
+
+## 6. Lopende zaken
+
+Bij Bruno:
+
+- SQL **084** uitvoeren + Publish; daarna zet Claude de Dubai-import met "v2:"-vingerafdruk
+  online (bestand klaar, nog niet gepusht: eerst 084 en Publish).
+- Instagram → Facebook doordelen uitzetten voor Gold Estates (Accountcentrum).
+- Testleads van 25 november als test markeren (PMS → Aanvragen, 30 dagen).
+- Top 3-voorstellen nalezen en goedkeuren (PMS → SEO & Content → Top 3).
+- Marktbarometers nalezen (vooral stukken op naam van teamleden); titel van Joost bevestigen;
+  BRN van Vanessa voor Dubai-advertenties (en Trakheesi nakijken).
+- Abonnement: Claude Pro is te klein; advies Max 20x met een limiet op extra verbruik.
+- GOAT-dashboardadres opvragen bij Goat Marketing; API-sleutel uit het Google Doc halen of
+  laten vernieuwen.
+
+Bij Claude (voorgesteld of afgesproken, nog te doen):
+
+- Conversie verhogen: brochure-download op woning- en projectpagina's, vaste knop op gsm,
+  marktbarometer-aanbod op blogs/gidsen, meetoverzicht per pagina (bezoekers vs. leads).
+- Kwaliteitsvergelijking Opus vs. Sonnet voor woningteksten en social posts.
+- Advertentiebeelden Dubai opnieuw met de nieuwe kerncijfers; campagnedocument bijwerken.
+- Trage databankvragen in de PMS aanpakken (tot 5 s).
+- Later: Meta-advertenties, video-ecosysteem, WhatsApp-meldingen via XMS.
