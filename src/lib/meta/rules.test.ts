@@ -11,6 +11,7 @@ import {
   housingTargeting,
   isManagedName,
   priceLabel,
+  typePlural,
   validateAdCreate,
   validateAdSetCreate,
   validateCampaignCreate,
@@ -160,4 +161,7 @@ test("campaign names follow the house pattern", () => {
   const n = campaignName({ price: 95000, typePlural: "[Villa's]", town: null, province: "Alicante" });
   assert.equal(n, "[PMS] 95K - Villa's - Alicante");
   assert.ok(isManagedName(n));
+  assert.equal(typePlural("Apartment"), "Appartementen");
+  assert.equal(typePlural("Penthouse apartment"), "Penthouses");
+  assert.equal(typePlural(null), "Woningen");
 });
