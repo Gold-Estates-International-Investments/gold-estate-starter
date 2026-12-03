@@ -1,13 +1,13 @@
-# Social: thin out posts that are already planned (src/lib/pms/social.server.ts, socialThin): per
-# account at most the agreed number a week and never two days in a row; the rest is deleted in
-# HighLevel. First with dry_run "yes" to see the list.
-name: Social thin out
+# Social: spread posts that are already planned (src/lib/pms/social.server.ts, socialThin): per
+# account at most the agreed number a week and never two days in a row; posts that are too close
+# move to the next free day (nothing is thrown away). First with dry_run "yes" to see the list.
+name: Social spread out
 
 on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Only show what would go"
+        description: "Only show what would move"
         type: choice
         options: ["yes", "no"]
         default: "yes"
@@ -16,11 +16,11 @@ permissions:
   contents: read
 
 jobs:
-  thin:
+  spread:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Thin out
+      - name: Spread out
         env:
           PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
