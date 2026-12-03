@@ -87,9 +87,15 @@ async function build(name: string, withOption: boolean): Promise<string | null> 
     const base = per.get("en") ?? [...per.values()][0];
     if (!base) continue;
     const projectImages = base.images.map((i) => photoUrl(i)).filter(Boolean) as string[];
-    const units = base.units.filter(
-      (u) => u.status === "available" || (u.status === "option" && withOption),
-    );
+    // In the order of our numbering (GE-ICO_2 - 4.01, 4.02 …), as on the project page.
+    const units = base.units
+      .filter((u) => u.status === "available" || (u.status === "option" && withOption))
+      .sort((a, b) =>
+        (a.number ?? a.reference).localeCompare(b.number ?? b.reference, "en", {
+          numeric: true,
+          sensitivity: "base",
+        }),
+      );
     const details = await unitDetails(units.map((u) => ({ id: u.id, reference: u.reference })));
     for (const u of units) {
       const d = details.get(u.id);

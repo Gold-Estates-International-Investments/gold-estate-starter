@@ -14,6 +14,7 @@ import {
   type Locale,
 } from "@/i18n";
 import { cardPhoto } from "@/lib/photo";
+import { useMemo, useState } from "react";
 import type { SiteProjectDetail } from "@/lib/projects.server";
 import { abs, breadcrumbLd, jsonLd, languageLinks, publisherRef, shareMeta } from "@/lib/seo";
 
@@ -138,86 +139,7 @@ export function ProjectView({ p }: { p: SiteProjectDetail | null }) {
           </aside>
         </div>
 
-        {p.units.length > 0 && (
-          <section className="project-units" aria-labelledby="units-title">
-            <h2 id="units-title" className="label">
-              {tp.units}
-            </h2>
-            <div className="project-units-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">{tp.unit}</th>
-                    <th scope="col">{tp.floor}</th>
-                    <th scope="col" className="num-col">
-                      {tp.beds}
-                    </th>
-                    <th scope="col" className="num-col">
-                      {tp.built}
-                    </th>
-                    <th scope="col" className="num-col">
-                      {tp.terrace}
-                    </th>
-                    <th scope="col" className="num-col">
-                      {tp.solarium}
-                    </th>
-                    <th scope="col" className="num-col">
-                      {tp.price}
-                    </th>
-                    <th scope="col">{tp.status}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {p.units.map((u) => {
-                    const href =
-                      u.status !== "sold"
-                        ? propertyPath(locale.code, u.reference, u.title)
-                        : undefined;
-                    const photo = u.image?.url;
-                    return (
-                      <tr key={u.id} className={`is-${u.status}`}>
-                        <td>
-                          <div className="project-unit">
-                            {photo ? (
-                              <img
-                                {...cardPhoto(photo)}
-                                sizes="96px"
-                                alt=""
-                                loading="lazy"
-                                decoding="async"
-                              />
-                            ) : (
-                              <span className="project-unit-ph" />
-                            )}
-                            <span className="project-unit-name">
-                              {u.number && <span className="project-unit-no">{u.number}</span>}
-                              {href ? <a href={href}>{u.title}</a> : <span>{u.title}</span>}
-                            </span>
-                          </div>
-                        </td>
-                        <td>{u.floor ?? "—"}</td>
-                        <td className="num num-col">{u.bedrooms ?? "—"}</td>
-                        <td className="num num-col">{m2(u.built_m2)}</td>
-                        <td className="num num-col">{m2(u.terrace_m2)}</td>
-                        <td className="num num-col">{m2(u.solarium_m2)}</td>
-                        <td className="num num-col">
-                          {u.status === "sold"
-                            ? "—"
-                            : u.price
-                              ? formatPrice(u.price)
-                              : t.results.priceOnRequest}
-                        </td>
-                        <td>
-                          <span className={`project-status is-${u.status}`}>{label[u.status]}</span>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        )}
+        {p.units.length > 0 && <UnitsTable p={p} />}
 
         {p.lat != null && p.lng != null && (
           <section className="pd-location">
@@ -232,5 +154,160 @@ export function ProjectView({ p }: { p: SiteProjectDetail | null }) {
         )}
       </div>
     </main>
+  );
+}
+
+type UnitSort = "number" | "price-asc" | "price-desc";
+type UnitFilter = "all" | "available" | "option" | "sold";
+/** Natural order of our numbering: "GE-ICO_2 - 4.02" before "4.10", before "5.01". */
+const byNumber = (a: string, b: string) =>
+  a.localeCompare(b, "en", { numeric: true, sensitivity: "base" });
+
+/**
+ * The units of a project: sorted by our numbering (default), or by price; filtered by status.
+ * The heading always says how many units are available, and how many the current choice shows.
+ */
+function UnitsTable({ p }: { p: SiteProjectDetail }) {
+  const { t, locale, formatPrice } = useI18n();
+  const tp = t.projects;
+  const [sort, setSort] = useState<UnitSort>("number");
+  const [filter, setFilter] = useState<UnitFilter>("all");
+  const label = { available: tp.available, option: tp.option, sold: tp.sold } as const;
+  const available = p.units.filter((u) => u.status === "available").length;
+  const shown = useMemo(() => {
+    const list = p.units.filter((u) => filter === "all" || u.status === filter);
+    const key = (u: (typeof list)[number]) => u.number ?? u.reference;
+    const price = (u: (typeof list)[number]) => (u.status === "sold" ? null : u.price);
+    return [...list].sort((a, b) => {
+      if (sort === "number") return byNumber(key(a), key(b));
+      const pa = price(a);
+      const pb = price(b);
+      // Units without a price (sold, on request) last.
+      if (pa == null && pb == null) return byNumber(key(a), key(b));
+      if (pa == null) return 1;
+      if (pb == null) return -1;
+      return sort === "price-asc" ? pa - pb : pb - pa;
+    });
+  }, [p.units, sort, filter]);
+  const counts = {
+    all: p.units.length,
+    available,
+    option: p.units.filter((u) => u.status === "option").length,
+    sold: p.units.filter((u) => u.status === "sold").length,
+  };
+
+  return (
+    <section className="project-units" aria-labelledby="units-title">
+      <div className="project-units-head">
+        <h2 id="units-title" className="label">
+          {tp.units} · {tp.availability(available, p.units.length)}
+        </h2>
+        <div className="project-units-tools">
+          <label>
+            <span>{tp.sortLabel}</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value as UnitSort)}>
+              <option value="number">{tp.sortNumber}</option>
+              <option value="price-asc">{tp.sortPriceAsc}</option>
+              <option value="price-desc">{tp.sortPriceDesc}</option>
+            </select>
+          </label>
+          <label>
+            <span>{tp.filterLabel}</span>
+            <select value={filter} onChange={(e) => setFilter(e.target.value as UnitFilter)}>
+              <option value="all">
+                {tp.filterAll} ({counts.all})
+              </option>
+              <option value="available">
+                {tp.available} ({counts.available})
+              </option>
+              {counts.option > 0 && (
+                <option value="option">
+                  {tp.option} ({counts.option})
+                </option>
+              )}
+              <option value="sold">
+                {tp.sold} ({counts.sold})
+              </option>
+            </select>
+          </label>
+        </div>
+      </div>
+      {filter !== "all" && (
+        <p className="project-units-shown" role="status">
+          {tp.shown(shown.length, p.units.length)}
+        </p>
+      )}
+      <div className="project-units-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{tp.unit}</th>
+              <th scope="col">{tp.floor}</th>
+              <th scope="col" className="num-col">
+                {tp.beds}
+              </th>
+              <th scope="col" className="num-col">
+                {tp.built}
+              </th>
+              <th scope="col" className="num-col">
+                {tp.terrace}
+              </th>
+              <th scope="col" className="num-col">
+                {tp.solarium}
+              </th>
+              <th scope="col" className="num-col">
+                {tp.price}
+              </th>
+              <th scope="col">{tp.status}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((u) => {
+              const href =
+                u.status !== "sold" ? propertyPath(locale.code, u.reference, u.title) : undefined;
+              const photo = u.image?.url;
+              return (
+                <tr key={u.id} className={`is-${u.status}`}>
+                  <td>
+                    <div className="project-unit">
+                      {photo ? (
+                        <img
+                          {...cardPhoto(photo)}
+                          sizes="96px"
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <span className="project-unit-ph" />
+                      )}
+                      <span className="project-unit-name">
+                        {u.number && <span className="project-unit-no">{u.number}</span>}
+                        {href ? <a href={href}>{u.title}</a> : <span>{u.title}</span>}
+                      </span>
+                    </div>
+                  </td>
+                  <td>{u.floor ?? "—"}</td>
+                  <td className="num num-col">{u.bedrooms ?? "—"}</td>
+                  <td className="num num-col">{m2(u.built_m2)}</td>
+                  <td className="num num-col">{m2(u.terrace_m2)}</td>
+                  <td className="num num-col">{m2(u.solarium_m2)}</td>
+                  <td className="num num-col">
+                    {u.status === "sold"
+                      ? "—"
+                      : u.price
+                        ? formatPrice(u.price)
+                        : t.results.priceOnRequest}
+                  </td>
+                  <td>
+                    <span className={`project-status is-${u.status}`}>{label[u.status]}</span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
