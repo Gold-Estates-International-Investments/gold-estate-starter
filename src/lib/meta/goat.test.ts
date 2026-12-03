@@ -23,6 +23,24 @@ test("GOAT answers in several shapes are read", () => {
   assert.deepEqual(parseGoatContacts({ message: "error" }), []);
 });
 
+test("the real GOAT shape: contacts with pipeline and stage", () => {
+  const [c] = parseGoatContacts({
+    success: true,
+    total_leads: 1,
+    contacts: [
+      { id: "x1", email: "a@b.be", phone: "0470123456", pipeline: "Intake", stage: "Follow up" },
+    ],
+  });
+  assert.equal(c?.stage, "Follow up");
+  assert.equal(c?.status, "Intake");
+  const lists = {
+    qualified: ["intake", "intake booked"],
+    viewing: ["trip booked"],
+    sale: ["sold"],
+  };
+  assert.equal(milestoneOf(c!, lists), "qualified");
+});
+
 test("no configured stages: no milestone (no guessing)", () => {
   const empty = { qualified: [], viewing: [], sale: [] };
   assert.equal(milestoneOf({ stage: "Won", status: null }, empty), null);

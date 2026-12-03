@@ -5,8 +5,9 @@
  * is configured in the secrets GOAT_QUALIFIED_STAGES, GOAT_VIEWING_STAGES and GOAT_SALE_STAGES;
  * while empty, only the stage text is saved and nothing is counted (no guessing).
  * Milestones set by hand in the PMS (milestones_by = 'manual') are never overwritten.
- * The response format of GOAT is not documented yet: the reader below is tolerant and must be
- * confirmed with Goat Marketing.
+ * Response (checked 3 Dec 2026): { success, total_leads, contacts: [{ id, full_name, email, phone,
+ * pipeline, stage, lead_source, call_counter, meeting_counter, plane_counter, drop_reason,
+ * created_at, updated_at, assigned_user, … }] }. No sale price or home in it.
  */
 
 async function admin() {
@@ -52,7 +53,8 @@ export function parseGoatContacts(body: unknown): GoatContact[] {
         email: (str(r["email"]) ?? "").toLowerCase() || null,
         phone8: digits.length >= 8 ? digits.slice(-8) : null,
         stage: str(r["stage"]) ?? str(r["pipeline_stage"]) ?? str(r["stage_name"]),
-        status: str(r["status"]) ?? str(r["lead_status"]),
+        // GOAT has no status field; its pipeline (Call / Intake / Infotrip) plays that role.
+        status: str(r["status"]) ?? str(r["lead_status"]) ?? str(r["pipeline"]),
         updatedAt: str(r["updated_at"]) ?? str(r["updatedAt"]) ?? str(r["last_updated"]),
         value: Number.isFinite(value) && value > 0 ? value : null,
       };
