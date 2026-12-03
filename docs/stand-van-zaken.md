@@ -40,6 +40,10 @@ geldt. Laatste grote update: 3 december 2026 (Meta-advertenties).
 - Bedrijfsgegevens: `docs/bedrijfsgegevens.md`. GOAT-endpoints: `docs/goat-api.md` (het
   GOAT-dashboard op gold-estates.vercel.app bestaat niet meer; nieuw adres vragen aan Goat
   Marketing).
+- Cloudsessies (omgeving "Accenta") hebben netwerkgeheimen voor GOAT en GHL
+  (services.leadconnectorhq.com, integratie "GHL alleen lezen"): de proxy voegt de sleutel toe,
+  Claude ziet hem nooit. Claude gebruikt GHL alleen om te lezen en toont enkel totalen, geen
+  namen of contactgegevens. Sleutel intrekken in GHL stopt alleen deze toegang.
 - Regio's waar we actief zijn: Costa Blanca, Costa Cálida, Costa de Almería, Costa del Sol,
   Tenerife (Costa Adeje) en Dubai. Geen voorstellen of pagina's over andere regio's.
 
