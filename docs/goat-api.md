@@ -89,3 +89,12 @@ GET, no body.
 - New website leads reach GOAT through XMS Messenger (not directly from the site).
 - The response format of `find-contact` (which field holds the assigned user) is not in the
   doc yet; check it with a real call before building on it.
+- `get-all-leads` (checked 3 Dec 2026, about 6,900 contacts, ±3 MB):
+  `{ success, total_leads, contacts: [...] }`, each contact with `id`, `full_name`, `email`,
+  `phone`, `pipeline` (Call / Intake / Infotrip), `stage` (e.g. New Leads, Call Attempts,
+  Follow Up, Hot Leads, Intake Booked, Trip booked, Sold, Rustperiode, Extra Leads),
+  `lead_source` (e.g. XMS Facebook, GHL Import, GHL Extra Leads, GOAT, ICONIC),
+  `call_counter`, `meeting_counter`, `plane_counter`, `drop_reason`, `created_at`,
+  `updated_at`, `assigned_user`, `setter_id`, `isa_id`. No sale price, no home, no Meta ad IDs.
+- Claude's cloud sessions reach GOAT through a network secret for
+  `n8n.srv1410779.hstgr.cloud` (environment setting, never in the repo).
