@@ -14,6 +14,49 @@ export type Database = {
   }
   public: {
     Tables: {
+      api_usage: {
+        Row: {
+          at: string
+          cache_read_tokens: number
+          calls: number
+          cost_usd: number
+          id: number
+          input_tokens: number
+          model: string
+          output_tokens: number
+          run_id: string | null
+          task: string
+          web_searches: number
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          cache_read_tokens?: number
+          calls?: number
+          cost_usd?: number
+          id?: never
+          input_tokens?: number
+          model: string
+          output_tokens?: number
+          run_id?: string | null
+          task: string
+          web_searches?: number
+        }
+        Update: {
+          at?: string
+          cache_read_tokens?: number
+          calls?: number
+          cost_usd?: number
+          id?: never
+          input_tokens?: number
+          model?: string
+          output_tokens?: number
+          run_id?: string | null
+          task?: string
+          web_searches?: number
+        }
+        Relationships: []
+      }
       blog_authors: {
         Row: {
           active: boolean
@@ -2398,6 +2441,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      api_usage_daily: {
+        Args: { _days?: number }
+        Returns: {
+          calls: number
+          cost_usd: number
+          day: string
+          input_tokens: number
+          model: string
+          output_tokens: number
+          task: string
+          web_searches: number
+        }[]
+      }
       approve_blog_refresh: { Args: { _post_id: number }; Returns: number }
       blog_gsc_queries: {
         Args: { _days?: number; _post_id: number }
