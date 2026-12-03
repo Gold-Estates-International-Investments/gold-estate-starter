@@ -393,3 +393,68 @@ export async function socialHistory() {
   if (r.error) throw new Error(r.error.message);
   return r.data ?? [];
 }
+
+/**
+ * Thins out the posts that are already planned (import action social_thin): per account at
+ * most `perWeek[voice|channel]` posts in any 7 days and never two days in a row. The posts that
+ * go are deleted in HighLevel and marked "geannuleerd". With dryRun nothing changes.
+ */
+export async function socialThin(perWeek: Record<string, number>, dryRun: boolean) {
+  const db = await admin();
+  const r = await db
+    .from("social_posts")
+    .select("id, channel, voice, scheduled_at, status, ghl_post_id, title")
+    .in("status", ["gepland", "verstuurd"])
+    .gte("scheduled_at", new Date(Date.now() - 7 * 864e5).toISOString())
+    .order("scheduled_at", { ascending: true });
+  if (r.error) throw new Error(r.error.message);
+  type P = {
+    id: number;
+    channel: string;
+    voice: string | null;
+    scheduled_at: string;
+    status: string;
+    ghl_post_id: string | null;
+    title: string | null;
+  };
+  const day = (iso: string) =>
+    new Date(iso).toLocaleDateString("en-CA", { timeZone: "Europe/Brussels" });
+  const dayNo = (d: string) => Math.round(Date.parse(`${d}T12:00:00Z`) / 864e5);
+  const soon = Date.now() + 30 * 60_000;
+  const kept = new Map<string, number[]>();
+  const cancel: P[] = [];
+  const keep: P[] = [];
+  for (const p of (r.data ?? []) as P[]) {
+    const key = `${p.voice ?? "bedrijf"}|${p.channel}`;
+    const max = perWeek[key] ?? 4;
+    const list = kept.get(key) ?? [];
+    const d = dayNo(day(p.scheduled_at));
+    const future = Date.parse(p.scheduled_at) > soon;
+    const tooClose = list.some((x) => Math.abs(x - d) <= 1);
+    const inWeek = list.filter((x) => x > d - 7).length;
+    if (future && (tooClose || inWeek >= max)) cancel.push(p);
+    else {
+      keep.push(p);
+      list.push(d);
+      kept.set(key, list);
+    }
+  }
+  const errors: string[] = [];
+  if (!dryRun)
+    for (const p of cancel) {
+      try {
+        if (p.ghl_post_id)
+          await ghl(`/social-media-posting/${LOC()}/posts/${p.ghl_post_id}`, { method: "DELETE" });
+        await db.from("social_posts").update({ status: "geannuleerd" }).eq("id", p.id);
+      } catch (err) {
+        errors.push(`${p.id}: ${String(err).slice(0, 160)}`);
+      }
+    }
+  const line = (p: P) => `${day(p.scheduled_at)} ${p.voice ?? "bedrijf"} ${p.channel}`;
+  return {
+    dryRun,
+    cancelled: cancel.map(line),
+    kept: keep.filter((p) => Date.parse(p.scheduled_at) > Date.now()).map(line),
+    errors,
+  };
+}

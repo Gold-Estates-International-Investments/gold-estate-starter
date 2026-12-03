@@ -1,0 +1,32 @@
+# Social: thin out posts that are already planned (src/lib/pms/social.server.ts, socialThin): per
+# account at most the agreed number a week and never two days in a row; the rest is deleted in
+# HighLevel. First with dry_run "yes" to see the list.
+name: Social thin out
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only show what would go"
+        type: choice
+        options: ["yes", "no"]
+        default: "yes"
+
+permissions:
+  contents: read
+
+jobs:
+  thin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Thin out
+        env:
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          DRY: ${{ inputs.dry_run }}
+        # The same numbers as SLOTS / OWNER_SLOTS in scripts/pms-import/social-plan.mjs.
+        run: |
+          BODY=$(jq -cn --argjson dry "$([ "$DRY" = no ] && echo false || echo true)" '{action: "social_thin", dryRun: $dry, perWeek: {"bedrijf|facebook": 4, "bedrijf|instagram": 4, "bedrijf|linkedin": 2, "bedrijf|google": 1, "eigenaar|linkedin": 2, "eigenaar|instagram": 2, "eigenaar|facebook": 2}}')
+          curl -sS --fail-with-body --max-time 120 -X POST "${PROD%/}/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" -d "$BODY" | jq .
