@@ -106,6 +106,8 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   toont altijd "X van Y beschikbaar", en bij een filter hoeveel units getoond worden.
 - **Testleads**: knop "Test" in PMS → Aanvragen; testen tellen nergens mee (db/pms/082).
 - **Knoppen** breken nooit uit hun kader (min-height, tekst mag op twee regels).
+- **Filterpaneel op de homepage**: de hero groeit mee als het paneel open is, anders werden
+  slaapkamers, prijs, extra's en de knop afgeknipt op tablet/laptop (4 dec.).
 - **Foto's op de site** staan altijd op onze eigen site of in Supabase, nooit rechtstreeks van
   Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
   Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
@@ -146,6 +148,12 @@ Bij Bruno:
 
 Bij Claude (voorgesteld of afgesproken, nog te doen):
 
+- **Sitecontrole** (voorstel 4 dec., wacht op keuze van Bruno): nachtelijke Playwright-check
+  zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/088). GitHub Free: ±2.000
+  min/maand, nu al ±1.500 gebruikt (+ Meta ads elke nacht); daarom advies: elke nacht 2 talen
+  (±150–180 min/maand) + snelle check van alle Dubai-foto-URL's. Daarna Dubai-foto's
+  (5.331, ±1,6 GB) naar Supabase via copy-images/shrink, en de 4 Unsplash-foto's in
+  src/data/gold-estates.ts. Supabase-abonnement nakijken (gratis = 1 GB opslag).
 - Conversie verhogen: brochure-download op woning- en projectpagina's, vaste knop op gsm,
   marktbarometer-aanbod op blogs/gidsen, meetoverzicht per pagina (bezoekers vs. leads).
 - Advertentiebeelden Dubai opnieuw met de nieuwe kerncijfers; campagnedocument bijwerken.
