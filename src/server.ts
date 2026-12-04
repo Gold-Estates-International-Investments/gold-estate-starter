@@ -10,6 +10,7 @@ import { contentLocale } from "./i18n/locales";
 import { projectPath } from "./i18n";
 import { PRODUCTION_HOSTS } from "./lib/seo";
 import { countRequest, flushTraffic } from "./lib/traffic.server";
+import { withRequestContext } from "./lib/background.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -238,7 +239,9 @@ export default {
     const started = Date.now();
     let status = 500;
     try {
-      const response = await handle(request, env, ctx);
+      // The Worker context is reachable from server functions: forms answer the visitor at
+      // once and finish the CRM, WhatsApp and mails after the response (src/lib/background.server.ts).
+      const response = await withRequestContext(ctx, () => handle(request, env, ctx));
       status = response.status;
       return response;
     } finally {

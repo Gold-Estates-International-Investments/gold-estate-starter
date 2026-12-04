@@ -12,7 +12,8 @@ import { useBotGuard } from "@/lib/bot-guard";
 import { behaviourFields, rememberVisitor } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
-import { trackLeadSubmission } from "@/lib/lead-tracking";
+import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
+import { trackGenerateLead } from "@/lib/trackers";
 import type { ArticleCta } from "@/lib/blog-cta.server";
 import { ASK_ID } from "./article-ask";
 
@@ -83,11 +84,12 @@ export function AlertBox({ cta, end }: { cta: ArticleCta | null | undefined; end
       })) as { ok: boolean; error?: string; visitor?: string };
       guard.reset();
       if (!result.ok) {
-        setStatus(result.error === "rate" ? t.talk.errRate : t.talk.errSend);
+        setStatus(t.talk.errSend);
         return;
       }
       rememberVisitor(result.visitor);
-      trackLeadSubmission(lead);
+      trackLeadSubmission(withStoredPhone(lead, result));
+      trackGenerateLead({ form: "woningalert", language: locale.code });
       setStatus("");
       setDone(true);
     } catch {

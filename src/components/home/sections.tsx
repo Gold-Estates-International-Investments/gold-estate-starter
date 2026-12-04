@@ -11,7 +11,8 @@ import { useReveal } from "@/hooks/use-departures";
 import { useI18n } from "@/i18n";
 import { useBotGuard } from "@/lib/bot-guard";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
-import { trackLeadSubmission } from "@/lib/lead-tracking";
+import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
+import { trackGenerateLead } from "@/lib/trackers";
 import { searchActions, useSearch } from "@/lib/search-store";
 
 /* ---------- Spain & Dubai: "To live." / "To invest." ---------- */
@@ -259,16 +260,11 @@ export function Talk() {
       guard.reset();
       if (result.ok) rememberVisitor((result as { visitor?: string }).visitor);
       if (!result.ok) {
-        setStatus(
-          result.error === "rate"
-            ? t.talk.errRate
-            : result.error === "bot"
-              ? t.talk.errBot + guard.debugCode()
-              : t.talk.errSend,
-        );
+        setStatus(t.talk.errSend);
         return;
       }
-      trackLeadSubmission(lead);
+      trackLeadSubmission(withStoredPhone(lead, result));
+      trackGenerateLead({ form: "contact", language: locale.code });
       setStatus("");
       form.reset();
       searchActions.setMessage("");

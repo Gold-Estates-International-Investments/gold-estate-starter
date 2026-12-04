@@ -615,8 +615,6 @@ export const en = {
   },
   talk: {
     errBot: "We could not confirm you are not a robot. Please try again in a moment.",
-    errRate:
-      "You have already sent several requests. We will get back to you soon; for anything urgent, please call us.",
     titleA: "Let’s",
     titleB: "talk",
     lead: "Tell us what you have in mind. An advisor who knows both markets gets back to you within one working day, in Dutch, French or English.",
@@ -630,7 +628,7 @@ export const en = {
     consent:
       "I agree to the [[terms]] and the {{privacy policy}}, and Gold Estates may contact me by email, phone or WhatsApp, including with weekly property suggestions. You can unsubscribe at any time.",
     send: "Send my request",
-    sending: "Sending…",
+    sending: "One moment…",
     errConsent: "Please tick the consent box so we may contact you.",
     errEmail: "That email address looks incomplete.",
     errPhone: "Please fill in your mobile number (at least 8 digits).",

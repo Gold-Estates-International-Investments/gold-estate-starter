@@ -1,7 +1,9 @@
 /**
  * Server-only protection for the website forms (contact and viewing requests). Layers:
- * 1. honeypot (checked by the caller), 2. minimum fill-in time, 3. Cloudflare Turnstile,
- * 4. rate limit per visitor (db/pms/015_form_rate_limit.sql), 5. link spam.
+ * 1. honeypot (checked by the caller), 2. minimum fill-in time, 3. link spam: these three stop
+ * a request (silently). 4. Cloudflare Turnstile and 5. the limit per visitor
+ * (db/pms/015_form_rate_limit.sql) never stop a person: the request is accepted and labelled
+ * ("niet bevestigd", "limiet bereikt") so staff can review it in PMS → Aanvragen.
  *
  * Secrets are read at call time (Worker runtime): TURNSTILE_SECRET_KEY. Without it the
  * Turnstile check is skipped (logged), so the forms keep working until the keys are set.
@@ -9,20 +11,29 @@
 import { getRequest } from "@tanstack/react-start/server";
 
 export type GuardResult =
-  | { ok: true; verified: boolean | null }
-  | { ok: false; reason: "bot" | "rate" | "spam"; silent?: boolean };
+  | {
+      ok: true;
+      verified: boolean | null;
+      /** Over the abuse limit: accepted and stored, labelled "limiet bereikt", never sent on. */
+      limited: boolean;
+    }
+  | { ok: false; reason: "bot" | "spam"; silent: true };
 
 /** Faster than this from opening the form to sending it is not a person. */
 const MIN_FILL_MS = 2500;
-/** Per visitor (IP): at most this many accepted submissions… */
+/**
+ * Per visitor (IP), only a safety net against abuse: a buyer who asks about many homes must
+ * never be stopped. Over the limit the request is still accepted and stored for review.
+ */
 const LIMITS = [
-  { minutes: 10, max: 5 },
-  { minutes: 24 * 60, max: 20 },
+  { minutes: 10, max: 20 },
+  { minutes: 24 * 60, max: 50 },
 ];
-/** …and stricter when Cloudflare could not confirm a person (still accepted: no friction). */
+/** Cloudflare could not confirm a person (ad blocker, company network): accepted and
+ *  labelled; only a clear pattern counts as abuse. */
 const LIMITS_UNVERIFIED = [
-  { minutes: 60, max: 2 },
-  { minutes: 24 * 60, max: 5 },
+  { minutes: 10, max: 10 },
+  { minutes: 24 * 60, max: 50 },
 ];
 
 function clientIp(): string {
@@ -55,6 +66,8 @@ async function verifyTurnstile(token: string | undefined, ip: string): Promise<b
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       body,
+      // Normally ±100 ms; a slow Cloudflare never holds up the visitor (counts as unchecked).
+      signal: AbortSignal.timeout(2500),
     });
     const data = (await res.json()) as { success?: boolean; "error-codes"?: string[] };
     if (!data.success) console.warn("bot-guard: Turnstile refused", data["error-codes"]);
@@ -71,26 +84,31 @@ async function db() {
   return supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient;
 }
 
-/** True when this visitor already sent too many forms recently. */
-async function overLimit(ipHash: string, limits = LIMITS): Promise<boolean> {
+/** When this visitor sent forms in the last day (newest first), in one query. */
+async function recentSubmissions(ipHash: string): Promise<number[]> {
   try {
     const client = await db();
-    for (const l of limits) {
-      const since = new Date(Date.now() - l.minutes * 60_000).toISOString();
-      const { count, error } = await client
-        .from("form_submissions")
-        .select("id", { count: "exact", head: true })
-        .eq("ip_hash", ipHash)
-        .gte("created_at", since);
-      if (error) throw error;
-      if ((count ?? 0) >= l.max) return true;
-    }
-    return false;
+    const since = new Date(Date.now() - 24 * 3600_000).toISOString();
+    const { data, error } = await client
+      .from("form_submissions")
+      .select("created_at")
+      .eq("ip_hash", ipHash)
+      .gte("created_at", since)
+      .order("created_at", { ascending: false })
+      .limit(Math.max(...[...LIMITS, ...LIMITS_UNVERIFIED].map((l) => l.max)));
+    if (error) throw error;
+    return ((data ?? []) as Array<{ created_at: string }>).map((r) => Date.parse(r.created_at));
   } catch (err) {
     // Table missing (before 015) or database hiccup: allow, the other layers still apply.
     console.error("bot-guard: rate limit check failed", err);
-    return false;
+    return [];
   }
+}
+
+/** True when these submissions reach one of the limits. */
+function overLimit(times: number[], limits: typeof LIMITS): boolean {
+  const now = Date.now();
+  return limits.some((l) => times.filter((t) => t >= now - l.minutes * 60_000).length >= l.max);
 }
 
 export type BlockLayer = "honeypot" | "too_fast" | "links" | "rate";
@@ -122,16 +140,21 @@ async function remember(form: string, ipHash: string) {
   }
 }
 
-/** Checks a submission before it reaches the CRM. Call after the honeypot check. */
+/**
+ * Checks a submission before it reaches the CRM. Call after the honeypot check. Only the
+ * three checks that never hinder a person stop a request (silently): too fast, link spam
+ * (and the honeypot, in the caller). Everything else is accepted.
+ */
 export async function guardSubmission(input: {
   form: string;
   token?: string | undefined;
   elapsedMs?: number | undefined;
   text: string;
 }): Promise<GuardResult> {
+  const { runInBackground } = await import("./background.server");
   // Bots fill in and send instantly. Pretend it worked so they do not adapt.
   if (input.elapsedMs != null && input.elapsedMs < MIN_FILL_MS) {
-    await recordBlock(input.form, "too_fast");
+    runInBackground("record block", () => recordBlock(input.form, "too_fast"));
     return { ok: false, reason: "bot", silent: true };
   }
   // Link spam: a real enquiry rarely contains more than two *external* links.
@@ -150,19 +173,22 @@ export async function guardSubmission(input: {
     return !ownHosts.some((d) => host === d || host.endsWith(`.${d}`));
   });
   if (externalLinks.length > 2) {
-    await recordBlock(input.form, "links");
+    runInBackground("record block", () => recordBlock(input.form, "links"));
     return { ok: false, reason: "spam", silent: true };
   }
   const ip = clientIp();
-  // No confirmation (ad blocker, company network, Cloudflare down) is not proof of a bot:
-  // a real person must never be turned away. Accept, but with a stricter limit and a tag.
-  const human = await verifyTurnstile(input.token, ip);
-
   const ipHash = await visitorHash();
-  if (await overLimit(ipHash, human === false ? LIMITS_UNVERIFIED : LIMITS)) {
-    await recordBlock(input.form, "rate", ipHash);
-    return { ok: false, reason: "rate" };
-  }
-  await remember(input.form, ipHash);
-  return { ok: true, verified: human };
+  // No confirmation (ad blocker, company network, Cloudflare down) is not proof of a bot:
+  // a real person must never be turned away. Turnstile and the count run side by side.
+  const [human, times] = await Promise.all([
+    verifyTurnstile(input.token, ip),
+    recentSubmissions(ipHash),
+  ]);
+  const limited = overLimit(times, human === false ? LIMITS_UNVERIFIED : LIMITS);
+  // Counted after the answer: the visitor does not wait for it.
+  runInBackground("record submission", async () => {
+    await remember(input.form, ipHash);
+    if (limited) await recordBlock(input.form, "rate", ipHash);
+  });
+  return { ok: true, verified: human, limited };
 }
