@@ -276,6 +276,9 @@
   }
   .header-tools .btn {
     height: auto;
+    /* The global 52px button minimum plus the 12px margins made the row 76px in a 72px
+       header: every tool (lines, hover fill) then stuck out under the header. */
+    min-height: 0;
     padding: 0 28px;
     margin: 12px 0 12px 16px;
     border-left: 0;

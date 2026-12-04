@@ -106,6 +106,8 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   toont altijd "X van Y beschikbaar", en bij een filter hoeveel units getoond worden.
 - **Testleads**: knop "Test" in PMS → Aanvragen; testen tellen nergens mee (db/pms/082).
 - **Knoppen** breken nooit uit hun kader (min-height, tekst mag op twee regels).
+  Uitzondering: de knop in de kopbalk heeft geen min-height (anders steekt de hele rij 4 px
+  onder de kopbalk uit, met lijntjes in de hero; 4 dec.).
 - **Letterbord homepage**: alleen SPANJE en DUBAI (T&T Design als derde woord teruggedraaid
   op vraag van Bruno, 4 dec.).
 - **Filterpaneel op de homepage**: de hero groeit mee als het paneel open is, anders werden
