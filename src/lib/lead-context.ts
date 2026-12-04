@@ -1,7 +1,10 @@
 /**
  * Browser side of the lead tags (src/lib/lead-tags.ts): which page the form was sent from,
  * where the visitor came from (referrer) and the UTM campaign of the first page of the visit.
+ * Also the Meta ad the visit came from (campaign, ad set, ad, fbclid; docs/meta-ads.md §4).
  */
+import { attributionFromParams, isMetaTraffic, type MetaAttribution } from "./meta/attribution";
+
 const KEY = "ge-first-touch";
 
 interface FirstTouch {
@@ -9,6 +12,19 @@ interface FirstTouch {
   utm_source: string;
   utm_medium: string;
   utm_campaign: string;
+  /** Meta ad of the first page of the visit, and when it was clicked (ms). */
+  meta?: MetaAttribution;
+  clicked_at?: number;
+}
+
+/** The Meta pixel's own cookies (_fbp, _fbc), when the pixel set them (after cookie consent). */
+function metaCookie(name: "_fbp" | "_fbc"): string | undefined {
+  try {
+    const v = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]{1,300})`))?.[1];
+    return v ? decodeURIComponent(v) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function read(): FirstTouch | null {
@@ -37,6 +53,11 @@ function remember() {
     utm_medium: q.get("utm_medium") ?? "",
     utm_campaign: q.get("utm_campaign") ?? "",
   };
+  const meta = attributionFromParams(q);
+  if (isMetaTraffic(meta)) {
+    touch.meta = meta;
+    touch.clicked_at = Date.now();
+  }
   try {
     sessionStorage.setItem(KEY, JSON.stringify(touch));
   } catch {
@@ -56,5 +77,28 @@ export function leadContext() {
     utm_source: (t?.utm_source ?? "").slice(0, 100),
     utm_medium: (t?.utm_medium ?? "").slice(0, 100),
     utm_campaign: (t?.utm_campaign ?? "").slice(0, 100),
+    ...metaContext(t),
+  };
+}
+
+/** Meta fields for sendLead (only what is known; nothing when the visit was not from Meta). */
+function metaContext(t: FirstTouch | null) {
+  const m = t?.meta;
+  const fbp = metaCookie("_fbp");
+  const fbc = metaCookie("_fbc");
+  if (!m && !fbp && !fbc) return {};
+  const pick = (v: string | null | undefined) => v ?? undefined;
+  return {
+    meta: {
+      campaign_id: pick(m?.meta_campaign_id),
+      adset_id: pick(m?.meta_adset_id),
+      ad_id: pick(m?.meta_ad_id),
+      fbclid: pick(m?.fbclid),
+      clicked_at: t?.clicked_at,
+      utm_content: pick(m?.utm_content),
+      utm_term: pick(m?.utm_term),
+      fbp,
+      fbc,
+    },
   };
 }

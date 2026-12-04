@@ -1,5 +1,6 @@
 import { SiteLink } from "@/components/pms/site-link";
 import { YoutubePanel } from "@/components/pms/youtube-panel";
+import { MetaPanel } from "@/components/pms/meta-panel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { shrinkImage } from "@/lib/shrink-image";
 import { AvailabilitySwitch, availabilityOf } from "@/components/pms/availability";
@@ -289,6 +290,7 @@ function PropertyPage() {
                 canEdit={auth.isEditor}
                 videoUrl={(p as { video_url?: string | null }).video_url ?? null}
               />
+              <MetaPanel propertyId={id} canEdit={auth.isEditor} />
             </aside>
           </div>
         </>

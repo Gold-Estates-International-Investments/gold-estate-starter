@@ -198,13 +198,18 @@ function UnitsTable({ p }: { p: SiteProjectDetail }) {
 
   return (
     <section className="project-units" aria-labelledby="units-title">
-      <div className="project-units-head">
-        <h2 id="units-title" className="label">
-          {tp.units} · {tp.availability(available, p.units.length)}
-        </h2>
+      <h2 id="units-title" className="label">
+        {tp.units}
+      </h2>
+      <div className="project-units-bar">
+        <p className="project-units-count num" role="status">
+          {filter === "all"
+            ? tp.availability(available, p.units.length)
+            : tp.shown(shown.length, p.units.length)}
+        </p>
         <div className="project-units-tools">
           <label>
-            <span>{tp.sortLabel}</span>
+            <span className="visually-hidden">{tp.sortLabel}</span>
             <select value={sort} onChange={(e) => setSort(e.target.value as UnitSort)}>
               <option value="number">{tp.sortNumber}</option>
               <option value="price-asc">{tp.sortPriceAsc}</option>
@@ -212,7 +217,7 @@ function UnitsTable({ p }: { p: SiteProjectDetail }) {
             </select>
           </label>
           <label>
-            <span>{tp.filterLabel}</span>
+            <span className="visually-hidden">{tp.filterLabel}</span>
             <select value={filter} onChange={(e) => setFilter(e.target.value as UnitFilter)}>
               <option value="all">
                 {tp.filterAll} ({counts.all})
@@ -232,11 +237,6 @@ function UnitsTable({ p }: { p: SiteProjectDetail }) {
           </label>
         </div>
       </div>
-      {filter !== "all" && (
-        <p className="project-units-shown" role="status">
-          {tp.shown(shown.length, p.units.length)}
-        </p>
-      )}
       <div className="project-units-scroll">
         <table>
           <thead>
