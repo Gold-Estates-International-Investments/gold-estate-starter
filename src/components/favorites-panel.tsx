@@ -15,7 +15,8 @@ import {
   type Favorite,
 } from "@/lib/favorites";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
-import { trackLeadSubmission } from "@/lib/lead-tracking";
+import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
+import { trackGenerateLead } from "@/lib/trackers";
 
 function FavoriteRow({ f }: { f: Favorite }) {
   const { t, locale, formatPrice } = useI18n();
@@ -128,16 +129,11 @@ function SendForm({ list }: { list: Favorite[] }) {
       guard.reset();
       if (result.ok) rememberVisitor((result as { visitor?: string }).visitor);
       if (!result.ok) {
-        setStatus(
-          result.error === "rate"
-            ? t.talk.errRate
-            : result.error === "bot"
-              ? t.talk.errBot + guard.debugCode()
-              : t.talk.errSend,
-        );
+        setStatus(t.talk.errSend);
         return;
       }
-      trackLeadSubmission(lead, "favorites");
+      trackLeadSubmission(withStoredPhone(lead, result), "favorites");
+      trackGenerateLead({ form: "favorites", language: locale.code });
       setStatus("");
       setDone(true);
     } catch {

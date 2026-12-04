@@ -9,7 +9,8 @@ import { usePhone } from "@/lib/phone";
 import { useI18n } from "@/i18n";
 import { useBotGuard } from "@/lib/bot-guard";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
-import { trackLeadSubmission } from "@/lib/lead-tracking";
+import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
+import { trackGenerateLead } from "@/lib/trackers";
 
 /**
  * "Book a viewing" form beside a property. Sends a lead to the CRM like the contact form,
@@ -83,16 +84,11 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
       guard.reset();
       if (result.ok) rememberVisitor((result as { visitor?: string }).visitor);
       if (!result.ok) {
-        setStatus(
-          result.error === "rate"
-            ? t.talk.errRate
-            : result.error === "bot"
-              ? t.talk.errBot + guard.debugCode()
-              : t.talk.errSend,
-        );
+        setStatus(t.talk.errSend);
         return;
       }
-      trackLeadSubmission(lead, "viewing");
+      trackLeadSubmission(withStoredPhone(lead, result), "viewing");
+      trackGenerateLead({ form: "viewing", language: locale.code, propertyRef: reference });
       setStatus("");
       form.reset();
       setDone(true);
