@@ -185,3 +185,35 @@ export async function guideBySlug(slug: string, code: Locale): Promise<GuideDeta
     return null;
   }
 }
+
+/** Words of a slug; "dubaju" and "dubaj" (Polish cases) count as the same word. */
+const STOP = /^(the|and|van|tot|des|von|bis|und|del|les)$/;
+const words = (slug: string) => slug.split("-").filter((w) => w.length >= 3 && !STOP.test(w));
+const sameWord = (a: string, b: string) =>
+  a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a)));
+
+/**
+ * A guide whose address changed after Google found it ("…-denia-to-estepona-and-tenerife" →
+ * "…-denia-estepona-tenerife"): the published guide whose slug in any language shares most
+ * words with the old one, or null when none is clearly the same guide.
+ */
+export async function guideByOldSlug(slug: string): Promise<GuideSummary | null> {
+  const old = words(slug);
+  if (old.length < 2) return null;
+  const scored = (await guidesIndex()).map((g) => {
+    let best = 0;
+    for (const t of Object.values(g.text)) {
+      if (!t?.slug) continue;
+      const now = words(t.slug);
+      const shared = old.filter((w) => now.some((n) => sameWord(w, n))).length;
+      // Share of the current address found in the old one (old ones were often longer).
+      if (shared >= 3) best = Math.max(best, shared / now.length);
+    }
+    return { g, best };
+  });
+  scored.sort((a, b) => b.best - a.best);
+  const [first, second] = scored;
+  if (!first || first.best < 0.5) return null;
+  if (second && second.best >= first.best - 0.15) return null;
+  return first.g;
+}

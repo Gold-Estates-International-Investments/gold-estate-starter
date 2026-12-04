@@ -2,7 +2,7 @@
 
 Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
 eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
-geldt. Laatste grote update: 3 december 2026 (Meta-advertenties).
+geldt. Laatste grote update: 4 december 2026 (SEO-fixes Search Console, snelheid).
 
 ## 1. Hoe we samenwerken
 
@@ -108,6 +108,20 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
 - **Knoppen** breken nooit uit hun kader (min-height, tekst mag op twee regels).
 - **Filterpaneel op de homepage**: de hero groeit mee als het paneel open is, anders werden
   slaapkamers, prijs, extra's en de knop afgeknipt op tablet/laptop (4 dec.).
+- **SEO-fixes Search Console** (4 dec.): gemeente- en typepagina's zonder eigen pagina (geen
+  tekst in src/data/areas of < 3 woningen; 31 gemeenten) geven een 301 naar de regiopagina in
+  dezelfde taal; "In de buurt" linkt alleen nog naar gemeenten met een pagina. Oude adressen
+  gaan in **één** 301 naar de definitieve pagina (server volgt de eigen 301's, src/server.ts).
+  De root `/` is de Engelse pagina en x-default: altijd 200, nooit een taalomleiding op taal
+  of locatie (alleen wie zelf een taal koos, cookie ge_lang, gaat naar die taal); bezoekers
+  krijgen een taalsuggestie. Oude Mediaelx-paden (/modules/, *.php …) geven 410. `/…/null`
+  → 301 naar het overzicht. Gidsen met een gewijzigde slug → 301. Controle:
+  `node scripts/seo-check/check.mjs` (alle sitemap-URL's, voorbeelden, interne links).
+- **Snelheid** (4 dec.): het platform (AI Studio) zet `no-cache` op elke HTML-pagina en
+  verbiedt de Cloudflare-cache in de Worker. De site markeert openbare HTML nu met
+  `Cloudflare-CDN-Cache-Control: s-maxage=300, stale-while-revalidate=86400` (niet voor
+  /pms-admin, /api, previews, cookies). Werkt pas met een Cache Rule in Cloudflare (bij
+  Bruno). Lettertype zelf gehost, hero-foto als AVIF met preload.
 - **Foto's op de site** staan altijd op onze eigen site of in Supabase, nooit rechtstreeks van
   Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
   Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
@@ -126,6 +140,10 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
 
 Bij Bruno:
 
+- Cloudflare (zone gold-estates.com): Cache Rule "HTML aan de rand" (hostname gold-estates.com,
+  niet /pms-admin*, /api*): Eligible for cache, Edge TTL "use cache-control header if present,
+  bypass if not". En de WAF-regel die *.php / /modules/ met 403 blokkeert uitzetten of laten
+  overslaan, anders ziet Google de 410 niet.
 - Instagram → Facebook doordelen uitzetten voor Gold Estates (Accountcentrum).
 - Testleads van 25 november als test markeren (PMS → Aanvragen, 30 dagen).
 - Top 3-voorstellen nalezen en goedkeuren (PMS → SEO & Content → Top 3).
