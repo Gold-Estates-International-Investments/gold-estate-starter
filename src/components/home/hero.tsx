@@ -9,10 +9,6 @@ import { searchActions, useSearch } from "@/lib/search-store";
 
 const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const TZ: Record<Country, string> = { es: "Europe/Madrid", ae: "Asia/Dubai" };
-/** What the board shows: a destination, or our interior partner T&T Design. */
-type Slide = Country | "tt";
-/** With "Both" the board rotates through these, in this order. */
-const ROTATION: Slide[] = ["es", "ae", "tt"];
 const HERO_IMAGES: Array<{ dest: Country; src: string }> = [
   { dest: "es", src: "/assets/spain-cove.jpg" },
   { dest: "ae", src: "/assets/dubai-skyline.jpg" },
@@ -28,12 +24,12 @@ function SplitFlap({
   label,
   reduce,
 }: {
-  words: Record<Slide, string>;
-  dest: Slide;
+  words: Record<Country, string>;
+  dest: Country;
   label: string;
   reduce: boolean;
 }) {
-  const size = Math.max(words.es.length, words.ae.length, words.tt.length);
+  const size = Math.max(words.es.length, words.ae.length);
   const pad = (w: string) => [...w.padEnd(size, " ")];
   const [letters, setLetters] = useState<string[]>(() => pad(words[dest]));
   const [flipping, setFlipping] = useState<number[]>(() => Array(size).fill(0));
@@ -59,7 +55,7 @@ function SplitFlap({
     });
     return () => timers.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dest, reduce, words.es, words.ae, words.tt]);
+  }, [dest, reduce, words.es, words.ae]);
 
   return (
     <div className="flap" role="img" aria-label={label} style={{ "--n": size } as CSSProperties}>
@@ -374,12 +370,7 @@ export function Hero({ counts = { es: {}, ae: {} } }: { counts?: RegionCounts })
   const reduce = useReducedMotion();
   const scope = useSearch((s) => s.scope);
   const now = useNow(30000);
-  const [shown, setShown] = useState<Slide>("es");
-  // T&T Design has no photo of its own (yet): the last destination's photo stays.
-  const [photo, setPhoto] = useState<Country>("es");
-  useEffect(() => {
-    if (shown !== "tt") setPhoto(shown);
-  }, [shown]);
+  const [shown, setShown] = useState<Country>("es");
 
   // A fixed destination pins the board; "Both" lets it alternate.
   useEffect(() => {
@@ -388,10 +379,7 @@ export function Hero({ counts = { es: {}, ae: {} } }: { counts?: RegionCounts })
       return;
     }
     if (reduce) return;
-    const id = setInterval(
-      () => setShown((s) => ROTATION[(ROTATION.indexOf(s) + 1) % ROTATION.length] ?? "es"),
-      5200,
-    );
+    const id = setInterval(() => setShown((s) => (s === "es" ? "ae" : "es")), 5200);
     return () => clearInterval(id);
   }, [scope, reduce]);
 
@@ -410,30 +398,21 @@ export function Hero({ counts = { es: {}, ae: {} } }: { counts?: RegionCounts })
             key={img.dest}
             src={img.src}
             alt={alt[img.dest]}
-            className={photo === img.dest ? "on" : undefined}
+            className={shown === img.dest ? "on" : undefined}
             fetchPriority={img.dest === "es" ? "high" : undefined}
           />
         ))}
       </div>
       <div className="hero-meta" aria-live="off">
-        <strong>
-          {shown === "es" ? t.hero.metaEs : shown === "ae" ? t.hero.metaAe : t.hero.metaTt}
-        </strong>
-        {shown !== "tt" && (
-          <span className="num">
-            {t.hero.localTime} {timeIn(now, TZ[shown])}
-          </span>
-        )}
+        <strong>{shown === "es" ? t.hero.metaEs : t.hero.metaAe}</strong>
+        <span className="num">
+          {t.hero.localTime} {timeIn(now, TZ[shown])}
+        </span>
       </div>
       <div className="wrap hero-inner">
         <div className="hero-copy">
           <h1>{t.hero.title}</h1>
-          <SplitFlap
-            words={t.hero.flap}
-            dest={shown}
-            label={shown === "tt" ? "T&T Design" : t.countries[shown]}
-            reduce={reduce}
-          />
+          <SplitFlap words={t.hero.flap} dest={shown} label={t.countries[shown]} reduce={reduce} />
           <p className="hero-lead">{t.hero.lead}</p>
           <div className="dest-switch" role="group" aria-label={t.hero.chooseDestination}>
             {destButtons.map((b) => (
