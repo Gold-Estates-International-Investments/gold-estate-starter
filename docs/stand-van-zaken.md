@@ -106,6 +106,10 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   toont altijd "X van Y beschikbaar", en bij een filter hoeveel units getoond worden.
 - **Testleads**: knop "Test" in PMS → Aanvragen; testen tellen nergens mee (db/pms/082).
 - **Knoppen** breken nooit uit hun kader (min-height, tekst mag op twee regels).
+- **Foto's op de site** staan altijd op onze eigen site of in Supabase, nooit rechtstreeks van
+  Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
+  Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
+  een nachtelijke sitecontrole (kapotte foto's, knoppen, links).
 - **Meta-advertenties** (3 dec., docs/meta-ads.md): app "XMS Marketing & Sales OS"
   (1398512392213553), systeemgebruiker "XMS OS – API", account act_1329197531843839, dataset
   "GOAT | Gold Estates V1" (1045833471745308). De PMS maakt alleen **gepauzeerde** concepten
