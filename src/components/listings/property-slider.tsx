@@ -47,7 +47,7 @@ export function PropertySlider({ images, title }: { images: string[]; title: str
             <img
               {...largePhoto(src)}
               alt={i === 0 ? title : ""}
-              loading={i < 3 ? "eager" : "lazy"}
+              loading={i === 0 ? "eager" : "lazy"}
               fetchPriority={i === 0 ? "high" : undefined}
               decoding="async"
             />
