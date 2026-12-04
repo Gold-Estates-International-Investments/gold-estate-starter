@@ -2,7 +2,7 @@
 
 Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
 eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
-geldt. Laatste grote update: 3 december 2026.
+geldt. Laatste grote update: 3 december 2026 (Meta-advertenties).
 
 ## 1. Hoe we samenwerken
 
@@ -10,6 +10,12 @@ geldt. Laatste grote update: 3 december 2026.
   Engels, in een eigen blok, met uitleg in het Nederlands. Code en commits in het Engels.
 - **Per onderwerp een nieuw, kort gesprek** (social, marktbarometer, SEO, leads, …). Lange
   gesprekken zijn veel duurder. Eén gesprek tegelijk laten werken aan dezelfde bestanden.
+- **Werkwijze** (Bruno, 3 dec.): Claude doet alles wat kan (code, PR's samenvoegen na akkoord,
+  connectoren); Bruno doet alleen wat Claude niet kan of mag: SQL + Publish in AI Studio,
+  tokens/wachtwoorden zelf invullen, "ja" bij wat online gaat of geld kost. Elke taak eindigt met
+  één kort lijstje "Jouw stappen" met kopieerblokken. In cloudsessies geen pagina's in de
+  zijbalk (werkt daar niet). Niet-geheime ID's mogen in de code; alleen echte geheimen in
+  Secrets.
 - **Online zetten**: `main` synchroniseert met AI Studio. Een SQL-bestand laat Bruno uitvoeren
   in AI Studio met de prompt "Run the SQL file db/pms/0XX_….sql, unchanged.", daarna klikt hij
   **Publish**. Geef die prompt altijd letterlijk. Wat de site nodig heeft (nieuwe import-acties,
@@ -34,6 +40,10 @@ geldt. Laatste grote update: 3 december 2026.
 - Bedrijfsgegevens: `docs/bedrijfsgegevens.md`. GOAT-endpoints: `docs/goat-api.md` (het
   GOAT-dashboard op gold-estates.vercel.app bestaat niet meer; nieuw adres vragen aan Goat
   Marketing).
+- Cloudsessies (omgeving "Accenta") hebben netwerkgeheimen voor GOAT en GHL
+  (services.leadconnectorhq.com, integratie "GHL alleen lezen"): de proxy voegt de sleutel toe,
+  Claude ziet hem nooit. Claude gebruikt GHL alleen om te lezen en toont enkel totalen, geen
+  namen of contactgegevens. Sleutel intrekken in GHL stopt alleen deze toegang.
 - Regio's waar we actief zijn: Costa Blanca, Costa Cálida, Costa de Almería, Costa del Sol,
   Tenerife (Costa Adeje) en Dubai. Geen voorstellen of pagina's over andere regio's.
 
@@ -64,6 +74,7 @@ geldt. Laatste grote update: 3 december 2026.
 | SEO (Search Console)         | elke nacht               | Opus (ideeën)           | cijfers + wekelijkse ideeën                                                                                                 |
 | Marktbarometer               | met de hand, maandelijks | Opus                    | Dubai en Spanje tegelijk; pdf + advertenties                                                                                |
 | Wekelijkse mail              | dagelijks                | –                       | woningvoorstellen                                                                                                           |
+| Meta ads                     | elke nacht               | –                       | cijfers alle campagnes, Meta-formulierleads, GOAT-fases, Conversions API; maakt of wijzigt nooit campagnes                  |
 
 Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik via
 `scripts/pms-import/usage.mjs`.
@@ -95,6 +106,19 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   toont altijd "X van Y beschikbaar", en bij een filter hoeveel units getoond worden.
 - **Testleads**: knop "Test" in PMS → Aanvragen; testen tellen nergens mee (db/pms/082).
 - **Knoppen** breken nooit uit hun kader (min-height, tekst mag op twee regels).
+- **Foto's op de site** staan altijd op onze eigen site of in Supabase, nooit rechtstreeks van
+  Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
+  Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
+  een nachtelijke sitecontrole (kapotte foto's, knoppen, links).
+- **Meta-advertenties** (3 dec., docs/meta-ads.md): app "XMS Marketing & Sales OS"
+  (1398512392213553), systeemgebruiker "XMS OS – API", account act_1329197531843839, dataset
+  "GOAT | Gold Estates V1" (1045833471745308). De PMS maakt alleen **gepauzeerde** concepten
+  (naam `[PMS] …`, max. € 50/dag, HOUSING BE+NL, 18–65+), past alleen `[PMS]`/`[PMS-BDT]`-
+  campagnes aan, raakt campagne 120251920916900389 nooit aan en zet **nooit** iets aan: dat doet
+  Bruno met "ja" via de Meta Ads-connector. Alle campagnes zijn wel zichtbaar (PMS →
+  Meta-advertenties). Zonder token: demomodus. Drie varianten: landingspagina, Meta-formulier en
+  WhatsApp (gesprek met de bot, geen formulier); WhatsApp pas inzetten als de eerste twee niet
+  volstaan. Beslissingen WhatsApp: docs/meta-ads.md §9b.
 
 ## 6. Lopende zaken
 
@@ -108,6 +132,17 @@ Bij Bruno:
 - Abonnement: Claude Pro is te klein; advies Max 20x met een limiet op extra verbruik.
 - GOAT-dashboardadres opvragen bij Goat Marketing; API-sleutel uit het Google Doc halen of
   laten vernieuwen.
+- Meta: db/pms/086_meta_ads.sql laten uitvoeren; token van "XMS OS – API" maken en als
+  enige secret `META_SYSTEM_USER_TOKEN` in AI Studio zetten (de ID's staan in de code); daarna
+  GitHub → Actions → "Meta ads" eenmaal met 90 dagen draaien.
+- GOAT-fases staan in de code (hot lead + intake + infotrip = gekwalificeerd, Sold = verkoop);
+  geen secrets meer nodig. Verkoopprijs, woning en herkomst komen uit GHL en de sheet
+  "Commissies overzicht", niet uit GOAT.
+- Conversions API: er loopt al een serverflow naar dataset "GOAT | Gold Estates V1"
+  (INTAKE_BOOKED, INTAKE_DONE, INFOTRIP_BOOKED, SALE, LOST; vermoedelijk GHL-workflow
+  "[BDT] GOAT2META => DYNAMIC CONVERSIONS"). De PMS-CAPI (QualifiedLead/Purchase) zou dezelfde
+  momenten dubbel sturen. Beslissen: één eigenaar per event (advies: bestaande flow houden, PMS
+  stuurt niets). Bruno: in GHL nakijken welke workflow deze events stuurt.
 
 Bij Claude (voorgesteld of afgesproken, nog te doen):
 
@@ -115,4 +150,6 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   marktbarometer-aanbod op blogs/gidsen, meetoverzicht per pagina (bezoekers vs. leads).
 - Advertentiebeelden Dubai opnieuw met de nieuwe kerncijfers; campagnedocument bijwerken.
 - Trage databankvragen in de PMS aanpakken (tot 5 s).
-- Later: Meta-advertenties, video-ecosysteem, WhatsApp-meldingen via XMS.
+- Meta-advertenties: eerste live test zodra het token er is (één concept, nakijken in Ads
+  Manager); URL-tags op de bestaande campagnes voorstellen; WhatsApp-leads uit XMS in de PMS.
+- Later: video-ecosysteem, WhatsApp-meldingen via XMS.

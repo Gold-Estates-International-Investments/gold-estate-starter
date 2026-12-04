@@ -824,29 +824,55 @@ export type Database = {
           consent_locale: string | null
           consent_text: string | null
           consent_version: string | null
+          country: string | null
           created_at: string
           crm_checked_at: string | null
           crm_contact_id: string | null
           crm_error: string | null
           crm_status: string
+          ctwa_clid: string | null
           email: string
+          fbc: string | null
+          fbclid: string | null
+          fbp: string | null
           form: string
           goat_checked_at: string | null
+          goat_contact_id: string | null
+          goat_lead_status: string | null
           goat_note: string | null
+          goat_stage: string | null
           goat_status: string | null
+          goat_synced_at: string | null
           handled_at: string | null
           handled_by: string | null
           id: number
           interest: string | null
           is_test: boolean
           language: string | null
+          lead_source: string | null
           message: string | null
+          meta_ad_id: string | null
+          meta_adset_id: string | null
+          meta_campaign_id: string | null
+          meta_form_id: string | null
+          meta_leadgen_id: string | null
+          milestones_by: string | null
           name: string
           page: string | null
           phone: string | null
+          property_id: number | null
+          qualified_at: string | null
+          sale_value: number | null
           sent_at: string | null
+          sold_at: string | null
           tags: string[]
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
           verified: boolean | null
+          viewing_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -857,29 +883,55 @@ export type Database = {
           consent_locale?: string | null
           consent_text?: string | null
           consent_version?: string | null
+          country?: string | null
           created_at?: string
           crm_checked_at?: string | null
           crm_contact_id?: string | null
           crm_error?: string | null
           crm_status?: string
+          ctwa_clid?: string | null
           email: string
+          fbc?: string | null
+          fbclid?: string | null
+          fbp?: string | null
           form: string
           goat_checked_at?: string | null
+          goat_contact_id?: string | null
+          goat_lead_status?: string | null
           goat_note?: string | null
+          goat_stage?: string | null
           goat_status?: string | null
+          goat_synced_at?: string | null
           handled_at?: string | null
           handled_by?: string | null
           id?: never
           interest?: string | null
           is_test?: boolean
           language?: string | null
+          lead_source?: string | null
           message?: string | null
+          meta_ad_id?: string | null
+          meta_adset_id?: string | null
+          meta_campaign_id?: string | null
+          meta_form_id?: string | null
+          meta_leadgen_id?: string | null
+          milestones_by?: string | null
           name: string
           page?: string | null
           phone?: string | null
+          property_id?: number | null
+          qualified_at?: string | null
+          sale_value?: number | null
           sent_at?: string | null
+          sold_at?: string | null
           tags?: string[]
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
           verified?: boolean | null
+          viewing_at?: string | null
         }
         Update: {
           airport?: string | null
@@ -889,31 +941,65 @@ export type Database = {
           consent_locale?: string | null
           consent_text?: string | null
           consent_version?: string | null
+          country?: string | null
           created_at?: string
           crm_checked_at?: string | null
           crm_contact_id?: string | null
           crm_error?: string | null
           crm_status?: string
+          ctwa_clid?: string | null
           email?: string
+          fbc?: string | null
+          fbclid?: string | null
+          fbp?: string | null
           form?: string
           goat_checked_at?: string | null
+          goat_contact_id?: string | null
+          goat_lead_status?: string | null
           goat_note?: string | null
+          goat_stage?: string | null
           goat_status?: string | null
+          goat_synced_at?: string | null
           handled_at?: string | null
           handled_by?: string | null
           id?: never
           interest?: string | null
           is_test?: boolean
           language?: string | null
+          lead_source?: string | null
           message?: string | null
+          meta_ad_id?: string | null
+          meta_adset_id?: string | null
+          meta_campaign_id?: string | null
+          meta_form_id?: string | null
+          meta_leadgen_id?: string | null
+          milestones_by?: string | null
           name?: string
           page?: string | null
           phone?: string | null
+          property_id?: number | null
+          qualified_at?: string | null
+          sale_value?: number | null
           sent_at?: string | null
+          sold_at?: string | null
           tags?: string[]
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
           verified?: boolean | null
+          viewing_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "leads_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       legacy_property_map: {
         Row: {
@@ -1281,6 +1367,194 @@ export type Database = {
           visitor_id?: string
           welcome_sent_at?: string | null
           whatsapp?: boolean
+        }
+        Relationships: []
+      }
+      meta_campaigns: {
+        Row: {
+          created_time: string | null
+          daily_budget_cents: number | null
+          effective_status: string | null
+          managed: boolean
+          meta_id: string
+          name: string
+          objective: string | null
+          status: string | null
+          synced_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_time?: string | null
+          daily_budget_cents?: number | null
+          effective_status?: string | null
+          managed?: boolean
+          meta_id: string
+          name: string
+          objective?: string | null
+          status?: string | null
+          synced_at?: string
+        }
+        Update: {
+          created_time?: string | null
+          daily_budget_cents?: number | null
+          effective_status?: string | null
+          managed?: boolean
+          meta_id?: string
+          name?: string
+          objective?: string | null
+          status?: string | null
+          synced_at?: string
+        }
+        Relationships: []
+      }
+      meta_capi_events: {
+        Row: {
+          created_at: string
+          error: string | null
+          event_id: string
+          event_name: string
+          event_time: string
+          id: number
+          lead_id: number
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          error?: string | null
+          event_id: string
+          event_name: string
+          event_time: string
+          id?: never
+          lead_id: number
+          status: string
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          event_id?: string
+          event_name?: string
+          event_time?: string
+          id?: never
+          lead_id?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meta_capi_events_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meta_drafts: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          daily_budget_cents: number
+          demo: boolean
+          destination: string
+          error: string | null
+          headline: string | null
+          id: number
+          image_url: string | null
+          lead_form_id: string | null
+          link_url: string | null
+          meta_ad_id: string | null
+          meta_adset_id: string | null
+          meta_campaign_id: string | null
+          meta_creative_id: string | null
+          name: string
+          primary_text: string | null
+          property_id: number | null
+          status: string
+          whatsapp_text: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          daily_budget_cents: number
+          demo?: boolean
+          destination?: string
+          error?: string | null
+          headline?: string | null
+          id?: never
+          image_url?: string | null
+          lead_form_id?: string | null
+          link_url?: string | null
+          meta_ad_id?: string | null
+          meta_adset_id?: string | null
+          meta_campaign_id?: string | null
+          meta_creative_id?: string | null
+          name: string
+          primary_text?: string | null
+          property_id?: number | null
+          status?: string
+          whatsapp_text?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          daily_budget_cents?: number
+          demo?: boolean
+          destination?: string
+          error?: string | null
+          headline?: string | null
+          id?: never
+          image_url?: string | null
+          lead_form_id?: string | null
+          link_url?: string | null
+          meta_ad_id?: string | null
+          meta_adset_id?: string | null
+          meta_campaign_id?: string | null
+          meta_creative_id?: string | null
+          name?: string
+          primary_text?: string | null
+          property_id?: number | null
+          status?: string
+          whatsapp_text?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meta_drafts_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meta_insights_daily: {
+        Row: {
+          campaign_id: string
+          clicks: number
+          day: string
+          impressions: number
+          leads: number
+          spend: number
+          synced_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          campaign_id: string
+          clicks?: number
+          day: string
+          impressions?: number
+          leads?: number
+          spend?: number
+          synced_at?: string
+        }
+        Update: {
+          campaign_id?: string
+          clicks?: number
+          day?: string
+          impressions?: number
+          leads?: number
+          spend?: number
+          synced_at?: string
         }
         Relationships: []
       }
