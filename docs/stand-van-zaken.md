@@ -106,6 +106,9 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   toont altijd "X van Y beschikbaar", en bij een filter hoeveel units getoond worden.
 - **Testleads**: knop "Test" in PMS → Aanvragen; testen tellen nergens mee (db/pms/082).
 - **Knoppen** breken nooit uit hun kader (min-height, tekst mag op twee regels).
+- **T&T Design** is onze interieurpartner (4 dec.): derde woord op het letterbord van de
+  homepage (SPANJE → DUBAI → T&T DESIGN, alleen bij "Beide"), met "T&T Design ·
+  Interieurpartner" rechtsboven. Nog geen eigen foto: de foto van Dubai blijft staan.
 - **Filterpaneel op de homepage**: de hero groeit mee als het paneel open is, anders werden
   slaapkamers, prijs, extra's en de knop afgeknipt op tablet/laptop (4 dec.).
 - **Foto's op de site** staan altijd op onze eigen site of in Supabase, nooit rechtstreeks van
