@@ -615,8 +615,6 @@ export const nl: Dict = {
   },
   talk: {
     errBot: "We konden niet bevestigen dat je geen robot bent. Probeer het zo meteen opnieuw.",
-    errRate:
-      "Je hebt al meerdere aanvragen verstuurd. We nemen snel contact op; bel ons gerust als het dringend is.",
     titleA: "Laten we",
     titleB: "praten",
     lead: "Vertel ons wat je in gedachten hebt. Een adviseur die beide markten kent, neemt binnen één werkdag contact met je op, in het Nederlands, Frans of Engels.",
@@ -630,7 +628,7 @@ export const nl: Dict = {
     consent:
       "Ik ga akkoord met de [[voorwaarden]] en het {{privacybeleid}}, en Gold Estates mag me contacteren per mail, telefoon of WhatsApp, ook met wekelijkse woningvoorstellen. Uitschrijven kan altijd.",
     send: "Verstuur mijn aanvraag",
-    sending: "Bezig met versturen…",
+    sending: "Even geduld…",
     errConsent: "Vink het toestemmingsvakje aan, zodat we contact met je mogen opnemen.",
     errEmail: "Dat e-mailadres lijkt onvolledig.",
     errPhone: "Vul je telefoonnummer in (minstens 8 cijfers).",

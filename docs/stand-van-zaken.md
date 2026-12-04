@@ -2,7 +2,7 @@
 
 Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
 eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
-geldt. Laatste grote update: 3 december 2026 (Meta-advertenties).
+geldt. Laatste grote update: 4 december 2026 (formulieren sneller, nooit blokkeren).
 
 ## 1. Hoe we samenwerken
 
@@ -115,6 +115,18 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
   Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
   een nachtelijke sitecontrole (kapotte foto's, knoppen, links).
+- **Formulieren** (4 dec.): de server antwoordt "Bedankt" zodra de lead in `leads` staat;
+  HighLevel, XMS, wekelijkse mail en bevestigingsmail volgen op de achtergrond
+  (`ctx.waitUntil`, src/lib/background.server.ts); mislukt HighLevel, dan neemt de nachtelijke
+  retry het over. Turnstile laadt zodra het formulier in beeld komt, max. 1,5 s wachten.
+  Alleen honeypot, "te snel" (< 2,5 s) en > 2 links houden iets tegen. Limiet (vangnet):
+  20/10 min en 50/dag, niet bevestigd 10/10 min; daarboven toch "Bedankt", bewaard met label
+  **Limiet bereikt** (tag `limiet-bereikt`), niet naar CRM/XMS, nakijken in PMS → Aanvragen.
+  Zelfde e-mail + formulier + pagina binnen 2 min = stil overgeslagen. Telefoon altijd E.164
+  (src/lib/phone-e164.ts). GA4: `generate_lead` via dataLayer (alleen met toestemming
+  statistieken; form, page_type, property_ref, language). GOAT-controle: eerst e-mail, dan
+  telefoon; lege body = niet gevonden; verkoper staat in goat_note. Meetscript:
+  scripts/forms/measure-forms.cjs (vóór: ±5 s per formulier op 4G).
 - **Meta-advertenties** (3 dec., docs/meta-ads.md): app "XMS Marketing & Sales OS"
   (1398512392213553), systeemgebruiker "XMS OS – API", account act_1329197531843839, dataset
   "GOAT | Gold Estates V1" (1045833471745308). De PMS maakt alleen **gepauzeerde** concepten
@@ -128,6 +140,11 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
 ## 6. Lopende zaken
 
 Bij Bruno:
+
+- GTM: tag GA4-event `generate_lead` (trigger: aangepaste gebeurtenis generate_lead, parameters
+  form, page_type, property_ref, language) publiceren; daarna in GA4 als belangrijke gebeurtenis.
+- GHL: nakijken welke workflow een tweede GOAT-contact met bron "Media ELX" maakt (vermoedelijk
+  op de tag "new lead mediaelx 2" of het formulier-event van de site); niets aangepast door Claude.
 
 - Instagram → Facebook doordelen uitzetten voor Gold Estates (Accountcentrum).
 - Testleads van 25 november als test markeren (PMS → Aanvragen, 30 dagen).
@@ -150,6 +167,9 @@ Bij Bruno:
   stuurt niets). Bruno: in GHL nakijken welke workflow deze events stuurt.
 
 Bij Claude (voorgesteld of afgesproken, nog te doen):
+
+- **Formulieren "na"-meting** (4 dec.): na samenvoegen + Publish per formulier 3 testaanvragen
+  (TEST, @example.com, telkens ander adres) met scripts/forms/measure-forms.cjs; doel < 1,5 s.
 
 - **Sitecontrole** (voorstel 4 dec., wacht op keuze van Bruno): nachtelijke Playwright-check
   zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/088). GitHub Free: ±2.000

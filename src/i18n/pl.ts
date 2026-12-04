@@ -613,8 +613,6 @@ export const pl: Dict = {
   },
   talk: {
     errBot: "Nie udało się potwierdzić, że nie jesteś robotem. Spróbuj ponownie za chwilę.",
-    errRate:
-      "Wysłałeś już kilka zapytań. Wkrótce się odezwiemy; w pilnych sprawach zadzwoń do nas.",
     titleA: "",
     titleB: "Porozmawiajmy",
     lead: "Napisz, co masz na myśli. Doradca, który zna oba rynki, skontaktuje się z Tobą w ciągu jednego dnia roboczego, po niderlandzku, francusku lub angielsku.",
@@ -628,7 +626,7 @@ export const pl: Dict = {
     consent:
       "Akceptuję [[warunki]] i {{politykę prywatności}}, a Gold Estates może kontaktować się ze mną e-mailem, telefonicznie lub przez WhatsApp, również z cotygodniowymi propozycjami nieruchomości. Mogę zrezygnować w każdej chwili.",
     send: "Wyślij zapytanie",
-    sending: "Wysyłanie…",
+    sending: "Chwileczkę…",
     errConsent: "Zaznacz pole zgody, abyśmy mogli się z Tobą skontaktować.",
     errEmail: "Ten adres e-mail wygląda na niepełny.",
     errPhone: "Podaj numer telefonu komórkowego (co najmniej 8 cyfr).",
