@@ -129,6 +129,15 @@ export interface LeadFormValues {
   lastName?: string;
 }
 
+/**
+ * The lead with the phone number as the server stored it (E.164, src/lib/phone-e164.ts), so the
+ * form submission in HighLevel matches the same contact instead of making a second one.
+ */
+export function withStoredPhone<T extends { phone: string }>(lead: T, result: unknown): T {
+  const phone = (result as { phone?: unknown } | null)?.phone;
+  return typeof phone === "string" && phone ? { ...lead, phone } : lead;
+}
+
 /** HighLevel → Form submissions: each form with its own ID and name (src/lib/forms.ts). */
 
 export function trackLeadSubmission(values: LeadFormValues, form: string = "contact") {

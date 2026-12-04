@@ -7,7 +7,7 @@
  * already loaded stay until the next page load.
  */
 import { airportShown } from "./airport";
-import type { Consent } from "./consent";
+import { readConsent, type Consent } from "./consent";
 
 export const TRACKING = {
   gtm: "GTM-5V2WVJ9K",
@@ -131,4 +131,53 @@ export function trackPageView(path: string, c: Consent | null) {
     });
   if (c.marketing && win.fbq)
     win.fbq("track", "PageView", { departure_airport: airportShown()?.code });
+}
+
+/** GA4 name of each form (lead event parameter "form"). */
+const GA_FORM: Record<string, string> = {
+  contact: "contact",
+  viewing: "viewing",
+  favorites: "favorites",
+  blog: "blog",
+  woningalert: "woningalert",
+  gids: "gids",
+};
+
+/** The kind of page a form was sent from, from its address (no personal data). */
+export function pageType(pathname: string): string {
+  const path = pathname.toLowerCase();
+  if (/\/lp\//.test(path)) return "landing";
+  if (/\/(gidsen|guides|guias|ratgeber|poradniki)\//.test(path)) return "guide";
+  if (/\/(aanbod|properties|biens|propiedades|immobilien|nieruchomosci)\//.test(path))
+    return "property";
+  if (/\/(projecten|projects|projets|proyectos|projekte|inwestycje)\//.test(path)) return "project";
+  if (/\/(regios|regions|regiones|regionen|regiony)\//.test(path)) return "area";
+  if (/\/blog\//.test(path)) return "blog";
+  if (/^\/([a-z]{2}(-[a-z]{2})?)?\/?$/.test(path)) return "home";
+  return "other";
+}
+
+/**
+ * GA4 "generate_lead" after a request the server accepted, through the dataLayer (GTM sends it
+ * on to GA4). Only with consent for statistics; never a name, e-mail or phone number.
+ */
+export function trackGenerateLead(input: {
+  form: string;
+  language: string;
+  propertyRef?: string | undefined;
+}) {
+  try {
+    if (!readConsent()?.analytics) return;
+    const win = w();
+    win.dataLayer = win.dataLayer || [];
+    win.dataLayer.push({
+      event: "generate_lead",
+      form: GA_FORM[input.form] ?? input.form,
+      page_type: pageType(window.location.pathname),
+      language: input.language,
+      ...(input.propertyRef ? { property_ref: input.propertyRef.slice(0, 80) } : {}),
+    });
+  } catch {
+    // Tracking never breaks a form.
+  }
 }

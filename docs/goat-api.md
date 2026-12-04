@@ -87,8 +87,11 @@ GET, no body.
 ## Notes
 
 - New website leads reach GOAT through XMS Messenger (not directly from the site).
-- The response format of `find-contact` (which field holds the assigned user) is not in the
-  doc yet; check it with a real call before building on it.
+- `find-contact` (tested by Bruno, 4 Dec 2026): found → `{"success":true,"contact":{…}}`
+  (contact.id; stage, pipeline and assigned_user as in get-all-leads). Not found → **200 with an
+  empty body**. When phone AND email are sent and the phone does not match exactly (e.g.
+  "605900809" vs "+34605900809"), the answer is empty even if the e-mail matches: search on
+  e-mail alone, then on phone alone in E.164 (src/lib/pms/lead-check.server.ts).
 - `get-all-leads` (checked 3 Dec 2026, about 6,900 contacts, ±3 MB):
   `{ success, total_leads, contacts: [...] }`, each contact with `id`, `full_name`, `email`,
   `phone`, `pipeline` (Call / Intake / Infotrip), `stage` (e.g. New Leads, Call Attempts,

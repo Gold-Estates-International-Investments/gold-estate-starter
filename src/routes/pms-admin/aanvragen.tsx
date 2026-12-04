@@ -46,6 +46,11 @@ interface Lead {
   attempts: number;
   goat_status?: "found" | "missing" | "error" | null;
   goat_note?: string | null;
+  /** Stage and status in GOAT (db/pms/086), from the GOAT check or the nightly sync. */
+  goat_stage?: string | null;
+  goat_lead_status?: string | null;
+  /** Tags (db/pms/045); "limiet-bereikt" = over the abuse limit, stored for review. */
+  tags?: string[] | null;
   handled_at?: string | null;
   is_test?: boolean;
   /** The consent the visitor agreed to (db/pms/078). */
@@ -111,6 +116,9 @@ const GOAT: Record<string, { label: string; cls: string }> = {
   missing: { label: "Niet in GOAT", cls: "bg-red-50 text-red-800" },
   error: { label: "GOAT: fout", cls: "bg-amber-50 text-amber-800" },
 };
+/** Over the abuse limit: stored for review, not sent to HighLevel or XMS Messenger. */
+const limited = (l: Lead) => (l.tags ?? []).includes("limiet-bereikt");
+
 /** Really missed: not in HighLevel (sent or found) and not handled by hand. */
 const missed = (l: Lead) => l.crm_status !== "sent" && l.crm_status !== "found" && !l.handled_at;
 
@@ -145,8 +153,13 @@ function RequestsPage() {
           .order("created_at", { ascending: false })
           .limit(500);
       let { data, error } = await load(
-        ", airport, airport_chosen, goat_status, goat_note, handled_at, consent_version, consent_locale, consent_text, consent_at, is_test",
+        ", airport, airport_chosen, goat_status, goat_note, handled_at, consent_version, consent_locale, consent_text, consent_at, is_test, tags, goat_stage, goat_lead_status",
       );
+      // Before db/pms/086 (GOAT stage and status).
+      if (error && /goat_stage|goat_lead_status/.test(error.message))
+        ({ data, error } = await load(
+          ", airport, airport_chosen, goat_status, goat_note, handled_at, consent_version, consent_locale, consent_text, consent_at, is_test, tags",
+        ));
       // Before db/pms/082 (test requests).
       if (error && /is_test/.test(error.message))
         ({ data, error } = await load(
@@ -654,24 +667,45 @@ function RequestsPage() {
                           : "Niet gecontroleerd"}
                     </td>
                     <td className="px-3 py-2">
-                      <span
-                        className={`inline-block px-2 py-0.5 text-xs ${CRM[l.crm_status].cls}`}
-                        title={l.crm_error ?? undefined}
-                      >
-                        {CRM[l.crm_status].label}
-                      </span>
+                      {limited(l) && l.crm_status === "pending" ? (
+                        <span
+                          className="inline-block bg-amber-50 px-2 py-0.5 text-xs text-amber-800"
+                          title="Meer aanvragen van dezelfde bezoeker dan de limiet: bewaard, niet naar HighLevel of XMS gestuurd. Nakijken en zelf opvolgen."
+                        >
+                          Limiet bereikt
+                        </span>
+                      ) : (
+                        <span
+                          className={`inline-block px-2 py-0.5 text-xs ${CRM[l.crm_status].cls}`}
+                          title={l.crm_error ?? undefined}
+                        >
+                          {CRM[l.crm_status].label}
+                        </span>
+                      )}
                       {l.handled_at && (
                         <div className="mt-1 text-xs text-muted-foreground">afgehandeld</div>
                       )}
                     </td>
                     <td className="px-3 py-2">
                       {l.goat_status ? (
-                        <span
-                          className={`inline-block px-2 py-0.5 text-xs ${GOAT[l.goat_status]!.cls}`}
-                          title={l.goat_note ?? undefined}
-                        >
-                          {GOAT[l.goat_status]!.label}
-                        </span>
+                        <>
+                          <span
+                            className={`inline-block px-2 py-0.5 text-xs ${GOAT[l.goat_status]!.cls}`}
+                            title={l.goat_note ?? undefined}
+                          >
+                            {GOAT[l.goat_status]!.label}
+                          </span>
+                          {l.goat_status === "found" && (l.goat_stage || l.goat_lead_status) && (
+                            <div className="mt-1 text-xs text-muted-foreground">
+                              {[l.goat_lead_status, l.goat_stage].filter(Boolean).join(" · ")}
+                            </div>
+                          )}
+                          {l.goat_status === "found" && l.goat_note?.includes("verkoper: ") && (
+                            <div className="text-xs text-muted-foreground">
+                              {l.goat_note.split("verkoper: ")[1]}
+                            </div>
+                          )}
+                        </>
                       ) : (
                         <span className="text-xs text-muted-foreground">—</span>
                       )}
@@ -726,9 +760,7 @@ function RequestsPage() {
                           </p>
                         )}
                         {l.goat_note && (
-                          <p className="mt-2 text-xs text-muted-foreground">
-                            Antwoord van GOAT: {l.goat_note}
-                          </p>
+                          <p className="mt-2 text-xs text-muted-foreground">GOAT: {l.goat_note}</p>
                         )}
                         {missed(l) && l.crm_error && (
                           <p className="mt-2 text-xs text-red-700">
