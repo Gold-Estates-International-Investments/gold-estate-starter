@@ -42,6 +42,8 @@ geldt. Laatste grote update: 4 december 2026 (formulieren sneller, nooit blokker
   `https://services.leadconnectorhq.com/mcp/anthropic/v2`, inloggen via OAuth (sub-account(s)
   kiezen bij het toestaan). Niet `/mcp/` (vraagt pit-sleutel + locationId-header) en niet
   `/mcp/openai/v2/` (voor ChatGPT). GHL location-id Gold Estates: 0fu8c2Te17KqLDYyr8RE.
+  Gekoppeld op 5 dec. als "GHL MCP Connector" (werkt; agency-koppeling met 7 subaccounts, o.a.
+  andere XMS-klanten: altijd locationId van Gold Estates gebruiken).
 - **GOAT (CRM van de verkoop)**: inloggen op **https://goldestate.salesgoat.ai/** (sinds 5 dec.;
   het oude gold-estates.vercel.app bestaat niet meer). API: n8n.srv1410779.hstgr.cloud/webhook/….
 - Cloudsessies (omgeving "Accenta") hebben netwerkgeheimen voor GOAT en GHL
