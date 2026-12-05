@@ -51,6 +51,11 @@ geldt. Laatste grote update: 4 december 2026 (formulieren sneller, nooit blokker
   enkel de subaccount-connector te houden.
 - **GOAT (CRM van de verkoop)**: inloggen op **https://goldestate.salesgoat.ai/** (sinds 5 dec.;
   het oude gold-estates.vercel.app bestaat niet meer). API: n8n.srv1410779.hstgr.cloud/webhook/….
+  **GOAT-connector voor Claude bestaat al in XMS Messenger** (niet opnieuw bouwen): adres
+  `<XMS Messenger>/mcp` (zie XMS Messenger → Instellingen → Claude-connector), inloggen via
+  OAuth met het XMS-wachtwoord. Twaalf tools: leads zoeken/oplijsten/stats, verkopers en teams
+  (zonder tokens), lead aanmaken/wijzigen/archiveren, terugbelnotitie, verkopers beheren.
+  GOAT-sleutel en archieffase staan in die instellingen; elk gebruik staat in het logboek.
 - Cloudsessies (omgeving "Accenta") hebben netwerkgeheimen voor GOAT en GHL
   (services.leadconnectorhq.com, integratie "GHL alleen lezen"): de proxy voegt de sleutel toe,
   Claude ziet hem nooit. Claude gebruikt GHL alleen om te lezen en toont enkel totalen, geen
