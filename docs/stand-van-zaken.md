@@ -44,6 +44,11 @@ geldt. Laatste grote update: 4 december 2026 (formulieren sneller, nooit blokker
   `/mcp/openai/v2/` (voor ChatGPT). GHL location-id Gold Estates: 0fu8c2Te17KqLDYyr8RE.
   Gekoppeld op 5 dec. als "GHL MCP Connector" (werkt; agency-koppeling met 7 subaccounts, o.a.
   andere XMS-klanten: altijd locationId van Gold Estates gebruiken).
+  Daarnaast (5 dec.) twee API-sleutelconnectors op `/mcp/`: "GHL Gold Estates (API-sleutel)"
+  (subaccount-PIT + locationId-header) en "GHL Agency (API-sleutel)" (`/mcp/?account=agency`,
+  agency-PIT). Beide getest: locatie, contacten en pipelines werken, met dezelfde 36 tools.
+  De agency-sleutel geeft geen extra mogelijkheden maar wel toegang tot alle klanten: advies is
+  enkel de subaccount-connector te houden.
 - **GOAT (CRM van de verkoop)**: inloggen op **https://goldestate.salesgoat.ai/** (sinds 5 dec.;
   het oude gold-estates.vercel.app bestaat niet meer). API: n8n.srv1410779.hstgr.cloud/webhook/….
 - Cloudsessies (omgeving "Accenta") hebben netwerkgeheimen voor GOAT en GHL
