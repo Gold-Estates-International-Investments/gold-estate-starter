@@ -1,5 +1,8 @@
 # GOAT API (n8n webhooks)
 
+**GOAT dashboard (login for the sales team): https://goldestate.salesgoat.ai/** (since 5 Dec 2026;
+the old gold-estates.vercel.app is gone).
+
 Source: the Google Doc "GOAT API for GOLD" (shared by Bruno, 25 Nov 2026). Saved here so the
 endpoints are at hand. **The API key is never stored in the repository**: it lives in the AI
 Studio secret `GOAT_API_KEY`. Each URL below has its own secret/env name (in brackets) so it
