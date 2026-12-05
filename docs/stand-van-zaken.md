@@ -44,6 +44,12 @@ geldt. Laatste grote update: 4 december 2026 (formulieren sneller, nooit blokker
   (services.leadconnectorhq.com, integratie "GHL alleen lezen"): de proxy voegt de sleutel toe,
   Claude ziet hem nooit. Claude gebruikt GHL alleen om te lezen en toont enkel totalen, geen
   namen of contactgegevens. Sleutel intrekken in GHL stopt alleen deze toegang.
+- Omgeving **"gold-estate-starter"** (de gewone omgeving voor deze repository, 5 dec.): beperkte
+  lijst van 27 adressen (site, Supabase, feeds, Dubai-ontwikkelaars, GHL backend, Acumbamail,
+  GOAT) + netwerkgeheimen voor Alnair en **GOAT** (n8n.srv1410779.hstgr.cloud, getest: 6.889
+  contacten). Een nieuw geheim werkt in een lopend gesprek pas na een tijdje. Geheimen toevoegen
+  via claude.ai in de browser ("Voeg geheim toe"); het scherm "Bewerk omgeving" op de iPad
+  **niet opslaan**: dat zet de netwerktoegang op "Volledig".
 - Regio's waar we actief zijn: Costa Blanca, Costa Cálida, Costa de Almería, Costa del Sol,
   Tenerife (Costa Adeje) en Dubai. Geen voorstellen of pagina's over andere regio's.
 
