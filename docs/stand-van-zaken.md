@@ -38,6 +38,10 @@ geldt. Laatste grote update: 4 december 2026 (formulieren sneller, nooit blokker
 - Eén toestemmingsvakje op formulieren; de toestemming wordt per lead bewaard (db/pms/078).
 - Het nummer **+32 460 25 68 49** is enkel om te **bellen**, niet voor WhatsApp.
 - Bedrijfsgegevens: `docs/bedrijfsgegevens.md`. GOAT-endpoints: `docs/goat-api.md`.
+- **GHL-connector voor Claude** (claude.ai, Cowork, Claude Code): officiële URL
+  `https://services.leadconnectorhq.com/mcp/anthropic/v2`, inloggen via OAuth (sub-account(s)
+  kiezen bij het toestaan). Niet `/mcp/` (vraagt pit-sleutel + locationId-header) en niet
+  `/mcp/openai/v2/` (voor ChatGPT). GHL location-id Gold Estates: 0fu8c2Te17KqLDYyr8RE.
 - **GOAT (CRM van de verkoop)**: inloggen op **https://goldestate.salesgoat.ai/** (sinds 5 dec.;
   het oude gold-estates.vercel.app bestaat niet meer). API: n8n.srv1410779.hstgr.cloud/webhook/….
 - Cloudsessies (omgeving "Accenta") hebben netwerkgeheimen voor GOAT en GHL
