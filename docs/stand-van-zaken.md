@@ -37,9 +37,9 @@ geldt. Laatste grote update: 4 december 2026 (formulieren sneller, nooit blokker
 - Persoonsgegevens (namen, e-mails, gsm's van leads) nooit in logboeken van GitHub-taken.
 - Eén toestemmingsvakje op formulieren; de toestemming wordt per lead bewaard (db/pms/078).
 - Het nummer **+32 460 25 68 49** is enkel om te **bellen**, niet voor WhatsApp.
-- Bedrijfsgegevens: `docs/bedrijfsgegevens.md`. GOAT-endpoints: `docs/goat-api.md` (het
-  GOAT-dashboard op gold-estates.vercel.app bestaat niet meer; nieuw adres vragen aan Goat
-  Marketing).
+- Bedrijfsgegevens: `docs/bedrijfsgegevens.md`. GOAT-endpoints: `docs/goat-api.md`.
+- **GOAT (CRM van de verkoop)**: inloggen op **https://goldestate.salesgoat.ai/** (sinds 5 dec.;
+  het oude gold-estates.vercel.app bestaat niet meer). API: n8n.srv1410779.hstgr.cloud/webhook/….
 - Cloudsessies (omgeving "Accenta") hebben netwerkgeheimen voor GOAT en GHL
   (services.leadconnectorhq.com, integratie "GHL alleen lezen"): de proxy voegt de sleutel toe,
   Claude ziet hem nooit. Claude gebruikt GHL alleen om te lezen en toont enkel totalen, geen
@@ -157,8 +157,7 @@ Bij Bruno:
 - Marktbarometers nalezen (vooral stukken op naam van teamleden); titel van Joost bevestigen;
   BRN van Vanessa voor Dubai-advertenties (en Trakheesi nakijken).
 - Abonnement: Claude Pro is te klein; advies Max 20x met een limiet op extra verbruik.
-- GOAT-dashboardadres opvragen bij Goat Marketing; API-sleutel uit het Google Doc halen of
-  laten vernieuwen.
+- GOAT-API-sleutel uit het Google Doc halen of laten vernieuwen.
 - Meta: SQL 086 en 087 zijn uitgevoerd (3 dec., door AI Studio bevestigd); token van "XMS OS – API" maken en als
   enige secret `META_SYSTEM_USER_TOKEN` in AI Studio zetten (de ID's staan in de code); daarna
   GitHub → Actions → "Meta ads" eenmaal met 90 dagen draaien.
