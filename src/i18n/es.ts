@@ -632,7 +632,7 @@ export const es: Dict = {
     errBot: "No hemos podido confirmar que no eres un robot. Inténtalo de nuevo en un momento.",
     titleA: "",
     titleB: "Hablemos",
-    lead: "Cuéntenos qué tiene en mente. Un asesor que conoce ambos mercados se pondrá en contacto con usted en un día laborable, en neerlandés, francés o inglés.",
+    lead: "Cuéntenos qué tiene en mente. Un asesor que conoce ambos mercados se pondrá en contacto con usted en un día laborable, en neerlandés o inglés.",
     interest: "Interesado en",
     name: "Nombre",
     email: "Correo electrónico",

@@ -629,7 +629,7 @@ export const fr: Dict = {
       "Nous n'avons pas pu confirmer que vous n'êtes pas un robot. Veuillez réessayer dans un instant.",
     titleA: "Parlons",
     titleB: "ensemble",
-    lead: "Dites-nous ce que vous avez en tête. Un conseiller qui connaît les deux marchés vous recontacte sous un jour ouvrable, en néerlandais, en français ou en anglais.",
+    lead: "Dites-nous ce que vous avez en tête. Un conseiller qui connaît les deux marchés vous recontacte sous un jour ouvrable, en néerlandais ou en anglais.",
     interest: "Intéressé par",
     name: "Nom",
     email: "E-mail",
