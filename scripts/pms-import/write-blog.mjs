@@ -6,25 +6,39 @@
  * six site languages. Every article is stored as a concept ("review") with a planned date and a
  * cover photo; an editor approves in PMS → Blog and it goes online by itself on its date.
  *
- *   MODE=batch   MARKET=ae COUNT=18 LIVE_NOW=5 DAYS=10   a series: LIVE_NOW dated today, the rest
- *                                                        spread over DAYS days (one a day, 09:00)
- *   MODE=regular COUNT=1                                 the weekly article (market with the
- *                                                        fewest recent articles), dated tomorrow
+ *   MODE=regular   (weekly) fills the plan 3 weeks ahead: Monday, Wednesday and Friday 09:00
+ *                  Brussels, never two articles on one day, at most MAX_PER_RUN (6) per run.
+ *                  Spain or Dubai per article by the mix in PMS → Blog (default 60/40, counted
+ *                  over 4 weeks with what is online or planned; src/lib/content-mix.ts).
+ *   MODE=batch     a hand-made series of COUNT articles, one per free day from today
+ *                  (LIVE_NOW > 0) or tomorrow; MARKET=ae / es, or mix (by the setting).
+ *   DRY_RUN=1      only plans the topics (one Claude call) and prints the plan for 4 weeks:
+ *                  per day the topic and market, with the Spain/Dubai share per week. Saves nothing.
  * Env: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY (opt. ANTHROPIC_WORKSPACE_ID).
  */
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
 import { trackUsage } from "./usage.mjs";
+import {
+  blogSlots,
+  brusselsDay,
+  planMarkets,
+  seriesSlots,
+  shareOf,
+  weekOf,
+  windowCounts,
+} from "../../src/lib/content-mix.ts";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
 if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
 const MODEL = "claude-opus-5-5";
 const MODE = process.env.MODE === "batch" ? "batch" : "regular";
-const COUNT = Math.max(1, Math.min(25, Number(process.env.COUNT ?? (MODE === "batch" ? 18 : 1))));
-const LIVE_NOW = Math.max(0, Number(process.env.LIVE_NOW ?? 5));
-const DAYS = Math.max(1, Number(process.env.DAYS ?? 10));
+const DRY = process.env.DRY_RUN === "1";
+const MAX_PER_RUN = Math.max(1, Math.min(12, Number(process.env.MAX_PER_RUN ?? 6)));
+let COUNT = Math.max(1, Math.min(25, Number(process.env.COUNT ?? (MODE === "batch" ? 18 : 1))));
+const LIVE_NOW = Math.max(0, Number(process.env.LIVE_NOW ?? 0));
 const PARALLEL = 3;
 
 const anthropic = trackUsage(
@@ -146,7 +160,7 @@ const planSchema = {
   additionalProperties: false,
 };
 
-async function plan(brief, markets) {
+async function plan(brief, markets, need, extra) {
   const data = Object.fromEntries(
     markets.map((m) => [
       m,
@@ -169,7 +183,7 @@ async function plan(brief, markets) {
         messages: [
           {
             role: "user",
-            content: `${process.env.TOPICS ? `Plan exactly these ${COUNT} articles, with these Dutch titles (keep the titles):\n${process.env.TOPICS}\n\n` : ""}Plan ${COUNT} new blog article(s) about ${markets.map((m) => MARKET[m].name).join(" and ")} for our buyers. Today is ${today}.
+            content: `${process.env.TOPICS ? `Plan exactly these ${COUNT} articles, with these Dutch titles (keep the titles):\n${process.env.TOPICS}\n\n` : ""}Plan ${COUNT} new blog article(s) for our buyers: ${markets.map((m) => `exactly ${need[m]} about ${MARKET[m].name} (market "${m}")`).join(" and ")}. Today is ${today}.
 Blog articles are shorter and lighter than our guides (900-1400 words): practical "weetjes", one clear question answered well, a neighbourhood or town portrait, a cost example, a comparison, a common mistake, a process step explained, life on the spot. Base the choice on what people really ask (the briefing below) and on what Belgian and Dutch buyers search for.
 Each must be clearly different from every existing blog title and guide (no overlap in main subject) and from each other; mix the kinds of article and the places.
 key: English lowercase-words-with-hyphens, unique. topic: "dubai" for Dubai, else buying/invest/living/regions. research: the facts to verify. coverQuery: 3-5 English words for a stock photo.
@@ -181,7 +195,7 @@ EXISTING BLOG TITLES:
 ${brief.blogTitles.join("\n")}
 
 EXISTING GUIDES:
-${brief.existingGuides.map((g) => g.title).join("\n")}`,
+${brief.existingGuides.map((g) => g.title).join("\n")}${extra}`,
           },
         ],
       })
@@ -311,38 +325,136 @@ async function translate(src, lang) {
   return JSON.parse(text(msg));
 }
 
-// ── dates ────────────────────────────────────────────────────────────────────────────────
-
-/** 09:00 Brussels on day `d` from today (0 = now for the first ones). */
-function dateFor(i) {
-  if (MODE === "regular") return at9(1);
-  if (i < LIVE_NOW) return new Date().toISOString();
-  const rest = COUNT - LIVE_NOW;
-  const step = rest > 0 ? DAYS / rest : 1;
-  return at9(Math.max(1, Math.round((i - LIVE_NOW + 1) * step)));
-}
-function at9(days) {
-  const d = new Date(Date.now() + days * 864e5);
-  // 09:00 in Brussels is 08:00 UTC in winter, 07:00 UTC in summer: 08:00 UTC is close enough.
-  d.setUTCHours(8, 0, 0, 0);
-  return d.toISOString();
-}
-
-// ── run ──────────────────────────────────────────────────────────────────────────────────
+// ── when and which market ────────────────────────────────────────────────────────────
 
 const brief = await api({ action: "guide_brief" });
-let markets;
-if (MODE === "batch") markets = [process.env.MARKET === "es" ? "es" : "ae"];
-else {
-  // The market with the fewest blog titles about it gets this week's article.
-  const ae = brief.blogTitles.filter((t) => /dubai|emira|uae/i.test(t)).length;
-  markets = [ae * 3 < brief.blogTitles.length ? "ae" : "es"];
-  if (COUNT > 1) markets = ["ae", "es"];
+const cp = await api({ action: "content_plan" });
+const articlesNow = cp.posts.filter((p) => p.kind === "article");
+const takenDays = articlesNow.map((p) => brusselsDay(p.at));
+
+let slots;
+if (MODE === "batch") {
+  const start = brusselsDay(new Date(Date.now() + (LIVE_NOW > 0 ? 0 : 864e5)).toISOString());
+  slots = seriesSlots(start, COUNT, takenDays);
+} else {
+  // Regular: the free Monday/Wednesday/Friday in the coming 3 weeks (4 weeks in a test).
+  slots = blogSlots(cp.now, takenDays, DRY ? 28 : 21);
+  if (!DRY) slots = slots.slice(0, MAX_PER_RUN);
 }
-const plans = await plan(brief, markets);
+const fixed = MODE === "batch" && ["ae", "es"].includes(process.env.MARKET);
+const slotMarkets = fixed
+  ? slots.map(() => process.env.MARKET)
+  : planMarkets(articlesNow, slots, cp.esPct);
+COUNT = slots.length;
+if (!COUNT) {
+  console.log("The plan is filled 3 weeks ahead: nothing to write.");
+  process.exit(0);
+}
+const need = { es: 0, ae: 0 };
+for (const m of slotMarkets) need[m] += 1;
+const markets = ["es", "ae"].filter((m) => need[m] > 0);
+
+// Spain: spread over the regions where the searches and the homes are; topics first from the
+// weekly "Wat maken we?" list (PMS → SEO) and the Search Console queries in the briefing.
+const seo = await api({ action: "seo_summary", limit: 10 }).catch(() => null);
+const ideas = (seo?.recentIdeas ?? []).flatMap((w) => w.items ?? []).slice(0, 20);
+const recentEs = articlesNow
+  .filter((p) => p.market === "es")
+  .map((p) => p.title)
+  .slice(-12);
+const extra = `
+
+"WAT MAKEN WE?" (our weekly SEO list; prefer these topics when they fit the market):
+${ideas.map((i) => `- ${i.title} (${i.format}, keyword "${i.keyword}", ${i.language})`).join("\n") || "(none)"}
+${
+  need.es
+    ? `
+SPAIN: spread the Spanish articles over the regions where people search and where our homes are (Costa Blanca Noord, Costa Blanca Zuid, Costa Cálida, Costa del Sol, Costa de Almería, Tenerife / Canary Islands); never two Spanish articles about the same region in this plan unless there are more articles than regions. Homes per region now: ${JSON.stringify(cp.spainRegions)}. Spanish articles of the last weeks (pick other regions or subjects): ${recentEs.join(" | ") || "none"}.`
+    : ""
+}`;
+
+const planned = await plan(brief, markets, need, extra);
+// Each slot gets an article of its market (in the order Claude gave them).
+const pool = {
+  es: planned.filter((p) => p.market === "es"),
+  ae: planned.filter((p) => p.market === "ae"),
+};
+const plans = [];
+const when = [];
+slots.forEach((at, i) => {
+  const a = pool[slotMarkets[i]].shift() ?? pool.es.shift() ?? pool.ae.shift();
+  if (a) {
+    plans.push(a);
+    when.push(at);
+  }
+});
+const dateFor = (i) => when[i];
 console.log(
-  `${plans.length} article(s) planned:\n${plans.map((p, i) => `  ${i + 1}. ${p.title_nl} (${dateFor(i).slice(0, 10)})`).join("\n")}`,
+  `${plans.length} article(s) planned (Spain ${cp.esPct}% / Dubai ${100 - cp.esPct}%):\n${plans.map((p, i) => `  ${dateFor(i).slice(0, 10)} ${p.market === "ae" ? "Dubai " : "Spanje"} ${p.title_nl}`).join("\n")}`,
 );
+
+if (DRY) {
+  // The 4-week view: what is online or planned plus this plan, per day and per week.
+  const rows = [
+    ...articlesNow
+      .filter((p) => Date.parse(p.at) > Date.now() - 864e5)
+      .map((p) => ({
+        at: p.at,
+        market: p.market,
+        title: p.title,
+        note: p.status === "review" ? "wacht op goedkeuring" : "goedgekeurd",
+      })),
+    ...plans.map((p, i) => ({
+      at: dateFor(i),
+      market: p.market,
+      title: p.title_nl,
+      note: "nieuw (proef)",
+    })),
+  ]
+    .filter((r) => Date.parse(r.at) < Date.now() + 29 * 864e5)
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const out = [
+    `## Blog writer – proefrun (${today}), Spanje ${cp.esPct}% / Dubai ${100 - cp.esPct}%`,
+    "",
+    "| Dag | Markt | Onderwerp | Status |",
+    "|---|---|---|---|",
+  ];
+  for (const r of rows)
+    out.push(
+      `| ${brusselsDay(r.at)} | ${r.market === "ae" ? "Dubai" : "Spanje"} | ${r.title} | ${r.note} |`,
+    );
+  const weeks = [...new Set(rows.map((r) => weekOf(r.at)))];
+  out.push("", "| Week van | Spanje | Dubai | Aandeel Spanje |", "|---|---|---|---|");
+  for (const w of weeks) {
+    const c = { es: 0, ae: 0 };
+    for (const r of rows) if (weekOf(r.at) === w) c[r.market] += 1;
+    out.push(`| ${w} | ${c.es} | ${c.ae} | ${shareOf(c)}% |`);
+  }
+  const all = { es: 0, ae: 0 };
+  for (const r of rows) all[r.market] += 1;
+  out.push(`| **totaal** | ${all.es} | ${all.ae} | ${shareOf(all)}% |`);
+  const end = new Date(Date.now() + 28 * 864e5).toISOString();
+  const win = windowCounts(
+    [...articlesNow, ...plans.map((p, i) => ({ at: dateFor(i), market: p.market }))],
+    end,
+  );
+  out.push(
+    "",
+    `Lopende 4 weken tot ${end.slice(0, 10)} (met wat online staat): ${shareOf(win)}% Spanje.`,
+  );
+  const doubles = Object.entries(
+    rows.reduce((m, r) => ((m[brusselsDay(r.at)] = (m[brusselsDay(r.at)] ?? 0) + 1), m), {}),
+  ).filter(([, n]) => n > 1);
+  out.push(
+    doubles.length
+      ? `Dagen met 2+ artikels: ${doubles.map(([d]) => d).join(", ")}`
+      : "Geen dag met 2 nieuwe artikels.",
+  );
+  console.log(`\n${out.join("\n")}`);
+  if (process.env.GITHUB_STEP_SUMMARY)
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join("\n") + "\n");
+  process.exit(0);
+}
 
 const summary = [`## Blog writer (${today}, ${MODE})`, ""];
 let failed = 0;
@@ -365,7 +477,8 @@ for (let i = 0; i < plans.length; i += PARALLEL) {
         const res = await saveArticle({
           action: "article_upsert",
           key: slugify(a.key).slice(0, 80) || `article-${today}-${n}`,
-          topic: a.topic,
+          // The market decides the topic, so the mix counts it right (Dubai = topic "dubai").
+          topic: a.market === "ae" ? "dubai" : a.topic === "dubai" ? "regions" : a.topic,
           coverQuery: a.coverQuery.slice(0, 80),
           publishAt,
           translations,
