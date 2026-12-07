@@ -74,13 +74,40 @@ async function latest(source: string, limit = 500): Promise<Fact[]> {
   return rows.filter((x) => x.date === top);
 }
 
-function Box({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+/**
+ * One dashboard section. Long tables start folded with a one-line `glance`, so the page opens
+ * on the goal and the actions instead of a long scroll.
+ */
+function Box({
+  title,
+  note,
+  glance,
+  open = false,
+  children,
+}: {
+  title: string;
+  note?: string;
+  glance?: ReactNode;
+  open?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <section className="mt-8 border border-line bg-white p-5">
-      <h2 className="text-xl font-light tracking-[-0.02em]">{title}</h2>
-      {note ? <p className="mt-1 text-xs text-muted-foreground">{note}</p> : null}
-      <div className="mt-4">{children}</div>
-    </section>
+    <details className="group mt-3 border border-line bg-white" open={open}>
+      <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-4 gap-y-1 px-5 py-3 hover:bg-paper [&::-webkit-details-marker]:hidden">
+        <span
+          aria-hidden="true"
+          className="inline-block w-3 text-muted-foreground transition-transform group-open:rotate-90"
+        >
+          ›
+        </span>
+        <h2 className="text-base font-semibold">{title}</h2>
+        {glance ? <span className="ml-auto text-sm text-muted-foreground">{glance}</span> : null}
+      </summary>
+      <div className="border-t border-line px-5 pb-5 pt-3">
+        {note ? <p className="mb-3 text-xs text-muted-foreground">{note}</p> : null}
+        {children}
+      </div>
+    </details>
   );
 }
 
@@ -302,10 +329,14 @@ export function SeoHealthPanel() {
   const leadsNow = thisMonth?.month === iso(new Date()).slice(0, 7) ? thisMonth.leads : 0;
   const pace = s ? Math.round((leadsNow / Math.max(s.day_of_month, 1)) * s.days_in_month) : 0;
   const bing = d.bingDays[0]?.vals ?? {};
+  const phoneCrux = d.crux.find((c) => c.sub === "PHONE");
+  const phoneLcp = phoneCrux ? Number(phoneCrux.data["lcp"]) : null;
+  const aiHit = d.sevPrompt.filter((x) => Number(x.data["mentions"]) > 0).length;
 
   return (
     <div>
       <Box
+        open
         title={`Doel: ${s?.target ?? 50} leads per maand`}
         note="Websiteleads zonder testleads. Organisch = de lead kwam via Google, Bing of een AI-assistent (bron van de bezoeker)."
       >
@@ -341,13 +372,19 @@ export function SeoHealthPanel() {
       </Box>
 
       <Box
+        open
+        glance={
+          d.actions?.items.length
+            ? `samen +${d.actions.items.reduce((t, a) => t + a.leads, 0).toLocaleString("nl-BE", { maximumFractionDigits: 1 })} leads/maand`
+            : undefined
+        }
         title={`Top 10 acties${d.actions ? ` (week van ${new Date(d.actions.week).toLocaleDateString("nl-BE")})` : ""}`}
         note="Elke maandag berekend uit de eigen cijfers. 'Leads' is een ruwe schatting van extra leads per maand, alleen om te rangschikken."
       >
         {d.actions?.items.length ? (
-          <ol className="space-y-3 text-sm">
+          <ol className="divide-y divide-line text-sm [&>li]:py-2.5 [&>li:first-child]:pt-0">
             {d.actions.items.map((a, i) => (
-              <li key={i} className="border-l-2 border-gold-ink pl-3">
+              <li key={i}>
                 <p>
                   <span className="label mr-2 text-gold-ink">{TYPE[a.type] ?? a.type}</span>
                   <b>{a.title}</b>{" "}
@@ -366,6 +403,7 @@ export function SeoHealthPanel() {
       </Box>
 
       <Box
+        glance={`${d.pages.length} pagina's met een lead`}
         title="Leads per pagina (90 dagen)"
         note="Pagina waarop het formulier werd verstuurd; klikken en vertoningen uit Search Console, sessies en generate_lead uit GA4."
       >
@@ -392,6 +430,7 @@ export function SeoHealthPanel() {
       </Box>
 
       <Box
+        glance={d.keywords.length ? `${d.keywords.length} zoekwoorden` : "nog geen gegevens"}
         title="Leads per zoekwoord (schatting, 90 dagen)"
         note="Google zegt niet welk zoekwoord een bezoeker gebruikte. De organische leads van een pagina zijn verdeeld over haar zoekwoorden volgens hun aandeel in de klikken."
       >
@@ -409,6 +448,7 @@ export function SeoHealthPanel() {
       </Box>
 
       <Box
+        glance={`${SOURCES.filter(([k]) => lastRun.get(k)?.ok).length} van ${SOURCES.length} OK · laatste run ${dt(d.runs[0]?.ran_at)}`}
         title="Bronnen"
         note="Elke nacht door de GitHub-taak 'SEO data' (PMS → Planning). Klik op 'run' voor het volledige verslag."
       >
@@ -446,6 +486,7 @@ export function SeoHealthPanel() {
       </Box>
 
       <Box
+        glance={`${nf(d.index.reduce((t, x) => t + Number(x.indexed), 0))} geïndexeerd van ${nf(d.index.reduce((t, x) => t + Number(x.inspected), 0))} gecontroleerd`}
         title="Indexering in Google"
         note="URL Inspection API: elke nacht een deel van de sitemap-URL's (max. 2.000 per dag); eerst pagina's, artikels en gidsen, dan woningen."
       >
@@ -485,6 +526,14 @@ export function SeoHealthPanel() {
       </Box>
 
       <Box
+        glance={
+          phoneLcp != null ? (
+            <span className={phoneLcp > 2500 ? "font-semibold text-red-700" : ""}>
+              gsm laadt in {(phoneLcp / 1000).toLocaleString("nl-BE", { maximumFractionDigits: 1 })}{" "}
+              s (doel 2,5 s)
+            </span>
+          ) : undefined
+        }
         title="Snelheid (mobiel)"
         note="PageSpeed Insights (labo) elke maandag; CrUX = echte Chrome-bezoekers, 28 dagen. Goed: LCP < 2.500 ms, INP < 200 ms, CLS < 0,1."
       >
@@ -514,6 +563,7 @@ export function SeoHealthPanel() {
       </Box>
 
       <Box
+        glance={`${d.positions.filter((x) => Number(x.data["pos"]) > 0 && Number(x.data["pos"]) <= 10).length} van ${d.positions.length} in de top 10`}
         title="Posities (SE Ranking)"
         note={`Dagelijkse controle van de gevolgde zoekwoorden. Kredieten deze maand: ${monthCredits} gebruikt${
           d.credits[0] ? `, ${nf(d.credits[0].data["units_left"])} over (proef tot 21/12/2026)` : ""
@@ -535,6 +585,11 @@ export function SeoHealthPanel() {
       </Box>
 
       <Box
+        glance={
+          <span className={aiHit ? "" : "font-semibold text-red-700"}>
+            Gold Estates genoemd bij {aiHit} van {d.sevPrompt.length} vragen
+          </span>
+        }
         title="AI-zichtbaarheid (SE Visible)"
         note="ChatGPT, AI Overviews en AI Mode, locatie Brussel, laatste 7 dagen."
       >
@@ -542,6 +597,7 @@ export function SeoHealthPanel() {
           head={["Merk", "Zichtbaarheid", "Vermeldingen", "Share of voice", "Gem. plaats"]}
           rows={d.sevBrand
             .sort((a, b) => Number(b.data["visibility_score"]) - Number(a.data["visibility_score"]))
+            .filter((x, i) => i < 15 || Number(x.data["own"]))
             .map((x) => [
               Number(x.data["own"]) ? <b>{x.key}</b> : x.key,
               nf(x.data["visibility_score"]),
@@ -567,7 +623,11 @@ export function SeoHealthPanel() {
         </div>
       </Box>
 
-      <Box title="Bing (30 dagen)" note="Bing Webmaster Tools; zoektermen over 90 dagen.">
+      <Box
+        title="Bing (30 dagen)"
+        note="Bing Webmaster Tools; zoektermen over 90 dagen."
+        glance={`${nf(bing["clicks"])} klikken · ${nf(bing["impressions"])} vertoningen`}
+      >
         <p className="mb-3 text-sm">
           <b>{nf(bing["clicks"])}</b> klikken · <b>{nf(bing["impressions"])}</b> vertoningen
         </p>
@@ -585,6 +645,7 @@ export function SeoHealthPanel() {
       </Box>
 
       <Box
+        glance={`${nf(d.ga4Channels.reduce((t, x) => t + Number(x.vals["sessions"] ?? 0), 0))} sessies · ${nf(d.ga4Leads.reduce((t, x) => t + Number(x.vals["leads"] ?? 0), 0))} formulieren`}
         title="Google Analytics 4 (30 dagen)"
         note="Sessies per kanaal en generate_lead-events (formulieren) per kanaal."
       >
@@ -604,7 +665,11 @@ export function SeoHealthPanel() {
         </div>
       </Box>
 
-      <Box title="Beschikbaarheid" note="UptimeRobot (elke 5 minuten) en het https-certificaat.">
+      <Box
+        title="Beschikbaarheid"
+        note="UptimeRobot (elke 5 minuten) en het https-certificaat."
+        glance={`${d.uptime[0] ? `${d.uptime[0].data["ratio_1d"]}% online` : "–"}${d.cert[0] ? ` · certificaat nog ${nf(d.cert[0].data["days_left"])} dagen` : ""}`}
+      >
         <Table
           head={["Dag", "Monitor", "Online", "Gem. ms", "Onderbrekingen", "Minuten offline"]}
           rows={d.uptime.map((x) => [

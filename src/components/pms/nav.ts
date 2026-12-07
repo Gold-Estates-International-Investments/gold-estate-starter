@@ -22,8 +22,19 @@ import {
  * The header bar shows the three sections used last (per browser); every section is in
  * the "Menu" panel. `pinned` is no longer used. `soon` items are planned and not clickable.
  */
+/** The five jobs the menu is grouped by (sidebar on a laptop, "Menu" panel on a phone). */
+export const PMS_GROUPS = [
+  { key: "start", label: "Overzicht" },
+  { key: "leads", label: "Leads & aanvragen" },
+  { key: "stock", label: "Aanbod" },
+  { key: "growth", label: "Groei" },
+  { key: "admin", label: "Beheer" },
+] as const;
+export type PmsGroup = (typeof PMS_GROUPS)[number]["key"];
+
 export interface PmsNavItem {
   key: string;
+  group: PmsGroup;
   to: string;
   label: string;
   icon: LucideIcon;
@@ -39,6 +50,7 @@ export interface PmsNavItem {
 export const PMS_NAV: PmsNavItem[] = [
   {
     key: "overview",
+    group: "start",
     to: "/pms-admin",
     label: "Overzicht",
     icon: LayoutDashboard,
@@ -47,6 +59,7 @@ export const PMS_NAV: PmsNavItem[] = [
   },
   {
     key: "properties",
+    group: "stock",
     to: "/pms-admin/panden",
     label: "Panden",
     icon: Building2,
@@ -58,6 +71,7 @@ export const PMS_NAV: PmsNavItem[] = [
   },
   {
     key: "projects",
+    group: "stock",
     to: "/pms-admin/projecten",
     label: "Projecten",
     icon: Landmark,
@@ -65,6 +79,7 @@ export const PMS_NAV: PmsNavItem[] = [
   },
   {
     key: "blog",
+    group: "growth",
     to: "/pms-admin/blog",
     label: "Blog",
     icon: Newspaper,
@@ -72,13 +87,15 @@ export const PMS_NAV: PmsNavItem[] = [
   },
   {
     key: "seo",
+    group: "growth",
     to: "/pms-admin/seo",
-    label: "SEO & Content",
+    label: "SEO & content",
     icon: TrendingUp,
     motion: "pop",
   },
   {
     key: "towns",
+    group: "growth",
     to: "/pms-admin/gemeenten",
     label: "Gemeenten",
     icon: MapPinned,
@@ -86,6 +103,7 @@ export const PMS_NAV: PmsNavItem[] = [
   },
   {
     key: "requests",
+    group: "leads",
     to: "/pms-admin/aanvragen",
     label: "Aanvragen",
     icon: ShieldCheck,
@@ -93,6 +111,7 @@ export const PMS_NAV: PmsNavItem[] = [
   },
   {
     key: "meta",
+    group: "leads",
     to: "/pms-admin/meta",
     label: "Meta-advertenties",
     icon: Megaphone,
@@ -100,6 +119,7 @@ export const PMS_NAV: PmsNavItem[] = [
   },
   {
     key: "mail",
+    group: "leads",
     to: "/pms-admin/e-mail",
     label: "E-mail",
     icon: Mail,
@@ -107,6 +127,7 @@ export const PMS_NAV: PmsNavItem[] = [
   },
   {
     key: "developers",
+    group: "stock",
     to: "/pms-admin/ontwikkelaars",
     label: "Ontwikkelaars",
     icon: Landmark,
@@ -114,6 +135,7 @@ export const PMS_NAV: PmsNavItem[] = [
   },
   {
     key: "feeds",
+    group: "stock",
     to: "/pms-admin/feeds",
     label: "Feeds",
     icon: Rss,
@@ -121,6 +143,7 @@ export const PMS_NAV: PmsNavItem[] = [
   },
   {
     key: "costs",
+    group: "admin",
     to: "/pms-admin/kosten",
     label: "Kosten",
     icon: Coins,
@@ -129,6 +152,7 @@ export const PMS_NAV: PmsNavItem[] = [
   },
   {
     key: "planning",
+    group: "admin",
     to: "/pms-admin/planning",
     label: "Planning",
     icon: CalendarClock,
@@ -137,6 +161,7 @@ export const PMS_NAV: PmsNavItem[] = [
   },
   {
     key: "users",
+    group: "admin",
     to: "/pms-admin/gebruikers",
     label: "Gebruikers",
     icon: Users,
@@ -145,12 +170,37 @@ export const PMS_NAV: PmsNavItem[] = [
   },
   {
     key: "account",
+    group: "admin",
     to: "/pms-admin/account",
     label: "Mijn profiel",
     icon: UserCog,
     motion: "spin",
   },
 ];
+
+/** The sections of one group, in menu order. */
+export function navGroup(items: PmsNavItem[], group: PmsGroup): PmsNavItem[] {
+  const order = [
+    "overview",
+    "requests",
+    "meta",
+    "mail",
+    "properties",
+    "projects",
+    "developers",
+    "feeds",
+    "seo",
+    "blog",
+    "towns",
+    "costs",
+    "planning",
+    "users",
+    "account",
+  ];
+  return items
+    .filter((n) => n.group === group)
+    .sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+}
 
 export function matchNav(pathname: string): PmsNavItem | undefined {
   const path = pathname.replace(/\/$/, "") || "/";
