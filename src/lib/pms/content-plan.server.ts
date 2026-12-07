@@ -12,6 +12,7 @@ import {
   WINDOW_DAYS,
   blogSlots,
   brusselsDay,
+  seriesSlots,
   shareOf,
   spainPct,
   windowCounts,
@@ -226,4 +227,48 @@ export async function saveContentMix(es: number) {
     .upsert({ key: "content_mix", value, updated_at: new Date().toISOString() });
   if (r.error) throw new Error(r.error.message);
   return value;
+}
+
+/**
+ * Never two new articles on one day (owner's rule, 7 Dec 2026): for each coming Brussels day
+ * with more than one article, the first stays and every other one moves to the next free day
+ * after it, at 09:00 Brussels. Guides are not counted. Only articles that are not online yet.
+ * `dry`: only report what would move.
+ */
+export async function fixDoubleDays(dry = false, now = new Date()) {
+  const db = await admin();
+  const r = await db
+    .from("blog_posts")
+    .select("id, kind, status, published_at")
+    .in("status", ["published", "review", "scheduled"])
+    .neq("kind", "guide")
+    .gte("published_at", new Date(now.getTime() - WINDOW_DAYS * DAY).toISOString())
+    .order("published_at", { ascending: true })
+    .order("id", { ascending: true });
+  if (r.error) throw new Error(r.error.message);
+  const rows = (r.data ?? []) as Array<{ id: number; published_at: string }>;
+  const taken = new Set(rows.map((p) => brusselsDay(p.published_at)));
+  const seen = new Set<string>();
+  const moves: Array<{ id: number; from: string; to: string }> = [];
+  for (const p of rows) {
+    const day = brusselsDay(p.published_at);
+    if (!seen.has(day)) {
+      seen.add(day);
+      continue;
+    }
+    if (Date.parse(p.published_at) <= now.getTime()) continue;
+    const [to] = seriesSlots(day, 1, taken);
+    if (!to) continue;
+    taken.add(brusselsDay(to));
+    moves.push({ id: p.id, from: p.published_at, to });
+  }
+  if (!dry)
+    for (const m of moves) {
+      const u = await db
+        .from("blog_posts")
+        .update({ published_at: m.to, updated_at: new Date().toISOString() })
+        .eq("id", m.id);
+      if (u.error) throw new Error(u.error.message);
+    }
+  return { dry, moves };
 }

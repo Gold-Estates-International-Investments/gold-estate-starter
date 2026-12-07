@@ -1,0 +1,59 @@
+# Never two new blog articles on one day (7 Dec 2026): moves every extra article of a day to the
+# next free day, 09:00 Brussels (import action blog_fix_doubles). The blog writer does the same at
+# the start of each run; this is for doing it right away. "dry_run": only show what would move.
+name: Blog fix double days
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only show what would move"
+        type: choice
+        options: ["yes", "no"]
+        default: "yes"
+      target:
+        description: "Site (default: the IMPORT_TARGET variable, else gold-estates.com)"
+        type: choice
+        options: ["default", "dev", "prod"]
+        default: "default"
+
+permissions:
+  contents: read
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Choose site
+        id: site
+        env:
+          INPUT_TARGET: ${{ inputs.target }}
+          DEFAULT_TARGET: ${{ vars.IMPORT_TARGET || secrets.IMPORT_TARGET }}
+          DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD || 'https://gold-estates.com' }}
+        run: |
+          # Same rule in every workflow: chosen target > IMPORT_TARGET > prod. A scheduled run
+          # without a target goes to gold-estates.com; only an explicit "dev" uses the preview.
+          target="${INPUT_TARGET:-}"
+          if [ -z "$target" ] || [ "$target" = "default" ]; then target="$DEFAULT_TARGET"; fi
+          if [ "$target" = "dev" ]; then url="$DEV"; else target=prod; url="$PROD"; fi
+          echo "Site ($target): ${url%/}"
+          echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+      - name: Move
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          DRY: ${{ inputs.dry_run == 'yes' && 'true' || 'false' }}
+        run: |
+          curl -sS --fail-with-body -X POST "$SITE_URL/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "Content-Type: application/json" \
+            -d "{\"action\":\"blog_fix_doubles\",\"dry\":$DRY}" | tee /dev/stderr | node -e '
+              let s=""; process.stdin.on("data", (c) => (s += c)).on("end", () => {
+                const r = JSON.parse(s);
+                const fmt = (t) => new Date(t).toLocaleString("nl-BE", { timeZone: "Europe/Brussels" });
+                const lines = [`## ${r.dry ? "Proef: zou verschuiven" : "Verschoven"} (${r.moves.length})`, ""];
+                for (const m of r.moves) lines.push(`- artikel ${m.id}: ${fmt(m.from)} → ${fmt(m.to)}`);
+                console.log(lines.join("\n"));
+                require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+              });'
