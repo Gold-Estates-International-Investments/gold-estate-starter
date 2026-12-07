@@ -386,6 +386,9 @@ Bij Bruno:
   van een goedgekeurde tekst). Invoer: nummers zoals in het adres (`269`) of `missing` (alle
   artikels met een ontbrekende taal, max. `limit`). Bloglinks met woorden van een andere taal
   worden bij het tonen naar het juiste adres gezet (geen 301).
+  **Uitgevoerd 7 dec.** (Bruno: "JA", alle artikels): 2 runs, 299 artikels, 1.713 vertalingen,
+  kosten $107,96. Open: #467 mist nog Frans (vertaling telkens te kort, 2× geprobeerd); #31 (ICONIC × BMW Meerschman, bijna geen tekst → niet vertaalbaar,
+  blijft alleen in het Engels; eventueel zelf aanvullen of offline halen).
 - **Planning nachtelijke taken (7 dec.)**: GitHub startte geplande taken tot 10 uur te laat
   (overdag). Nu: nachtslot op alle zware workflows (night-gate.yml, op main) + cron-job.org als
   klok via workflow_dispatch, te beheren in PMS → Planning (docs/planning.md, db/pms/091).
