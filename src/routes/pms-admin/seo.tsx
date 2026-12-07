@@ -125,6 +125,16 @@ const TABS: Array<[NonNullable<Search["tab"]>, string, string]> = [
   ["langs", "Talen", "Per taalversie van de site."],
   ["countries", "Landen", "Waar de zoekers wonen."],
 ];
+/** The tabs in four jobs, so the page shows 4 choices instead of 14. */
+const TAB_GROUPS: Array<{ label: string; tabs: Array<NonNullable<Search["tab"]>> }> = [
+  { label: "Dashboard", tabs: ["health"] },
+  {
+    label: "Google-cijfers",
+    tabs: ["queries", "chances", "questions", "pages", "kinds", "langs", "countries"],
+  },
+  { label: "Content maken", tabs: ["top3", "chances-pages", "content"] },
+  { label: "Bereik", tabs: ["links", "social", "traffic"] },
+];
 const GROUP: Record<
   Exclude<
     NonNullable<Search["tab"]>,
@@ -247,33 +257,32 @@ function SeoPage() {
 
   return (
     <div className="wrap py-8 md:py-12">
-      <p className="label text-gold-ink">SEO &amp; Content</p>
-      <h1 className="mt-2 text-4xl font-light tracking-[-0.03em] md:text-5xl">
-        Google-zoekresultaten
-      </h1>
-      <p className="mt-3 max-w-2xl text-sm text-muted-foreground">
-        Cijfers uit Google Search Console, elke nacht bijgewerkt. Google loopt 2 à 3 dagen achter.
-        {firstDay
-          ? ` Cijfers beschikbaar vanaf ${new Date(firstDay).toLocaleDateString("nl-BE")}.`
-          : ""}
-      </p>
-
-      <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Periode">
-        {[7, 28, 90, 365].map((d) => (
-          <button
-            key={d}
-            type="button"
-            onClick={() => go({ days: d === 28 ? undefined : d })}
-            className={`border px-3 py-1.5 text-sm ${days === d ? "border-ink bg-ink text-white" : "border-line bg-white hover:bg-paper"}`}
-          >
-            {d === 365 ? "12 maanden" : `${d} dagen`}
-          </button>
-        ))}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div>
+          <h1 className="text-3xl font-light tracking-[-0.03em] md:text-4xl">SEO &amp; content</h1>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Google Search Console, elke nacht bijgewerkt; Google loopt 2 à 3 dagen achter.
+            {firstDay ? ` Cijfers vanaf ${new Date(firstDay).toLocaleDateString("nl-BE")}.` : ""}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-1" role="group" aria-label="Periode">
+          {[7, 28, 90, 365].map((d) => (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={days === d}
+              onClick={() => go({ days: d === 28 ? undefined : d })}
+              className={`min-h-9 border px-3 text-sm ${days === d ? "border-ink bg-ink text-white" : "border-line bg-white hover:bg-paper"}`}
+            >
+              {d === 365 ? "12 mnd" : `${d} d`}
+            </button>
+          ))}
+        </div>
       </div>
 
       {(daily.error || table.error) && <SchemaHint error={(daily.error ?? table.error)!} />}
 
-      <div className="mt-6 grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-px border border-line bg-line md:grid-cols-4">
         <Tile label="Klikken" value={nf(now.clicks)} delta={change(now.clicks, before.clicks)} />
         <Tile
           label="Vertoningen"
@@ -297,24 +306,52 @@ function SeoPage() {
 
       <div className="mt-10 grid gap-8 xl:grid-cols-[minmax(0,1fr)_380px]">
         <section className="min-w-0">
-          <nav
-            className="flex flex-wrap gap-x-5 gap-y-2 border-b border-line"
-            aria-label="Weergave"
-          >
-            {TABS.map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  setDrill(null);
-                  go({ tab: key === "health" ? undefined : key });
-                }}
-                className={`border-b-2 pb-2 text-sm font-semibold ${tab === key ? "border-gold text-ink" : "border-transparent text-muted-foreground hover:text-ink"}`}
-              >
-                {label}
-              </button>
-            ))}
+          <nav className="flex flex-wrap gap-1" aria-label="Onderdeel">
+            {TAB_GROUPS.map((g) => {
+              const on = g.tabs.includes(tab);
+              return (
+                <button
+                  key={g.label}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    if (on) return;
+                    setDrill(null);
+                    const first = g.tabs[0]!;
+                    go({ tab: first === "health" ? undefined : first });
+                  }}
+                  className={`min-h-9 border px-3 text-sm font-semibold ${on ? "border-ink bg-ink text-white" : "border-line bg-white hover:bg-paper"}`}
+                >
+                  {g.label}
+                </button>
+              );
+            })}
           </nav>
+          {(() => {
+            const g = TAB_GROUPS.find((x) => x.tabs.includes(tab));
+            if (!g || g.tabs.length < 2) return null;
+            return (
+              <nav
+                className="mt-3 flex flex-wrap gap-x-5 gap-y-2 border-b border-line"
+                aria-label="Weergave"
+              >
+                {g.tabs.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-current={tab === key ? "page" : undefined}
+                    onClick={() => {
+                      setDrill(null);
+                      go({ tab: key === "health" ? undefined : key });
+                    }}
+                    className={`-mb-px border-b-2 pb-2 text-sm font-semibold ${tab === key ? "border-gold text-ink" : "border-transparent text-muted-foreground hover:text-ink"}`}
+                  >
+                    {TABS.find((t) => t[0] === key)![1]}
+                  </button>
+                ))}
+              </nav>
+            );
+          })()}
           <p className="mt-3 text-xs text-muted-foreground">{TABS.find((t) => t[0] === tab)![2]}</p>
           {tab === "health" ? (
             <SeoHealthPanel />

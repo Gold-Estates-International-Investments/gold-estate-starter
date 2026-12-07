@@ -660,3 +660,115 @@
   accent-color: var(--gold-ink);
   cursor: pointer;
 }
+
+@layer components {
+  /* ---- Grouped menu: fixed sidebar on a laptop, list in the "Menu" panel ---- */
+  .pms-gnav {
+    padding: 8px 0 12px;
+  }
+  .pms-gnav-group + .pms-gnav-group {
+    margin-top: 10px;
+  }
+  .pms-gnav-head {
+    padding: 12px 20px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .pms-gnav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 20px;
+    color: var(--ink);
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s var(--ease);
+  }
+  .is-side .pms-gnav-link,
+  .pms-side-foot .pms-gnav-link {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .pms-gnav-link:hover {
+    background: var(--paper);
+  }
+  .pms-gnav-link.is-active {
+    background: var(--paper);
+    font-weight: 600;
+  }
+  .pms-gnav-link.is-active .pms-ico {
+    color: var(--gold-ink);
+  }
+  .pms-gnav-link:focus-visible,
+  .pms-gnav-sublink:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+  }
+  .pms-gnav-badge {
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .pms-gnav-badge.is-alert {
+    background: #b3261e;
+    border-color: #b3261e;
+    color: var(--white);
+  }
+  .pms-gnav-sub {
+    padding: 0 0 4px 50px;
+  }
+  .pms-gnav-sublink {
+    display: block;
+    padding: 5px 0;
+    font-size: 13px;
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+  .pms-gnav-sublink:hover,
+  .pms-gnav-sublink.is-active {
+    color: var(--ink);
+  }
+  .pms-side {
+    display: none;
+  }
+  @media (min-width: 1024px) {
+    .pms-side {
+      position: fixed;
+      top: 72px;
+      bottom: 0;
+      left: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      width: 232px;
+      overflow-y: auto;
+      background: var(--white);
+      border-right: 1px solid var(--line);
+    }
+    .pms-side .pms-gnav {
+      flex: 1;
+    }
+    .pms-side-foot {
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+    }
+    .pms-main {
+      padding-left: 232px;
+    }
+    .pms-main .wrap {
+      --pad: clamp(20px, 2.5vw, 40px);
+    }
+  }
+}

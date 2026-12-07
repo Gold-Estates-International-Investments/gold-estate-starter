@@ -628,21 +628,6 @@ export async function seranking() {
       "total_response_count",
     ];
     const mq = metrics.map((m) => `metrics[]=${m}`).join("&");
-    const byBrand = await sget(
-      `/projects/${project.id}/brands/metrics?dimensions[]=brand_id&${mq}&${range}`,
-    );
-    const brandRows = (byBrand.data ?? byBrand.rows ?? []).map((r) => {
-      const id = String(r.brand_id ?? r.id ?? "");
-      return {
-        date: today,
-        key: brandName.get(id) ?? id,
-        data: {
-          ...Object.fromEntries(metrics.map((m) => [m, val(r[m])])),
-          own: own && String(own.id) === id ? 1 : 0,
-        },
-      };
-    });
-    sev += await saveFacts("sev_brand", brandRows);
     {
       // Per prompt the figures of the primary brand (Gold Estates), and who AI names instead.
       const promptRows = [];
@@ -651,7 +636,11 @@ export async function seranking() {
           `/projects/${project.id}/prompts?${range}&limit=100&offset=${offset}`,
         );
         const items = res.items ?? res.data ?? [];
-        for (const p of items)
+        for (const p of items) {
+          // Prompt results carry the names of every brand AI mentions; the brand metrics
+          // below only carry their id, so collect the names here first.
+          for (const t of p.tops ?? [])
+            if (t.brand_id != null && t.brand_name) brandName.set(String(t.brand_id), t.brand_name);
           promptRows.push({
             date: today,
             key: p.prompt ?? p.text ?? String(p.id),
@@ -667,10 +656,26 @@ export async function seranking() {
                 .join(", "),
             },
           });
+        }
         if (items.length < 100 || promptRows.length >= num(res.total)) break;
       }
       sev += await saveFacts("sev_prompt", promptRows);
     }
+    const byBrand = await sget(
+      `/projects/${project.id}/brands/metrics?dimensions[]=brand_id&${mq}&${range}`,
+    );
+    const brandRows = (byBrand.data ?? byBrand.rows ?? []).map((r) => {
+      const id = String(r.brand_id ?? r.id ?? "");
+      return {
+        date: today,
+        key: brandName.get(id) ?? id,
+        data: {
+          ...Object.fromEntries(metrics.map((m) => [m, val(r[m])])),
+          own: own && String(own.id) === id ? 1 : 0,
+        },
+      };
+    });
+    sev += await saveFacts("sev_brand", brandRows);
     if (!own) notes.push("SE Visible: eigen merk niet gevonden");
   } catch (e) {
     notes.push(`SE Visible: ${String(e).slice(0, 200)}`);
