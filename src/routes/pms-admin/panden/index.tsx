@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { SiteLink } from "@/components/pms/site-link";
+import { SiteLink, usePropertyUrlSlugs } from "@/components/pms/site-link";
 import { PandenTabs } from "@/components/pms/panden-tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -247,6 +247,7 @@ function PropertiesPage() {
   const total = list.data?.count ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const rows = list.data?.rows ?? [];
+  const urlSlugs = usePropertyUrlSlugs(rows.filter((r) => r.published).map((r) => r.id));
 
   const setFilter = (patch: Record<string, string | undefined>) =>
     void navigate({ search: (s) => ({ ...s, ...patch, page: undefined }) });
@@ -453,6 +454,7 @@ function PropertiesPage() {
                   {p.reference}
                   <SiteLink
                     reference={p.reference}
+                    slugs={urlSlugs.data?.get(p.id)}
                     published={p.published}
                     archived={Boolean(p.archived_at)}
                     compact
@@ -538,6 +540,7 @@ function PropertiesPage() {
                     </Link>{" "}
                     <SiteLink
                       reference={p.reference}
+                      slugs={urlSlugs.data?.get(p.id)}
                       published={p.published}
                       archived={Boolean(p.archived_at)}
                       compact

@@ -1,3 +1,5 @@
+import { Byline } from "@/components/byline";
+import { authorLd } from "@/lib/people";
 import { PostCard, usePostDate } from "@/components/blog/post-card";
 import { largePhoto } from "@/lib/photo";
 import {
@@ -79,7 +81,7 @@ export function articleHead(code: Locale, data: ArticleData | undefined) {
         dateModified: post.date,
         inLanguage: getLocale(lang).htmlLang,
         mainEntityOfPage: abs(canonical),
-        author: { "@type": author === "Gold Estates" ? "Organization" : "Person", name: author },
+        author: authorLd(code, author),
         publisher: {
           "@type": "Organization",
           name: "Gold Estates",
@@ -139,6 +141,7 @@ export function ArticleView({ data }: { data: ArticleData }) {
             </time>
           </p>
           <h1>{text.title}</h1>
+          <Byline author={post.author} />
           {fallback && (
             <p className="article-note" lang={locale.htmlLang}>
               {t.journal.onlyEnglish}

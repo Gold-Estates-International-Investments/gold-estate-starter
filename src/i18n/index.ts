@@ -4,6 +4,7 @@ import { en, type Dict } from "./en";
 import { es } from "./es";
 import { fr } from "./fr";
 import {
+  contentLocale,
   getLocale,
   localeFromPathname,
   localeFromSegment,
@@ -63,8 +64,19 @@ export const localeForProjects = (lang: string | undefined, slug: string): Local
   return code && dictionaries[code].projects.slug === slug ? code : undefined;
 };
 
+/**
+ * A slug that can go into an address: never empty, "null" or "undefined" (a missing value
+ * turned into text would send visitors to /…/null, a 404). Without one, links go to the
+ * overview instead.
+ */
+export const usableSlug = (slug: unknown): slug is string | number =>
+  (typeof slug === "string" || typeof slug === "number") &&
+  String(slug).trim() !== "" &&
+  !/^(null|undefined|nan)$/i.test(String(slug).trim());
+
 /** Project page: /nl-be/projecten/pure-sea-… (the project's own slug in that language). */
-export const projectPath = (code: Locale, slug: string) => `${projectsPath(code)}/${slug}`;
+export const projectPath = (code: Locale, slug: string | null | undefined) =>
+  usableSlug(slug) ? `${projectsPath(code)}/${slug}` : projectsPath(code);
 
 /** Legal information: "/legal-information", "/nl/wettelijke-informatie", … */
 export const legalPath = (code: Locale) => `${localePrefix(code)}/${dictionaries[code].legal.slug}`;
@@ -92,6 +104,13 @@ export const localeForPrivacy = (lang: string | undefined, slug: string): Locale
   return code && PRIVACY_SLUG[privacyKey(code)] === slug ? code : undefined;
 };
 
+/** The team page: "/team", "/nl-be/team", "/fr/equipe", … */
+export const teamPath = (code: Locale) => `${localePrefix(code)}/${dictionaries[code].team.slug}`;
+export const localeForTeam = (lang: string | undefined, slug: string): Locale | undefined => {
+  const code = localeFromSegment(lang);
+  return code && dictionaries[code].team.slug === slug ? code : undefined;
+};
+
 /** URL of the guides overview: "/guides", "/nl/gidsen", "/es/guias", "/de/ratgeber", … */
 export const guidesPath = (code: Locale) =>
   `${localePrefix(code)}/${dictionaries[code].guides.slug}`;
@@ -103,7 +122,8 @@ export const localeForGuides = (lang: string | undefined, slug: string): Locale 
 };
 
 /** A guide: /nl/gidsen/een-woning-kopen-in-spanje (the guide's own slug in that language). */
-export const guidePath = (code: Locale, slug: string) => `${guidesPath(code)}/${slug}`;
+export const guidePath = (code: Locale, slug: string | null | undefined) =>
+  usableSlug(slug) ? `${guidesPath(code)}/${slug}` : guidesPath(code);
 
 /** URL of the blog overview: "/blog", "/nl/blog", … */
 export const blogPath = (code: Locale) => `${localePrefix(code)}/blog`;
@@ -125,11 +145,41 @@ export const slugify = (text: string) =>
     .slice(0, 70)
     .replace(/-+[^-]*$/, (m) => (m.length < 4 ? "" : m));
 
-/** Detail page URL: /nl/aanbod/ge-app-alica-i13755-zonnig-appartement-in-altea */
-export const propertyPath = (code: Locale, reference: string, title?: string | null) => {
-  const ref = reference.toLowerCase().replace(/_/g, "-");
-  const words = title ? slugify(title) : "";
-  return `${listingsPath(code)}/${words ? `${ref}-${words}` : ref}`;
+/**
+ * Keywords of a page per language, stored once in the database (db/pms/088_fixed_urls.sql):
+ * { nl: "nieuwbouw-appartement-estepona", en: "new-build-apartment-estepona", … }.
+ */
+export type UrlSlugs = Partial<Record<string, string | null | undefined>>;
+
+/** Only stored keywords go into an address (lowercase words and dashes), never a title. */
+export const cleanUrlWords = (words: unknown): string =>
+  typeof words === "string" && words.length <= 80 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(words)
+    ? words
+    : "";
+
+/** Keywords for one language: the language's own, else those of its text language (fr-be → fr). */
+export const urlWordsFor = (code: Locale, words: string | UrlSlugs | null | undefined): string =>
+  words && typeof words === "object"
+    ? cleanUrlWords(words[code]) || cleanUrlWords(words[contentLocale(code)])
+    : cleanUrlWords(words);
+
+/** "GE_APP_MALAG_I7683" → "ge-app-malag-i7683": the fixed key of a home's address. */
+export const propertyKey = (reference: string | number) =>
+  String(reference).toLowerCase().replace(/_/g, "-");
+
+/**
+ * Detail page URL: /nl/aanbod/ge-app-malag-i7683/nieuwbouw-appartement-estepona — the full
+ * reference, then the home's fixed keywords in that language (one string, or all languages).
+ * A title never goes into the address: it changes when a text is rewritten.
+ */
+export const propertyPath = (
+  code: Locale,
+  reference: string | null | undefined,
+  words?: string | UrlSlugs | null,
+) => {
+  if (!usableSlug(reference)) return listingsPath(code);
+  const w = urlWordsFor(code, words);
+  return `${listingsPath(code)}/${propertyKey(reference)}${w ? `/${w}` : ""}`;
 };
 
 /** Reference from a detail URL slug ("ge-app-alica-i13755-…" → "GE_APP_ALICA_I13755"). */

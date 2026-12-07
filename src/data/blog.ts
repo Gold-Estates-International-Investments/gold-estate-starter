@@ -5,7 +5,7 @@
  * text of each article is in src/content/blog/<id>.json and is loaded on the server.
  * The newest articles exist in every language; older ones only in English.
  */
-import { blogPath, type Locale } from "@/i18n";
+import { blogPath, usableSlug, type Locale } from "@/i18n";
 
 export type BlogTopic = "invest" | "buying" | "regions" | "living" | "events";
 
@@ -961,8 +961,12 @@ export const postText = (post: BlogPost, code: Locale): PostText =>
 export const findPost = (id: number) => blogPosts.find((p) => p.id === id);
 
 /** Article URL: /nl/blog/503-10-overtuigende-redenen-om-vastgoed-aan-de-costa-del-sol */
-export const postPath = (code: Locale, post: BlogPost) =>
-  `${blogPath(code)}/${post.id}-${postSlug(postText(post, code).title)}`;
+export const postPath = (code: Locale, post: BlogPost) => {
+  // An article without a number has no page: the blog overview (never /blog/null).
+  if (!usableSlug(post?.id)) return blogPath(code);
+  const words = postSlug(postText(post, code).title);
+  return `${blogPath(code)}/${words ? `${post.id}-${words}` : post.id}`;
+};
 
 /** Title as URL words, cut at a whole word (max. ~60 characters). */
 function postSlug(title: string) {

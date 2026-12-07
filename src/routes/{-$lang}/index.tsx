@@ -2,7 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { postsForLocale } from "@/data/blog";
 import { jsonLd, languageLinks, organizationLd, shareMeta } from "@/lib/seo";
 import { DepartureBoard } from "@/components/home/departure-board";
-import { Hero } from "@/components/home/hero";
+import { Hero, heroSrcSet } from "@/components/home/hero";
 import { Journal } from "@/components/home/journal";
 import { Results } from "@/components/home/results";
 import { Builder, Jobs, MobileCta, Talk, Team, Voice } from "@/components/home/sections";
@@ -62,7 +62,18 @@ export const Route = createFileRoute("/{-$lang}/")({
         }),
       ],
       // Canonical address and every language version of this page (absolute, for Google).
-      links: languageLinks(code, localeHome),
+      links: [
+        ...languageLinks(code, localeHome),
+        // The hero photo is the largest thing on the page (LCP): fetch it at once.
+        {
+          rel: "preload",
+          as: "image",
+          type: "image/avif",
+          imageSrcSet: heroSrcSet("/assets/spain-cove.jpg", "avif"),
+          imageSizes: "100vw",
+          fetchPriority: "high",
+        },
+      ],
       // Who Gold Estates is, for Google's knowledge panel and AI assistants.
       scripts: [jsonLd(organizationLd(code))],
     };

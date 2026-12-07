@@ -1,7 +1,7 @@
 /** Server functions for the guides pages (db/pms/043; helpers in ./guides.server.ts). */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { guideBySlug, guidesIndex } from "./guides.server";
+import { guideByOldSlug, guideBySlug, guidesIndex } from "./guides.server";
 
 const locale = z.enum(["nl", "nl-be", "en", "fr", "fr-be", "es", "pl", "de"]);
 
@@ -28,3 +28,8 @@ export const getGuide = createServerFn({ method: "GET" })
     const report = full ? { ...lean(full), other: otherFull ? lean(otherFull) : null } : null;
     return { ...g, report };
   });
+
+/** The guide behind an old guide address (slug changed after publication), or null. */
+export const getGuideByOldSlug = createServerFn({ method: "GET" })
+  .validator((data: { slug: string }) => z.object({ slug: z.string().min(1).max(200) }).parse(data))
+  .handler(({ data }) => guideByOldSlug(data.slug));

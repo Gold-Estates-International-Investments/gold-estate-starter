@@ -75,6 +75,13 @@ async function loadFacts(propertyId: number) {
   };
   const titles: Record<string, string> = {};
   for (const t of p.property_translations) if (t.title) titles[t.locale] = t.title;
+  // The page's fixed address (db/pms/089).
+  const url = await (db as unknown as import("@supabase/supabase-js").SupabaseClient)
+    .from("property_urls")
+    .select("slugs")
+    .eq("property_id", propertyId)
+    .maybeSingle();
+  const urlSlugs = (url.data as { slugs: Record<string, string> } | null)?.slugs;
   const facts: YtFacts = {
     reference: p.reference,
     price: p.price == null ? null : Number(p.price),
@@ -89,6 +96,7 @@ async function loadFacts(propertyId: number) {
     region: p.region,
     country_code: p.country_code,
     titles,
+    ...(urlSlugs ? { urlSlugs } : {}),
   };
   const text =
     p.property_translations.find((t) => t.locale === "nl-be" && t.description) ??

@@ -381,6 +381,10 @@ function MetaEditor({
 
   const save = useMutation({
     mutationFn: async () => {
+      if ((f.status === "published" || f.status === "scheduled") && !f.author_id)
+        throw new Error(
+          "Kies eerst een auteur: elk artikel en elke gids staat op naam van een teamlid.",
+        );
       // Publishing without a date publishes now.
       const publishedAt =
         f.published_at ||

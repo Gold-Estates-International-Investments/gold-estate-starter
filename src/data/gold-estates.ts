@@ -50,6 +50,8 @@ export interface Listing {
   sample?: boolean;
   /** Database id (homes from the PMS). */
   pid?: number;
+  /** Fixed keywords of the home's address in the page's language (db/pms/088). */
+  slug?: string;
   featured?: boolean;
   /** In option (reserved) in the PMS. */
   reserved?: boolean;
@@ -323,20 +325,46 @@ export const testimonials = [
   { name: "Bart", town: "Erpe-Mere", quote: "" },
 ];
 
-/** Homepage "Gold Estates Team". Photos live in public/team; label and role text per language in i18n (team.*). */
+/** Homepage "Gold Estates Team" and the team page; `slug` = blog_authors.slug (author of articles and guides). Photos live in public/team; label and role text per language in i18n (team.*). */
 export const team = [
-  { id: "vanessa", name: "Vanessa Aerens", market: "intl", photo: "/team/vanessa-aerens.jpg" },
-  { id: "nicolas", name: "Nicolas Devriendt", market: "es", photo: "/team/nicolas-devriendt.jpg" },
+  {
+    id: "vanessa",
+    slug: "vanessa-aerens",
+    name: "Vanessa Aerens",
+    market: "intl",
+    photo: "/team/vanessa-aerens.jpg",
+  },
+  {
+    id: "nicolas",
+    slug: "nicolas-devriendt",
+    name: "Nicolas Devriendt",
+    market: "es",
+    photo: "/team/nicolas-devriendt.jpg",
+  },
   {
     id: "brunoVdd",
+    slug: "bruno-van-den-driessche",
     name: "Bruno Van Den Driessche",
     market: "intl",
     photo: "/team/bruno-van-den-driessche.jpg",
   },
-  { id: "brunoDt", name: "Bruno De Troch", market: "marketing", photo: "/team/bruno-de-troch.jpg" },
-  { id: "pieter", name: "Pieter Moyson", market: "ae", photo: "/team/pieter-moyson.jpg" },
+  {
+    id: "brunoDt",
+    slug: "bruno-de-troch",
+    name: "Bruno De Troch",
+    market: "marketing",
+    photo: "/team/bruno-de-troch.jpg",
+  },
+  {
+    id: "pieter",
+    slug: "pieter-moyson",
+    name: "Pieter Moyson",
+    market: "ae",
+    photo: "/team/pieter-moyson.jpg",
+  },
   {
     id: "sylvia",
+    slug: "sylvia-vandenberghe",
     name: "Sylvia Vandenberghe",
     market: "es",
     photo: "/team/sylvia-vandenberghe.jpg",

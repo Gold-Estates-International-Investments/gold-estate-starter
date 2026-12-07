@@ -5,7 +5,7 @@ export const fr: Dict = {
   meta: {
     title: "Gold Estates — Immobilier en Espagne & à Dubaï",
     description:
-      "Gold Estates vend, développe et construit de l’immobilier sur les côtes espagnoles et à Dubaï.",
+      "Biens neufs et de revente sur les côtes espagnoles et projets sur plan à Dubaï. Société belge agréée, avec un accompagnement personnel jusqu’à la remise des clés.",
   },
   countries: { es: "Espagne", ae: "Dubaï", both: "Espagne & Dubaï", belgium: "Belgique" },
   nav: {
@@ -36,6 +36,8 @@ export const fr: Dict = {
   hero: {
     aria: "Espagne et Dubaï",
     title: "Votre prochaine adresse :",
+    /** End of the H1 for search engines and screen readers (hidden: the split-flap shows it). */
+    titleEnd: "Espagne ou Dubaï",
     flap: { es: "ESPAGNE", ae: "DUBAÏ" },
     lead: "Gold Estates vend, développe et construit des logements sur les côtes espagnoles et vous accompagne dans votre investissement à Dubaï. Une équipe, deux destinations.",
     chooseDestination: "Choisir la destination",
@@ -594,6 +596,14 @@ export const fr: Dict = {
     ],
   },
   team: {
+    /** Address word of the team page (/team, /nl/team, /fr/equipe …). */
+    slug: "equipe",
+    metaTitle: "L’équipe Gold Estates : conseillers immobiliers pour l’Espagne et Dubaï",
+    metaDescription:
+      "Découvrez l’équipe de Gold Estates : agents agréés et responsables des ventes en Belgique, en Espagne et à Dubaï, à vos côtés de la première question à la remise des clés.",
+    /** Before the author's name on guides and articles. */
+    by: "Par",
+    nav: "Notre équipe",
     title: "L’équipe Gold Estates",
     intro:
       "Six spécialistes en Belgique, en Espagne et à Dubaï. Un interlocuteur unique, du premier échange à la remise des clés.",

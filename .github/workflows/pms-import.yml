@@ -222,16 +222,6 @@ jobs:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
         run: node main-photos.mjs || echo "Main photos not finished, continues next night"
-      - name: Sitemaps (rebuild the stored copies Google reads)
-        if: ${{ inputs.mode != 'blog' && inputs.mode != 'images' && inputs.mode != 'guides' && inputs.mode != 'blogcta' }}
-        env:
-          SITE_URL: ${{ steps.site.outputs.url }}
-          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
-        run: |
-          curl -sS --max-time 300 -X POST "$SITE_URL/api/pms/import" \
-            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" \
-            -d '{"action":"sitemaps_refresh"}' || echo "Sitemap refresh skipped"
-          echo
       # Collects finished rewrites; sends new ones only if the PMS allows it (Teksten page),
       # or always in mode "rewrite" started by hand in GitHub.
       - name: Unique texts (collect finished batches, submit new ones)
@@ -246,3 +236,16 @@ jobs:
           REWRITE_LIMIT: ${{ inputs.rewrite_limit || '150' }}
         # Nightly runs wait up to 90 minutes so progress shows in the PMS and results land the same night.
         run: node rewrite.mjs --wait "${{ inputs.rewrite_wait || '90' }}" ${{ inputs.mode == 'rewrite' && inputs.rewrite_limit != '' && '--force' || '' }}
+      # After the rewrites: a rewritten title changes a home's address, so the sitemap is built
+      # last and Google gets the final addresses (not ones that 301 a few hours later).
+      - name: Sitemaps (rebuild the stored copies Google reads)
+        # Also after a failed rewrite step (not after a cancel): never keep yesterday's sitemap.
+        if: ${{ !cancelled() && steps.site.outputs.url != '' && inputs.mode != 'blog' && inputs.mode != 'images' && inputs.mode != 'guides' && inputs.mode != 'blogcta' }}
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+        run: |
+          curl -sS --max-time 300 -X POST "$SITE_URL/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" \
+            -d '{"action":"sitemaps_refresh"}' || echo "Sitemap refresh skipped"
+          echo

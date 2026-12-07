@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { SoldPopup } from "@/components/listings/sold-popup";
-import { originalPhoto } from "@/lib/photo";
+import { largePhoto, originalPhoto } from "@/lib/photo";
 import { areasPath, REGIONS, regionByDb, regionPath, townPath } from "@/lib/areas";
 
 /** The region page of a home: from its town page (Dubai communities too), else its costa. */
@@ -46,8 +46,8 @@ export function propertyHead(code: Locale, p: PropertyDetail | null) {
     return { meta: [{ title: t.detail.notFoundTitle }, { name: "robots", content: "noindex" }] };
   const title = p.text?.seo_title || `${p.text?.title ?? p.reference} | Gold Estates`;
   const description = p.text?.seo_description ?? t.listings.metaDescription;
-  const pathFor = (c: Locale) =>
-    propertyPath(c, p.reference, p.titles[contentLocale(c)] ?? p.titles["en"] ?? p.text?.title);
+  // The fixed address (reference + stored keywords), the same in links, sitemap and hreflang.
+  const pathFor = (c: Locale) => propertyPath(c, p.reference, p.urlSlugs);
   const path = pathFor(code);
   const dubai = p.reference.startsWith("DXB-") || /dubai/i.test(p.province ?? "");
   const listing = {
@@ -106,7 +106,11 @@ export function propertyHead(code: Locale, p: PropertyDetail | null) {
         image: p.images[0] ? originalPhoto(p.images[0]) : undefined,
       }),
     ],
-    links: languageLinks(code, pathFor),
+    links: [
+      ...languageLinks(code, pathFor),
+      // The first photo is the largest thing on the page (LCP): fetch it at once.
+      ...(p.images[0] ? [photoPreload(p.images[0])] : []),
+    ],
     scripts: [
       jsonLd(listing),
       jsonLd(
@@ -133,6 +137,17 @@ export function propertyHead(code: Locale, p: PropertyDetail | null) {
         ]),
       ),
     ],
+  };
+}
+
+function photoPreload(src: string) {
+  const ph = largePhoto(src);
+  return {
+    rel: "preload",
+    as: "image",
+    href: ph.src,
+    ...("srcSet" in ph && ph.srcSet ? { imageSrcSet: ph.srcSet, imageSizes: ph.sizes } : {}),
+    fetchPriority: "high",
   };
 }
 

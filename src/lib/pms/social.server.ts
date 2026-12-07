@@ -107,23 +107,28 @@ export async function socialCandidates() {
     image_path: string | null;
     image_url: string | null;
   };
-  const homeItems = ((homes.data ?? []) as H[])
-    .filter((h) => h.image_path || h.image_url)
-    .map((h) => ({
-      kind: "property" as const,
-      ref: h.reference,
-      country: h.country_code,
-      region: h.region,
-      title: h.title,
-      place: h.area ? `${h.area}, ${h.town}` : h.town,
-      price: h.price,
-      beds: h.bedrooms,
-      m2: h.built_m2,
-      link: `${site}${propertyPath("nl", h.reference, h.title)}`,
-      image: h.image_path
-        ? `${base}/storage/v1/object/public/property-images/${h.image_path}`
-        : h.image_url!,
-    }));
+  const homeRows = ((homes.data ?? []) as H[]).filter((h) => h.image_path || h.image_url);
+  // The fixed address of each home (db/pms/089), never one made from its title.
+  const { propertyHrefs } = await import("@/lib/property-urls.server");
+  const hrefs = await propertyHrefs(
+    "nl",
+    homeRows.map((h) => h.reference),
+  );
+  const homeItems = homeRows.map((h) => ({
+    kind: "property" as const,
+    ref: h.reference,
+    country: h.country_code,
+    region: h.region,
+    title: h.title,
+    place: h.area ? `${h.area}, ${h.town}` : h.town,
+    price: h.price,
+    beds: h.bedrooms,
+    m2: h.built_m2,
+    link: `${site}${hrefs.get(h.reference) ?? propertyPath("nl", h.reference)}`,
+    image: h.image_path
+      ? `${base}/storage/v1/object/public/property-images/${h.image_path}`
+      : h.image_url!,
+  }));
 
   const planned = await db
     .from("social_posts")

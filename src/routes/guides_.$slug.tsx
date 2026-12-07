@@ -1,6 +1,6 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { guideHead, guideHref, GuideView } from "@/components/guides/guides-page";
-import { getGuide, getGuides } from "@/lib/guides.functions";
+import { getGuide, getGuideByOldSlug, getGuides } from "@/lib/guides.functions";
 
 /** A guide in English: /guides/buying-a-home-in-spain */
 export const Route = createFileRoute("/guides_/$slug")({
@@ -9,7 +9,12 @@ export const Route = createFileRoute("/guides_/$slug")({
       getGuide({ data: { slug: params.slug, locale: "en" } }),
       getGuides(),
     ]);
-    if (!g) throw notFound();
+    if (!g) {
+      // An address that changed after publication: one 301 to the guide's current address.
+      const moved = await getGuideByOldSlug({ data: { slug: params.slug } });
+      if (moved) throw redirect({ href: guideHref(moved, "en"), statusCode: 301 });
+      throw notFound();
+    }
     const canonical = guideHref(g, "en");
     if (canonical !== `/guides/${params.slug}`)
       throw redirect({ href: canonical, statusCode: 301 });
