@@ -1,5 +1,6 @@
 import {
   Building2,
+  CalendarClock,
   Coins,
   Newspaper,
   Landmark,
@@ -124,6 +125,14 @@ export const PMS_NAV: PmsNavItem[] = [
     label: "Kosten",
     icon: Coins,
     motion: "pulse",
+    adminOnly: true,
+  },
+  {
+    key: "planning",
+    to: "/pms-admin/planning",
+    label: "Planning",
+    icon: CalendarClock,
+    motion: "spin",
     adminOnly: true,
   },
   {
