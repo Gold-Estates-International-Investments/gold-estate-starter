@@ -1,8 +1,8 @@
 /**
  * Bot protection for the website forms (browser side). Renders Cloudflare Turnstile, which is
  * invisible for almost every visitor and only shows a small check when it is unsure. The
- * script (about 1.7 MB with its checks) loads only when the visitor starts on the form
- * (clicks or types in it), so pages without form use stay fast. The token and the time it
+ * script (about 1.7 MB with its checks) loads when the form comes into view or the visitor
+ * starts on it, so the token is ready when they send and pages without a form stay fast. The token and the time it
  * took to fill in the form are sent with the form and checked on the server
  * (src/lib/bot-guard.server.ts). Without VITE_TURNSTILE_SITE_KEY the widget is skipped.
  */
@@ -108,27 +108,40 @@ export function useBotGuard() {
           // Script blocked (ad blocker, network): the server decides, the other layers apply.
         });
     };
-    // Start when the visitor begins on the form (first click, tap or key in it): filling it in
-    // takes longer than the invisible check, so the token is ready when they send. After a
-    // sent form (generation > 0) the visitor is already on it: start at once.
+    // Start as soon as the form comes into view (or the visitor clicks or types in it, if that is
+    // first), so the invisible check is done and the token ready when they send. After a sent
+    // form (generation > 0) the visitor is already on it: start at once.
     const form = el.closest("form") ?? el.parentElement;
     let started = false;
+    let seen: IntersectionObserver | null = null;
     const begin = () => {
       if (started) return;
       started = true;
       form?.removeEventListener("focusin", begin);
       form?.removeEventListener("pointerdown", begin);
+      seen?.disconnect();
       start();
     };
     if (generation > 0 || !form) begin();
     else {
       form.addEventListener("focusin", begin);
       form.addEventListener("pointerdown", begin);
+      if (typeof IntersectionObserver === "function") {
+        seen = new IntersectionObserver(
+          (entries) => entries.some((e) => e.isIntersecting) && begin(),
+          {
+            rootMargin: "200px 0px",
+          },
+        );
+        // A hidden form (e.g. after "thank you") has no box: observe its section instead.
+        seen.observe(form.offsetParent ? form : (form.parentElement ?? form));
+      }
     }
     return () => {
       cancelled = true;
       form?.removeEventListener("focusin", begin);
       form?.removeEventListener("pointerdown", begin);
+      seen?.disconnect();
       try {
         if (widget.current) window.turnstile?.remove(widget.current);
       } catch {
@@ -139,13 +152,17 @@ export function useBotGuard() {
     };
   }, [locale.code, generation]);
 
-  /** Token (waits up to 4 s for Turnstile) and the time the visitor spent on the form. */
+  /**
+   * Token (waits at most 1.5 s for Turnstile, normally it is ready already) and the time the
+   * visitor spent on the form. Without a token the request is still sent and accepted, labelled
+   * "niet bevestigd" on the server.
+   */
   const proof = useCallback(async () => {
     const elapsed = Date.now() - openedAt.current;
     if (!SITE_KEY || token.current) return { token: token.current || undefined, elapsed };
     const t = await new Promise<string>((resolve) => {
       waiters.current.push(resolve);
-      setTimeout(() => resolve(""), 4000);
+      setTimeout(() => resolve(""), 1500);
     });
     return { token: t || undefined, elapsed };
   }, []);

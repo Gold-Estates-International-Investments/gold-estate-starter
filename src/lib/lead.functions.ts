@@ -10,7 +10,15 @@ import { getRequest } from "@tanstack/react-start/server";
 import { leadTags } from "./lead-tags";
 import { z } from "zod";
 import { guardSubmission, recordBlock } from "./bot-guard.server";
-import { acceptLead } from "./leads.server";
+import {
+  TAG_LIMITED,
+  deliverLead,
+  isDuplicate,
+  storeLead,
+  type LeadDelivery,
+} from "./leads.server";
+import { runInBackground } from "./background.server";
+import { toE164 } from "./phone-e164";
 
 const leadSchema = z.object({
   name: z.string().min(1).max(200),
@@ -157,22 +165,33 @@ export const sendLead = createServerFn({ method: "POST" })
     } = data;
     // A filled honeypot means a bot: pretend it worked, but never touch the CRM.
     if (website) {
-      await recordBlock(form, "honeypot");
+      runInBackground("record honeypot", () => recordBlock(form, "honeypot"));
       return { ok: true };
     }
-    const guard = await guardSubmission({
-      form,
-      token,
-      elapsedMs: elapsed,
-      text: `${lead.name} ${lead.message}`,
-    });
-    if (!guard.ok) return guard.silent ? { ok: true } : { ok: false, error: guard.reason };
-    // Stored first, then sent to HighLevel: a CRM hiccup never loses the lead.
+    const country = getRequest()?.headers.get("cf-ipcountry") ?? undefined;
+    // Always with country code (E.164): HighLevel, XMS and GOAT then match the same person.
+    lead.phone = toE164(lead.phone, { country, language: lead.language });
+    // The visitor waits only for: the checks, the duplicate check and storing the lead (side by
+    // side where possible). HighLevel, XMS Messenger, the weekly mail and the confirmation mail
+    // follow after the answer; a failed CRM send is retried at night (retryLeads).
+    const [guard, duplicate] = await Promise.all([
+      guardSubmission({ form, token, elapsedMs: elapsed, text: `${lead.name} ${lead.message}` }),
+      isDuplicate(lead.email, form, page),
+    ]);
+    if (!guard.ok) return { ok: true };
+    // A guide download: a temporary link to the PDF (7 days), shown at once and mailed.
+    const guideLink = async () => {
+      if (!guide) return null;
+      const { guidePdfLink } = await import("./pms/guide-pdf.server");
+      return guidePdfLink(guide.id, guide.locale).catch(() => null);
+    };
+    // The same request again within 2 minutes (double click): thank you, no second lead.
+    if (duplicate) return { ok: true, ...(guide ? { download: await guideLink() } : {}) };
     const tags = leadTags({
       form,
       language: lead.language,
       interest: lead.interest,
-      country: getRequest()?.headers.get("cf-ipcountry"),
+      country,
       page,
       referrer,
       utm_source,
@@ -184,92 +203,155 @@ export const sendLead = createServerFn({ method: "POST" })
       tags.push(`luchthaven-${airport.code}`);
       if (airport.chosen) tags.push("luchthaven-gekozen");
     }
-    const result = await acceptLead(lead, form, guard.verified, tags, page, airport, journey, {
-      ...meta,
-      utm_source,
-      utm_medium,
-      utm_campaign,
-      country: getRequest()?.headers.get("cf-ipcountry") ?? undefined,
-    });
-    // Weekly matching homes for everyone who sent a form (agreed to the policies; one-click
-    // unsubscribe in every mail). Profile from what they looked at, searched and saved.
-    let ids: { token: string; visitorId: string } | null = null;
-    {
-      const { subscribe } = await import("./weekly-mail.server");
-      ids = await subscribe({
-        email: lead.email,
-        firstName: lead.firstName,
-        lastName: lead.lastName,
-        phone: lead.phone,
-        country: getRequest()?.headers.get("cf-ipcountry") ?? undefined,
-        locale: lead.language,
-        source: form,
-        snapshot: {
-          views: [
-            ...((behaviour?.views ?? []) as never[]),
-            ...(lead.items ?? []).map((i) => ({ region: i.place.split(" · ").pop() ?? "" })),
-          ],
-          searches: (behaviour?.searches ?? []) as never[],
-        },
-      });
-    }
-    // A property alert: its places and regions as the stated preferences of the weekly mail.
-    if (alert && ids)
-      try {
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const client = supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient;
-        const email = lead.email.trim().toLowerCase();
-        const cur = await client
-          .from("mail_subscribers")
-          .select("prefs")
-          .eq("email", email)
-          .maybeSingle();
-        const prefs = ((cur.data as { prefs?: Record<string, unknown> } | null)?.prefs ?? {}) as {
-          regions?: string[];
-          towns?: string[];
-        };
-        await client
-          .from("mail_subscribers")
-          .update({
-            prefs: {
-              ...prefs,
-              ...(alert.country !== "both" ? { country: alert.country } : {}),
-              regions: [...new Set([...(prefs.regions ?? []), ...alert.regions])].slice(0, 8),
-              towns: [...new Set([...(prefs.towns ?? []), ...alert.places])].slice(0, 12),
-            },
-          })
-          .eq("email", email);
-      } catch (err) {
-        console.error("alert preferences failed", err);
-      }
-    // A guide download: a temporary link to the PDF (7 days), shown at once and mailed.
-    let download: string | null = null;
-    if (result.ok && guide) {
-      const { guidePdfLink } = await import("./pms/guide-pdf.server");
-      download = await guidePdfLink(guide.id, guide.locale).catch(() => null);
-    }
-    // Confirmation to the visitor (contact, viewing) or their favourites list, with next steps.
-    if (result.ok)
-      try {
-        const { sendConfirmation } = await import("./confirm-mail.server");
-        await sendConfirmation({
-          form,
-          email: lead.email,
-          firstName: lead.firstName ?? lead.name.split(" ")[0] ?? "",
-          locale: lead.language,
-          interest: lead.interest,
-          page,
-          property,
-          items: lead.items,
-          ids,
-          ...(guide && download ? { guide: { title: guide.title, url: download } } : {}),
-        });
-      } catch (err) {
-        console.error("confirmation mail failed", err);
-      }
+    // Over the abuse limit: still "thank you" and stored, labelled for review in the PMS, but
+    // not sent to the CRM, WhatsApp or the mailing list. A real buyer is never lost.
+    if (guard.limited) tags.push(TAG_LIMITED);
+    const delivery: LeadDelivery = {
+      lead,
+      form,
+      verified: guard.verified,
+      tags,
+      page,
+      airport,
+      journey,
+      origin: { ...meta, utm_source, utm_medium, utm_campaign, country },
+    };
+    const [id, download, visitor] = await Promise.all([
+      storeLead(delivery),
+      guideLink(),
+      knownVisitor(lead.email),
+    ]);
+    if (id == null) {
+      // Not stored (database down): send it on now, before answering, so it is not lost.
+      const result = await deliverLead(null, delivery);
+      if (!result.ok) return { ok: false, error: "server" };
+    } else if (!guard.limited) runInBackground("deliver lead", () => deliverLead(id, delivery));
+    if (!guard.limited)
+      runInBackground("after lead", () =>
+        afterLead({ lead, form, page, property, guide, download, alert, behaviour, country }),
+      );
     return {
-      ...result,
-      ...(ids ? { visitor: ids.visitorId } : {}),
+      ok: true,
+      // The number as stored (E.164), for the HighLevel form submission in the browser.
+      ...(lead.phone ? { phone: lead.phone } : {}),
+      ...(visitor ? { visitor } : {}),
       ...(guide ? { download } : {}),
     };
   });
+
+/** The visitor id of someone already on the weekly mail (favourites on a new device). */
+async function knownVisitor(email: string): Promise<string | null> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const client = supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient;
+    const { data } = await client
+      .from("mail_subscribers")
+      .select("visitor_id")
+      .eq("email", email.trim().toLowerCase())
+      .maybeSingle();
+    return (data as { visitor_id?: string } | null)?.visitor_id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+type LeadData = z.infer<typeof leadSchema>;
+
+/** After the answer: weekly mail, property alert preferences and the confirmation mail. */
+async function afterLead(input: {
+  lead: Omit<
+    LeadData,
+    | "website"
+    | "token"
+    | "elapsed"
+    | "form"
+    | "page"
+    | "referrer"
+    | "utm_source"
+    | "utm_medium"
+    | "utm_campaign"
+    | "behaviour"
+    | "property"
+    | "airport"
+    | "guide"
+    | "alert"
+    | "journey"
+    | "meta"
+  >;
+  form: string;
+  page: string | undefined;
+  property: LeadData["property"];
+  guide: LeadData["guide"];
+  download: string | null;
+  alert: LeadData["alert"];
+  behaviour: LeadData["behaviour"];
+  country: string | undefined;
+}) {
+  const { lead, form, page, property, guide, download, alert, behaviour, country } = input;
+  // Weekly matching homes for everyone who sent a form (agreed to the policies; one-click
+  // unsubscribe in every mail). Profile from what they looked at, searched and saved.
+  const { subscribe } = await import("./weekly-mail.server");
+  const ids = await subscribe({
+    email: lead.email,
+    firstName: lead.firstName,
+    lastName: lead.lastName,
+    phone: lead.phone,
+    country,
+    locale: lead.language,
+    source: form,
+    snapshot: {
+      views: [
+        ...((behaviour?.views ?? []) as never[]),
+        ...(lead.items ?? []).map((i) => ({ region: i.place.split(" · ").pop() ?? "" })),
+      ],
+      searches: (behaviour?.searches ?? []) as never[],
+    },
+  });
+  // A property alert: its places and regions as the stated preferences of the weekly mail.
+  if (alert && ids)
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const client = supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient;
+      const email = lead.email.trim().toLowerCase();
+      const cur = await client
+        .from("mail_subscribers")
+        .select("prefs")
+        .eq("email", email)
+        .maybeSingle();
+      const prefs = ((cur.data as { prefs?: Record<string, unknown> } | null)?.prefs ?? {}) as {
+        regions?: string[];
+        towns?: string[];
+      };
+      await client
+        .from("mail_subscribers")
+        .update({
+          prefs: {
+            ...prefs,
+            ...(alert.country !== "both" ? { country: alert.country } : {}),
+            regions: [...new Set([...(prefs.regions ?? []), ...alert.regions])].slice(0, 8),
+            towns: [...new Set([...(prefs.towns ?? []), ...alert.places])].slice(0, 12),
+          },
+        })
+        .eq("email", email);
+    } catch (err) {
+      console.error("alert preferences failed", err);
+    }
+  // Confirmation to the visitor (contact, viewing) or their favourites list, with next steps.
+  try {
+    const { sendConfirmation } = await import("./confirm-mail.server");
+    await sendConfirmation({
+      form,
+      email: lead.email,
+      firstName: lead.firstName ?? lead.name.split(" ")[0] ?? "",
+      locale: lead.language,
+      interest: lead.interest,
+      page,
+      property,
+      items: lead.items,
+      ids,
+      ...(guide && download ? { guide: { title: guide.title, url: download } } : {}),
+    });
+  } catch (err) {
+    console.error("confirmation mail failed", err);
+  }
+}
