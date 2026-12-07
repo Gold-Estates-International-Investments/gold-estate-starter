@@ -48,6 +48,12 @@ snelheid).
   aanbod; nooit dalingen als kop; geen concurrenten, geen commissie, geen promoties).
 - **Zware jobs** (imports, grote herschrijvingen) alleen 's nachts (22:00–06:59 Brussel) of
   met akkoord.
+- **Ook gesprekken starten overdag niets zwaars (Bruno, 7 dec.)**: een Claude-gesprek start
+  tussen 07:00 en 21:59 geen zware taak met de hand, ook niet "om te controleren": imports,
+  backfills, herschrijvingen, blogschrijver, blogvernieuwing, gidsen, vertalingen,
+  gemeenteteksten, Top 3, SEO, social planner. Wel: inplannen voor de nacht (PMS → Planning of
+  een geplande start na 22:00), of een kleine test van hoogstens 3 items. Overdag een zware run
+  alleen als Bruno die ene run uitdrukkelijk vraagt; meld dan wat het kost en hoelang het duurt.
 
 ## 2. Vaste regels
 
