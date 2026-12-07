@@ -27,7 +27,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Heavy job: only at night and once per night (night-gate.yml).
+  gate:
+    permissions:
+      actions: read
+    uses: ./.github/workflows/night-gate.yml
+    with:
+      workflow: seo.yml
+
   seo:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:

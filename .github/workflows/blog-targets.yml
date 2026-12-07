@@ -24,7 +24,17 @@ permissions:
   contents: read
 
 jobs:
+  # Heavy job: only at night and once per night (night-gate.yml).
+  gate:
+    permissions:
+      actions: read
+    uses: ./.github/workflows/night-gate.yml
+    with:
+      workflow: blog-targets.yml
+
   targets:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
