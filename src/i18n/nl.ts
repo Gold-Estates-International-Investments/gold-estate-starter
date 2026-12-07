@@ -596,6 +596,14 @@ export const nl: Dict = {
     ],
   },
   team: {
+    /** Address word of the team page (/team, /nl/team, /fr/equipe …). */
+    slug: "team",
+    metaTitle: "Het team van Gold Estates: vastgoedadviseurs voor Spanje en Dubai",
+    metaDescription:
+      "Maak kennis met de mensen achter Gold Estates: erkende makelaars en salesmanagers in België, Spanje en Dubai die je begeleiden van de eerste vraag tot de sleutels.",
+    /** Before the author's name on guides and articles. */
+    by: "Door",
+    nav: "Ons team",
     title: "Gold Estates Team",
     intro:
       "Zes specialisten in België, Spanje en Dubai. Eén vast aanspreekpunt, van eerste gesprek tot sleuteloverdracht.",

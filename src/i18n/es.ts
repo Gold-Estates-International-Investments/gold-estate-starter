@@ -600,6 +600,14 @@ export const es: Dict = {
     ],
   },
   team: {
+    /** Address word of the team page (/team, /nl/team, /fr/equipe …). */
+    slug: "equipo",
+    metaTitle: "El equipo de Gold Estates: asesores inmobiliarios para España y Dubái",
+    metaDescription:
+      "Conozca al equipo de Gold Estates: agentes con licencia y responsables de ventas en Bélgica, España y Dubái que le acompañan desde la primera pregunta hasta la entrega de llaves.",
+    /** Before the author's name on guides and articles. */
+    by: "Por",
+    nav: "Nuestro equipo",
     title: "Equipo Gold Estates",
     intro:
       "Seis especialistas en Bélgica, España y Dubái. Un único interlocutor, desde la primera conversación hasta la entrega de llaves.",

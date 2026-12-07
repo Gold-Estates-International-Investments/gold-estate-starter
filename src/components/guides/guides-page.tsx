@@ -7,6 +7,8 @@ import { splitArticle } from "@/components/blog/article-ask";
 import type { ReportLanding } from "@/lib/reports.server";
 import { ReportHero } from "./report-hero";
 import { usePostDate } from "@/components/blog/post-card";
+import { Byline } from "@/components/byline";
+import { authorLd } from "@/lib/people";
 import {
   DownloadBar,
   DownloadBox,
@@ -171,7 +173,7 @@ export function guideHead(code: Locale, g: GuideDetail | null) {
             dateModified: g.updated,
             ...(g.image ? { image: abs(g.image) } : {}),
             mainEntityOfPage: abs(path),
-            author: publisherRef,
+            author: authorLd(code, g.author),
             publisher: publisherRef,
           },
           ...(g.faq.length
@@ -242,6 +244,7 @@ export function GuideView({
             )}
           </p>
           <h1>{text.title}</h1>
+          <Byline author={g.author} />
           {other && (
             <p className="article-note" lang={locale.htmlLang}>
               {t.guides.onlyOther}

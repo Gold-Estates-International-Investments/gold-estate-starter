@@ -4,7 +4,7 @@
  *
  * The first part is the fixed key (the full reference, or the project key); whatever follows
  * (old title words, outdated keywords, nothing) gets exactly one 301 to the page's fixed address
- * (db/pms/088), with the query string kept (utm, gv …).
+ * (db/pms/089), with the query string kept (utm, gv …).
  */
 import { notFound, redirect } from "@tanstack/react-router";
 import { projectSlug } from "@/components/projects/projects-page";

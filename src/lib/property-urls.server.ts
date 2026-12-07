@@ -1,5 +1,5 @@
 /**
- * Fixed addresses of homes and projects (db/pms/088_fixed_urls.sql), for every link the site,
+ * Fixed addresses of homes and projects (db/pms/089_fixed_urls.sql), for every link the site,
  * the PMS, mails and feeds make: /nl/aanbod/<reference>/<keywords>,
  * /nl/projecten/<project key>/<keywords>.
  *
@@ -99,7 +99,7 @@ export interface ProjectUrl {
   slugs: UrlSlugs;
 }
 
-/** Key and keywords of every online project (empty before db/pms/088). */
+/** Key and keywords of every online project (empty before db/pms/089). */
 export function projectUrls(): Promise<ProjectUrl[]> {
   return memo("project-urls", FRESH_MS, () =>
     call<ProjectUrl[] | null>("site_project_urls", {}).catch((err) => {

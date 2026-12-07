@@ -1,4 +1,4 @@
-// Fixed addresses of homes (db/pms/088): the reference and stored keywords, never the title.
+// Fixed addresses of homes (db/pms/089): the reference and stored keywords, never the title.
 // A rewritten title must never change a home's address. Run: npm run test:links
 import { test } from "node:test";
 import assert from "node:assert/strict";

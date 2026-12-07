@@ -11,7 +11,7 @@
  * 5. internal links: on a sample of pages (CRAWL_PAGES, default 120), does every link to our
  *    own site answer 200 at once (no 404, no redirect), and is there never "/null" or
  *    "/undefined" in a link?
- * 6. fixed addresses (db/pms/088): every home and project in the sitemaps has the format
+ * 6. fixed addresses (db/pms/089): every home and project in the sitemaps has the format
  *    /<language>/<word>/<reference or project key>/<keywords>; per language FIXED_HOMES (20)
  *    homes and FIXED_PROJECTS (5) projects answer 200 with a canonical to themselves and
  *    hreflang in the same format; the title address of before 7 Dec 2026
@@ -374,7 +374,7 @@ const expectChecks = await pool(EXPECT, 4, async ([path, want]) => {
 });
 for (const e of expectChecks) if (e) problems.push(`Example ${e}`);
 
-// Fixed addresses (db/pms/088).
+// Fixed addresses (db/pms/089).
 const LISTINGS = {
   nl: "/nl/aanbod",
   "nl-be": "/nl-be/aanbod",

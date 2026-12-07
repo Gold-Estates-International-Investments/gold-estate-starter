@@ -255,7 +255,7 @@ export async function deliverLead(id: number | null, d: LeadDelivery): Promise<L
     // Everything XMS needs for the WhatsApp messages, the tags and the GOAT webhook: which form
     // (own ID and name per form, src/lib/forms.ts), all tags, the page and a ready-made note.
     const info = formInfo(form);
-    // The home of the form at its fixed address (db/pms/088), in the visitor's language.
+    // The home of the form at its fixed address (db/pms/089), in the visitor's language.
     let propertyUrl = "";
     if (journey?.property_ref) {
       try {
