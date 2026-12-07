@@ -37,6 +37,12 @@ export interface PlannedTask {
   /** Days of the month; [-1] = every day. */
   mdays: number[];
   when: string;
+  /**
+   * workflow_dispatch inputs that differ from a scheduled run. A dispatch otherwise uses the
+   * inputs' defaults, which are meant for runs by hand (e.g. social-plan defaults to a dry run).
+   * Only inputs that exist in the workflow: GitHub refuses unknown ones (422).
+   */
+  inputs?: Record<string, string>;
 }
 
 /** The heavy nightly tasks and their default times (Brussels), as GitHub's schedule had them. */
@@ -115,6 +121,7 @@ export const TASKS: PlannedTask[] = [
     key: "social-plan",
     label: "Social planner",
     workflow: "social-plan.yml",
+    inputs: { dry_run: "no" },
     hour: 5,
     minute: 47,
     wdays: [-1],
@@ -290,12 +297,16 @@ async function patchCache(change: (jobs: CronJob[]) => CronJob[]) {
     .upsert({ key: "cron_jobs", data: { at: cached.at, value: change(cached.value) } } as never);
 }
 
+/** The dispatch inputs for a workflow file (only the planned tasks have any). */
+const inputsFor = (workflow: string) => TASKS.find((t) => t.workflow === workflow)?.inputs;
+
 function jobBody(
   workflow: string,
   title: string,
   token: string,
   schedule: Record<string, unknown>,
 ) {
+  const inputs = inputsFor(workflow);
   return {
     job: {
       url: dispatchUrl(workflow),
@@ -314,7 +325,7 @@ function jobBody(
           "User-Agent": "gold-estates-planning",
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ ref: "main" }),
+        body: JSON.stringify(inputs ? { ref: "main", inputs } : { ref: "main" }),
       },
     },
   };

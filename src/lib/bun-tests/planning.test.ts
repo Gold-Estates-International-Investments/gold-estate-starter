@@ -192,4 +192,20 @@ describe("planning", () => {
       p.TOKEN_WARN_DAYS,
     );
   });
+
+  test("social planner is dispatched for real (its manual default is a dry run)", async () => {
+    await p.createMissing();
+    await p.createMissing();
+    await p.createMissing();
+    const bodies = sent
+      .filter((s) => s.method === "PUT")
+      .map((s) => (s.body as { job: { url: string; extendedData: { body: string } } }).job);
+    const social = bodies.find((j) => j.url.includes("/social-plan.yml/"))!;
+    expect(JSON.parse(social.extendedData.body)).toEqual({
+      ref: "main",
+      inputs: { dry_run: "no" },
+    });
+    const blog = bodies.find((j) => j.url.includes("/write-blog.yml/"))!;
+    expect(JSON.parse(blog.extendedData.body)).toEqual({ ref: "main" });
+  }, 30_000);
 });
