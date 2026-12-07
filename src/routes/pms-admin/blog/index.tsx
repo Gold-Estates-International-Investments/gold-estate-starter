@@ -20,6 +20,7 @@ import { db, formatDate } from "@/lib/pms/db";
 import { SchemaHint } from "@/lib/pms/schema-hint";
 import { BlogRefreshPanel } from "@/components/pms/blog-refresh-panel";
 import { NewArticlesPanel } from "@/components/pms/new-articles-panel";
+import { ContentMixPanel } from "@/components/pms/content-mix-panel";
 import { RefreshEffectPanel } from "@/components/pms/refresh-effect-panel";
 
 const PAGE_SIZE = 40;
@@ -161,6 +162,7 @@ function BlogPage() {
 
       {(list.error || counts.error) && <SchemaHint error={list.error ?? counts.error} />}
 
+      <ContentMixPanel />
       <NewArticlesPanel />
       <BlogRefreshPanel />
       <RefreshEffectPanel />

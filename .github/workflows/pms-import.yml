@@ -122,23 +122,16 @@ jobs:
         env:
           INPUT_TARGET: ${{ inputs.target }}
           DEFAULT_TARGET: ${{ vars.IMPORT_TARGET || secrets.IMPORT_TARGET }}
-          # Accepted as a repository Variable or Secret; DEV falls back to the AI Studio address.
           DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
-          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD || 'https://gold-estates.com' }}
         run: |
-          target="$INPUT_TARGET"
+          # Same rule in every workflow: chosen target > IMPORT_TARGET > prod. A scheduled run
+          # without a target goes to gold-estates.com; only an explicit "dev" uses the preview.
+          target="${INPUT_TARGET:-}"
           if [ -z "$target" ] || [ "$target" = "default" ]; then target="$DEFAULT_TARGET"; fi
-          # Not chosen: gold-estates.com as soon as it runs the new site (it then answers on
-          # /api/mail/me), else the preview address. Nothing to switch at go-live.
-          if [ -z "$target" ]; then
-            target=dev
-            if [ -n "$PROD" ] && curl -fsS --max-time 20 "${PROD%/}/api/mail/me?v=probe" | grep -q '"favorites"'; then target=prod; fi
-          fi
-          if [ "$target" = "prod" ]; then url="$PROD"; else url="$DEV"; fi
-          if [ -z "$url" ]; then echo "::error::No URL configured for target '$target'"; exit 1; fi
-          url="${url%/}"
-          echo "Importing into $target: $url"
-          echo "url=$url" >> "$GITHUB_OUTPUT"
+          if [ "$target" = "dev" ]; then url="$DEV"; else target=prod; url="$PROD"; fi
+          echo "Site ($target): ${url%/}"
+          echo "url=${url%/}" >> "$GITHUB_OUTPUT"
       - name: Send website leads that did not reach HighLevel yet
         if: ${{ inputs.mode != 'projects' && inputs.mode != 'photos' }}
         env:
