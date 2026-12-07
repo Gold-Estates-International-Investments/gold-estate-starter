@@ -152,6 +152,9 @@ function withResizedPhotos(html: string) {
  * addresses alike, go to their fixed address (db/pms/089).
  */
 async function withCurrentLinks(html: string, lang: Locale): Promise<string> {
+  // A link written without https:// ("www.gold-estates.be/corona-deal") opens as a path under
+  // the article itself, always a 404: keep its text, drop the link.
+  html = html.replace(/<a\b[^>]*\bhref="www\.gold-?estates\.[^"]*"[^>]*>([\s\S]*?)<\/a>/gi, "$1");
   if (!/href="(?:https?:\/\/(?:www\.)?gold-?estates\.(?:com|be))?\/[a-z]/i.test(html)) return html;
   const [
     { isOldHomeWord, isOldNewsWord, isOldListingsWord, legacyTarget },
@@ -196,6 +199,15 @@ async function withCurrentLinks(html: string, lang: Locale): Promise<string> {
       const post = n ? byId.get(n) : undefined;
       const to = post ? postPath(code, post) : null;
       if (to && to !== clean) found.set(path, query ? `${to}?${query}` : to);
+    } else if (
+      /^[a-z]{2}-[a-z]{2}$/.test(parts[0] ?? "") &&
+      parts[1] === "blog" &&
+      !locales.some((l) => l.code === parts[0])
+    ) {
+      // A language code the site does not have (e.g. "de-be" made up in a translation).
+      const n = Number(parts[2]?.match(/^(\d{1,6})(?:-|$)/)?.[1]);
+      const post = n ? byId.get(n) : undefined;
+      found.set(path, post ? postPath(lang, post) : blogPath(lang));
     } else if (first && isOldNewsWord(first)) {
       const post = num && /^\d{1,6}$/.test(num) ? byId.get(Number(num)) : undefined;
       found.set(path, post ? postPath(lang, post) : blogPath(lang));
