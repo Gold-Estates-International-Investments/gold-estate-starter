@@ -91,10 +91,19 @@ export function trackUsage(anthropic, name) {
   task = name;
   const m = anthropic.messages;
   const create = m.create.bind(m);
-  m.create = async (body, opts) => {
-    const r = await create(body, opts);
-    if (r && r.usage) addUsage(task, r.model ?? body.model, r.usage);
-    return r;
+  // Keep the SDK's APIPromise (stream() calls create(...).withResponse()): count on the side.
+  // Streamed calls are counted once, in stream() below.
+  m.create = (body, opts) => {
+    const p = create(body, opts);
+    if (!body?.stream) {
+      p.then(
+        (r) => {
+          if (r && r.usage) addUsage(task, r.model ?? body.model, r.usage);
+        },
+        () => {},
+      );
+    }
+    return p;
   };
   const stream = m.stream.bind(m);
   m.stream = (body, opts) => {

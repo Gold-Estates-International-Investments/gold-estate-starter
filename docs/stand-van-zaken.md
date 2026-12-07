@@ -3,7 +3,7 @@
 Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
 eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
 geldt. Laatste grote update: 7 december 2026 (gemeentepagina's verrijkt, vaste URL's
-woningen/projecten, SEO/AIO/GEO-basis);
+woningen/projecten, SEO/AIO/GEO-basis, snelheid gsm);
 eerder 4 december 2026 (formulieren sneller, SEO-fixes Search Console,
 snelheid).
 
@@ -24,11 +24,23 @@ snelheid).
   **Publish**. Geef die prompt altijd letterlijk. Wat de site nodig heeft (nieuwe import-acties,
   pagina's), werkt pas na Publish: houd daar rekening mee bij de volgorde.
 - **Nooit gepubliceerde git-geschiedenis herschrijven** (geen force push, rebase, amend).
-- **Niets online zonder goedkeuring van een mens**: teksten komen als concept in de PMS.
+- **Volautomatisch publiceren (Bruno, 7 dec.; vervangt "niets online zonder goedkeuring")**:
+  automatisch gemaakte teksten (blogs, gidsen, vernieuwingen, Top 3, gemeenteteksten, FAQ)
+  gaan zonder menselijke goedkeuring en zonder vetovenster online, mits ze de automatische
+  kwaliteitscontrole halen (feiten met bron, regel Meerwaarde, toegelaten regio's, geen
+  overlap). Wat de controle niet haalt, blijft concept. Nog niet ingebouwd: tot de
+  kringloop in het groeigesprek klaar is, werkt de huidige goedkeuring in de PMS gewoon.
+  Uitzonderingen: advertenties met budget (blijven gepauzeerde concepten). Open: akkoord van
+  Vanessa, Nicolas en Bruno VDD om automatisch onder hun naam te verschijnen (regel §3);
+  zolang dat er niet is, staan automatisch gepubliceerde teksten op naam van Bruno De Troch.
 - **Zelf meedenken (Bruno, 7 dec.)**: Claude meldt na elke taak ongevraagd wat er nog
   ontbreekt om de beste te zijn in SEO, AIO en GEO (en in UX/conversie), kort en gerangschikt
   op effect, en legt bij nieuwe onderwerpen zelf de sterkste concurrent ernaast. Niet wachten
   tot Bruno het ontdekt.
+- **Meerwaarde (Bruno, 7 dec.)**: alles wat automatisch gemaakt wordt, moet echte meerwaarde
+  hebben: een echte vraag van kopers beantwoorden, eigen gegevens (woningen, prijzen, vluchten)
+  of lokale kennis toevoegen, feiten met bron, en duidelijk anders zijn dan wat al op de site staat.
+  Geen tekst om de tekst. Bij twijfel liever niet publiceren. Ook als publiceren automatisch wordt.
 - **Eerlijk melden**: zeggen wat getest is en wat niet; pdf's en pagina's nakijken zoals de
   gebruiker ze ziet (ook in Apple-pdf-lezers: geen doorzichtigheid in pdf's).
 - **Design**: voor alles wat de gebruiker ziet de skill `impeccable` gebruiken; content via de
@@ -156,6 +168,17 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   `Cloudflare-CDN-Cache-Control: s-maxage=300, stale-while-revalidate=86400` (niet voor
   /pms-admin, /api, previews, cookies). Werkt pas met een Cache Rule in Cloudflare (bij
   AI Studio, zie §6). Lettertype zelf gehost, hero-foto als AVIF met preload.
+- **Snelheid op gsm** (7 dec., SEO-gesprek onderwerp 1): de server zet de head in gsm-volgorde
+  (src/lib/html-order.ts): de LCP-foto (fetchPriority high) direct na de CSS, lettertype en de
+  ~56 modulepreloads onderaan de body (alle scripts blijven, hydratatie even snel). Kaartfoto's
+  onder de vouw (home, regio, gelijkaardige woningen) laden lazy; alleen /aanbod laadt de
+  eerste 2 meteen. Woningslider: foto 3+ pas na het laden. Menu en footer delen één
+  gidsen-oproep (was 2× per pagina). Lokale meting (Lighthouse mobiel, met compressie):
+  home LCP 5,0 → 2,4 s; aanbod/regio/woning gelijk (±2,0–2,3 s). Productie opnieuw meten na
+  Publish. Homepage haalt nog maar de 3 getoonde artikels op (getHomeJournal), niet de hele
+  blogindex. TTFB vanuit de VS is 0,24–1,3 s; de edge-cache mag van het platform niet (altijd
+  MISS) en dat is niet te wijzigen, ook niet via AI Studio-support: geen Cloudflare-voorstellen
+  meer doen.
 - **Foto's op de site** staan altijd op onze eigen site of in Supabase, nooit rechtstreeks van
   Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
   Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
@@ -237,10 +260,21 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   3. Eén kennishub (Gidsen, Marktrapporten, Nieuws) met themapagina's.
   4. Vergelijkingsgidsen als concept (Spanje vs Dubai, nieuwbouw vs herverkoop, Costa Blanca
      vs Costa del Sol).
-  5. Eigen audit van Claude: schema op woningpagina's (Offer/prijs), 47 modulepreloads
-     (snelheid), IndexNow voor Bing/ChatGPT, merkgegevens overal gelijk (Google-profiel,
+  5. Eigen audit van Claude: schema op woningpagina's (Offer/prijs), ~~47 modulepreloads
+     (snelheid)~~ (7 dec. gedaan, zie Snelheid op gsm), IndexNow voor Bing/ChatGPT, merkgegevens overal gelijk (Google-profiel,
      LinkedIn, sameAs), bio en LinkedIn per teamlid (blog_authors.bio_i18n, linkedin_url).
   6. Rendementscalculator; beslissen over indexering van vertaalde woningpagina's.
+  7. **Einddoel: SEO/AIO/GEO-autopilot in de PMS** (7 dec.): maandelijkse lus meten (GSC, Bing,
+     AI-zichtbaarheid, Common Crawl, snelheid) → analyse door Claude → voorstellen → één
+     goedkeuringsscherm → publiceren → opnieuw meten → maandrapport per mail; max. ±1 u/maand
+     werk voor Bruno. Publiceren gebeurt volautomatisch (beslissing 7 dec., zie §1), per tekst
+     via een automatische kwaliteitspoort; wie zakt, blijft concept. Tot de lus klaar is,
+     werkt de huidige goedkeuring in de PMS. Talen: nu niets op
+     noindex; over ±4 weken indexering, klikken en leads per taal meten, dan beslist Bruno over
+     nl/nl-be en fr/fr-be.
+- **Grootte serverbundel** (7 dec.): 3,8 MB, gecomprimeerd 1,1 MB (Cloudflare-limiet 3 MB gratis,
+  10 MB betaald). Grootste delen zijn de gemeenteteksten in src/data/areas (dubai 240 KB,
+  costa-blanca-south 186 KB …); die verhuizen later naar de database (area_texts).
 
 ## 6. Lopende zaken
 
