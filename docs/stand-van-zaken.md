@@ -140,6 +140,11 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
 
 Bij Bruno:
 
+- .be-domeinen (7 dec.): gold-estates.be en goldestates.be (DNS bij Neostrada, A-record
+  31.186.169.41) tonen via https een fout (certificaat van group.totaalholding.nl) en een lege
+  Neostrada-standaardpagina, geen omleiding. Advies: DNS naar Cloudflare en daar één Redirect
+  Rule (301 → https://gold-estates.com/nl-be), of bij Neostrada SSL aanzetten voor de
+  doorverwijzing. "golestates.be" bestaat niet (niet geregistreerd).
 - Cloudflare (zone gold-estates.com): Cache Rule "HTML aan de rand" (hostname gold-estates.com,
   niet /pms-admin*, /api*): Eligible for cache, Edge TTL "use cache-control header if present,
   bypass if not". En de WAF-regel die *.php / /modules/ met 403 blokkeert uitzetten of laten
