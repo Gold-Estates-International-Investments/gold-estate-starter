@@ -1,0 +1,23 @@
+# Clock test (PMS → Planning, docs/planning.md): does nothing but log how it was started.
+# The PMS "Proef" makes cron-job.org start this workflow once through GitHub's
+# workflow_dispatch API. A run here proves that cron-job.org passes the Authorization header
+# (the fine-grained token) correctly; without it GitHub refuses and no run appears.
+name: Clock test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Log the start
+        env:
+          EVENT: ${{ github.event_name }}
+          ACTOR: ${{ github.triggering_actor }}
+        run: |
+          echo "Started by $EVENT (token of $ACTOR) at $(TZ=Europe/Brussels date '+%Y-%m-%d %H:%M:%S') Brussels"
