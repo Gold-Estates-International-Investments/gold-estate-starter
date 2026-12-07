@@ -77,6 +77,25 @@ async function latest(source: string, limit = 500): Promise<Fact[]> {
   return rows.filter((x) => x.date === rows[0]?.date);
 }
 
+/** Per key (and sub) the newest row of the last 14 days: SE Ranking checks keywords on different days. */
+async function latestPerKey(source: string, limit = 3000) {
+  const r = await db
+    .from("seo_facts")
+    .select("date, key, sub, data")
+    .eq("source", source)
+    .gte("date", dayAgo(14))
+    .order("date", { ascending: false })
+    .limit(limit);
+  if (r.error) throw new Error(r.error.message);
+  const seen = new Set<string>();
+  return ((r.data ?? []) as Fact[]).filter((x) => {
+    const k = `${x.key}|${x.sub}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
 function median(xs: number[]): number {
   if (!xs.length) return 0;
   const s = [...xs].sort((a, b) => a - b);
@@ -177,7 +196,7 @@ export async function loadPulse(isAdmin: boolean): Promise<Pulse> {
         _to: dayAgo(2),
       }),
     ),
-    safe(() => latest("serank_pos", 1000)),
+    safe(() => latestPerKey("serank_pos")),
     safe(() => latest("sev_prompt")),
     safe(() => latest("uptime")),
     safe(() =>

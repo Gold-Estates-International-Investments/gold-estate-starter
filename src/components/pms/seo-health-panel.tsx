@@ -74,6 +74,25 @@ async function latest(source: string, limit = 500): Promise<Fact[]> {
   return rows.filter((x) => x.date === top);
 }
 
+/** Per key (and sub) the newest row of the last 14 days: SE Ranking checks keywords on different days. */
+async function latestPerKey(source: string, limit = 3000) {
+  const r = await db
+    .from("seo_facts")
+    .select("date, key, sub, data")
+    .eq("source", source)
+    .gte("date", dayAgo(14))
+    .order("date", { ascending: false })
+    .limit(limit);
+  if (r.error) throw new Error(r.error.message);
+  const seen = new Set<string>();
+  return ((r.data ?? []) as Fact[]).filter((x) => {
+    const k = `${x.key}|${x.sub}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
 /**
  * One dashboard section. Long tables start folded with a one-line `glance`, so the page opens
  * on the goal and the actions instead of a long scroll.
@@ -271,7 +290,7 @@ export function SeoHealthPanel() {
         }),
         latest("psi"),
         latest("crux"),
-        latest("serank_pos", 1000),
+        latestPerKey("serank_pos"),
         latest("sev_brand"),
         latest("sev_prompt"),
         db
