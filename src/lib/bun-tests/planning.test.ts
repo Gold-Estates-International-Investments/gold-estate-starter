@@ -80,7 +80,7 @@ globalThis.fetch = (async (input: string | URL, init?: RequestInit) => {
 }) as typeof fetch;
 
 process.env["CRONJOB_API_KEY"] = "cron-key-test";
-process.env["GITHUB_DISPATCH_TOKEN"] = "github_pat_test";
+process.env["CRONJOB_GITHUB_TOKEN"] = "github_pat_test";
 
 const p = await import("@/lib/pms/planning.server");
 

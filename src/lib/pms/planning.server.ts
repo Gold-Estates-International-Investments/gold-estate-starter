@@ -11,7 +11,7 @@
  * - The result shown is the real GitHub Actions run (success/failure, link), not only whether
  *   cron-job.org could start it.
  * - Secrets (Cloud → Secrets): CRONJOB_API_KEY (cron-job.org → Settings → API) and
- *   GITHUB_DISPATCH_TOKEN (fine-grained: this repository only, Actions read and write, with an
+ *   CRONJOB_GITHUB_TOKEN (fine-grained: this repository only, Actions read and write, with an
  *   expiry date). Neither is ever sent to the browser.
  */
 
@@ -196,7 +196,7 @@ function env(name: string): string | null {
 }
 
 export function settings() {
-  return { cronKey: env("CRONJOB_API_KEY"), ghToken: env("GITHUB_DISPATCH_TOKEN") };
+  return { cronKey: env("CRONJOB_API_KEY"), ghToken: env("CRONJOB_GITHUB_TOKEN") };
 }
 
 async function admin() {
@@ -336,7 +336,7 @@ export const jobForTask = (jobs: CronJob[], t: PlannedTask) =>
 /** Creates the missing jobs, at most 4 per click (cron-job.org: 5 creations per minute). */
 export async function createMissing(): Promise<{ created: string[]; left: number }> {
   const { ghToken } = settings();
-  if (!ghToken) throw new Error("De Cloud-secret GITHUB_DISPATCH_TOKEN ontbreekt.");
+  if (!ghToken) throw new Error("De Cloud-secret CRONJOB_GITHUB_TOKEN ontbreekt.");
   const { jobs } = await cronJobs();
   const missing = TASKS.filter((t) => !jobForTask(jobs, t));
   const now = missing.slice(0, 4);
@@ -416,7 +416,7 @@ export async function updateJob(
 /** Puts the current GitHub token in every job (after the token was renewed). */
 export async function renewToken(): Promise<number> {
   const { ghToken } = settings();
-  if (!ghToken) throw new Error("De Cloud-secret GITHUB_DISPATCH_TOKEN ontbreekt.");
+  if (!ghToken) throw new Error("De Cloud-secret CRONJOB_GITHUB_TOKEN ontbreekt.");
   const { jobs } = await cronJobs();
   const ours = jobs.filter((j) => j.title.startsWith(TITLE_PREFIX));
   for (const j of ours) {
@@ -459,7 +459,7 @@ function brussels(d: Date) {
  */
 export async function startTest(): Promise<{ at: string }> {
   const { ghToken } = settings();
-  if (!ghToken) throw new Error("De Cloud-secret GITHUB_DISPATCH_TOKEN ontbreekt.");
+  if (!ghToken) throw new Error("De Cloud-secret CRONJOB_GITHUB_TOKEN ontbreekt.");
   const start = brussels(new Date(Date.now() + 2 * 60_000));
   const end = brussels(new Date(Date.now() + 10 * 60_000));
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -504,7 +504,7 @@ export async function deleteTest(): Promise<void> {
 
 async function github(path: string) {
   const { ghToken } = settings();
-  if (!ghToken) throw new Error("De Cloud-secret GITHUB_DISPATCH_TOKEN ontbreekt.");
+  if (!ghToken) throw new Error("De Cloud-secret CRONJOB_GITHUB_TOKEN ontbreekt.");
   const res = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
     headers: {
       Authorization: `Bearer ${ghToken}`,
@@ -514,7 +514,7 @@ async function github(path: string) {
     },
   });
   if (res.status === 401)
-    throw new Error("GitHub weigert de sleutel (GITHUB_DISPATCH_TOKEN): verlopen of ingetrokken?");
+    throw new Error("GitHub weigert de sleutel (CRONJOB_GITHUB_TOKEN): verlopen of ingetrokken?");
   if (!res.ok) throw new Error(`GitHub gaf een fout (${res.status}).`);
   return {
     body: await res.json(),

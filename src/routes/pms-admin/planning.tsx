@@ -174,7 +174,7 @@ function PlanningPage() {
               Nog niet ingesteld. Ontbreekt in AI Studio → Cloud → Secrets:{" "}
               {[
                 !v.configured.cronKey && "CRONJOB_API_KEY",
-                !v.configured.ghToken && "GITHUB_DISPATCH_TOKEN",
+                !v.configured.ghToken && "CRONJOB_GITHUB_TOKEN",
               ]
                 .filter(Boolean)
                 .join(" en ")}
@@ -186,7 +186,7 @@ function PlanningPage() {
               {(v.tokenDaysLeft ?? 0) < 0
                 ? "De GitHub-sleutel is verlopen: de nachtelijke taken starten niet meer."
                 : `De GitHub-sleutel vervalt over ${v.tokenDaysLeft} dagen.`}{" "}
-              Maak een nieuwe aan (docs/planning.md, stap 1), vervang GITHUB_DISPATCH_TOKEN in AI
+              Maak een nieuwe aan (docs/planning.md, stap 1), vervang CRONJOB_GITHUB_TOKEN in AI
               Studio, klik Publish en daarna hier op "Sleutel bijwerken".
             </p>
           )}
