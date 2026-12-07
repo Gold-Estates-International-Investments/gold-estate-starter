@@ -11,6 +11,7 @@ import { TrafficPanel } from "@/components/pms/traffic-panel";
 import { SocialPanel } from "@/components/pms/social-panel";
 import { LinksPanel } from "@/components/pms/links-panel";
 import { Top3Panel } from "@/components/pms/top3-panel";
+import { SeoHealthPanel } from "@/components/pms/seo-health-panel";
 import { AREAS_WORD, REGIONS } from "@/lib/areas";
 import { locales } from "@/i18n/locales";
 import { SchemaHint } from "@/lib/pms/schema-hint";
@@ -26,6 +27,7 @@ const searchSchema = z.object({
   days: z.number().int().min(7).max(500).optional().catch(undefined),
   tab: z
     .enum([
+      "health",
       "traffic",
       "social",
       "content",
@@ -72,6 +74,11 @@ const pos = (n: number | null) =>
   n ? n.toLocaleString("nl-BE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "–";
 
 const TABS: Array<[NonNullable<Search["tab"]>, string, string]> = [
+  [
+    "health",
+    "Dashboard",
+    "SEO & Site Health op eigen data: leads tegenover het doel van 50 per maand, de 10 acties van deze week, leads per pagina en zoekwoord, indexering, snelheid, posities, AI-zichtbaarheid, Bing, GA4 en beschikbaarheid. Elke nacht bijgewerkt (PMS → Planning → SEO-data).",
+  ],
   [
     "social",
     "Social",
@@ -121,7 +128,7 @@ const TABS: Array<[NonNullable<Search["tab"]>, string, string]> = [
 const GROUP: Record<
   Exclude<
     NonNullable<Search["tab"]>,
-    "content" | "chances-pages" | "top3" | "links" | "traffic" | "social"
+    "content" | "chances-pages" | "top3" | "links" | "traffic" | "social" | "health"
   >,
   Record<string, unknown>
 > = {
@@ -138,7 +145,7 @@ function SeoPage() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/pms-admin/seo" });
   const days = search.days ?? 28;
-  const tab = search.tab ?? "queries";
+  const tab = search.tab ?? "health";
   // Google is 2–3 days behind: the period ends two days ago.
   const to = dayAgo(2);
   const from = dayAgo(days + 1);
@@ -167,7 +174,8 @@ function SeoPage() {
       tab !== "top3" &&
       tab !== "links" &&
       tab !== "traffic" &&
-      tab !== "social",
+      tab !== "social" &&
+      tab !== "health",
     queryFn: async () => {
       if (
         tab === "content" ||
@@ -175,7 +183,8 @@ function SeoPage() {
         tab === "top3" ||
         tab === "links" ||
         tab === "traffic" ||
-        tab === "social"
+        tab === "social" ||
+        tab === "health"
       )
         return [];
       const r = await db.rpc("seo_group", { _from: from, _to: to, _limit: 100, ...GROUP[tab] });
@@ -298,7 +307,7 @@ function SeoPage() {
                 type="button"
                 onClick={() => {
                   setDrill(null);
-                  go({ tab: key === "queries" ? undefined : key });
+                  go({ tab: key === "health" ? undefined : key });
                 }}
                 className={`border-b-2 pb-2 text-sm font-semibold ${tab === key ? "border-gold text-ink" : "border-transparent text-muted-foreground hover:text-ink"}`}
               >
@@ -307,7 +316,9 @@ function SeoPage() {
             ))}
           </nav>
           <p className="mt-3 text-xs text-muted-foreground">{TABS.find((t) => t[0] === tab)![2]}</p>
-          {tab === "content" ? (
+          {tab === "health" ? (
+            <SeoHealthPanel />
+          ) : tab === "content" ? (
             <ContentPanel from={from} to={to} />
           ) : tab === "chances-pages" ? (
             <ChancesPanel days={days} />

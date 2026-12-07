@@ -70,6 +70,8 @@ jobs:
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          # Since Dec 2026 this task fetches from Google itself (falls back to the site without it).
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: node run.mjs ${{ inputs.mode == 'history' && 'history' || 'nightly' }}
       - name: Report (by hand; the figures of the last 8 weeks in the log)
         if: ${{ inputs.mode == 'report' }}
