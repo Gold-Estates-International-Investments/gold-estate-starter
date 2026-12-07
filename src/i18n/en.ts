@@ -597,6 +597,14 @@ export const en = {
     ],
   },
   team: {
+    /** Address word of the team page (/team, /nl/team, /fr/equipe …). */
+    slug: "team",
+    metaTitle: "The Gold Estates team: property advisors for Spain and Dubai",
+    metaDescription:
+      "Meet the people behind Gold Estates: licensed agents and sales managers in Belgium, Spain and Dubai who guide you from the first question to the keys.",
+    /** Before the author's name on guides and articles. */
+    by: "By",
+    nav: "Meet the team",
     title: "Gold Estates Team",
     intro:
       "Six specialists in Belgium, Spain and Dubai. One point of contact, from the first conversation to the handover of the keys.",
