@@ -57,6 +57,64 @@ export type Database = {
         }
         Relationships: []
       }
+      area_texts: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          author: string | null
+          batch: string | null
+          blocks: NonNullable<Json>
+          created_at: string
+          edited_by: string | null
+          facts: Json | null
+          id: number
+          locale: string
+          model: string | null
+          region: string
+          status: string
+          town_name: string
+          town_slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          author?: string | null
+          batch?: string | null
+          blocks?: NonNullable<Json>
+          created_at?: string
+          edited_by?: string | null
+          facts?: Json | null
+          id?: never
+          locale: string
+          model?: string | null
+          region: string
+          status?: string
+          town_name: string
+          town_slug: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          author?: string | null
+          batch?: string | null
+          blocks?: NonNullable<Json>
+          created_at?: string
+          edited_by?: string | null
+          facts?: Json | null
+          id?: never
+          locale?: string
+          model?: string | null
+          region?: string
+          status?: string
+          town_name?: string
+          town_slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       blog_authors: {
         Row: {
           active: boolean
@@ -2823,6 +2881,10 @@ export type Database = {
         }[]
       }
       approve_blog_refresh: { Args: { _post_id: number }; Returns: number }
+      area_market: {
+        Args: { _country: string; _towns: string[] }
+        Returns: Json
+      }
       blog_gsc_queries: {
         Args: { _days?: number; _post_id: number }
         Returns: {

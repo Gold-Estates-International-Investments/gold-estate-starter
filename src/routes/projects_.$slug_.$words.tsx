@@ -4,7 +4,7 @@ import { loadProjectPage } from "@/lib/detail-routes";
 
 /**
  * A project in English at its fixed address:
- * /projects/ge-blr/blue-line-residence-new-build-benidorm (db/pms/088).
+ * /projects/ge-blr/blue-line-residence-new-build-benidorm (db/pms/089).
  */
 export const Route = createFileRoute("/projects_/$slug_/$words")({
   loader: ({ params, location }) =>

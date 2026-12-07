@@ -148,12 +148,24 @@ function withResizedPhotos(html: string) {
 /**
  * Links in old articles to old-site addresses (/nieuws/263/…, /woningen/?coast[]=17 …) point
  * straight to the current page, in the reader's language: no detour through a 301 (Google
- * counts every internal link that redirects). Old home links are left to the server's 301.
+ * counts every internal link that redirects). Homes, old-site and this site's own older
+ * addresses alike, go to their fixed address (db/pms/089).
  */
 async function withCurrentLinks(html: string, lang: Locale): Promise<string> {
   if (!/href="(?:https?:\/\/(?:www\.)?gold-?estates\.(?:com|be))?\/[a-z]/i.test(html)) return html;
-  const [{ isOldNewsWord, isOldListingsWord, legacyTarget }, { postPath }, { blogPath }] =
-    await Promise.all([import("./legacy-redirects"), import("@/data/blog"), import("@/i18n")]);
+  const [
+    { isOldHomeWord, isOldNewsWord, isOldListingsWord, legacyTarget },
+    { postPath },
+    { blogPath, listingsPath, propertyPath, referenceFromSlug },
+    { locales },
+    { legacyHome, propertyWords },
+  ] = await Promise.all([
+    import("./legacy-redirects"),
+    import("@/data/blog"),
+    import("@/i18n"),
+    import("@/i18n/locales"),
+    import("./property-urls.server"),
+  ]);
   const posts = (await blogIndex()) ?? [];
   const byId = new Map(posts.map((p) => [p.id, p]));
   const found = new Map<string, string>();
@@ -164,11 +176,22 @@ async function withCurrentLinks(html: string, lang: Locale): Promise<string> {
     const parts = path.split("?")[0]!.split("/").filter(Boolean);
     const first = /^[a-z]{2}$/.test(parts[0] ?? "") ? parts[1] : parts[0];
     const num = /^[a-z]{2}$/.test(parts[0] ?? "") ? parts[2] : parts[1];
-    if (first && isOldNewsWord(first)) {
+    // A home of this site at an older address (title words, reference alone): its fixed
+    // address (db/pms/089), so the article never links to a 301.
+    const [clean, query] = path.split("?") as [string, string | undefined];
+    const code = locales.find((l) => clean.startsWith(`${listingsPath(l.code)}/`))?.code;
+    const rest = code ? clean.slice(listingsPath(code).length + 1).split("/") : [];
+    const reference = code && rest.length <= 2 ? referenceFromSlug(rest[0] ?? "") : undefined;
+    if (code && reference) {
+      const words = await propertyWords(code, reference).catch(() => null);
+      const to = words ? propertyPath(code, reference, words) : null;
+      if (to && to !== clean) found.set(path, query ? `${to}?${query}` : to);
+    } else if (first && isOldNewsWord(first)) {
       const post = num && /^\d{1,6}$/.test(num) ? byId.get(Number(num)) : undefined;
       found.set(path, post ? postPath(lang, post) : blogPath(lang));
-    } else if (first && isOldListingsWord(first)) {
-      const to = await legacyTarget(path.split("?")[0]!, async () => null).catch(() => null);
+    } else if (first && (isOldListingsWord(first) || isOldHomeWord(first))) {
+      // Old-site overviews, and old-site homes straight to their fixed address.
+      const to = await legacyTarget(clean, legacyHome).catch(() => null);
       if (to) found.set(path, to);
     }
   }

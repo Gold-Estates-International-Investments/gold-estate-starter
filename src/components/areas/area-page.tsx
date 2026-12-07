@@ -303,7 +303,9 @@ function MarketBlock({ data }: { data: TownPageData }) {
                   <td className="num">{m.homes}</td>
                   <td className="num">{m.median_price ? price(code, m.median_price) : "–"}</td>
                   <td className="num area-market-from">
-                    {m.types.length ? price(code, Math.min(...m.types.map((t) => t.from_price))) : "–"}
+                    {m.types.length
+                      ? price(code, Math.min(...m.types.map((t) => t.from_price)))
+                      : "–"}
                   </td>
                   <td className="num">
                     {m.median_m2 && m.n_m2 >= 3 ? price(code, m.median_m2) : "–"}
