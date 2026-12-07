@@ -41,7 +41,7 @@ export function DbMeter() {
   const color = worst.ms < 200 ? "#2e7d4f" : worst.ms < 1000 ? "#b26a00" : "#b3261e";
   return (
     <div
-      className="fixed bottom-3 left-3 z-50 lg:left-auto lg:right-3 border border-line bg-white px-3 py-1.5 text-xs shadow-sm"
+      className="fixed bottom-3 left-3 z-50 border border-line bg-white px-3 py-1.5 text-xs shadow-sm"
       title={`${worst.n} databankvragen op deze pagina`}
       role="status"
     >

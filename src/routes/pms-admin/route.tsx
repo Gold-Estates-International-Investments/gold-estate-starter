@@ -1,9 +1,7 @@
 import { DbMeter } from "@/components/pms/db-meter";
 import { Link, Outlet, createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { GroupedNav } from "@/components/pms/grouped-nav";
 import { PmsHeader } from "@/components/pms/pms-header";
-import { ExternalLink, LogOut } from "lucide-react";
 import { OpsAlerts } from "@/components/pms/ops-alerts";
 import { PmsAuthProvider, usePmsAuth } from "@/lib/pms/auth";
 
@@ -69,24 +67,7 @@ function PmsGate() {
   return (
     <div className="pms-root min-h-screen bg-paper text-ink">
       <PmsHeader />
-      <aside className="pms-side" aria-label="Menu">
-        <GroupedNav variant="side" />
-        <div className="pms-side-foot">
-          <a href="/" target="_blank" rel="noreferrer" className="pms-gnav-link">
-            <ExternalLink className="pms-ico" aria-hidden="true" />
-            <span className="flex-1">Website bekijken</span>
-          </a>
-          <button
-            type="button"
-            onClick={() => void auth.signOut()}
-            className="pms-gnav-link w-full text-left"
-          >
-            <LogOut className="pms-ico" aria-hidden="true" />
-            <span className="flex-1">Uitloggen</span>
-          </button>
-        </div>
-      </aside>
-      <main className="pms-main pt-[72px]">
+      <main className="pt-[72px]">
         <OpsAlerts />
         <Outlet />
       </main>

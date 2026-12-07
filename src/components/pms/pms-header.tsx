@@ -5,13 +5,14 @@ import { usePmsAuth } from "@/lib/pms/auth";
 import { ROLE_LABELS } from "@/lib/pms/db";
 import { PmsAvatar } from "./avatar";
 import { DEFAULT_RECENT, PMS_NAV, matchNav, pushRecent, readRecent, type PmsNavItem } from "./nav";
+import { navBadges, usePulse } from "@/lib/pms/pulse";
 import { GroupedNav } from "./grouped-nav";
 import { RewriteIndicator } from "./rewrite-progress";
 
 /**
- * PMS header: the site's white bar with the logo and the three sections used last. On a
- * laptop the grouped sidebar (route.tsx) holds every section; on a phone or tablet the same
- * grouped list opens behind "Menu".
+ * PMS header: the site's white bar with the logo, the three sections used last, and a
+ * compact side panel behind "Menu" with every section, grouped, with counts. A red dot on
+ * "Menu" says something in the panel needs attention.
  */
 export function PmsHeader() {
   const auth = usePmsAuth();
@@ -19,6 +20,8 @@ export function PmsHeader() {
   const [open, setOpen] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
   const current = matchNav(pathname);
+  const pulse = usePulse(auth.isAdmin);
+  const alert = Object.values(navBadges(pulse.data)).some((b) => b.alert);
 
   const allowed = PMS_NAV.filter((n) => !n.adminOnly || auth.isAdmin);
 
@@ -55,7 +58,7 @@ export function PmsHeader() {
             />
           </Link>
 
-          <nav className="pms-bar lg:invisible" aria-label="Snelmenu">
+          <nav className="pms-bar" aria-label="Snelmenu">
             {recentItems.map((item) => (
               <BarLink key={item.key} item={item} />
             ))}
@@ -76,7 +79,7 @@ export function PmsHeader() {
               />
             </Link>
             <button
-              className="tool menu-btn pms-menu-btn lg:hidden"
+              className="tool menu-btn pms-menu-btn relative"
               type="button"
               aria-label={open ? "Menu sluiten" : "Menu openen"}
               aria-expanded={open}
@@ -87,6 +90,12 @@ export function PmsHeader() {
                 Menu
               </span>
               {open ? <X className="size-6" /> : <Menu className="size-6" />}
+              {alert && !open ? (
+                <span
+                  className="absolute right-1 top-1 size-2.5 rounded-full bg-[#b3261e]"
+                  aria-label="Er vraagt iets aandacht"
+                />
+              ) : null}
             </button>
           </div>
         </div>
