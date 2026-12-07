@@ -551,7 +551,14 @@ export async function seranking() {
     );
   let kwName = new Map();
   try {
-    const kws = await get(`/project-management/sites/keywords?site_id=${siteId}`);
+    // The keyword list lives under the site (like the old Project API /sites/{id}/keywords);
+    // the query-string form answers 404 "Method not supported". Try the path form first.
+    let kws;
+    try {
+      kws = await get(`/project-management/sites/${siteId}/keywords`);
+    } catch {
+      kws = await get(`/project-management/keywords?site_id=${siteId}`);
+    }
     kwName = new Map(
       (Array.isArray(kws) ? kws : (kws.data ?? [])).map((k) => [String(k.id), k.name ?? k.keyword]),
     );
