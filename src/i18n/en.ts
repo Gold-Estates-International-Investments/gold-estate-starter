@@ -37,6 +37,8 @@ export const en = {
   },
   hero: {
     aria: "Spain and Dubai",
+    /** The H1 (7 Dec 2026): what we do, for search engines and AI; the slogan below is the eye-catcher. */
+    kicker: "Buy property in Spain and Dubai, with Belgian guidance",
     title: "Your next address is in",
     /** End of the H1 for search engines and screen readers (hidden: the split-flap shows it). */
     titleEnd: "Spain or Dubai",
