@@ -81,6 +81,8 @@ snelheid).
   OAuth met het XMS-wachtwoord. Twaalf tools: leads zoeken/oplijsten/stats, verkopers en teams
   (zonder tokens), lead aanmaken/wijzigen/archiveren, terugbelnotitie, verkopers beheren.
   GOAT-sleutel en archieffase staan in die instellingen; elk gebruik staat in het logboek.
+  Gekoppeld in claude.ai als "GOAT MCP via XMS Messenger" en getest op 7 dec. (stats en
+  lead opzoeken werken).
 - Cloudsessies (omgeving "Accenta") hebben netwerkgeheimen voor GOAT en GHL
   (services.leadconnectorhq.com, integratie "GHL alleen lezen"): de proxy voegt de sleutel toe,
   Claude ziet hem nooit. Claude gebruikt GHL alleen om te lezen en toont enkel totalen, geen
@@ -304,6 +306,31 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   `src/lib/content-mix.ts` (+ test die faalt bij meer dan 10 procentpunt afwijking).
 
 ## 6. Lopende zaken
+
+**SEO/AIO/GEO-actielijst** (7 dec., uit vergelijking met directimo.com; nog niets uitgevoerd,
+Bruno kiest wat eerst). Eerst 1, 3 en 8, daarna 2 en 5:
+
+1. Menu: regio's linken naar `/properties?q=…` en Dubai-wijken naar `/#results`; vervangen door
+   de vaste regiopagina's (`/regios/…`), zodat Google ze volgt.
+2. Regio- en gemeentepagina's verrijken (top 10-20 eerst): kenmerken, markt en gemiddelde prijs
+   per type, lifestyle, voordelen, aandachtspunten, **geschikt voor / niet geschikt voor**
+   (kopersprofielen), highlights, Place/GeoCoordinates-schema.
+3. llms.txt uitbreiden: wanneer wel/niet bij ons, alle gidsen, marktbarometers en regio's met URL,
+   FAQ, korte uitleg voor AI-agenten; automatisch vernieuwen.
+4. Eén kennishub i.p.v. "Guides" + "Insights & news": submenu Gidsen, Marktrapporten, Nieuws,
+   Rekentools, met themapagina's. Menulabel mag merkgericht ("Kenniscentrum"/"Intelligence"),
+   H1 en titel blijven beschrijvend.
+5. Gidsen: zichtbaar "Gepubliceerd · Bijgewerkt · Cijfers gecontroleerd op <maand>",
+   `datePublished` in de schema, auteur als Person (Bruno, functie, LinkedIn).
+6. Teampagina `/team` met Person-schema per adviseur.
+7. Homepage: H1 is onvolledig ("Your next address is in"), algemene meta description, FAQ-blok
+   met FAQPage-schema toevoegen.
+8. Menu en favorietenlade geven op elke pagina H2/H3 ("Mijn favorieten", "Spanje", "Dubai",
+   "Gidsen"): geen koppen maken.
+9. Footer: kolommen Regio's, Diensten, Kennis, Bedrijf + slotregel wie we zijn en voor wie.
+10. Vergelijkingsartikels (Spanje vs Dubai, nieuwbouw vs herverkoop, Gold Estates vs portaal).
+11. Gratis rendementscalculator.
+12. robots.txt: ook Amzn-SearchBot, DuckAssistBot, MistralAI-User/-Index, Meta-ExternalAgent.
 
 Bij Bruno:
 
