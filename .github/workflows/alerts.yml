@@ -83,13 +83,14 @@ jobs:
             console.log(`${env.RUN_NAME} (${env.RUN_EVENT}): ${env.RUN_RESULT}`);
             if (env.RUN_RESULT === "success") {
               console.log(JSON.stringify(await api({ action: "alert_resolve", key })));
-            } else if (env.RUN_EVENT === "schedule" && ["failure", "timed_out", "startup_failure"].includes(env.RUN_RESULT)) {
+            } else if (["schedule", "workflow_dispatch"].includes(env.RUN_EVENT) && ["failure", "timed_out", "startup_failure"].includes(env.RUN_RESULT)) {
+              // workflow_dispatch too: PMS → Planning starts the nightly tasks that way (cron-job.org).
               const day = (env.RUN_AT || "").slice(0, 10);
               console.log(JSON.stringify(await api({
                 action: "alert_raise",
                 key,
-                title: `Geplande taak mislukt: ${env.RUN_NAME}`,
-                detail: `De geplande run van ${day} eindigde met "${env.RUN_RESULT}". Open de run voor de foutmelding; een volgende geslaagde run haalt deze melding weg.`,
+                title: `Taak mislukt: ${env.RUN_NAME}`,
+                detail: `De run van ${day} (${env.RUN_EVENT === "schedule" ? "gepland" : "gestart via Planning of met de hand"}) eindigde met "${env.RUN_RESULT}". Open de run voor de foutmelding; een volgende geslaagde run haalt deze melding weg.`,
                 url: env.RUN_URL,
               })));
             }
