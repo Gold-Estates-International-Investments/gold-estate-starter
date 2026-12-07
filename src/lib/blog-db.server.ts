@@ -145,6 +145,39 @@ function withResizedPhotos(html: string) {
   );
 }
 
+/**
+ * Links in old articles to old-site addresses (/nieuws/263/…, /woningen/?coast[]=17 …) point
+ * straight to the current page, in the reader's language: no detour through a 301 (Google
+ * counts every internal link that redirects). Old home links are left to the server's 301.
+ */
+async function withCurrentLinks(html: string, lang: Locale): Promise<string> {
+  if (!/href="(?:https?:\/\/(?:www\.)?gold-?estates\.(?:com|be))?\/[a-z]/i.test(html)) return html;
+  const [{ isOldNewsWord, isOldListingsWord, legacyTarget }, { postPath }, { blogPath }] =
+    await Promise.all([import("./legacy-redirects"), import("@/data/blog"), import("@/i18n")]);
+  const posts = (await blogIndex()) ?? [];
+  const byId = new Map(posts.map((p) => [p.id, p]));
+  const found = new Map<string, string>();
+  const re = /href="(?:https?:\/\/(?:www\.)?gold-?estates\.(?:com|be))?(\/[^"#]*)"/gi;
+  for (const m of html.matchAll(re)) {
+    const path = m[1]!;
+    if (found.has(path)) continue;
+    const parts = path.split("?")[0]!.split("/").filter(Boolean);
+    const first = /^[a-z]{2}$/.test(parts[0] ?? "") ? parts[1] : parts[0];
+    const num = /^[a-z]{2}$/.test(parts[0] ?? "") ? parts[2] : parts[1];
+    if (first && isOldNewsWord(first)) {
+      const post = num && /^\d{1,6}$/.test(num) ? byId.get(Number(num)) : undefined;
+      found.set(path, post ? postPath(lang, post) : blogPath(lang));
+    } else if (first && isOldListingsWord(first)) {
+      const to = await legacyTarget(path.split("?")[0]!, async () => null).catch(() => null);
+      if (to) found.set(path, to);
+    }
+  }
+  if (!found.size) return html;
+  return html.replace(re, (tag, path: string) =>
+    found.has(path) ? `href="${found.get(path)}"` : tag,
+  );
+}
+
 export async function blogArticleHtml(id: number, lang: Locale): Promise<string | null> {
   try {
     const column = id >= 1000 ? "id" : "legacy_id";
@@ -155,7 +188,7 @@ export async function blogArticleHtml(id: number, lang: Locale): Promise<string 
     );
     const texts = rows[0]?.blog_post_translations ?? [];
     const html = texts.find((t) => t.locale === lang)?.html;
-    return html ? withResizedPhotos(html) : null;
+    return html ? withResizedPhotos(await withCurrentLinks(html, lang)) : null;
   } catch (err) {
     console.error("blogArticleHtml failed:", err);
     return null;
