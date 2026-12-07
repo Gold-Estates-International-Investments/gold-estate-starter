@@ -147,6 +147,8 @@ async function oldAllHomes(): Promise<HomeRow[]> {
   return out;
 }
 
+const usableTitle = (t: unknown) => typeof t === "string" && /[a-z0-9]/i.test(t);
+
 /** Builds one sitemap (XML text), or null for an unknown name. */
 async function buildSitemap(name: string): Promise<string | null> {
   if (name === "pages") {
@@ -211,12 +213,16 @@ async function buildSitemap(name: string): Promise<string | null> {
     const pathFor = (h: HomeRow) => (c: Locale) =>
       propertyPath(c, h.reference, h.titles[contentLocale(c)] ?? h.titles["en"] ?? null);
     // This language's address of every home, with all its language versions.
+    // A home without any title yet would get an address without words, which 301s once its
+    // title is written: it joins the sitemap the next night, with its final address.
     return urlset(
-      homes.map((h) => ({
-        loc: pathFor(h)(code),
-        lastmod: h.updated_at,
-        alts: alternates(ALL(), pathFor(h)),
-      })),
+      homes
+        .filter((h) => Object.values(h.titles ?? {}).some((t) => usableTitle(t)))
+        .map((h) => ({
+          loc: pathFor(h)(code),
+          lastmod: h.updated_at,
+          alts: alternates(ALL(), pathFor(h)),
+        })),
     );
   }
   return null;

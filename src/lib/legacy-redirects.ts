@@ -88,6 +88,10 @@ const OLD_LANG: Record<string, Locale> = {
 };
 
 const HOME_WORDS = new Set(["woning", "property", "propriete", "propiedad", "eigentum"]);
+/** First word of an old-site article address (/nieuws/263/…, /en/news/12/…). */
+export const isOldNewsWord = (w: string) => NEWS_WORDS.has(w);
+/** First word of an old-site search or overview address (/woningen/?coast[]=17 …). */
+export const isOldListingsWord = (w: string) => TO_LISTINGS.has(w);
 const NEWS_WORDS = new Set(["nieuws", "news", "nouvelles", "noticias", "nachrichten"]);
 
 const TO_LISTINGS = new Set([
