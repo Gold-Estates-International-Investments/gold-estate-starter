@@ -144,7 +144,9 @@ Bij Bruno:
   31.186.169.41) tonen via https een fout (certificaat van group.totaalholding.nl) en een lege
   Neostrada-standaardpagina, geen omleiding. Advies: DNS naar Cloudflare en daar één Redirect
   Rule (301 → https://gold-estates.com/nl-be), of bij Neostrada SSL aanzetten voor de
-  doorverwijzing. "golestates.be" bestaat niet (niet geregistreerd).
+  doorverwijzing. "golestates.be" bestaat niet (niet geregistreerd). Gekozen (7 dec.): de
+  .be-domeinen als extra domein in AI Studio; de site stuurt elk adres op een .be-domein met
+  een 301 naar gold-estates.com (home → /nl-be), dus geen dubbele inhoud of SEO-verlies.
 - Cloudflare (zone gold-estates.com): Cache Rule "HTML aan de rand" (hostname gold-estates.com,
   niet /pms-admin*, /api*): Eligible for cache, Edge TTL "use cache-control header if present,
   bypass if not". En de WAF-regel die *.php / /modules/ met 403 blokkeert uitzetten of laten

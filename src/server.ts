@@ -308,8 +308,9 @@ function languageRedirect(request: Request): Response | null {
 }
 
 /**
- * One address per page: www.gold-estates.com and plain http go to https://gold-estates.com
- * (301, path and query kept), so search engines never see the same page twice.
+ * One address per page: www.gold-estates.com, the .be domains and plain http go to
+ * https://gold-estates.com (301, path and query kept), so search engines never see the same
+ * page twice.
  */
 function canonicalHostRedirect(request: Request): Response | null {
   const url = new URL(request.url);
@@ -320,6 +321,17 @@ function canonicalHostRedirect(request: Request): Response | null {
     return new Response(null, {
       status: 301,
       headers: { location: "https://gold-estates.com/sitemap.xml" },
+    });
+  // Our Belgian domains (gold-estates.be, goldestates.be, with or without www), when they are
+  // added as extra domains in AI Studio: one permanent redirect to the main site, so they never
+  // show a copy of it. Their home page goes to the Belgian version (/nl-be).
+  if (/^(www\.)?gold-?estates\.be$/.test(url.hostname))
+    return new Response(null, {
+      status: 301,
+      headers: {
+        location: `https://gold-estates.com${url.pathname === "/" ? "/nl-be" : url.pathname}${url.search}`,
+        "cache-control": "public, max-age=86400",
+      },
     });
   if (!www && !http) return null;
   return new Response(null, {
