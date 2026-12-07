@@ -35,6 +35,8 @@ export const pl: Dict = {
   },
   hero: {
     aria: "Hiszpania i Dubaj",
+    /** The H1 (7 Dec 2026): what we do, for search engines and AI; the slogan below is the eye-catcher. */
+    kicker: "Kup nieruchomość w Hiszpanii i Dubaju z belgijskim wsparciem",
     title: "Twój następny adres:",
     /** End of the H1 for search engines and screen readers (hidden: the split-flap shows it). */
     titleEnd: "Hiszpania lub Dubaj",
