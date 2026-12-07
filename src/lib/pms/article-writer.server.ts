@@ -35,7 +35,8 @@ export async function articleUpsert(a: ArticleInput) {
   let id = (found.data?.[0] as { id: number } | undefined)?.id;
   if (!id) {
     const { suggestedAuthorId } = await import("./authors");
-    const author = await suggestedAuthorId(db, a.topic);
+    const titleOf = (l: string) => a.translations.find((t) => t.locale === l)?.title ?? "";
+    const author = await suggestedAuthorId(db, a.topic, titleOf("nl") || titleOf("en"));
     const ins = await db
       .from("blog_posts")
       .insert({
