@@ -1,7 +1,8 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { TypeView, typeHead } from "@/components/areas/area-page";
 import { localeForAreas, regionBySlug, typeBySlug } from "@/lib/areas";
-import { getTownTypePage } from "@/lib/areas.functions";
+import { getTownPage, getTownTypePage } from "@/lib/areas.functions";
+import { missingTown, missingType } from "@/lib/area-redirect";
 
 /** A type page: /nl-be/regios/costa-blanca-noord/calpe/villas, … */
 export const Route = createFileRoute("/$lang/$listings_/$slug_/$town_/$type")({
@@ -9,9 +10,15 @@ export const Route = createFileRoute("/$lang/$listings_/$slug_/$town_/$type")({
     const code = localeForAreas(params.lang, params.listings);
     const r = code ? regionBySlug(code, params.slug) : undefined;
     const type = code ? typeBySlug(code, params.type) : undefined;
-    if (!code || !r || !type || !/^[a-z0-9-]{2,60}$/.test(params.town)) throw notFound();
-    const page = await getTownTypePage({ data: { code, key: r.key, slug: params.town, type } });
-    if (!page) throw notFound();
+    if (!code || !r) throw notFound();
+    const town = /^[a-z0-9-]{2,60}$/.test(params.town)
+      ? await getTownPage({ data: { code, key: r.key, slug: params.town } })
+      : null;
+    if (!town) return missingTown(code, r, params.town);
+    const page = type
+      ? await getTownTypePage({ data: { code, key: r.key, slug: params.town, type } })
+      : null;
+    if (!page) return missingType(code, r, params.town);
     return { code, r, page };
   },
   head: ({ loaderData }) =>

@@ -60,6 +60,23 @@ const ACCOUNT =
   /^(register|registreren|registratie|registro|registrarse|inscription|s-inscrire|registrieren|anmelden|rejestracja|login|log-in|inloggen|aanmelden|iniciar-sesion|acceso|connexion|se-connecter|einloggen|logowanie|zaloguj)$/;
 const CATEGORY = /^(category|categorie|categoria|categorie|kategorie|kategoria)$/;
 
+/**
+ * Single old addresses that real visitors still arrive on (404 log, PMS → Aanvragen), without
+ * the trailing "/" the old site used. A target may name a project (by its new PMS id); the
+ * site then follows any further redirect of the target itself, so it is always one 301.
+ */
+const OLD_EXACT: Record<string, string | { project: number }> = {
+  // Paperwork and steps of a purchase: the step-by-step buying guide.
+  "/15-tips-om-de-spaanse-bureaucratie-te-verslaan":
+    "/nl-be/gidsen/een-woning-kopen-in-spanje-stap-voor-stap",
+  "/belgische-tv-kijken-in-spanje": "/nl-be/blog/232",
+  "/iconic-event-registration": { project: 5 }, // Iconic Tenerife, latest phase
+  "/pure-sea": { project: 6 },
+  "/exclusief-vastgoed": "/nl-be/aanbod?sort=desc",
+  "/woningen": "/nl-be/aanbod",
+  "/sitemap": "/nl-be",
+};
+
 const OLD_LANG: Record<string, Locale> = {
   "": "nl-be",
   nl: "nl",
@@ -173,6 +190,17 @@ async function mapLegacy(
   lookup: LegacyLookup,
   projects?: ProjectLookup,
 ): Promise<string | null> {
+  const exact = OLD_EXACT[pathname.toLowerCase().replace(/\/+$/, "")];
+  if (exact) {
+    if (typeof exact === "string") return exact;
+    try {
+      const path = projects ? await projects(exact.project, "nl-be") : null;
+      if (path) return path;
+    } catch (err) {
+      console.error("legacy project lookup failed", err);
+    }
+    return projectsPath("nl-be");
+  }
   const parts = pathname.split("/").filter(Boolean);
   if (!parts.length) return null;
   let lang = "";
@@ -241,7 +269,8 @@ async function mapLegacy(
   if (parts.length !== 1) return null;
   // Old pages always ended in "/" (or .html); new pages never do. This keeps new addresses
   // such as /properties or /es/propiedades from being treated as old ones.
-  if (!pathname.endsWith("/") && !first.endsWith(".html")) return null;
+  // Under /en/ nothing is new (English has no prefix on the new site): "/en/privacy" is old.
+  if (!pathname.endsWith("/") && !first.endsWith(".html") && lang !== "en") return null;
   // Region pages: /costa-del-sol.html, /nl/costa-blanca-south.html
   if (first.endsWith(".html")) {
     const region = REGIONS.find(([re]) => re.test(first))?.[1];

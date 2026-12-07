@@ -63,8 +63,19 @@ export const localeForProjects = (lang: string | undefined, slug: string): Local
   return code && dictionaries[code].projects.slug === slug ? code : undefined;
 };
 
+/**
+ * A slug that can go into an address: never empty, "null" or "undefined" (a missing value
+ * turned into text would send visitors to /…/null, a 404). Without one, links go to the
+ * overview instead.
+ */
+export const usableSlug = (slug: unknown): slug is string | number =>
+  (typeof slug === "string" || typeof slug === "number") &&
+  String(slug).trim() !== "" &&
+  !/^(null|undefined|nan)$/i.test(String(slug).trim());
+
 /** Project page: /nl-be/projecten/pure-sea-… (the project's own slug in that language). */
-export const projectPath = (code: Locale, slug: string) => `${projectsPath(code)}/${slug}`;
+export const projectPath = (code: Locale, slug: string | null | undefined) =>
+  usableSlug(slug) ? `${projectsPath(code)}/${slug}` : projectsPath(code);
 
 /** Legal information: "/legal-information", "/nl/wettelijke-informatie", … */
 export const legalPath = (code: Locale) => `${localePrefix(code)}/${dictionaries[code].legal.slug}`;
@@ -103,7 +114,8 @@ export const localeForGuides = (lang: string | undefined, slug: string): Locale 
 };
 
 /** A guide: /nl/gidsen/een-woning-kopen-in-spanje (the guide's own slug in that language). */
-export const guidePath = (code: Locale, slug: string) => `${guidesPath(code)}/${slug}`;
+export const guidePath = (code: Locale, slug: string | null | undefined) =>
+  usableSlug(slug) ? `${guidesPath(code)}/${slug}` : guidesPath(code);
 
 /** URL of the blog overview: "/blog", "/nl/blog", … */
 export const blogPath = (code: Locale) => `${localePrefix(code)}/blog`;
@@ -126,8 +138,13 @@ export const slugify = (text: string) =>
     .replace(/-+[^-]*$/, (m) => (m.length < 4 ? "" : m));
 
 /** Detail page URL: /nl/aanbod/ge-app-alica-i13755-zonnig-appartement-in-altea */
-export const propertyPath = (code: Locale, reference: string, title?: string | null) => {
-  const ref = reference.toLowerCase().replace(/_/g, "-");
+export const propertyPath = (
+  code: Locale,
+  reference: string | null | undefined,
+  title?: string | null,
+) => {
+  if (!usableSlug(reference)) return listingsPath(code);
+  const ref = String(reference).toLowerCase().replace(/_/g, "-");
   const words = title ? slugify(title) : "";
   return `${listingsPath(code)}/${words ? `${ref}-${words}` : ref}`;
 };
