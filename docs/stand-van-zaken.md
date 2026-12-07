@@ -108,7 +108,7 @@ snelheid).
 | Blogindeling (blog-targets)  | elke nacht               | Haiku                   | plaatsen/regio/soort per artikel                                                                                            |
 | Blog-CTA's                   | op vraag/nacht           | Haiku                   | één vraag van de adviseur per artikel                                                                                       |
 | Blogvernieuwing              | maandag                  | Opus (vertalen: Sonnet) | top 50 Search Console, 10/week; daarna enkel 1e maandag van de maand                                                        |
-| Nieuwe blogs                 | maandag                  | Opus                    | concepten                                                                                                                   |
+| Nieuwe blogs                 | maandag                  | Opus                    | concepten; plan ma/wo/vr 09:00 steeds 3 weken vooruit (max. 6 per run), Spanje/Dubai volgens PMS → Blog                     |
 | Top 3 (page-boost)           | dinsdag                  | Opus                    | aanvulling onder pagina's op positie 4–20; NL/VL ×1,5, EN ×1,3, FR ×0,8; één pagina per zoekopdracht; nooit nieuwe pagina's |
 | Gids-pdf's                   | elke nacht               | Sonnet                  | pdf's van gewijzigde gidsen                                                                                                 |
 | Gidsen                       | 1e en 15e                | Opus                    | nieuwe gidsen                                                                                                               |
@@ -117,6 +117,13 @@ snelheid).
 | Wekelijkse mail              | dagelijks                | –                       | woningvoorstellen                                                                                                           |
 | Meta ads                     | elke nacht               | –                       | cijfers alle campagnes, Meta-formulierleads, GOAT-fases, Conversions API; maakt of wijzigt nooit campagnes                  |
 | Gemeenteteksten (Town texts) | elke nacht 02:41         | Opus (vertalen: Sonnet) | redactionele blokken gemeente-/wijkpagina's, 8/nacht, meeste woningen eerst; concept in PMS → Gemeenten                     |
+
+Doeladres (7 dec.): één regel in elke workflow: gekozen target > variabele IMPORT_TARGET > prod
+(SITE_URL_PROD of https://gold-estates.com). Geen proef-oproep meer; "dev" alleen als je het kiest.
+**Alerts** (`alerts.yml`): volgt de geplande taken via workflow_run (geen eigen cron); mislukt er
+één, dan mail naar de PMS-admins (of pms_settings "alert_email") en een rode balk bovenaan de PMS,
+hoogstens één mail per probleem per dag; een geslaagde run haalt de melding weg. Controleert ook
+of er binnen 10 dagen een goedgekeurd artikel gepland staat. Meta ads wordt niet gevolgd.
 
 Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik via
 `scripts/pms-import/usage.mjs`.
@@ -275,6 +282,15 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
 - **Grootte serverbundel** (7 dec.): 3,8 MB, gecomprimeerd 1,1 MB (Cloudflare-limiet 3 MB gratis,
   10 MB betaald). Grootste delen zijn de gemeenteteksten in src/data/areas (dubai 240 KB,
   costa-blanca-south 186 KB …); die verhuizen later naar de database (area_texts).
+
+- **Contentmix en ritme** (Bruno, 7 dec.): alles wat automatisch gemaakt of gepost wordt (nieuwe
+  artikels, blogupdates, gidsen, socialposts op alle kanalen, ook Bruno's accounts en Google
+  Business) volgt **60% Spanje / 40% Dubai**, geteld over 4 weken met wat al online of gepland
+  staat. Instelbaar in PMS → Blog (pms_settings "content_mix"; geen SQL). Gemeenteteksten vallen
+  erbuiten. Binnen Spanje verdeeld over de regio's. Nieuwe artikels: ma, wo, vr om 09:00, nooit 2
+  op één dag (ook niet in een reeks), plan altijd 3 weken vooruit; ze blijven concept tot
+  goedkeuring. Social: zonder nieuw artikel of gids een woning, ook 60/40. Regels in
+  `src/lib/content-mix.ts` (+ test die faalt bij meer dan 10 procentpunt afwijking).
 
 ## 6. Lopende zaken
 

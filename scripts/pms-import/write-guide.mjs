@@ -329,8 +329,22 @@ ${JSON.stringify(example.nl, null, 1)}`,
 
 // ── run ───────────────────────────────────────────────────────────────────────────────────
 
-const markets = process.argv.slice(2).filter((a) => a === "ae" || a === "es");
-if (!markets.length) throw new Error("Give one or more markets: ae (Dubai), es (Spain).");
+// "mix" (default of the workflow): 2 guides, Spain or Dubai by the mix in PMS → Blog, counted
+// over 4 weeks with the guides already online or planned (src/lib/content-mix.ts).
+let markets = process.argv.slice(2).filter((a) => a === "ae" || a === "es");
+const mixArg = process.argv.slice(2).find((a) => /^mix(:\d+)?$/.test(a));
+if (mixArg) {
+  const n = Math.max(1, Math.min(4, Number(mixArg.split(":")[1] ?? 2)));
+  const { planMarkets } = await import("../../src/lib/content-mix.ts");
+  const cp = await api({ action: "content_plan" });
+  const guides = cp.posts.filter((p) => p.kind === "guide");
+  const at = new Date().toISOString();
+  markets = planMarkets(guides, Array(n).fill(at), cp.esPct);
+  console.log(
+    `Mix Spain ${cp.esPct}% / Dubai ${100 - cp.esPct}%: this run writes ${markets.join(", ")}.`,
+  );
+}
+if (!markets.length) throw new Error("Give one or more markets: ae (Dubai), es (Spain), or mix.");
 
 const brief = await api({ action: "guide_brief" });
 console.log(
