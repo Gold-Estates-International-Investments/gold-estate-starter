@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { splitArticle } from "@/components/blog/article-ask";
 import type { ReportLanding } from "@/lib/reports.server";
 import { ReportHero } from "./report-hero";
+import { usePostDate } from "@/components/blog/post-card";
 import {
   DownloadBar,
   DownloadBox,
@@ -166,6 +167,7 @@ export function guideHead(code: Locale, g: GuideDetail | null) {
             headline: text.title,
             description,
             inLanguage: getLocale(code).htmlLang,
+            ...(g.published ? { datePublished: g.published } : {}),
             dateModified: g.updated,
             ...(g.image ? { image: abs(g.image) } : {}),
             mainEntityOfPage: abs(path),
@@ -205,6 +207,7 @@ export function GuideView({
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
   const phone = usePhone();
+  const formatDate = usePostDate();
   if (!g) {
     return (
       <main id="top" className="article-page wrap">
@@ -232,6 +235,11 @@ export function GuideView({
           </a>
           <p className="post-meta" lang={locale.htmlLang}>
             <span className="label">{t.guides.allLabel}</span>
+            {g.updated && (
+              <time dateTime={g.updated.slice(0, 10)}>
+                {t.guides.updated} {formatDate(g.updated.slice(0, 10))}
+              </time>
+            )}
           </p>
           <h1>{text.title}</h1>
           {other && (

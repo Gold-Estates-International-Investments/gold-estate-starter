@@ -418,7 +418,9 @@ export function Hero({ counts = { es: {}, ae: {} } }: { counts?: RegionCounts })
       </div>
       <div className="wrap hero-inner">
         <div className="hero-copy">
-          <h1>{t.hero.title}</h1>
+          <h1>
+            {t.hero.title} <span className="visually-hidden">{t.hero.titleEnd}</span>
+          </h1>
           <SplitFlap words={t.hero.flap} dest={shown} label={t.countries[shown]} reduce={reduce} />
           <p className="hero-lead">{t.hero.lead}</p>
           <div className="dest-switch" role="group" aria-label={t.hero.chooseDestination}>

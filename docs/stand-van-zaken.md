@@ -2,7 +2,8 @@
 
 Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
 eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
-geldt. Laatste grote update: 4 december 2026 (formulieren sneller, SEO-fixes Search Console,
+geldt. Laatste grote update: 7 december 2026 (SEO/AIO/GEO-basis);
+eerder 4 december 2026 (formulieren sneller, SEO-fixes Search Console,
 snelheid).
 
 ## 1. Hoe we samenwerken
@@ -172,6 +173,22 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   Meta-advertenties). Zonder token: demomodus. Drie varianten: landingspagina, Meta-formulier en
   WhatsApp (gesprek met de bot, geen formulier); WhatsApp pas inzetten als de eerste twee niet
   volstaan. Beslissingen WhatsApp: docs/meta-ads.md §9b.
+
+- **SEO/AIO/GEO-basis** (7 dec., na vergelijking met Directimo): menu linkt regio's en
+  Dubai-wijken naar hun vaste pagina (niet meer naar zoekresultaten); footer heeft een kolom
+  Regio's; menu, footer en favorieten gebruiken geen H2/H3 meer (alleen de pagina-inhoud);
+  `/llms.txt` wordt automatisch opgebouwd uit regio's, gemeenten, gidsen en projecten
+  (src/lib/llms.server.ts); robots.txt noemt ook Amazon, DuckDuckGo, Mistral, Meta, Apple;
+  H1 homepage volledig ("… Spanje of Dubai", verborgen tekst achter het letterbord) en
+  nieuwe meta description; gidsen tonen "Bijgewerkt <maand>" en hebben datePublished.
+- **Actielijst SEO/AIO/GEO** (nog te doen, in deze volgorde): (1) regio- en gemeentepagina's
+  verrijken voor de 10–20 belangrijkste gemeenten (markt, prijzen per type, voordelen,
+  aandachtspunten, "geschikt voor / niet voor", Place-schema) via skill gold-estates-content,
+  als concept; (2) auteur per gids (Person-schema) — Bruno beslist wie op naam mag; (3)
+  teampagina `/team` met Person-schema; (4) één kennishub (Gidsen, Marktrapporten, Nieuws)
+  met themapagina's; (5) FAQ-blok op de homepage; (6) vergelijkingsgidsen (Spanje vs Dubai,
+  nieuwbouw vs herverkoop); (7) rendementscalculator; (8) beslissen over indexering van
+  vertaalde woningpagina's.
 
 ## 6. Lopende zaken
 

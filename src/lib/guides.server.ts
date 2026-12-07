@@ -159,7 +159,7 @@ export async function guideBySlug(slug: string, code: Locale): Promise<GuideDeta
     const id = hit[0]?.post_id;
     if (!id) return null;
     const rows = await rest<Row[]>(
-      `blog_posts?select=id,sort_order,updated_at,cover_path,cover_url,blog_post_translations(locale,title,slug,excerpt,html,faq,seo_title,seo_description)&id=eq.${id}&kind=eq.guide&status=eq.published&limit=1`,
+      `blog_posts?select=id,sort_order,updated_at,published_at,cover_path,cover_url,blog_post_translations(locale,title,slug,excerpt,html,faq,seo_title,seo_description)&id=eq.${id}&kind=eq.guide&status=eq.published&limit=1`,
     );
     const r = rows[0];
     if (!r) return null;
