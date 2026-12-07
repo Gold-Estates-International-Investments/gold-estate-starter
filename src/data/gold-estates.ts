@@ -50,7 +50,7 @@ export interface Listing {
   sample?: boolean;
   /** Database id (homes from the PMS). */
   pid?: number;
-  /** Fixed keywords of the home's address in the page's language (db/pms/088). */
+  /** Fixed keywords of the home's address in the page's language (db/pms/089). */
   slug?: string;
   featured?: boolean;
   /** In option (reserved) in the PMS. */

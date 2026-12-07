@@ -4,7 +4,7 @@ import { loadPropertyPage } from "@/lib/detail-routes";
 
 /**
  * A home in English at its fixed address:
- * /properties/ge-app-malag-i7683/new-build-apartment-estepona (db/pms/088). Other keywords
+ * /properties/ge-app-malag-i7683/new-build-apartment-estepona (db/pms/089). Other keywords
  * after the reference get one 301 to this address.
  */
 export const Route = createFileRoute("/properties_/$slug_/$words")({
