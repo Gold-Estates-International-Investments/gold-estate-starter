@@ -10,10 +10,12 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
+        # Default "no": PMS → Planning starts this workflow without inputs (cron-job.org), and
+        # that run must send. Choose "yes" by hand for a test.
         description: "Test: plan and show, send nothing"
         type: choice
-        options: ["yes", "no"]
-        default: "yes"
+        options: ["no", "yes"]
+        default: "no"
       weeks:
         description: "Test only: plan this many weeks (1-6)"
         default: "1"
