@@ -228,8 +228,9 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   7. **Einddoel: SEO/AIO/GEO-autopilot in de PMS** (7 dec.): maandelijkse lus meten (GSC, Bing,
      AI-zichtbaarheid, Common Crawl, snelheid) → analyse door Claude → voorstellen → één
      goedkeuringsscherm → publiceren → opnieuw meten → maandrapport per mail; max. ±1 u/maand
-     werk voor Bruno. Goedkeuring per inhoudstype uitschakelbaar met automatische kwaliteits-
-     controles, maar niets uitzetten zolang de beslissing hier niet staat. Talen: nu niets op
+     werk voor Bruno. Publiceren gebeurt volautomatisch (beslissing 7 dec., zie §1), per tekst
+     via een automatische kwaliteitspoort; wie zakt, blijft concept. Tot de lus klaar is,
+     werkt de huidige goedkeuring in de PMS. Talen: nu niets op
      noindex; over ±4 weken indexering, klikken en leads per taal meten, dan beslist Bruno over
      nl/nl-be en fr/fr-be.
 - **Grootte serverbundel** (7 dec.): 3,8 MB, gecomprimeerd 1,1 MB (Cloudflare-limiet 3 MB gratis,
