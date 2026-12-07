@@ -240,8 +240,11 @@ Bij Bruno:
   te verhuizen (groter werk). Meting 7 dec. (vanuit de VS): startpagina 0,9–1,0 s, blog 0,37 s.
   Het platform overschrijft onze cache-control naar no-cache en weigert de Cache API ("This
   Worker is not permitted to access the default cache"); alleen ons geheugencache werkt.
-  Actie Bruno: supportvraag aan AI Studio (prompt in gesprek 7 dec.). Eerst meten in
-  PageSpeed Insights (Europa) voor de prioriteit.
+  Beslist 7 dec.: geen supportvraag (Cloudflare is niet aan te passen). De 403's laten we
+  liggen (oude knoppen, geen waarde). Snelheid lossen we op in onze code: startpagina haalt
+  nu de hele blogindex op voor 3 artikels; startgegevens (regio-aantallen, vluchten,
+  uitgelicht) vooraf klaarzetten als één pakket; minder modulepreloads. Herhaalde meting
+  startpagina 0,24–0,85 s, blog 0,32 s, robots.txt 0,18 s (basis).
 
 - Instagram → Facebook doordelen uitzetten voor Gold Estates (Accountcentrum).
 - Testleads van 25 november als test markeren (PMS → Aanvragen, 30 dagen).
