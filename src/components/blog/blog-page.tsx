@@ -23,7 +23,15 @@ export function blogHead(code: Locale) {
         path: blogPath(code),
       }),
     ],
-    links: languageLinks(code, blogPath),
+    links: [
+      ...languageLinks(code, blogPath),
+      {
+        rel: "alternate",
+        type: "application/rss+xml",
+        title: t.journal.metaTitle,
+        href: `/rss.xml?lang=${code}`,
+      },
+    ],
   };
 }
 

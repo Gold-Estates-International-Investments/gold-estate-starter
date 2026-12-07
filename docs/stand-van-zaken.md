@@ -121,6 +121,7 @@ snelheid).
 | Gids-pdf's                   | elke nacht               | Sonnet                  | pdf's van gewijzigde gidsen                                                                                                 |
 | Gidsen                       | 1e en 15e                | Opus                    | nieuwe gidsen                                                                                                               |
 | SEO (Search Console)         | elke nacht               | Opus (ideeën)           | cijfers + wekelijkse ideeën                                                                                                 |
+| SEO data (dashboard)         | elke nacht 06:13         | –                       | IndexNow, sitemaps, indexcontrole, Bing, GA4, SE Ranking, uptime; maandag ook PageSpeed en top 10 acties                    |
 | Marktbarometer               | met de hand, maandelijks | Opus                    | Dubai en Spanje tegelijk; pdf + advertenties                                                                                |
 | Wekelijkse mail              | dagelijks                | –                       | woningvoorstellen                                                                                                           |
 | Meta ads                     | elke nacht               | –                       | cijfers alle campagnes, Meta-formulierleads, GOAT-fases, Conversions API; maakt of wijzigt nooit campagnes                  |
@@ -326,8 +327,36 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   pagina (GA4 `generate_lead` + leads.page) en per zoekwoord (schatting via GSC-klikken); elke
   maandag 10 acties gericht op 50 leads/maand. Secrets in GitHub: `SERANKING_API_KEY`,
   `UPTIMEROBOT_API_KEY`, `GOOGLE_SERVICE_ACCOUNT_JSON`, variabele `GA4_PROPERTY_ID`,
-  `BING_WEBMASTER_API_KEY`, `GOAT_API_KEY`, `PAGESPEED_API_KEY`. Sitemap niet automatisch
-  indienen (alleen leesrecht); eenmalig met de hand. SQL vanaf db/pms/092.
+  `BING_WEBMASTER_API_KEY`, `GOAT_API_KEY`, `PAGESPEED_API_KEY` (alle gezet door Bruno, 7 dec.;
+  serviceaccount gsc-reader@gold-estates-pms: Search Console "Volledig", GA4 "Kijker").
+  **Sitemaps wél automatisch indienen** (Bruno, 7 dec.): alleen sitemap-indienen + lezen, alleen
+  bij wijziging, max. 1×/dag, elk indienen gelogd; nooit de Google Indexing API.
+  **Gebouwd (7 dec., SQL `db/pms/092_seo_dashboard.sql`, taak `seo-data.yml`, scripts
+  `scripts/seo-data/`, PMS → SEO → tab Dashboard).** Elke run van elke bron komt in `seo_runs`
+  met samenvatting en link naar de GitHub-run, zichtbaar in het dashboard onder "Bronnen":
+  1. IndexNow: sleutelbestand `public/d13a24da13faf3b79b26a5a653184936.txt`; nieuwe/gewijzigde
+     sitemap-URL's (36.279 URL's), max. 10.000 per nacht.
+  2. Sitemaps → Search Console: sitemap.xml + RSS-feeds (nl-be, nl, fr-be, en), alleen bij
+     wijziging, max. 1×/dag; fouten/waarschuwingen per sitemap opgeslagen.
+  3. RSS: `/rss.xml?lang=…` (50 nieuwste artikels per taal), link in de blogpagina's.
+  4. Indexcontrole: URL Inspection API, 400 URL's/nacht (eerst pagina's/artikels/gidsen, dan
+     woningen); melding als artikels of gidsen 7+ dagen niet geïndexeerd zijn.
+  5. Bing Webmaster: verkeer per dag, zoektermen, pagina's, crawl.
+  6. GA4 (property 413907999): sessies per landingspagina en kanaal, `generate_lead` per
+     landingspagina/kanaal/pagina (laatste 4 dagen per nacht; eenmalig 90 dagen met days=90).
+  7. PageSpeed (mobiel, 15 pagina's) + CrUX (gsm en computer): maandag.
+  8. SE Ranking: posities (Project API) + SE Visible (merk en per prompt). Gebruikt het
+     abonnement, **0 API-credits** (saldo vóór/na wordt elke run bewaard). De "126 zoekwoorden"
+     = 30 zoekwoorden over 7 zoekmachines opgeteld (geen fout).
+  9. UptimeRobot (gisteren: % online, ms, onderbrekingen) + https-certificaat (melding vanaf
+     14 dagen voor het verloopt).
+  10. GSC-prestaties: de taak "SEO" haalt nu zelf op met `GOOGLE_SERVICE_ACCOUNT_JSON` (actie
+      `gsc_save_rows`); zonder dat secret nog via de site zoals vroeger.
+  11. Leads: per pagina (leads.page + GSC + GA4) en per zoekwoord (schatting: organische leads
+      van een pagina verdeeld volgens klikaandeel); organisch = bron-tag google/bing/ai.
+  12. Dashboard + top 10 acties (maandag): titel, inhoud, snelheid, AI-vermelding, indexering,
+      gerangschikt op geschatte extra leads; doel 50 leads/maand met tempo deze maand.
+      Planning: taak "SEO-data (dashboard)" om 06:13 (na SEO om 05:41), elke nacht.
 - **Connector "Gold Estates PMS"** (Bruno akkoord, 7 dec.): eigen MCP-server op de site, alleen
   lezen uit de database (geen persoonsgegevens van leads, logboek), zodat elke chat (cloud,
   Claude Code, lokaal, gsm) de SEO-, lead- en site-health-cijfers kan opvragen, ook als Bruno's
