@@ -169,6 +169,8 @@ async function withCurrentLinks(html: string, lang: Locale): Promise<string> {
   const posts = (await blogIndex()) ?? [];
   const byId = new Map(posts.map((p) => [p.id, p]));
   const found = new Map<string, string>();
+  const blogCode = (clean: string) =>
+    locales.find((l) => clean.startsWith(`${blogPath(l.code)}/`))?.code;
   const re = /href="(?:https?:\/\/(?:www\.)?gold-?estates\.(?:com|be))?(\/[^"#]*)"/gi;
   for (const m of html.matchAll(re)) {
     const path = m[1]!;
@@ -185,6 +187,14 @@ async function withCurrentLinks(html: string, lang: Locale): Promise<string> {
     if (code && reference) {
       const words = await propertyWords(code, reference).catch(() => null);
       const to = words ? propertyPath(code, reference, words) : null;
+      if (to && to !== clean) found.set(path, query ? `${to}?${query}` : to);
+    } else if (blogCode(clean)) {
+      // An article of this site with other address words (e.g. a translated text that kept
+      // the words of the language it came from): its own address in that language.
+      const code = blogCode(clean)!;
+      const n = Number(clean.slice(blogPath(code).length + 1).match(/^(\d{1,6})(?:-|$)/)?.[1]);
+      const post = n ? byId.get(n) : undefined;
+      const to = post ? postPath(code, post) : null;
       if (to && to !== clean) found.set(path, query ? `${to}?${query}` : to);
     } else if (first && isOldNewsWord(first)) {
       const post = num && /^\d{1,6}$/.test(num) ? byId.get(Number(num)) : undefined;
