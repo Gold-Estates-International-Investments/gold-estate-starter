@@ -240,7 +240,7 @@ function mailItems(list: Listing[], locale: Locale, visitor: string): MailItem[]
   });
   return list.map((l) => ({
     title: l.title,
-    url: `${SITE()}${propertyPath(locale, l.id, l.title)}?utm_source=weekly-mail&utm_medium=email&utm_campaign=weekly&gv=${visitor}`,
+    url: `${SITE()}${propertyPath(locale, l.id, l.slug)}?utm_source=weekly-mail&utm_medium=email&utm_campaign=weekly&gv=${visitor}`,
     // Mail programs (Outlook) do not all show WebP: the original photo, not the ready-made one.
     image: /^https?:\/\//.test(l.img) ? originalPhoto(l.img) : l.img ? `${SITE()}${l.img}` : "",
     price: l.price ? money.format(l.price) : "",

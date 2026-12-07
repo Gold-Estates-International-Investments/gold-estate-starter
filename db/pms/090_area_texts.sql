@@ -1,4 +1,4 @@
--- 089: richer town and community pages (src/components/areas/area-page.tsx).
+-- 090: richer town and community pages (src/components/areas/area-page.tsx).
 --
 -- area_texts      the editorial blocks of a town page per language (location and atmosphere,
 --                 getting there, advantages, points of attention, suited / not suited for,

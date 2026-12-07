@@ -1,5 +1,13 @@
 import { useEffect, useState } from "react";
-import { blogPath, legalPath, listingsPath, privacyPath, projectsPath, useI18n } from "@/i18n";
+import {
+  blogPath,
+  legalPath,
+  listingsPath,
+  privacyPath,
+  projectsPath,
+  teamPath,
+  useI18n,
+} from "@/i18n";
 import { areasPath, REGIONS, regionPath } from "@/lib/areas";
 import { openConsentSettings } from "@/lib/consent";
 import { Certifications } from "@/components/legal/legal-page";
@@ -160,6 +168,7 @@ export function SiteFooter() {
         <div className="foot-base">
           <span>
             © {new Date().getFullYear()} Gold Estates International Investments ·{" "}
+            <a href={teamPath(locale.code)}>{t.team.nav}</a> ·{" "}
             <a href={legalPath(locale.code)}>{t.legal.nav}</a> ·{" "}
             <a href={privacyPath(locale.code)}>{t.legal.privacy}</a> ·{" "}
             <button type="button" className="foot-consent" onClick={openConsentSettings}>
