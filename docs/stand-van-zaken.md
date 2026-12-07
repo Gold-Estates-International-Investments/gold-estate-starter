@@ -318,6 +318,21 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   akkoord van Bruno; API-credits bijhouden** (100.000 tot 21 dec.; stand bij start: 100.000).
   UptimeRobot: monitor https://gold-estates.com/nl, 5 min, mail bij uitval (7 dec.).
 
+- **SEO- en Site Health-dashboard** (Bruno, 7 dec.): één dashboard in de PMS op eigen data.
+  Elke bron is een GitHub-taak (gestart via cron-job.org/PMS → Planning) die via
+  `/api/pms/import` in de database schrijft; de PMS leest alleen uit de database, geen
+  API-oproepen vanuit de live site. Bronnen: SE Ranking, UptimeRobot, Search Console + GA4 (één
+  serviceaccount, alleen lezen), Bing Webmaster, GOAT + formulieren, PageSpeed/CrUX. Leads per
+  pagina (GA4 `generate_lead` + leads.page) en per zoekwoord (schatting via GSC-klikken); elke
+  maandag 10 acties gericht op 50 leads/maand. Secrets in GitHub: `SERANKING_API_KEY`,
+  `UPTIMEROBOT_API_KEY`, `GOOGLE_SERVICE_ACCOUNT_JSON`, variabele `GA4_PROPERTY_ID`,
+  `BING_WEBMASTER_API_KEY`, `GOAT_API_KEY`, `PAGESPEED_API_KEY`. Sitemap niet automatisch
+  indienen (alleen leesrecht); eenmalig met de hand. SQL vanaf db/pms/092.
+- **Connector "Gold Estates PMS"** (Bruno akkoord, 7 dec.): eigen MCP-server op de site, alleen
+  lezen uit de database (geen persoonsgegevens van leads, logboek), zodat elke chat (cloud,
+  Claude Code, lokaal, gsm) de SEO-, lead- en site-health-cijfers kan opvragen, ook als Bruno's
+  computer uit staat. Na het dashboard.
+
 ## 6. Lopende zaken
 
 **SEO/AIO/GEO-actielijst** (7 dec., uit vergelijking met directimo.com; nog niets uitgevoerd,
