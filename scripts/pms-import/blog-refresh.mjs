@@ -372,6 +372,8 @@ for (const id of ids) {
     const queries = await api({ action: "blog_gsc_queries", post_id: id }).catch(() => []);
     const a = await rewrite(src, notes, await linksFor(src.locale), queries);
     if (a.checks.length) a.summary = `NA TE KIJKEN: ${a.checks.join(" · ")}\n${a.summary}`;
+    // Long check lists made the save fail (limit on the server): keep the note readable.
+    if (a.summary.length > 3900) a.summary = `${a.summary.slice(0, 3880)} … (ingekort)`;
     if (plain(a.html).length < plain(src.html).length * 0.8)
       throw new Error("new version much shorter");
     const rows = [

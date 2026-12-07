@@ -450,7 +450,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
           title: z.string().min(3).max(300),
           excerpt: z.string().max(1000),
           html: z.string().min(200).max(200000),
-          summary: z.string().max(4000),
+          summary: z.string().max(12000),
           faq: z
             .array(z.object({ q: z.string().max(500), a: z.string().max(3000) }))
             .max(8)
