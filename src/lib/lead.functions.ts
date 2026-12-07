@@ -17,7 +17,7 @@ import {
   storeLead,
   type LeadDelivery,
 } from "./leads.server";
-import { runInBackground } from "./background.server";
+import { canRunInBackground, runInBackground } from "./background.server";
 import { toE164 } from "./phone-e164";
 
 const leadSchema = z.object({
@@ -171,9 +171,8 @@ export const sendLead = createServerFn({ method: "POST" })
     const country = getRequest()?.headers.get("cf-ipcountry") ?? undefined;
     // Always with country code (E.164): HighLevel, XMS and GOAT then match the same person.
     lead.phone = toE164(lead.phone, { country, language: lead.language });
-    // The visitor waits only for: the checks, the duplicate check and storing the lead (side by
-    // side where possible). HighLevel, XMS Messenger, the weekly mail and the confirmation mail
-    // follow after the answer; a failed CRM send is retried at night (retryLeads).
+    // The visitor waits for the checks, storing the lead and the send to HighLevel and XMS
+    // Messenger (GOAT); a failed CRM send is retried at night (retryLeads).
     const [guard, duplicate] = await Promise.all([
       guardSubmission({ form, token, elapsedMs: elapsed, text: `${lead.name} ${lead.message}` }),
       isDuplicate(lead.email, form, page),
@@ -225,11 +224,24 @@ export const sendLead = createServerFn({ method: "POST" })
       // Not stored (database down): send it on now, before answering, so it is not lost.
       const result = await deliverLead(null, delivery);
       if (!result.ok) return { ok: false, error: "server" };
-    } else if (!guard.limited) runInBackground("deliver lead", () => deliverLead(id, delivery));
-    if (!guard.limited)
-      runInBackground("after lead", () =>
-        afterLead({ lead, form, page, property, guide, download, alert, behaviour, country }),
-      );
+    } else if (!guard.limited) {
+      // HighLevel (with the tags) and XMS Messenger (which hands the lead to GOAT) are sent
+      // BEFORE answering. Sent "in the background" (4 Dec) they were cut off on the live host
+      // once the answer had gone: only the browser's own HighLevel submission arrived, without
+      // tags and never in GOAT (5 and 7 Dec). A failed send is still retried at night.
+      try {
+        await deliverLead(id, delivery);
+      } catch (err) {
+        console.error("deliver lead failed", err);
+      }
+    }
+    if (!guard.limited) {
+      const after = () =>
+        afterLead({ lead, form, page, property, guide, download, alert, behaviour, country });
+      // Mails and the weekly list may follow the answer only where the host keeps the work alive.
+      if (canRunInBackground()) runInBackground("after lead", after);
+      else await after().catch((err: unknown) => console.error("after lead failed", err));
+    }
     return {
       ok: true,
       // The number as stored (E.164), for the HighLevel form submission in the browser.
