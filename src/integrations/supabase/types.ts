@@ -1715,6 +1715,41 @@ export type Database = {
         }
         Relationships: []
       }
+      planning_api_calls: {
+        Row: {
+          calls: number
+          day: string
+        }
+        ComputedFields: never
+        Insert: {
+          calls?: number
+          day: string
+        }
+        Update: {
+          calls?: number
+          day?: string
+        }
+        Relationships: []
+      }
+      planning_state: {
+        Row: {
+          data: NonNullable<Json>
+          key: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data: NonNullable<Json>
+          key: string
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          key?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       pms_bootstrap_admins: {
         Row: {
           email: string
@@ -3000,6 +3035,7 @@ export type Database = {
           storage_path: string
         }[]
       }
+      planning_count_call: { Args: { _max: number }; Returns: number }
       pms_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
       project_url_refresh: { Args: { _project_id: number }; Returns: Json }
       property_detail: {

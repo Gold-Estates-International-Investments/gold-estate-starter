@@ -20,11 +20,18 @@ import { appendFileSync } from "node:fs";
 import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
 import { trackUsage } from "./usage.mjs";
+import { brusselsDay, pickMarket, shareOf, weekOf } from "../../src/lib/content-mix.ts";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
 if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
 const DRY = process.env.DRY_RUN === "1";
+// Test only: plan this many weeks ahead (one week after the other) and write no texts.
+const WEEKS = DRY ? Math.max(1, Math.min(6, Number(process.env.WEEKS ?? 1))) : 1;
+const NO_TEXT = DRY && process.env.NO_TEXT === "1";
+/** Days added to "now" while a test plans the weeks after this one. */
+let OFFSET = 0;
+const NOW = () => Date.now() + OFFSET * 864e5;
 // Opus on purpose (owner's choice): the quality of these texts matters most.
 const MODEL = "claude-opus-5-5";
 const anthropic = trackUsage(
@@ -52,7 +59,7 @@ async function api(body) {
 
 /** ISO time of a Brussels clock time on the day `days` from today. */
 function brussels(days, hhmm) {
-  const d = new Date(Date.now() + days * 864e5);
+  const d = new Date(NOW() + days * 864e5);
   const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Brussels" }).format(d);
   const [h, m] = hhmm.split(":").map(Number);
   // Offset of Brussels on that day (60 or 120 minutes).
@@ -65,7 +72,7 @@ function brussels(days, hhmm) {
 }
 const weekday = (days) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Brussels", weekday: "short" }).format(
-    new Date(Date.now() + days * 864e5),
+    new Date(NOW() + days * 864e5),
   );
 const weekNo = (iso) => Math.floor(Date.parse(iso) / (7 * 864e5));
 
@@ -103,11 +110,16 @@ const take = (channel, kind, ref, voice) => done.add(`${vk(voice)}${channel}|${k
 
 const plan = [];
 const homeQueue = homes.slice();
-function nextHome(channel, voice) {
-  const i = homeQueue.findIndex((h) => !used(channel, "property", h.ref, voice));
+function nextHome(channel, voice, market) {
+  const i = homeQueue.findIndex(
+    (h) => !used(channel, "property", h.ref, voice) && (!market || h.market === market),
+  );
   return i >= 0 ? homeQueue.splice(i, 1)[0] : null;
 }
 function nextItem(channel, at, filter = () => true, voice) {
+  // An article or guide that went online the same day comes first (articles go out on Monday,
+  // Wednesday and Friday at 09:00, the evening post shows it), then guides, then the oldest.
+  const fresh = (it) => Date.parse(at) - Date.parse(it.at) < 36 * 36e5;
   return items
     .filter(
       (it) =>
@@ -115,6 +127,7 @@ function nextItem(channel, at, filter = () => true, voice) {
     )
     .sort(
       (a, b) =>
+        (fresh(a) ? -1 : 0) - (fresh(b) ? -1 : 0) ||
         (a.kind === "guide" ? -1 : 0) - (b.kind === "guide" ? -1 : 0) ||
         Date.parse(a.at) - Date.parse(b.at),
     )[0];
@@ -198,7 +211,7 @@ function chooseTimes(channel, voice = "bedrijf") {
     (h) =>
       h.channel === channel &&
       (h.voice ?? "bedrijf") === voice &&
-      Date.parse(h.scheduled_at) < Date.now() - 2 * 864e5,
+      Date.parse(h.scheduled_at) < NOW() - 2 * 864e5,
   );
   const stats = new Map();
   for (const h of past) {
@@ -235,8 +248,8 @@ function chooseTimes(channel, voice = "bedrijf") {
         (p) =>
           p.channel === channel &&
           (p.voice ?? "bedrijf") === voice &&
-          Date.parse(p.scheduled_at) > Date.now() - 864e5 &&
-          Date.parse(p.scheduled_at) < Date.now() + 8 * 864e5,
+          Date.parse(p.scheduled_at) > NOW() - 864e5 &&
+          Date.parse(p.scheduled_at) < NOW() + 8 * 864e5,
       )
       .map((p) => dayOf(p.scheduled_at)),
   );
@@ -247,7 +260,7 @@ function chooseTimes(channel, voice = "bedrijf") {
   const taken = new Set(plannedDays);
   const room = Math.max(
     0,
-    cfg.perWeek - [...plannedDays].filter((d) => d >= dayOf(new Date().toISOString())).length,
+    cfg.perWeek - [...plannedDays].filter((d) => d >= dayOf(new Date(NOW()).toISOString())).length,
   );
   const picked = [];
   const days = new Set();
@@ -269,87 +282,208 @@ function chooseTimes(channel, voice = "bedrijf") {
   return picked.sort((x, y) => Date.parse(x.at) - Date.parse(y.at));
 }
 
-for (const channel of ["facebook", "instagram", "linkedin", "google"]) {
-  if (!on(channel)) continue;
-  const times = chooseTimes(channel);
-  times.forEach((t, i) => {
-    const at = t.at;
-    // LinkedIn: the second post of every other week is a carousel of four homes.
-    if (channel === "linkedin" && i === 1 && weekNo(at) % 2 === 0) {
-      const four = homes.filter((h) => !used("linkedin", "property", h.ref)).slice(0, 4);
-      if (four.length === 4) {
-        const ref = four
-          .map((h) => h.ref)
-          .join("+")
-          .slice(0, 200);
-        // The link goes to the listings page (the four homes are on it via the photos).
-        const list = new URL(four[0].link);
-        list.pathname = list.pathname.replace(/\/[^/]*$/, "");
-        plan.push({
-          channel,
-          kind: "carousel",
-          item: { ref, homes: four, link: list.toString() },
-          at,
-        });
-        four.forEach((h) => take("linkedin", "property", h.ref));
-        return;
-      }
-    }
-    const filter =
-      channel === "linkedin"
-        ? (x) => x.kind === "guide" || ["invest", "dubai"].includes(x.topic)
-        : channel === "google"
-          ? (x) => x.kind === "guide" || true
-          : () => true;
-    const it = nextItem(channel, at, filter);
-    const pick = it
-      ? { kind: it.kind, item: it }
-      : (() => {
-          const h = nextHome(channel);
-          return h ? { kind: "property", item: h } : null;
-        })();
-    if (!pick) return;
-    plan.push({ channel, kind: pick.kind, item: pick.item, at, learned: history.length > 0 });
-    take(channel, pick.kind, pick.item.ref);
-  });
-}
+// ── Spain / Dubai: the mix of PMS → Blog (default 60/40) per channel and account, counted over
+// 4 weeks with the posts already planned or sent (src/lib/content-mix.ts). Each post gets the
+// market that brings the share closest; then the newest article or guide of that market, else
+// a home of that market, else (nothing of that market) the other market.
+const cp = await api({ action: "content_plan" }).catch((err) => {
+  console.warn(`content_plan not available (${err.message.slice(0, 120)}): no mix this run.`);
+  return null;
+});
+// A test over several weeks also shows the planned articles that are not online yet (approved or
+// still waiting for approval), as the planner will see them once they are online.
+if (NO_TEXT && cp)
+  for (const p of cp.posts)
+    if (Date.parse(p.at) > Date.now() && !items.some((it) => it.ref === String(p.id)))
+      items.push({
+        kind: p.kind,
+        ref: String(p.id),
+        topic: p.market === "ae" ? "dubai" : "regions",
+        market: p.market,
+        at: p.at,
+        title: `${p.title}${p.status === "review" ? " (wacht op goedkeuring)" : ""}`,
+        excerpt: "",
+        link: SITE_URL,
+        images: [],
+      });
+const mixOf = (channel, voice) => [
+  ...(cp?.social ?? [])
+    .filter((x) => x.channel === channel && (x.voice ?? "bedrijf") === voice)
+    .map((x) => ({ at: x.at, market: x.market })),
+  ...plan
+    .filter((x) => x.channel === channel && (x.voice ?? "bedrijf") === voice)
+    .map((x) => ({ at: x.at, market: x.market })),
+];
+const wantMarket = (channel, voice, at) =>
+  cp ? pickMarket(mixOf(channel, voice), at, cp.esPct) : null;
+const marketOf = (kind, item, m) => (kind === "carousel" ? m : (item.market ?? "es"));
+const other = (m) => (m === "es" ? "ae" : "es");
 
-// The founder's own posts: about what Gold Estates publishes (newest guides and articles first,
-// else a home), never the same item twice on his account, at least 3 hours after the company
-// post of that item on the same channel.
-for (const channel of ["linkedin", "facebook", "instagram"]) {
-  if (!targets.eigenaar.includes(channel)) continue;
-  for (const t of chooseTimes(channel, "eigenaar")) {
-    const company = plan.find(
-      (p) =>
-        p.channel === channel &&
-        p.kind !== "carousel" &&
-        Date.parse(p.at) <= Date.parse(t.at) - 3 * 36e5 &&
-        !used(channel, p.kind, p.item.ref, "eigenaar"),
-    );
-    const it =
-      company?.item ??
-      nextItem(
-        channel,
-        t.at,
+function planWeek() {
+  for (const channel of ["facebook", "instagram", "linkedin", "google"]) {
+    if (!on(channel)) continue;
+    const times = chooseTimes(channel);
+    times.forEach((t, i) => {
+      const at = t.at;
+      const m = wantMarket(channel, "bedrijf", at);
+      // LinkedIn: the second post of every other week is a carousel of four homes.
+      if (channel === "linkedin" && i === 1 && weekNo(at) % 2 === 0) {
+        const free = (mk) =>
+          homes.filter((h) => !used("linkedin", "property", h.ref) && (!mk || h.market === mk));
+        const four = (free(m).length >= 4 ? free(m) : free(null)).slice(0, 4);
+        if (four.length === 4) {
+          const ref = four
+            .map((h) => h.ref)
+            .join("+")
+            .slice(0, 200);
+          // The link goes to the listings page (the four homes are on it via the photos).
+          const list = new URL(four[0].link);
+          list.pathname = list.pathname.replace(/\/[^/]*$/, "");
+          plan.push({
+            channel,
+            kind: "carousel",
+            item: { ref, homes: four, link: list.toString() },
+            at,
+            market: four[0].market ?? "es",
+          });
+          four.forEach((h) => take("linkedin", "property", h.ref));
+          return;
+        }
+      }
+      const filter =
         channel === "linkedin"
           ? (x) => x.kind === "guide" || ["invest", "dubai"].includes(x.topic)
-          : () => true,
-        "eigenaar",
-      );
-    const kind = company?.kind ?? it?.kind;
-    const pick = it
-      ? { kind, item: it }
-      : (() => {
-          const h = nextHome(channel, "eigenaar");
-          return h ? { kind: "property", item: h } : null;
-        })();
-    if (!pick) continue;
-    plan.push({ channel, voice: "eigenaar", kind: pick.kind, item: pick.item, at: t.at });
-    take(channel, pick.kind, pick.item.ref, "eigenaar");
+          : () => true;
+      const inMarket = (mk) => (x) => filter(x) && (!mk || x.market === mk);
+      const choose = () => {
+        for (const mk of m ? [m, other(m)] : [null]) {
+          const it = nextItem(channel, at, inMarket(mk));
+          if (it) return { kind: it.kind, item: it };
+          const h = nextHome(channel, undefined, mk);
+          if (h) return { kind: "property", item: h };
+        }
+        return null;
+      };
+      const pick = choose();
+      if (!pick) return;
+      plan.push({
+        channel,
+        kind: pick.kind,
+        item: pick.item,
+        at,
+        learned: history.length > 0,
+        market: marketOf(pick.kind, pick.item, m),
+      });
+      take(channel, pick.kind, pick.item.ref);
+    });
+  }
+
+  // The founder's own posts: about what Gold Estates publishes (newest guides and articles first,
+  // else a home), never the same item twice on his account, at least 3 hours after the company
+  // post of that item on the same channel. Same mix, counted on his own accounts.
+  for (const channel of ["linkedin", "facebook", "instagram"]) {
+    if (!targets.eigenaar.includes(channel)) continue;
+    for (const t of chooseTimes(channel, "eigenaar")) {
+      const m = wantMarket(channel, "eigenaar", t.at);
+      const linkedinOk = (x) =>
+        channel !== "linkedin" || x.kind === "guide" || ["invest", "dubai"].includes(x.topic);
+      const choose = () => {
+        for (const mk of m ? [m, other(m)] : [null]) {
+          const company = plan.find(
+            (p) =>
+              p.channel === channel &&
+              p.kind !== "carousel" &&
+              (!mk || p.market === mk) &&
+              Date.parse(p.at) <= Date.parse(t.at) - 3 * 36e5 &&
+              !used(channel, p.kind, p.item.ref, "eigenaar"),
+          );
+          if (company) return { kind: company.kind, item: company.item };
+          const it = nextItem(
+            channel,
+            t.at,
+            (x) => linkedinOk(x) && (!mk || x.market === mk),
+            "eigenaar",
+          );
+          if (it) return { kind: it.kind, item: it };
+          const h = nextHome(channel, "eigenaar", mk);
+          if (h) return { kind: "property", item: h };
+        }
+        return null;
+      };
+      const pick = choose();
+      if (!pick) continue;
+      plan.push({
+        channel,
+        voice: "eigenaar",
+        kind: pick.kind,
+        item: pick.item,
+        at: t.at,
+        market: marketOf(pick.kind, pick.item, m),
+      });
+      take(channel, pick.kind, pick.item.ref, "eigenaar");
+    }
   }
 }
-console.log(`${plan.length} post(s) planned for the coming 7 days.`);
+
+// One week (every night); a test can plan several weeks, one after the other.
+for (let w = 0; w < WEEKS; w++) {
+  OFFSET = 7 * w;
+  const before = plan.length;
+  planWeek();
+  // The next week sees this week's posts as planned.
+  for (const p of plan.slice(before))
+    planned.push({
+      channel: p.channel,
+      kind: p.kind,
+      ref: p.item.ref,
+      scheduled_at: p.at,
+      voice: p.voice ?? "bedrijf",
+    });
+}
+OFFSET = 0;
+
+if (DRY) {
+  const name = {
+    facebook: "Facebook",
+    instagram: "Instagram",
+    linkedin: "LinkedIn",
+    google: "Google Business",
+  };
+  const kindNl = { article: "artikel", guide: "gids", property: "woning", carousel: "4 woningen" };
+  const sorted = plan.slice().sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const out = [
+    `## Social planner – proefrun, ${WEEKS} week/weken${cp ? `, Spanje ${cp.esPct}% / Dubai ${100 - cp.esPct}%` : ""}`,
+    "",
+    "| Dag | Uur | Kanaal | Markt | Soort | Onderwerp |",
+    "|---|---|---|---|---|---|",
+    ...sorted.map(
+      (p) =>
+        `| ${brusselsDay(p.at)} | ${new Date(p.at).toLocaleTimeString("nl-BE", { timeZone: "Europe/Brussels", hour: "2-digit", minute: "2-digit" })} | ${name[p.channel]}${p.voice === "eigenaar" ? " (oprichter)" : ""} | ${p.market === "ae" ? "Dubai" : "Spanje"} | ${kindNl[p.kind]} | ${(p.kind === "carousel" ? "Vier woningen uit ons aanbod" : p.item.title).replace(/\|/g, "/")} |`,
+    ),
+    "",
+    "| Week van | Spanje | Dubai | Aandeel Spanje |",
+    "|---|---|---|---|",
+  ];
+  for (const w of [...new Set(sorted.map((p) => weekOf(p.at)))]) {
+    const c = { es: 0, ae: 0 };
+    for (const p of sorted) if (weekOf(p.at) === w) c[p.market] += 1;
+    out.push(`| ${w} | ${c.es} | ${c.ae} | ${shareOf(c)}% |`);
+  }
+  const all = { es: 0, ae: 0 };
+  for (const p of sorted) all[p.market] += 1;
+  out.push(`| **totaal** | ${all.es} | ${all.ae} | ${shareOf(all)}% |`);
+  for (const ch of Object.keys(name)) {
+    const c = { es: 0, ae: 0 };
+    for (const p of sorted) if (p.channel === ch) c[p.market] += 1;
+    if (c.es + c.ae)
+      out.push(`- ${name[ch]}: ${c.es} Spanje, ${c.ae} Dubai (${shareOf(c)}% Spanje)`);
+  }
+  console.log(out.join("\n"));
+  if (process.env.GITHUB_STEP_SUMMARY)
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join("\n") + "\n");
+  if (NO_TEXT) process.exit(0);
+}
+console.log(`${plan.length} post(s) planned for the coming ${7 * WEEKS} days.`);
 if (!plan.length) process.exit(0);
 
 // ── the texts ────────────────────────────────────────────────────────────────────────────

@@ -200,6 +200,21 @@ const nearbySchema = z.object({
 
 export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
+  // Content plan and mix Spain/Dubai (src/lib/pms/content-plan.server.ts), read-only.
+  z.object({ action: z.literal("content_plan") }),
+  // Alerts (src/lib/pms/alerts.server.ts): from the GitHub workflow "Alerts".
+  z.object({
+    action: z.literal("alert_raise"),
+    key: z.string().regex(/^[a-z0-9:_ .-]{3,120}$/i),
+    title: z.string().min(1).max(200),
+    detail: z.string().max(2000),
+    url: z.string().url().max(500).nullable().optional(),
+  }),
+  z.object({
+    action: z.literal("alert_resolve"),
+    key: z.string().regex(/^[a-z0-9:_ .-]{3,120}$/i),
+  }),
+  z.object({ action: z.literal("content_check") }),
   z.object({ action: z.literal("leads_retry") }),
   z.object({ action: z.literal("leads_check") }),
   // Meta ads (docs/meta-ads.md): campaigns, figures, lead form leads, GOAT stages, Conversions API.
@@ -1062,6 +1077,31 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       // What buyers ask per market, anonymous (scripts/pms-import/write-guide.mjs).
       const { guideBrief } = await import("@/lib/pms/guide-brief.server");
       return guideBrief();
+    }
+
+    case "content_plan": {
+      const { contentPlan } = await import("@/lib/pms/content-plan.server");
+      return contentPlan();
+    }
+
+    case "alert_raise": {
+      const { raiseAlert } = await import("@/lib/pms/alerts.server");
+      return raiseAlert({
+        key: req.key,
+        title: req.title,
+        detail: req.detail,
+        url: req.url ?? null,
+      });
+    }
+
+    case "alert_resolve": {
+      const { resolveAlert } = await import("@/lib/pms/alerts.server");
+      return resolveAlert(req.key);
+    }
+
+    case "content_check": {
+      const { contentCheck } = await import("@/lib/pms/alerts.server");
+      return contentCheck();
     }
 
     case "settings": {
