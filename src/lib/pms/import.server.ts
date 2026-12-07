@@ -204,6 +204,109 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("content_plan") }),
   // Never two articles on one day: moves the extra ones to the next free day.
   z.object({ action: z.literal("blog_fix_doubles"), dry: z.boolean().optional() }),
+  // SEO data pack (src/lib/seo-data.server.ts, db/pms/092): from the GitHub task "SEO data".
+  z.object({
+    action: z.literal("seo_run_log"),
+    source: z.string().min(2).max(40),
+    ok: z.boolean(),
+    items: z.number().int().min(0).optional(),
+    credits: z.number().int().nullable().optional(),
+    summary: z.string().max(4000).optional(),
+    detail: z.unknown().optional(),
+    run_url: z.string().url().max(500).nullable().optional(),
+  }),
+  z.object({ action: z.literal("seo_last_run"), source: z.string().min(2).max(40) }),
+  z.object({
+    action: z.literal("seo_facts_save"),
+    source: z.string().min(2).max(40),
+    rows: z
+      .array(
+        z.object({
+          date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+          key: z.string().max(2000),
+          sub: z.string().max(2000).optional(),
+          data: z.record(z.string(), z.unknown()),
+        }),
+      )
+      .max(5000),
+    replace: z
+      .object({
+        from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      })
+      .optional(),
+  }),
+  z.object({
+    action: z.literal("seo_urls_sync"),
+    urls: z
+      .array(
+        z.object({
+          url: z.string().url().max(2000),
+          lastmod: z.string().max(40).nullable().optional(),
+        }),
+      )
+      .max(5000),
+  }),
+  z.object({
+    action: z.literal("seo_urls_list"),
+    mode: z.enum(["indexnow", "inspect"]),
+    limit: z.number().int().min(1).max(10000),
+  }),
+  z.object({
+    action: z.literal("seo_urls_save"),
+    rows: z
+      .array(
+        z.object({
+          url: z.string().url().max(2000),
+          indexnow: z.boolean().optional(),
+          indexnow_lastmod: z.string().max(10).nullable().optional(),
+          indexed: z.boolean().nullable().optional(),
+          verdict: z.string().max(60).nullable().optional(),
+          coverage: z.string().max(300).nullable().optional(),
+          last_crawl: z.string().max(40).nullable().optional(),
+          google_canonical: z.string().max(2000).nullable().optional(),
+        }),
+      )
+      .max(5000),
+  }),
+  z.object({
+    action: z.literal("seo_not_indexed"),
+    limit: z.number().int().min(1).max(500).optional(),
+  }),
+  z.object({
+    action: z.literal("seo_top_pages"),
+    days: z.number().int().min(7).max(120).optional(),
+    limit: z.number().int().min(1).max(200).optional(),
+  }),
+  z.object({ action: z.literal("seo_actions_build") }),
+  z.object({
+    action: z.literal("gsc_save_rows"),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    compact: z.boolean(),
+    first: z.boolean(),
+    rows: z
+      .array(
+        z.object({
+          query: z.string().max(2000),
+          page: z.string().max(2000),
+          country: z.string().max(10),
+          device: z.string().max(20).optional(),
+          clicks: z.number(),
+          impressions: z.number(),
+          ctr: z.number(),
+          position: z.number(),
+        }),
+      )
+      .max(10000),
+    totals: z
+      .object({
+        clicks: z.number(),
+        impressions: z.number(),
+        position: z.number().nullable(),
+        rows: z.number().int(),
+      })
+      .optional(),
+  }),
   // Alerts (src/lib/pms/alerts.server.ts): from the GitHub workflow "Alerts".
   z.object({
     action: z.literal("alert_raise"),
@@ -1084,6 +1187,56 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "content_plan": {
       const { contentPlan } = await import("@/lib/pms/content-plan.server");
       return contentPlan();
+    }
+
+    case "seo_run_log": {
+      const { seoRunLog } = await import("@/lib/seo-data.server");
+      return seoRunLog(req);
+    }
+
+    case "seo_last_run": {
+      const { seoLastRun } = await import("@/lib/seo-data.server");
+      return seoLastRun(req.source);
+    }
+
+    case "seo_facts_save": {
+      const { seoFactsSave } = await import("@/lib/seo-data.server");
+      return seoFactsSave(req.source, req.rows, req.replace);
+    }
+
+    case "seo_urls_sync": {
+      const { seoUrlsSync } = await import("@/lib/seo-data.server");
+      return seoUrlsSync(req.urls);
+    }
+
+    case "seo_urls_list": {
+      const { seoUrlsList } = await import("@/lib/seo-data.server");
+      return seoUrlsList(req.mode, req.limit);
+    }
+
+    case "seo_urls_save": {
+      const { seoUrlsSave } = await import("@/lib/seo-data.server");
+      return seoUrlsSave(req.rows);
+    }
+
+    case "seo_not_indexed": {
+      const { seoNotIndexed } = await import("@/lib/seo-data.server");
+      return seoNotIndexed(req.limit ?? 50);
+    }
+
+    case "seo_top_pages": {
+      const { seoTopPages } = await import("@/lib/seo-data.server");
+      return seoTopPages(req.days ?? 28, req.limit ?? 20);
+    }
+
+    case "seo_actions_build": {
+      const { seoActionsBuild } = await import("@/lib/seo-data.server");
+      return seoActionsBuild();
+    }
+
+    case "gsc_save_rows": {
+      const { gscSaveRows } = await import("@/lib/seo-data.server");
+      return gscSaveRows(req);
     }
 
     case "blog_fix_doubles": {

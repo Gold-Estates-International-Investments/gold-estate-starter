@@ -18,6 +18,7 @@ on:
       - Top 3
       - PMS import
       - SEO
+      - SEO data
       - Site health
       - Weekly property mails
     types: [completed]
