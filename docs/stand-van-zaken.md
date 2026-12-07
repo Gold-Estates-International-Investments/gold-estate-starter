@@ -2,7 +2,8 @@
 
 Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
 eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
-geldt. Laatste grote update: 7 december 2026 (vaste URL's woningen/projecten, SEO/AIO/GEO-basis);
+geldt. Laatste grote update: 7 december 2026 (gemeentepagina's verrijkt, vaste URL's
+woningen/projecten, SEO/AIO/GEO-basis);
 eerder 4 december 2026 (formulieren sneller, SEO-fixes Search Console,
 snelheid).
 
@@ -103,6 +104,7 @@ snelheid).
 | Marktbarometer               | met de hand, maandelijks | Opus                    | Dubai en Spanje tegelijk; pdf + advertenties                                                                                |
 | Wekelijkse mail              | dagelijks                | –                       | woningvoorstellen                                                                                                           |
 | Meta ads                     | elke nacht               | –                       | cijfers alle campagnes, Meta-formulierleads, GOAT-fases, Conversions API; maakt of wijzigt nooit campagnes                  |
+| Gemeenteteksten (Town texts) | elke nacht 02:41         | Opus (vertalen: Sonnet) | redactionele blokken gemeente-/wijkpagina's, 8/nacht, meeste woningen eerst; concept in PMS → Gemeenten                    |
 
 Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik via
 `scripts/pms-import/usage.mjs`.
@@ -169,7 +171,9 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   (src/lib/phone-e164.ts). GA4: `generate_lead` via dataLayer (alleen met toestemming
   statistieken; form, page_type, property_ref, language). GOAT-controle: eerst e-mail, dan
   telefoon; lege body = niet gevonden; verkoper staat in goat_note. Meetscript:
-  scripts/forms/measure-forms.cjs (vóór: ±5 s per formulier op 4G).
+  scripts/forms/measure-forms.cjs (4G, headless): vóór ±5 s, na 1,74–2,25 s (21/21 gelukt);
+  daarvan 1,5 s wachten op Turnstile (geeft een testbrowser nooit een token), server ±0,3 s.
+  Testaanvragen gaan ook naar HighLevel, XMS en GOAT: daar zelf verwijderen.
 - **Meta-advertenties** (3 dec., docs/meta-ads.md): app "XMS Marketing & Sales OS"
   (1398512392213553), systeemgebruiker "XMS OS – API", account act_1329197531843839, dataset
   "GOAT | Gold Estates V1" (1045833471745308). De PMS maakt alleen **gepauzeerde** concepten
@@ -206,6 +210,18 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   (240 Bruno DT, 58 Nicolas, 24 Bruno VDD, 5 Vanessa). Op de site: "Door <naam>, <functie>"
   met foto en Person-schema, link naar de teampagina (/team, /nl-be/team, /fr/equipe,
   /es/equipo, /pl/zespol).
+- **Gemeentepagina's verrijkt** (7 dec., db/pms/090): elke gemeente-/wijkpagina krijgt
+  automatisch een **marktblok** (functie `area_market`: woningen, mediaanprijs, vanaf en mediaan
+  €/m² per soort, % zeezicht / ≤ 1 km strand / zwembad, nieuwbouw vs herverkoop; geen blok onder
+  5 woningen, een soort pas vanaf 3, een aandeel van 0 % wordt niet getoond) en Place-schema met
+  coördinaten + cijfers als tekst. **Redactionele blokken** (inleiding, ligging en sfeer,
+  bereikbaarheid, voordelen, goed om te weten, ideaal / minder geschikt voor, 5 vragen + FAQPage)
+  in tabel `area_texts`, geschreven door de nachtelijke taak "Town texts"
+  (scripts/pms-import/area-texts.mjs): alleen controleerbare feiten (luchthavens in vogelvlucht,
+  geen prijzen/cijfers in de tekst), lijst "Te controleren" voor de redacteur. Goedkeuren in
+  **PMS → Gemeenten**; de site toont de goedgekeurde tekst, anders src/data/areas. Een gemeente
+  zonder tekst (nu 301) krijgt na goedkeuring een eigen pagina (MIN_HOMES = 3 blijft) en komt
+  vanzelf in sitemap, llms.txt en "In de buurt".
 - **Actielijst SEO/AIO/GEO** (nog te doen, in deze volgorde):
   1. **Alle gemeentepagina's** (beslist door Bruno: alle, niet alleen de top 20; 140 met tekst +
      31 zonder tekst die nu een 301 krijgen). (a) Een automatisch marktblok uit de database:
@@ -274,11 +290,12 @@ Bij Bruno:
 
 Bij Claude (voorgesteld of afgesproken, nog te doen):
 
-- **Formulieren "na"-meting** (4 dec.): na samenvoegen + Publish per formulier 3 testaanvragen
-  (TEST, @example.com, telkens ander adres) met scripts/forms/measure-forms.cjs; doel < 1,5 s.
+- **Gemeenteteksten**: na SQL 090 + samenvoegen + Publish de test op Villajoyosa en Business
+  Bay draaien (workflow "Town texts", handmatig), daarna nachtelijk verder. Daarna
+  `node scripts/seo-check/check.mjs` draaien.
 
 - **Sitecontrole** (voorstel 4 dec., wacht op keuze van Bruno): nachtelijke Playwright-check
-  zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/090). GitHub Free: ±2.000
+  zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/091). GitHub Free: ±2.000
   min/maand, nu al ±1.500 gebruikt (+ Meta ads elke nacht); daarom advies: elke nacht 2 talen
   (±150–180 min/maand) + snelle check van alle Dubai-foto-URL's. Daarna Dubai-foto's
   (5.331, ±1,6 GB) naar Supabase via copy-images/shrink, en de 4 Unsplash-foto's in

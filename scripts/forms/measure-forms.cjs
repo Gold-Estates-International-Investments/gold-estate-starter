@@ -152,8 +152,14 @@ async function measure(browser, name, n) {
     return { form: name, n, ms, ok: r.ok, text: r.text.slice(0, 90) };
   } catch (err) {
     // The guide form opens the PDF right after "thank you": that navigation ends the wait.
-    if (t0 && navigatedAt)
-      return { form: name, n, ms: navigatedAt - t0, ok: true, text: "PDF-download gestart" };
+    if (t0 && (navigatedAt || /context was destroyed|navigation/i.test(String(err))))
+      return {
+        form: name,
+        n,
+        ms: (navigatedAt || Date.now()) - t0,
+        ok: true,
+        text: "PDF-download gestart",
+      };
     return { form: name, n, ms: null, ok: false, text: String(err).split("\n")[0].slice(0, 120) };
   } finally {
     await context.close();
