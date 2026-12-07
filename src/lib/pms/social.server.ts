@@ -22,6 +22,7 @@ type Channel = (typeof CHANNELS)[number];
 
 /** Articles and guides online in the last 10 days or planned in the next 8, and homes. */
 export async function socialCandidates() {
+  const { postMarket } = await import("./content-plan.server");
   const db = await admin();
   const [{ postPath }, { guidePath, propertyPath }] = await Promise.all([
     import("@/data/blog"),
@@ -33,7 +34,7 @@ export async function socialCandidates() {
   const posts = await db
     .from("blog_posts")
     .select(
-      "id, legacy_id, kind, topic, published_at, cover_path, cover_url, blog_post_translations(locale, title, slug, excerpt)",
+      "id, legacy_id, kind, topic, region, published_at, cover_path, cover_url, blog_post_translations(locale, title, slug, excerpt)",
     )
     .eq("status", "published")
     .gte("published_at", from)
@@ -45,6 +46,7 @@ export async function socialCandidates() {
     legacy_id: number | null;
     kind: string;
     topic: string;
+    region: string | null;
     published_at: string;
     cover_path: string | null;
     cover_url: string | null;
@@ -79,6 +81,8 @@ export async function socialCandidates() {
         kind,
         ref: String(p.id),
         topic: p.topic,
+        // Spain or Dubai, for the mix (src/lib/content-mix.ts).
+        market: postMarket(p.topic, p.region, t.title),
         at: p.published_at,
         title: t.title,
         excerpt: t.excerpt ?? "",
@@ -88,12 +92,29 @@ export async function socialCandidates() {
     ];
   });
 
-  // Homes: featured first, with a photo.
-  const homes = await db.rpc("search_properties", {
-    _locale: "nl",
-    _featured_only: true,
-    _limit: 40,
-  });
+  // Homes: featured first, with a photo; enough of both markets for the mix (Spain / Dubai).
+  const homeSets = await Promise.all(
+    (["es", "ae"] as const).flatMap((country) => [
+      db.rpc("search_properties", {
+        _locale: "nl",
+        _featured_only: true,
+        _limit: 30,
+        _country: country,
+      }),
+      db.rpc("search_properties", {
+        _locale: "nl",
+        _featured_only: false,
+        _limit: 20,
+        _country: country,
+      }),
+    ]),
+  );
+  const seenHome = new Set<string>();
+  const homes = {
+    data: homeSets
+      .flatMap((r) => (r.data ?? []) as Array<{ reference: string }>)
+      .filter((h) => !seenHome.has(h.reference) && seenHome.add(h.reference)),
+  };
   type H = {
     reference: string;
     title: string;
@@ -118,6 +139,7 @@ export async function socialCandidates() {
     kind: "property" as const,
     ref: h.reference,
     country: h.country_code,
+    market: String(h.country_code).toLowerCase() === "ae" ? ("ae" as const) : ("es" as const),
     region: h.region,
     title: h.title,
     place: h.area ? `${h.area}, ${h.town}` : h.town,

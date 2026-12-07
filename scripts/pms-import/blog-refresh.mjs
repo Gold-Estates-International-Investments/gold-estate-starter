@@ -318,6 +318,38 @@ if (!ranked.length) {
   ];
   ids = [...ids, ...(await pick(regionsFirst)).slice(0, COUNT - ids.length)];
 }
+// The mix Spain / Dubai (PMS → Blog, src/lib/content-mix.ts): over 4 weeks with the updates
+// already made. Each place goes to the market that brings the share closest to the setting,
+// with the best article of that market (the order above, then Search Console rank).
+{
+  const { planMarkets } = await import("../../src/lib/content-mix.ts");
+  const cp = await api({ action: "content_plan" });
+  const marketOf = (c) =>
+    c.topic === "dubai" || /dubai|emira|\buae\b|abu dhabi/i.test(c.title ?? "") ? "ae" : "es";
+  const order = [
+    ...ids,
+    ...candidates
+      .filter((c) => !ids.includes(c.id))
+      .sort((a, b) => (a.rank ?? 1e9) - (b.rank ?? 1e9))
+      .map((c) => c.id),
+  ];
+  const byId = new Map(candidates.map((c) => [c.id, c]));
+  const queue = {
+    es: order.filter((id) => marketOf(byId.get(id)) === "es"),
+    ae: order.filter((id) => marketOf(byId.get(id)) === "ae"),
+  };
+  const now = new Date().toISOString();
+  const wanted = planMarkets(cp.refreshes, Array(ids.length).fill(now), cp.esPct);
+  const mixed = wanted
+    .map((m) => queue[m].shift() ?? queue[m === "es" ? "ae" : "es"].shift())
+    .filter(Boolean);
+  const c = { es: 0, ae: 0 };
+  for (const id of mixed) c[marketOf(byId.get(id))] += 1;
+  console.log(
+    `Mix Spain ${cp.esPct}% / Dubai ${100 - cp.esPct}%: ${c.es} Spain, ${c.ae} Dubai this week.`,
+  );
+  ids = mixed;
+}
 console.log(
   `This week: ${ids.length} article(s), ${ranked.length ? `${Math.min(ranked.length, COUNT)} from the Search Console top 50` : "no Search Console data yet"}.`,
 );

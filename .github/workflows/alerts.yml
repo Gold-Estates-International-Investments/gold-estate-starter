@@ -1,0 +1,114 @@
+# Alerts (7 Dec 2026, src/lib/pms/alerts.server.ts): when a scheduled task fails, the PMS admins
+# get a mail (at most one per problem per day) and the problem shows at the top of the PMS. A
+# later successful run of that task clears it. Each time also checks that an approved blog
+# article is planned within 10 days. No schedule of its own: it follows the runs of the tasks
+# below (workflow_run), so the night slot and the cron lines stay as they are.
+name: Alerts
+
+on:
+  workflow_run:
+    workflows:
+      - Blog writer
+      - Blog refresh
+      - Automatic guides
+      - Social planner
+      - Blog targets
+      - Guide PDFs
+      - Town texts
+      - Top 3
+      - PMS import
+      - SEO
+      - Site health
+      - Weekly property mails
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: alerts
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Choose site
+        id: site
+        env:
+          DEFAULT_TARGET: ${{ vars.IMPORT_TARGET || secrets.IMPORT_TARGET }}
+          DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD || 'https://gold-estates.com' }}
+        run: |
+          # Same rule in every workflow: chosen target > IMPORT_TARGET > prod. A scheduled run
+          # without a target goes to gold-estates.com; only an explicit "dev" uses the preview.
+          target="${INPUT_TARGET:-}"
+          if [ -z "$target" ] || [ "$target" = "default" ]; then target="$DEFAULT_TARGET"; fi
+          if [ "$target" = "dev" ]; then url="$DEV"; else target=prod; url="$PROD"; fi
+          echo "Site ($target): ${url%/}"
+          echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+      - name: Report to the PMS
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          RUN_NAME: ${{ github.event.workflow_run.name }}
+          RUN_FILE: ${{ github.event.workflow_run.path }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          RUN_RESULT: ${{ github.event.workflow_run.conclusion }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          RUN_AT: ${{ github.event.workflow_run.run_started_at }}
+        run: |
+          node --input-type=module <<'JS'
+          const env = process.env;
+          async function api(body) {
+            for (let i = 0; i < 3; i++) {
+              const res = await fetch(`${env.SITE_URL}/api/pms/import`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${env.IMPORT_TOKEN}`, "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
+              const text = await res.text();
+              if (res.ok) return JSON.parse(text);
+              console.log(`${body.action} attempt ${i + 1}: ${res.status} ${text.slice(0, 200)}`);
+              await new Promise((r) => setTimeout(r, 20000));
+            }
+            throw new Error(`${body.action} failed`);
+          }
+          // A planned run: GitHub's schedule, or a dispatch started at night (22:00–06:59 Brussels),
+          // as PMS → Planning does through cron-job.org. A run by hand during the day never alerts.
+          function planned() {
+            if (env.RUN_EVENT === "schedule") return true;
+            if (env.RUN_EVENT !== "workflow_dispatch" || !env.RUN_AT) return false;
+            const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Brussels", hour: "2-digit", hourCycle: "h23" }).format(new Date(env.RUN_AT)));
+            return h >= 22 || h < 7;
+          }
+          let failed = false;
+          if (env.RUN_NAME) {
+            const file = (env.RUN_FILE || "").split("/").pop().replace(/@.*$/, "").replace(/\.ya?ml$/, "");
+            const key = `workflow:${file || env.RUN_NAME}`.toLowerCase().replace(/[^a-z0-9:_ .-]/g, "-");
+            console.log(`${env.RUN_NAME} (${env.RUN_EVENT}): ${env.RUN_RESULT}`);
+            if (env.RUN_RESULT === "success") {
+              console.log(JSON.stringify(await api({ action: "alert_resolve", key })));
+            } else if (planned() && ["failure", "timed_out", "startup_failure"].includes(env.RUN_RESULT)) {
+              const day = (env.RUN_AT || "").slice(0, 10);
+              console.log(JSON.stringify(await api({
+                action: "alert_raise",
+                key,
+                title: `Taak mislukt: ${env.RUN_NAME}`,
+                detail: `De run van ${day} (${env.RUN_EVENT === "schedule" ? "gepland" : "gestart via PMS → Planning"}) eindigde met "${env.RUN_RESULT}". Open de run voor de foutmelding; een volgende geslaagde run haalt deze melding weg.`,
+                url: env.RUN_URL,
+              })));
+            }
+          }
+          // The hourly site check only reports itself; the blog plan is checked on the other runs.
+          if (env.RUN_NAME === "Site health") process.exit(0);
+          try {
+            console.log(JSON.stringify(await api({ action: "content_check" })));
+          } catch (e) {
+            console.log(String(e));
+            failed = true;
+          }
+          if (failed) process.exit(1);
+          JS

@@ -2,6 +2,7 @@ import { DbMeter } from "@/components/pms/db-meter";
 import { Link, Outlet, createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { PmsHeader } from "@/components/pms/pms-header";
+import { OpsAlerts } from "@/components/pms/ops-alerts";
 import { PmsAuthProvider, usePmsAuth } from "@/lib/pms/auth";
 
 /**
@@ -67,6 +68,7 @@ function PmsGate() {
     <div className="pms-root min-h-screen bg-paper text-ink">
       <PmsHeader />
       <main className="pt-[72px]">
+        <OpsAlerts />
         <Outlet />
       </main>
       {auth.isAdmin && <DbMeter />}
