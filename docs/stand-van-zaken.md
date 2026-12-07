@@ -320,6 +320,11 @@ Bij Bruno:
   van een goedgekeurde tekst). Invoer: nummers zoals in het adres (`269`) of `missing` (alle
   artikels met een ontbrekende taal, max. `limit`). Bloglinks met woorden van een andere taal
   worden bij het tonen naar het juiste adres gezet (geen 301).
+- **Planning nachtelijke taken (7 dec.)**: GitHub startte geplande taken tot 10 uur te laat
+  (overdag). Nu: nachtslot op alle zware workflows (night-gate.yml, op main) + cron-job.org als
+  klok via workflow_dispatch, te beheren in PMS → Planning (docs/planning.md, db/pms/091).
+  Bruno: GitHub-sleutel en cron-job.org-account aanmaken, geheimen in AI Studio, 091 laten
+  uitvoeren, Publish, dan proef en taken aanmaken in Planning.
 - Cloudflare (rechtgezet 7 dec.): Bruno heeft **geen eigen Cloudflare-zone** voor
   gold-estates.com. De DNS staat bij Neostrada (A-record 162.159.140.166 = Cloudflare van AI
   Studio); WAF en cache zijn van het platform. De 403 op /modules/property/save_web.php?id=…

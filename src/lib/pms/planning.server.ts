@@ -1,0 +1,555 @@
+/**
+ * PMS → Planning (docs/planning.md): the nightly tasks are started on the minute by
+ * cron-job.org, which calls GitHub's workflow_dispatch API with a fine-grained token. GitHub's
+ * own schedule starts runs hours late; it stays as a fallback behind the night gate
+ * (.github/workflows/night-gate.yml).
+ *
+ * - cron-job.org's free plan allows 100 API calls per day. Every call is counted in the
+ *   database (planning_count_call) and the PMS stops at CALL_LIMIT, keeping a reserve. The job
+ *   list is fetched at most once per CACHE_MS and kept in planning_state; history is never
+ *   fetched (the real result comes from GitHub).
+ * - The result shown is the real GitHub Actions run (success/failure, link), not only whether
+ *   cron-job.org could start it.
+ * - Secrets (Cloud → Secrets): CRONJOB_API_KEY (cron-job.org → Settings → API) and
+ *   CRONJOB_GITHUB_TOKEN (fine-grained: this repository only, Actions read and write, with an
+ *   expiry date). Neither is ever sent to the browser.
+ */
+
+export const REPO = "Gold-Estates-International-Investments/gold-estate-starter";
+const CRON_API = "https://api.cron-job.org";
+const TZ = "Europe/Brussels";
+/** The job list is fetched from cron-job.org at most once per 20 minutes (asked: at least 15). */
+export const CACHE_MS = 20 * 60_000;
+/** GitHub results are fetched at most once per 3 minutes (GitHub allows 5,000 calls an hour). */
+const RUNS_CACHE_MS = 3 * 60_000;
+/** Stop at 80 of the 100 daily cron-job.org calls: the rest is a reserve. */
+export const CALL_LIMIT = 80;
+const TITLE_PREFIX = "Gold Estates: ";
+
+export interface PlannedTask {
+  key: string;
+  label: string;
+  workflow: string;
+  hour: number;
+  minute: number;
+  /** cron-job.org week days (0 = Sunday … 6 = Saturday); [-1] = every day. */
+  wdays: number[];
+  /** Days of the month; [-1] = every day. */
+  mdays: number[];
+  when: string;
+}
+
+/** The heavy nightly tasks and their default times (Brussels), as GitHub's schedule had them. */
+export const TASKS: PlannedTask[] = [
+  {
+    key: "area-texts",
+    label: "Gemeenteteksten",
+    workflow: "area-texts.yml",
+    hour: 2,
+    minute: 41,
+    wdays: [-1],
+    mdays: [-1],
+    when: "elke nacht",
+  },
+  {
+    key: "guide-pdfs",
+    label: "Gids-pdf's",
+    workflow: "guide-pdfs.yml",
+    hour: 2,
+    minute: 43,
+    wdays: [-1],
+    mdays: [-1],
+    when: "elke nacht",
+  },
+  {
+    key: "blog-refresh",
+    label: "Blogvernieuwing",
+    workflow: "blog-refresh.yml",
+    hour: 3,
+    minute: 37,
+    wdays: [1],
+    mdays: [-1],
+    when: "maandag",
+  },
+  {
+    key: "blog-targets",
+    label: "Blogindeling",
+    workflow: "blog-targets.yml",
+    hour: 3,
+    minute: 53,
+    wdays: [-1],
+    mdays: [-1],
+    when: "elke nacht",
+  },
+  {
+    key: "write-blog",
+    label: "Blogschrijver",
+    workflow: "write-blog.yml",
+    hour: 4,
+    minute: 13,
+    wdays: [1],
+    mdays: [-1],
+    when: "maandag",
+  },
+  {
+    key: "page-boost",
+    label: "Top 3",
+    workflow: "page-boost.yml",
+    hour: 4,
+    minute: 17,
+    wdays: [2],
+    mdays: [-1],
+    when: "dinsdag",
+  },
+  {
+    key: "seo",
+    label: "SEO (Search Console, ideeën)",
+    workflow: "seo.yml",
+    hour: 5,
+    minute: 41,
+    wdays: [-1],
+    mdays: [-1],
+    when: "elke nacht",
+  },
+  {
+    key: "social-plan",
+    label: "Social planner",
+    workflow: "social-plan.yml",
+    hour: 5,
+    minute: 47,
+    wdays: [-1],
+    mdays: [-1],
+    when: "elke nacht",
+  },
+  {
+    key: "guides-auto",
+    label: "Nieuwe gidsen",
+    workflow: "guides-auto.yml",
+    hour: 23,
+    minute: 41,
+    wdays: [-1],
+    mdays: [1, 15],
+    when: "1e en 15e van de maand",
+  },
+];
+export const TEST_WORKFLOW = "clock-test.yml";
+/** Warn this many days before the GitHub token expires (only when it has an expiry date). */
+export const TOKEN_WARN_DAYS = 31;
+
+/**
+ * The token's expiry as an ISO date, from the header GitHub sends with every call
+ * ("2027-12-08 00:00:00 +0100" or "… UTC"). null: the token does not expire (Bruno's choice,
+ * 7 Dec 2026) or GitHub did not say.
+ */
+export function tokenExpiry(header: string | null): string | null {
+  const m = header?.match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) ?(UTC|[+-]\d{4})?$/);
+  if (!m) return null;
+  const zone = !m[3] || m[3] === "UTC" ? "Z" : `${m[3].slice(0, 3)}:${m[3].slice(3)}`;
+  const iso = `${m[1]}T${m[2]}${zone}`;
+  return Number.isNaN(Date.parse(iso)) ? null : iso;
+}
+
+export function tokenDaysLeft(iso: string, now = Date.now()): number {
+  return Math.floor((Date.parse(iso) - now) / 86_400_000);
+}
+
+/** Heavy work only between 22:00 and 06:59 Brussels (AGENTS.md). */
+export const isNightHour = (h: number) => h >= 22 || h < 7;
+
+export function dispatchUrl(workflow: string) {
+  return `https://api.github.com/repos/${REPO}/actions/workflows/${workflow}/dispatches`;
+}
+
+export interface CronJob {
+  jobId: number;
+  enabled: boolean;
+  title: string;
+  url: string;
+  lastStatus: number;
+  lastExecution: number;
+  nextExecution: number | null;
+  schedule: {
+    timezone: string;
+    hours: number[];
+    minutes: number[];
+    wdays: number[];
+    mdays: number[];
+  };
+}
+
+export interface RunInfo {
+  status: string;
+  conclusion: string | null;
+  event: string;
+  createdAt: string;
+  url: string;
+}
+
+interface Cached<T> {
+  at: number;
+  value: T;
+}
+
+function env(name: string): string | null {
+  const v = process.env[name]?.trim();
+  return v ? v : null;
+}
+
+export function settings() {
+  return { cronKey: env("CRONJOB_API_KEY"), ghToken: env("CRONJOB_GITHUB_TOKEN") };
+}
+
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
+async function readState<T>(key: string): Promise<Cached<T> | null> {
+  const db = await admin();
+  const r = await db
+    .from("planning_state" as never)
+    .select("data")
+    .eq("key" as never, key as never)
+    .maybeSingle();
+  const row = r.data as { data: Cached<T> } | null;
+  return row?.data ?? null;
+}
+
+async function writeState<T>(key: string, value: T): Promise<void> {
+  const db = await admin();
+  const data: Cached<T> = { at: Date.now(), value };
+  await db
+    .from("planning_state" as never)
+    .upsert({ key, data, updated_at: new Date().toISOString() } as never);
+}
+
+export async function callsToday(): Promise<number> {
+  const db = await admin();
+  const day = new Date().toISOString().slice(0, 10);
+  const r = await db
+    .from("planning_api_calls" as never)
+    .select("calls")
+    .eq("day" as never, day as never)
+    .maybeSingle();
+  return (r.data as { calls: number } | null)?.calls ?? 0;
+}
+
+/** One cron-job.org API call, counted against the daily limit. */
+async function cronApi<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const { cronKey } = settings();
+  if (!cronKey) throw new Error("De Cloud-secret CRONJOB_API_KEY ontbreekt.");
+  const db = await admin();
+  const n = await db.rpc("planning_count_call" as never, { _max: CALL_LIMIT } as never);
+  if (n.error)
+    throw new Error(`Teller niet beschikbaar: ${n.error.message} (is db/pms/091 uitgevoerd?)`);
+  if ((n.data as unknown as number) < 0) {
+    throw new Error(
+      `Daglimiet bereikt: vandaag al ${CALL_LIMIT} oproepen naar cron-job.org. Morgen kan het weer; de taken zelf lopen gewoon door.`,
+    );
+  }
+  const res = await fetch(`${CRON_API}${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${cronKey}`, "Content-Type": "application/json" },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  if (res.status === 401) throw new Error("cron-job.org weigert de API-sleutel (CRONJOB_API_KEY).");
+  if (res.status === 429)
+    throw new Error("cron-job.org: te veel oproepen. Probeer het over een minuut opnieuw.");
+  if (!res.ok) throw new Error(`cron-job.org gaf een fout (${res.status}).`);
+  const text = await res.text();
+  return (text ? JSON.parse(text) : {}) as T;
+}
+
+/** The cron-job.org jobs, from the cache unless it is older than CACHE_MS. */
+export async function cronJobs(): Promise<{ jobs: CronJob[]; fetchedAt: number }> {
+  const cached = await readState<CronJob[]>("cron_jobs");
+  if (cached && Date.now() - cached.at < CACHE_MS)
+    return { jobs: cached.value, fetchedAt: cached.at };
+  const r = await cronApi<{ jobs: CronJob[] }>("GET", "/jobs");
+  const jobs = (r.jobs ?? []).map((j) => ({
+    jobId: j.jobId,
+    enabled: j.enabled,
+    title: j.title,
+    url: j.url,
+    lastStatus: j.lastStatus,
+    lastExecution: j.lastExecution,
+    nextExecution: j.nextExecution,
+    schedule: j.schedule,
+  }));
+  await writeState("cron_jobs", jobs);
+  return { jobs, fetchedAt: Date.now() };
+}
+
+/** Changes the cached job list after an edit, so the screen is right without a new GET. */
+async function patchCache(change: (jobs: CronJob[]) => CronJob[]) {
+  const cached = await readState<CronJob[]>("cron_jobs");
+  if (!cached) return;
+  const db = await admin();
+  await db
+    .from("planning_state" as never)
+    .upsert({ key: "cron_jobs", data: { at: cached.at, value: change(cached.value) } } as never);
+}
+
+function jobBody(
+  workflow: string,
+  title: string,
+  token: string,
+  schedule: Record<string, unknown>,
+) {
+  return {
+    job: {
+      url: dispatchUrl(workflow),
+      enabled: true,
+      title,
+      saveResponses: false,
+      requestMethod: 1, // POST
+      requestTimeout: 30,
+      schedule,
+      notification: { onFailure: true, onFailureCount: 1, onSuccess: true, onDisable: true },
+      extendedData: {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          "User-Agent": "gold-estates-planning",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ref: "main" }),
+      },
+    },
+  };
+}
+
+const taskSchedule = (t: Pick<PlannedTask, "hour" | "minute" | "wdays" | "mdays">) => ({
+  timezone: TZ,
+  expiresAt: 0,
+  hours: [t.hour],
+  minutes: [t.minute],
+  wdays: t.wdays,
+  mdays: t.mdays,
+  months: [-1],
+});
+
+export const jobForTask = (jobs: CronJob[], t: PlannedTask) =>
+  jobs.find((j) => j.url === dispatchUrl(t.workflow) && j.title.startsWith(TITLE_PREFIX));
+
+/** Creates the missing jobs, at most 4 per click (cron-job.org: 5 creations per minute). */
+export async function createMissing(): Promise<{ created: string[]; left: number }> {
+  const { ghToken } = settings();
+  if (!ghToken) throw new Error("De Cloud-secret CRONJOB_GITHUB_TOKEN ontbreekt.");
+  const { jobs } = await cronJobs();
+  const missing = TASKS.filter((t) => !jobForTask(jobs, t));
+  const now = missing.slice(0, 4);
+  const created: string[] = [];
+  const added: CronJob[] = [];
+  for (const t of now) {
+    const title = `${TITLE_PREFIX}${t.label}`;
+    const r = await cronApi<{ jobId: number }>(
+      "PUT",
+      "/jobs",
+      jobBody(t.workflow, title, ghToken, taskSchedule(t)),
+    );
+    created.push(t.label);
+    added.push({
+      jobId: r.jobId,
+      enabled: true,
+      title,
+      url: dispatchUrl(t.workflow),
+      lastStatus: 0,
+      lastExecution: 0,
+      nextExecution: null,
+      schedule: {
+        timezone: TZ,
+        hours: [t.hour],
+        minutes: [t.minute],
+        wdays: t.wdays,
+        mdays: t.mdays,
+      },
+    });
+    await new Promise((r) => setTimeout(r, 1100)); // max. 1 creation per second
+  }
+  await patchCache((list) => [...list, ...added]);
+  return { created, left: missing.length - now.length };
+}
+
+/** Changes the time or the on/off state of one job. Heavy tasks only at night. */
+export async function updateJob(
+  jobId: number,
+  change: { enabled?: boolean | undefined; hour?: number | undefined; minute?: number | undefined },
+) {
+  if (change.hour !== undefined && !isNightHour(change.hour)) {
+    throw new Error("Zware taken alleen 's nachts: kies een uur tussen 22:00 en 06:59.");
+  }
+  const job: { enabled?: boolean; schedule?: Record<string, unknown> } = {};
+  if (change.enabled !== undefined) job.enabled = change.enabled;
+  if (change.hour !== undefined && change.minute !== undefined) {
+    // Send the whole schedule (days kept from the stored job), not only the changed fields.
+    const current = (await cronJobs()).jobs.find((j) => j.jobId === jobId);
+    if (!current) throw new Error("Taak niet gevonden in cron-job.org.");
+    job.schedule = {
+      ...taskSchedule({
+        hour: change.hour,
+        minute: change.minute,
+        wdays: current.schedule.wdays,
+        mdays: current.schedule.mdays,
+      }),
+    };
+  }
+  await cronApi("PATCH", `/jobs/${jobId}`, { job });
+  await patchCache((list) =>
+    list.map((j) =>
+      j.jobId !== jobId
+        ? j
+        : {
+            ...j,
+            enabled: change.enabled ?? j.enabled,
+            nextExecution: change.hour !== undefined ? null : j.nextExecution,
+            schedule:
+              change.hour !== undefined && change.minute !== undefined
+                ? { ...j.schedule, hours: [change.hour], minutes: [change.minute] }
+                : j.schedule,
+          },
+    ),
+  );
+}
+
+/** Puts the current GitHub token in every job (after the token was renewed). */
+export async function renewToken(): Promise<number> {
+  const { ghToken } = settings();
+  if (!ghToken) throw new Error("De Cloud-secret CRONJOB_GITHUB_TOKEN ontbreekt.");
+  const { jobs } = await cronJobs();
+  const ours = jobs.filter((j) => j.title.startsWith(TITLE_PREFIX));
+  for (const j of ours) {
+    const workflow = j.url.split("/workflows/")[1]?.split("/")[0] ?? "";
+    const body = jobBody(workflow, j.title, ghToken, {});
+    await cronApi("PATCH", `/jobs/${j.jobId}`, { job: { extendedData: body.job.extendedData } });
+  }
+  return ours.length;
+}
+
+/** Brussels date/time parts of a moment. */
+function brussels(d: Date) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: TZ,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(d)
+      .map((x) => [x.type, x.value]),
+  );
+  return {
+    y: +p["year"]!,
+    mo: +p["month"]!,
+    d: +p["day"]!,
+    h: +p["hour"]!,
+    mi: +p["minute"]!,
+    s: +p["second"]!,
+  };
+}
+
+/**
+ * Test: cron-job.org starts the harmless workflow clock-test.yml once, 2 minutes from now.
+ * A run of it in GitHub proves the Authorization header reaches GitHub.
+ */
+export async function startTest(): Promise<{ at: string }> {
+  const { ghToken } = settings();
+  if (!ghToken) throw new Error("De Cloud-secret CRONJOB_GITHUB_TOKEN ontbreekt.");
+  const start = brussels(new Date(Date.now() + 2 * 60_000));
+  const end = brussels(new Date(Date.now() + 10 * 60_000));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const expires = Number(
+    `${end.y}${pad(end.mo)}${pad(end.d)}${pad(end.h)}${pad(end.mi)}${pad(end.s)}`,
+  );
+  const title = `${TITLE_PREFIX}Proef (sleuteltest)`;
+  const r = await cronApi<{ jobId: number }>(
+    "PUT",
+    "/jobs",
+    jobBody(TEST_WORKFLOW, title, ghToken, {
+      timezone: TZ,
+      expiresAt: expires,
+      hours: [start.h],
+      minutes: [start.mi],
+      mdays: [start.d],
+      months: [start.mo],
+      wdays: [-1],
+    }),
+  );
+  const at = `${pad(start.h)}:${pad(start.mi)}`;
+  await writeState("test", { jobId: r.jobId, createdAt: new Date().toISOString(), at });
+  return { at };
+}
+
+export async function testState() {
+  return (await readState<{ jobId: number; createdAt: string; at: string }>("test"))?.value ?? null;
+}
+
+/** Removes the test job from cron-job.org (it expires by itself, this only tidies up). */
+export async function deleteTest(): Promise<void> {
+  const t = await testState();
+  if (!t) return;
+  await cronApi("DELETE", `/jobs/${t.jobId}`);
+  const db = await admin();
+  await db
+    .from("planning_state" as never)
+    .delete()
+    .eq("key" as never, "test" as never);
+  await patchCache((list) => list.filter((j) => j.jobId !== t.jobId));
+}
+
+async function github(path: string) {
+  const { ghToken } = settings();
+  if (!ghToken) throw new Error("De Cloud-secret CRONJOB_GITHUB_TOKEN ontbreekt.");
+  const res = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
+    headers: {
+      Authorization: `Bearer ${ghToken}`,
+      Accept: "application/vnd.github+json",
+      "X-GitHub-Api-Version": "2022-11-28",
+      "User-Agent": "gold-estates-planning",
+    },
+  });
+  if (res.status === 401)
+    throw new Error("GitHub weigert de sleutel (CRONJOB_GITHUB_TOKEN): verlopen of ingetrokken?");
+  if (!res.ok) throw new Error(`GitHub gaf een fout (${res.status}).`);
+  return {
+    body: await res.json(),
+    expires: res.headers.get("github-authentication-token-expiration"),
+  };
+}
+
+/**
+ * The latest runs started through workflow_dispatch (by cron-job.org or by hand) per workflow,
+ * with their real outcome. Scheduled runs are left out: the night gate may have skipped them.
+ */
+export async function latestRuns(force = false): Promise<{
+  runs: Record<string, RunInfo[]>;
+  tokenExpires: string | null;
+  fetchedAt: number;
+}> {
+  type Value = { runs: Record<string, RunInfo[]>; tokenExpires: string | null };
+  const cached = await readState<Value>("gh_runs");
+  if (!force && cached && Date.now() - cached.at < RUNS_CACHE_MS) {
+    return { ...cached.value, fetchedAt: cached.at };
+  }
+  const runs: Record<string, RunInfo[]> = {};
+  let tokenExpires: string | null = null;
+  for (const w of [...TASKS.map((t) => t.workflow), TEST_WORKFLOW]) {
+    const r = await github(`/actions/workflows/${w}/runs?event=workflow_dispatch&per_page=3`);
+    tokenExpires = r.expires ?? tokenExpires;
+    const list = (r.body as { workflow_runs?: Record<string, unknown>[] }).workflow_runs ?? [];
+    runs[w] = list.map((x) => ({
+      status: String(x["status"]),
+      conclusion: (x["conclusion"] as string | null) ?? null,
+      event: String(x["event"]),
+      createdAt: String(x["created_at"]),
+      url: String(x["html_url"]),
+    }));
+  }
+  await writeState<Value>("gh_runs", { runs, tokenExpires });
+  return { runs, tokenExpires, fetchedAt: Date.now() };
+}
