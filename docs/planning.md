@@ -56,8 +56,11 @@ Europe/Brussels) en beide sleutels bestaan. De GitHub-sleutel heeft geen vervald
 
 AI Studio → **Cloud** → **Secrets**:
 
-- `GITHUB_DISPATCH_TOKEN` = de GitHub-sleutel uit stap 1
+- `CRONJOB_GITHUB_TOKEN` = de GitHub-sleutel uit stap 1
 - `CRONJOB_API_KEY` = de API-sleutel uit stap 2
+
+Niet verwarren met `GITHUB_DISPATCH_TOKEN`: dat is een andere, bestaande sleutel ("Gold Estates
+PMS") waarmee de PMS het herschrijven van woningteksten start. Die blijft ongewijzigd.
 
 Laat daarna in AI Studio uitvoeren: "Run the SQL file db/pms/091_planning.sql, unchanged.", en
 klik **Publish**.
@@ -77,7 +80,7 @@ klik **Publish**.
 
 ## Onderhoud
 
-- **Nieuwe sleutel** (ingetrokken, gelekt of vervallen): maak een nieuwe (stap 1), vervang `GITHUB_DISPATCH_TOKEN` in AI Studio,
+- **Nieuwe sleutel** (ingetrokken, gelekt of vervallen): maak een nieuwe (stap 1), vervang `CRONJOB_GITHUB_TOKEN` in AI Studio,
   klik **Publish**, en daarna in Planning op **Sleutel bijwerken**. Dat zet de nieuwe sleutel in
   alle taken.
 - **Een taak tijdelijk stoppen:** vinkje "Aan" uitzetten in Planning.
