@@ -43,7 +43,7 @@ type Entry = { loc: string; lastmod?: string | null; alts?: Alt[] };
 
 const urlset = (entries: Entry[]) =>
   doc(
-    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries
+    `<!-- fixed-urls -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries
       .map(
         (e) =>
           `<url><loc>${esc(abs(e.loc))}</loc>${e.lastmod ? `<lastmod>${e.lastmod.slice(0, 10)}</lastmod>` : ""}${(
@@ -195,6 +195,7 @@ async function buildSitemap(name: string): Promise<string | null> {
     const list = await siteProjects("en");
     return urlset(
       list.flatMap((p) =>
+        // slug_i18n holds the fixed "<key>/<keywords>" per language (projects.server.ts).
         group(ALL(), (c) =>
           projectPath(c, p.slug_i18n[contentLocale(c)] ?? p.slug_i18n["en"] ?? p.slug),
         ),
@@ -207,16 +208,30 @@ async function buildSitemap(name: string): Promise<string | null> {
   }
   const code = name.match(/^homes-([a-z-]+)$/)?.[1] as Locale | undefined;
   if (code && locales.some((l) => l.code === code)) {
-    const homes = await allHomes();
+    const { propertyUrlMap } = await import("./property-urls.server");
+    const [homes, ...maps] = await Promise.all([
+      allHomes(),
+      ...ALL().map((c) => propertyUrlMap(c)),
+    ]);
+    const words = new Map(ALL().map((c, i) => [c, maps[i]!]));
+    // No keywords at all (db/pms/089 not run yet, or the database did not answer): keep the
+    // stored copy rather than store an empty sitemap.
+    if (homes.length && !Object.keys(words.get(code) ?? {}).length)
+      throw new Error(`No fixed addresses for ${code}`);
+    // The fixed address of every home (db/pms/089): reference + stored keywords, never a title.
     const pathFor = (h: HomeRow) => (c: Locale) =>
-      propertyPath(c, h.reference, h.titles[contentLocale(c)] ?? h.titles["en"] ?? null);
+      propertyPath(c, h.reference, words.get(c)?.[h.reference.toUpperCase()] ?? null);
     // This language's address of every home, with all its language versions.
+    // A home without keywords yet (before db/pms/089, or the list is still refreshing) would get
+    // an address without words, which 301s: it joins the sitemap once its keywords are there.
     return urlset(
-      homes.map((h) => ({
-        loc: pathFor(h)(code),
-        lastmod: h.updated_at,
-        alts: alternates(ALL(), pathFor(h)),
-      })),
+      homes
+        .filter((h) => !!words.get(code)?.[h.reference.toUpperCase()])
+        .map((h) => ({
+          loc: pathFor(h)(code),
+          lastmod: h.updated_at,
+          alts: alternates(ALL(), pathFor(h)),
+        })),
     );
   }
   return null;
@@ -266,6 +281,12 @@ async function store(name: string, text: string) {
 }
 
 /**
+ * Stored copies without this mark were made before the fixed addresses (db/pms/089) and still
+ * list the old title addresses: they are rebuilt at once.
+ */
+const FIXED_URLS_MARK = "<!-- fixed-urls -->";
+
+/**
  * One sitemap for /sitemaps/<name>.xml. Served from the stored copy (db/pms/049), so Google
  * never waits for the database; rebuilt by the nightly import (refreshSitemaps). A missing or
  * day-old copy is rebuilt now; if that fails, the old copy is still served.
@@ -290,6 +311,7 @@ export async function sitemapFile(name: string): Promise<Response | null> {
   const fresh =
     copy &&
     copy.xml.includes("xmlns:xhtml") &&
+    copy.xml.includes(FIXED_URLS_MARK) &&
     Date.now() - Date.parse(copy.built_at) < 26 * 3600_000;
   if (copy && fresh) return respond(copy.xml, { "x-sitemap-built": copy.built_at });
   try {

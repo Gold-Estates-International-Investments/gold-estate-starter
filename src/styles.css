@@ -5,6 +5,7 @@
 @import "./departures.css";
 @import "./pms.css";
 @import "./property-text.css";
+@import "./fonts.css";
 
 @custom-variant dark (&:is(.dark *));
 

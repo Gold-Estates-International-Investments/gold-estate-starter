@@ -1983,9 +1983,13 @@ async function guideUpsert(
   };
   let post = (found.data ?? [])[0] as GuidePost | undefined;
   if (!post) {
+    const { suggestedAuthorId } = await import("./authors");
+    const titleOf = (l: string) => req.translations.find((t) => t.locale === l)?.title ?? "";
+    const author = await suggestedAuthorId(db, req.topic, titleOf("nl") || titleOf("en"));
     const ins = await db
       .from("blog_posts")
       .insert({
+        ...(author ? { author_id: author } : {}),
         kind: "guide",
         status: "review",
         topic: req.topic,

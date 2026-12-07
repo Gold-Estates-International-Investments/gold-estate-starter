@@ -2,6 +2,7 @@
  * Own projects for the website (db/pms/035_projects_on_website.sql), read with the public
  * key through two database functions. The overview is kept 5 minutes in server memory.
  */
+import type { Locale } from "@/i18n";
 import { memo } from "./memo.server";
 
 export interface ProjectPhoto {
@@ -34,6 +35,8 @@ export interface SiteProject {
 export interface ProjectUnit {
   id: number;
   reference: string;
+  /** Fixed keywords of the unit's own address in the page's language (db/pms/089). */
+  slug?: string;
   /** Our unit numbering (e.g. "GE-ICO_3 - 6.01", "GE-BLR J6"): the PMS's legacy reference. */
   number?: string | null;
   title: string;
@@ -455,6 +458,33 @@ async function baseSlugs() {
   });
 }
 
+/** The site's languages whose text language a project slug is stored under (fr-be → fr). */
+const URL_LOCALES = ["nl", "nl-be", "en", "fr", "es", "pl", "de"] as const;
+
+/**
+ * Fixed addresses (db/pms/089): every language's slug becomes "<key>/<keywords>", e.g.
+ * "ge-blr/blue-line-residence-nieuwbouw-benidorm", so every link built with projectPath (cards,
+ * sitemap, hreflang, feeds, llms.txt, old links) is the fixed address. Projects without a
+ * stored key keep their old slugs.
+ */
+async function withFixedSlugs<T extends { id: number; slug_i18n: Record<string, string | null> }>(
+  list: T[],
+): Promise<T[]> {
+  const { projectUrls } = await import("./property-urls.server");
+  const urls = new Map((await projectUrls()).map((u) => [u.id, u]));
+  return list.map((p) => {
+    const u = urls.get(p.id);
+    if (!u) return p;
+    const slugs = Object.fromEntries(
+      URL_LOCALES.map((l) => {
+        const words = u.slugs[l] ?? u.slugs["en"];
+        return [l, words ? `${u.key}/${words}` : u.key];
+      }),
+    );
+    return { ...p, slug_i18n: slugs };
+  });
+}
+
 /** All online projects (empty when the database is not ready yet, before 035). */
 export function siteProjects(locale: string): Promise<SiteProject[]> {
   return memo(`projects:${locale}`, 5 * 60_000, async () => {
@@ -467,7 +497,7 @@ export function siteProjects(locale: string): Promise<SiteProject[]> {
         }),
         baseSlugs().catch(() => new Map<number, string>()),
       ]);
-      const fixed = uniqueSlugs(list, base);
+      const fixed = await withFixedSlugs(uniqueSlugs(list, base));
       return fixed.map((p) =>
         withUrls({ ...p, slug: p.slug_i18n[locale] ?? p.slug_i18n["en"] ?? p.slug }),
       );
@@ -478,25 +508,45 @@ export function siteProjects(locale: string): Promise<SiteProject[]> {
   });
 }
 
+/**
+ * The slug the database knows a project by: a fixed key (ge-blr, gp-12) becomes the project's
+ * base slug; any other slug (old addresses) is looked up as it is.
+ */
+async function databaseSlug(slug: string): Promise<string> {
+  const key = slug.split("/")[0]!;
+  const { projectUrls } = await import("./property-urls.server");
+  const hit = (await projectUrls()).find((u) => u.key === key);
+  if (!hit) return slug;
+  const base = await baseSlugs().catch(() => new Map<number, string>());
+  return base.get(hit.id) ?? String(hit.id);
+}
+
 export async function siteProject(slug: string, locale: string): Promise<SiteProjectDetail | null> {
   try {
+    const dbSlug = await databaseSlug(slug);
     const p = await rpc<SiteProjectDetail | null>("site_project", {
-      _slug: slug,
+      _slug: dbSlug,
       _locale: locale,
     }).catch((err) => {
-      if (missingFunction(err)) return projectFromTables(slug, locale);
+      if (missingFunction(err)) return projectFromTables(dbSlug, locale);
       throw err;
     });
     if (!p) return null;
-    // Same unique addresses as on the overview.
+    // Same unique (fixed) addresses as on the overview.
     const listed = (await siteProjects(locale)).find((x) => x.id === p.id);
     if (listed) p.slug_i18n = listed.slug_i18n;
-    const numbers = await unitNumbers(p.units.map((u) => u.id));
+    const [numbers, words] = await Promise.all([
+      unitNumbers(p.units.map((u) => u.id)),
+      import("./property-urls.server")
+        .then((m) => m.propertyUrlMap(locale as Locale))
+        .catch(() => ({}) as Record<string, string>),
+    ]);
     return {
       ...withUrls(p),
       units: p.units.map((u) => ({
         ...u,
         number: numbers.get(u.id) ?? null,
+        ...(words[u.reference.toUpperCase()] ? { slug: words[u.reference.toUpperCase()] } : {}),
         image: u.image ? { url: photoUrl(u.image), path: null } : null,
       })),
     };

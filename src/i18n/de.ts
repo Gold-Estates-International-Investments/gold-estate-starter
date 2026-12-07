@@ -5,7 +5,7 @@ export const de: Dict = {
   meta: {
     title: "Gold Estates — Immobilien in Spanien & Dubai",
     description:
-      "Gold Estates verkauft, entwickelt und baut Immobilien an den spanischen Küsten und in Dubai.",
+      "Neubau- und Bestandsimmobilien an Spaniens Küsten und Off-Plan-Projekte in Dubai. Belgisches, lizenziertes Unternehmen mit persönlicher Begleitung bis zur Schlüsselübergabe.",
   },
   countries: { es: "Spanien", ae: "Dubai", both: "Spanien & Dubai", belgium: "Belgien" },
   nav: {
@@ -36,6 +36,8 @@ export const de: Dict = {
   hero: {
     aria: "Spanien und Dubai",
     title: "Ihre nächste Adresse liegt in",
+    /** End of the H1 for search engines and screen readers (hidden: the split-flap shows it). */
+    titleEnd: "Spanien oder Dubai",
     flap: { es: "SPANIEN", ae: "DUBAI" },
     lead: "Gold Estates verkauft, entwickelt und baut Wohnungen und Häuser an den spanischen Küsten und begleitet Ihre Investition in Dubai. Ein Team, zwei Ziele.",
     chooseDestination: "Ziel wählen",
@@ -597,6 +599,14 @@ export const de: Dict = {
     ],
   },
   team: {
+    /** Address word of the team page (/team, /nl/team, /fr/equipe …). */
+    slug: "team",
+    metaTitle: "Das Gold Estates Team: Immobilienberater für Spanien und Dubai",
+    metaDescription:
+      "Lernen Sie das Team von Gold Estates kennen: lizenzierte Makler und Vertriebsleiter in Belgien, Spanien und Dubai, die Sie von der ersten Frage bis zur Schlüsselübergabe begleiten.",
+    /** Before the author's name on guides and articles. */
+    by: "Von",
+    nav: "Unser Team",
     title: "Das Gold Estates Team",
     intro:
       "Sechs Spezialisten in Belgien, Spanien und Dubai. Ein fester Ansprechpartner, vom ersten Gespräch bis zur Schlüsselübergabe.",

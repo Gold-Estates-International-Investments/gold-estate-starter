@@ -2,7 +2,9 @@
 
 Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
 eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
-geldt. Laatste grote update: 4 december 2026 (formulieren sneller, nooit blokkeren).
+geldt. Laatste grote update: 7 december 2026 (vaste URL's woningen/projecten, SEO/AIO/GEO-basis);
+eerder 4 december 2026 (formulieren sneller, SEO-fixes Search Console,
+snelheid).
 
 ## 1. Hoe we samenwerken
 
@@ -22,6 +24,10 @@ geldt. Laatste grote update: 4 december 2026 (formulieren sneller, nooit blokker
   pagina's), werkt pas na Publish: houd daar rekening mee bij de volgorde.
 - **Nooit gepubliceerde git-geschiedenis herschrijven** (geen force push, rebase, amend).
 - **Niets online zonder goedkeuring van een mens**: teksten komen als concept in de PMS.
+- **Zelf meedenken (Bruno, 7 dec.)**: Claude meldt na elke taak ongevraagd wat er nog
+  ontbreekt om de beste te zijn in SEO, AIO en GEO (en in UX/conversie), kort en gerangschikt
+  op effect, en legt bij nieuwe onderwerpen zelf de sterkste concurrent ernaast. Niet wachten
+  tot Bruno het ontdekt.
 - **Eerlijk melden**: zeggen wat getest is en wat niet; pdf's en pagina's nakijken zoals de
   gebruiker ze ziet (ook in Apple-pdf-lezers: geen doorzichtigheid in pdf's).
 - **Design**: voor alles wat de gebruiker ziet de skill `impeccable` gebruiken; content via de
@@ -37,13 +43,35 @@ geldt. Laatste grote update: 4 december 2026 (formulieren sneller, nooit blokker
 - Persoonsgegevens (namen, e-mails, gsm's van leads) nooit in logboeken van GitHub-taken.
 - Eén toestemmingsvakje op formulieren; de toestemming wordt per lead bewaard (db/pms/078).
 - Het nummer **+32 460 25 68 49** is enkel om te **bellen**, niet voor WhatsApp.
-- Bedrijfsgegevens: `docs/bedrijfsgegevens.md`. GOAT-endpoints: `docs/goat-api.md` (het
-  GOAT-dashboard op gold-estates.vercel.app bestaat niet meer; nieuw adres vragen aan Goat
-  Marketing).
+- Bedrijfsgegevens: `docs/bedrijfsgegevens.md`. GOAT-endpoints: `docs/goat-api.md`.
+- **GHL-connector voor Claude** (claude.ai, Cowork, Claude Code): officiële URL
+  `https://services.leadconnectorhq.com/mcp/anthropic/v2`, inloggen via OAuth (sub-account(s)
+  kiezen bij het toestaan). Niet `/mcp/` (vraagt pit-sleutel + locationId-header) en niet
+  `/mcp/openai/v2/` (voor ChatGPT). GHL location-id Gold Estates: 0fu8c2Te17KqLDYyr8RE.
+  Gekoppeld op 5 dec. als "GHL MCP Connector" (werkt; agency-koppeling met 7 subaccounts, o.a.
+  andere XMS-klanten: altijd locationId van Gold Estates gebruiken).
+  Daarnaast (5 dec.) twee API-sleutelconnectors op `/mcp/`: "GHL Gold Estates (API-sleutel)"
+  (subaccount-PIT + locationId-header) en "GHL Agency (API-sleutel)" (`/mcp/?account=agency`,
+  agency-PIT). Beide getest: locatie, contacten en pipelines werken, met dezelfde 36 tools.
+  De agency-sleutel geeft geen extra mogelijkheden maar wel toegang tot alle klanten: advies is
+  enkel de subaccount-connector te houden.
+- **GOAT (CRM van de verkoop)**: inloggen op **https://goldestate.salesgoat.ai/** (sinds 5 dec.;
+  het oude gold-estates.vercel.app bestaat niet meer). API: n8n.srv1410779.hstgr.cloud/webhook/….
+  **GOAT-connector voor Claude bestaat al in XMS Messenger** (niet opnieuw bouwen): adres
+  `<XMS Messenger>/mcp` (zie XMS Messenger → Instellingen → Claude-connector), inloggen via
+  OAuth met het XMS-wachtwoord. Twaalf tools: leads zoeken/oplijsten/stats, verkopers en teams
+  (zonder tokens), lead aanmaken/wijzigen/archiveren, terugbelnotitie, verkopers beheren.
+  GOAT-sleutel en archieffase staan in die instellingen; elk gebruik staat in het logboek.
 - Cloudsessies (omgeving "Accenta") hebben netwerkgeheimen voor GOAT en GHL
   (services.leadconnectorhq.com, integratie "GHL alleen lezen"): de proxy voegt de sleutel toe,
   Claude ziet hem nooit. Claude gebruikt GHL alleen om te lezen en toont enkel totalen, geen
   namen of contactgegevens. Sleutel intrekken in GHL stopt alleen deze toegang.
+- Omgeving **"gold-estate-starter"** (de gewone omgeving voor deze repository, 5 dec.): beperkte
+  lijst van 27 adressen (site, Supabase, feeds, Dubai-ontwikkelaars, GHL backend, Acumbamail,
+  GOAT) + netwerkgeheimen voor Alnair en **GOAT** (n8n.srv1410779.hstgr.cloud, getest: 6.889
+  contacten). Een nieuw geheim werkt in een lopend gesprek pas na een tijdje. Geheimen toevoegen
+  via claude.ai in de browser ("Voeg geheim toe"); het scherm "Bewerk omgeving" op de iPad
+  **niet opslaan**: dat zet de netwerktoegang op "Volledig".
 - Regio's waar we actief zijn: Costa Blanca, Costa Cálida, Costa de Almería, Costa del Sol,
   Tenerife (Costa Adeje) en Dubai. Geen voorstellen of pagina's over andere regio's.
 
@@ -112,6 +140,20 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   op vraag van Bruno, 4 dec.).
 - **Filterpaneel op de homepage**: de hero groeit mee als het paneel open is, anders werden
   slaapkamers, prijs, extra's en de knop afgeknipt op tablet/laptop (4 dec.).
+- **SEO-fixes Search Console** (4 dec.): gemeente- en typepagina's zonder eigen pagina (geen
+  tekst in src/data/areas of < 3 woningen; 31 gemeenten) geven een 301 naar de regiopagina in
+  dezelfde taal; "In de buurt" linkt alleen nog naar gemeenten met een pagina. Oude adressen
+  gaan in **één** 301 naar de definitieve pagina (server volgt de eigen 301's, src/server.ts).
+  De root `/` is de Engelse pagina en x-default: altijd 200, nooit een taalomleiding op taal
+  of locatie (alleen wie zelf een taal koos, cookie ge_lang, gaat naar die taal); bezoekers
+  krijgen een taalsuggestie. Oude Mediaelx-paden (/modules/, *.php …) geven 410. `/…/null`
+  → 301 naar het overzicht. Gidsen met een gewijzigde slug → 301. Controle:
+  `node scripts/seo-check/check.mjs` (alle sitemap-URL's, voorbeelden, interne links).
+- **Snelheid** (4 dec.): het platform (AI Studio) zet `no-cache` op elke HTML-pagina en
+  verbiedt de Cloudflare-cache in de Worker. De site markeert openbare HTML nu met
+  `Cloudflare-CDN-Cache-Control: s-maxage=300, stale-while-revalidate=86400` (niet voor
+  /pms-admin, /api, previews, cookies). Werkt pas met een Cache Rule in Cloudflare (bij
+  AI Studio, zie §6). Lettertype zelf gehost, hero-foto als AVIF met preload.
 - **Foto's op de site** staan altijd op onze eigen site of in Supabase, nooit rechtstreeks van
   Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
   Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
@@ -138,6 +180,52 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   WhatsApp (gesprek met de bot, geen formulier); WhatsApp pas inzetten als de eerste twee niet
   volstaan. Beslissingen WhatsApp: docs/meta-ads.md §9b.
 
+- **SEO/AIO/GEO-basis** (7 dec., na vergelijking met Directimo): menu linkt regio's en
+  Dubai-wijken naar hun vaste pagina (niet meer naar zoekresultaten); footer heeft een kolom
+  Regio's; menu, footer en favorieten gebruiken geen H2/H3 meer (alleen de pagina-inhoud);
+  `/llms.txt` wordt automatisch opgebouwd uit regio's, gemeenten, gidsen en projecten
+  (src/lib/llms.server.ts); robots.txt noemt ook Amazon, DuckDuckGo, Mistral, Meta, Apple;
+  H1 homepage volledig ("… Spanje of Dubai", verborgen tekst achter het letterbord) en
+  nieuwe meta description; gidsen tonen "Bijgewerkt <maand>" en hebben datePublished.
+- **Vaste URL's woningen en projecten** (7 dec., docs/vaste-urls.md, db/pms/089): woning
+  `/nl/aanbod/<referentie>/<zoekwoorden>` (bv. `ge-app-malag-i7683/nieuwbouw-appartement-estepona`),
+  project `/nl/projecten/<sleutel>/<zoekwoorden>` (sleutel = unitnummering ge-blr, ge-ico-3, ge-ps,
+  anders gp-<id>). Zoekwoorden alleen uit feiten (type, nieuwbouw/herverkoop, gemeente, Tenerife /
+  Dubai-wijk), per taal opgeslagen in `property_urls`/`project_urls`, gemaakt bij binnenkomst
+  (databasetrigger, alle imports en handmatig) en vast vanaf de eerste publicatie. Een
+  herschreven titel verandert de URL nooit; alleen de knop "URL bijwerken" in de PMS (gelogd).
+  Alle oude vormen (titeladres, oudere titel, alleen referentie, verkeerde woorden, Mediaelx,
+  oude projectadressen) → precies één 301, query behouden. Woordenlijst in tabel `url_words`.
+- **Auteurs** (7 dec., beslist door Bruno): elk artikel en elke gids staat op naam van een
+  teamlid. Standaard **Bruno De Troch**; afwisselend **Bruno Van Den Driessche** (financieel:
+  financiering, belastingen, kosten, investeren), **Vanessa Aerens** (makelaardij: NIE,
+  notaris, contracten, vergunningen) en **Nicolas Devriendt** (sales en panden: nieuwbouw,
+  herverkoop, kopen). Marktbarometers: Vanessa (Dubai), Nicolas (Spanje). Beslist op de titel
+  (src/lib/pms/authors.ts); nieuwe concepten krijgen dit voorstel, goedkeuren zonder auteur
+  kan niet (PMS → Blog). Bestaande 327 teksten zonder auteur: db/pms/088_assign_authors.sql
+  (240 Bruno DT, 58 Nicolas, 24 Bruno VDD, 5 Vanessa). Op de site: "Door <naam>, <functie>"
+  met foto en Person-schema, link naar de teampagina (/team, /nl-be/team, /fr/equipe,
+  /es/equipo, /pl/zespol).
+- **Actielijst SEO/AIO/GEO** (nog te doen, in deze volgorde):
+  1. **Alle gemeentepagina's** (beslist door Bruno: alle, niet alleen de top 20; 140 met tekst +
+     31 zonder tekst die nu een 301 krijgen). (a) Een automatisch marktblok uit de database:
+     aantal woningen, mediaanprijs en prijs per m² per type, aandeel zeezicht/zwembad,
+     nieuwbouw vs herverkoop. (b) Redactionele blokken per gemeente in alle talen: ligging en
+     sfeer, bereikbaarheid (luchthaven), voordelen, aandachtspunten, geschikt voor / niet
+     geschikt voor, 4–5 vragen met FAQPage-schema, Place-schema met coördinaten. Geschreven
+     door Opus (skill gold-estates-content, alleen controleerbare feiten), vertaald door
+     Sonnet, 's nachts als **concept** in een nieuwe tabel (area_texts) met een PMS-scherm
+     "Gemeenten" om na te lezen en goed te keuren; de site leest goedgekeurde teksten, anders
+     de huidige tekst uit src/data/areas.
+  2. FAQ-blok op de homepage (FAQPage), eerst ter goedkeuring.
+  3. Eén kennishub (Gidsen, Marktrapporten, Nieuws) met themapagina's.
+  4. Vergelijkingsgidsen als concept (Spanje vs Dubai, nieuwbouw vs herverkoop, Costa Blanca
+     vs Costa del Sol).
+  5. Eigen audit van Claude: schema op woningpagina's (Offer/prijs), 47 modulepreloads
+     (snelheid), IndexNow voor Bing/ChatGPT, merkgegevens overal gelijk (Google-profiel,
+     LinkedIn, sameAs), bio en LinkedIn per teamlid (blog_authors.bio_i18n, linkedin_url).
+  6. Rendementscalculator; beslissen over indexering van vertaalde woningpagina's.
+
 ## 6. Lopende zaken
 
 Bij Bruno:
@@ -146,6 +234,23 @@ Bij Bruno:
   form, page_type, property_ref, language) publiceren; daarna in GA4 als belangrijke gebeurtenis.
 - GHL: nakijken welke workflow een tweede GOAT-contact met bron "Media ELX" maakt (vermoedelijk
   op de tag "new lead mediaelx 2" of het formulier-event van de site); niets aangepast door Claude.
+- .be-domeinen (7 dec.): gold-estates.be en goldestates.be (DNS bij Neostrada, A-record
+  31.186.169.41) tonen via https een fout (certificaat van group.totaalholding.nl) en een lege
+  Neostrada-standaardpagina, geen omleiding. Advies: DNS naar Cloudflare en daar één Redirect
+  Rule (301 → https://gold-estates.com/nl-be), of bij Neostrada SSL aanzetten voor de
+  doorverwijzing. "golestates.be" bestaat niet (niet geregistreerd). Opgelost (7 dec.):
+  gold-estates.be, goldestates.be en gold-estates.eu (met en zonder www) zijn extra domeinen
+  in AI Studio. AI Studio zelf stuurt ze met een 301 naar gold-estates.com, pad en query
+  behouden (getest via https). De regel in src/server.ts is alleen een vangnet.
+- **Vaste URL's live zetten** (7 dec.): staat in `main` (akkoord Bruno). Bij Bruno: SQL 089
+  uitvoeren (licht, enkele seconden; liefst na 22:00), dan Publish; daarna alle sitemaps opnieuw indienen in Search Console en `node scripts/seo-check/check.mjs` draaien.
+- Cloudflare (rechtgezet 7 dec.): Bruno heeft **geen eigen Cloudflare-zone** voor
+  gold-estates.com. De DNS staat bij Neostrada (A-record 162.159.140.166 = Cloudflare van AI
+  Studio); WAF en cache zijn van het platform. De 403 op /modules/property/save_web.php?id=…
+  (274 oude adressen) komt van die WAF en is niet door ons te wijzigen: Google laat ze
+  vanzelf vallen, weinig impact. Edge-cache van HTML: alleen via AI Studio-support (vragen of
+  ze Cloudflare-CDN-Cache-Control respecteren) of door de DNS naar een eigen Cloudflare-zone
+  te verhuizen (groter werk, niet nodig: TTFB is nu 0,14–0,52 s).
 
 - Instagram → Facebook doordelen uitzetten voor Gold Estates (Accountcentrum).
 - Testleads van 25 november als test markeren (PMS → Aanvragen, 30 dagen).
@@ -153,9 +258,10 @@ Bij Bruno:
 - Marktbarometers nalezen (vooral stukken op naam van teamleden); titel van Joost bevestigen;
   BRN van Vanessa voor Dubai-advertenties (en Trakheesi nakijken).
 - Abonnement: Claude Pro is te klein; advies Max 20x met een limiet op extra verbruik.
-- GOAT-dashboardadres opvragen bij Goat Marketing; API-sleutel uit het Google Doc halen of
-  laten vernieuwen.
-- Meta: db/pms/086_meta_ads.sql laten uitvoeren; token van "XMS OS – API" maken en als
+- GOAT-API-sleutel uit het Google Doc halen of laten vernieuwen.
+- Goat Marketing vragen: het endpoint get-all-users geeft ook Google-tokens en Telnyx-SIP-
+  wachtwoorden van de verkopers terug (veiligheidsrisico, 5 dec. vastgesteld; Claude toont ze nooit).
+- Meta: SQL 086 en 087 zijn uitgevoerd (3 dec., door AI Studio bevestigd); token van "XMS OS – API" maken en als
   enige secret `META_SYSTEM_USER_TOKEN` in AI Studio zetten (de ID's staan in de code); daarna
   GitHub → Actions → "Meta ads" eenmaal met 90 dagen draaien.
 - GOAT-fases staan in de code (hot lead + intake + infotrip = gekwalificeerd, Sold = verkoop);
@@ -173,7 +279,7 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   (TEST, @example.com, telkens ander adres) met scripts/forms/measure-forms.cjs; doel < 1,5 s.
 
 - **Sitecontrole** (voorstel 4 dec., wacht op keuze van Bruno): nachtelijke Playwright-check
-  zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/088). GitHub Free: ±2.000
+  zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/090). GitHub Free: ±2.000
   min/maand, nu al ±1.500 gebruikt (+ Meta ads elke nacht); daarom advies: elke nacht 2 talen
   (±150–180 min/maand) + snelle check van alle Dubai-foto-URL's. Daarna Dubai-foto's
   (5.331, ±1,6 GB) naar Supabase via copy-images/shrink, en de 4 Unsplash-foto's in

@@ -81,7 +81,7 @@ async function homes(locale: string, scope: Record<string, unknown>, n = 12) {
     ...scope,
   });
   const items: Listing[] = rows.map(toListing);
-  await finishCards(items);
+  await finishCards(items, locale);
   return items;
 }
 
@@ -188,9 +188,10 @@ export async function townPage(
     const [f, list] = await Promise.all([figures(locale, scope), homes(locale, scope)]);
     const near: Place[] = place && index ? nearbyPlaces(index, place, 40) : [];
     const pages = new Map(towns.map((x) => [x.slug, x]));
+    // Only towns with a page of their own: a town without one would be a link to a 404.
     const nearby = near
       .map((p) => pages.get(townSlug(p.label)))
-      .filter((x): x is AreaTown => Boolean(x));
+      .filter((x): x is AreaTown => Boolean(x?.page));
     return {
       key: r.key,
       name: place?.label ?? slug,
@@ -205,6 +206,26 @@ export async function townPage(
       })),
     };
   });
+}
+
+const compact = (s: string) => s.replace(/-/g, "");
+
+/**
+ * Where an address of a town without a page should go (301): the town's page under its other
+ * spelling (another name of the same place, or the same name without hyphens: "dubai-land" →
+ * "dubailand"), or null for the region page above it.
+ */
+export async function townRedirect(r: Region, slug: string): Promise<string | null> {
+  const [{ places }, t] = await Promise.all([regionTowns(r), texts(r)]);
+  const withText = Object.keys(t?.towns ?? {});
+  const want = compact(slug.toLowerCase());
+  const direct = withText.find((x) => x !== slug && compact(x) === want);
+  if (direct) return direct;
+  const place = places.find((p) =>
+    [p.label, ...p.names].some((n) => n && compact(townSlug(n)) === want),
+  );
+  const own = place ? townSlug(place.label) : null;
+  return own && own !== slug && withText.includes(own) ? own : null;
 }
 
 /** Every town with a page, per region (sitemap). */
@@ -275,7 +296,7 @@ export async function townTypePage(
     });
     const items = rows.map(toListing);
     const shown = items.slice(0, 24);
-    await finishCards(shown);
+    await finishCards(shown, locale);
     const prices = rows.map((x) => Number(x.price ?? 0)).filter((n) => n > 0);
     const beds = rows.map((x) => Number(x.bedrooms ?? 0)).filter((n) => n > 0);
     return {

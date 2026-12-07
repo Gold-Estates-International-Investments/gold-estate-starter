@@ -37,6 +37,8 @@ export interface GuideDetail extends GuideSummary {
   faq: GuideFaq[];
   seoTitle: string | null;
   seoDescription: string | null;
+  /** Author slug (blog_authors.slug, chosen when approving), or null: the company. */
+  author: string | null;
 }
 
 function dbConfig() {
@@ -68,6 +70,7 @@ interface Row {
   published_at?: string | null;
   cover_path: string | null;
   cover_url: string | null;
+  blog_authors?: { slug: string; name: string } | null;
   blog_post_translations: Array<{
     locale: TextLocale;
     title: string;
@@ -159,7 +162,7 @@ export async function guideBySlug(slug: string, code: Locale): Promise<GuideDeta
     const id = hit[0]?.post_id;
     if (!id) return null;
     const rows = await rest<Row[]>(
-      `blog_posts?select=id,sort_order,updated_at,cover_path,cover_url,blog_post_translations(locale,title,slug,excerpt,html,faq,seo_title,seo_description)&id=eq.${id}&kind=eq.guide&status=eq.published&limit=1`,
+      `blog_posts?select=id,sort_order,updated_at,published_at,cover_path,cover_url,blog_authors(slug,name),blog_post_translations(locale,title,slug,excerpt,html,faq,seo_title,seo_description)&id=eq.${id}&kind=eq.guide&status=eq.published&limit=1`,
     );
     const r = rows[0];
     if (!r) return null;
@@ -179,9 +182,42 @@ export async function guideBySlug(slug: string, code: Locale): Promise<GuideDeta
       faq,
       seoTitle: t.seo_title ?? null,
       seoDescription: t.seo_description ?? null,
+      author: r.blog_authors?.slug ?? null,
     };
   } catch (err) {
     console.error("guideBySlug failed:", err);
     return null;
   }
+}
+
+/** Words of a slug; "dubaju" and "dubaj" (Polish cases) count as the same word. */
+const STOP = /^(the|and|van|tot|des|von|bis|und|del|les)$/;
+const words = (slug: string) => slug.split("-").filter((w) => w.length >= 3 && !STOP.test(w));
+const sameWord = (a: string, b: string) =>
+  a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a)));
+
+/**
+ * A guide whose address changed after Google found it ("…-denia-to-estepona-and-tenerife" →
+ * "…-denia-estepona-tenerife"): the published guide whose slug in any language shares most
+ * words with the old one, or null when none is clearly the same guide.
+ */
+export async function guideByOldSlug(slug: string): Promise<GuideSummary | null> {
+  const old = words(slug);
+  if (old.length < 2) return null;
+  const scored = (await guidesIndex()).map((g) => {
+    let best = 0;
+    for (const t of Object.values(g.text)) {
+      if (!t?.slug) continue;
+      const now = words(t.slug);
+      const shared = old.filter((w) => now.some((n) => sameWord(w, n))).length;
+      // Share of the current address found in the old one (old ones were often longer).
+      if (shared >= 3) best = Math.max(best, shared / now.length);
+    }
+    return { g, best };
+  });
+  scored.sort((a, b) => b.best - a.best);
+  const [first, second] = scored;
+  if (!first || first.best < 0.5) return null;
+  if (second && second.best >= first.best - 0.15) return null;
+  return first.g;
 }

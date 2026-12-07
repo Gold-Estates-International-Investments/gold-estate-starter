@@ -77,6 +77,8 @@ records it under `supabase/migrations/` and regenerates
 | `080_blog_ranking.sql` | Blog articles by Search Console clicks (old addresses included) and the effect of a refresh | no |
 | `086_meta_ads.sql` | Meta ads: origin of every lead (campaign, ad set, ad, lead form, fbclid, UTM, home), GOAT stage and viewing/sale per lead, Meta campaigns and daily figures, PMS drafts (always paused), Conversions API log (docs/meta-ads.md) | no |
 | `087_meta_whatsapp.sql` | Meta ads: WhatsApp as third destination (drafts with opening message), click ID of a WhatsApp chat on the lead | no |
+| `088_assign_authors.sql` | Existing articles and guides without an author get one by title (src/lib/pms/authors.ts) | see docs/stand-van-zaken.md |
+| `089_fixed_urls.sql` | Fixed addresses for homes and projects (reference / keywords, project key / keywords): word list `url_words`, keywords per language in `property_urls` and `project_urls`, made on arrival by a trigger and fixed at first publication; one-off fill of all existing ones; "URL bijwerken" (`property_url_refresh`, `project_url_refresh`); docs/vaste-urls.md | no |
 
 ## Notes
 

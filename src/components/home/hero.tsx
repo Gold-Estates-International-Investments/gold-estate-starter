@@ -13,6 +13,9 @@ const HERO_IMAGES: Array<{ dest: Country; src: string }> = [
   { dest: "es", src: "/assets/spain-cove.jpg" },
   { dest: "ae", src: "/assets/dubai-skyline.jpg" },
 ];
+/** 800 and 1500 px versions of a hero photo in a modern format (public/assets/*-800.avif …). */
+export const heroSrcSet = (src: string, ext: "avif" | "webp") =>
+  [800, 1500].map((w) => `${src.replace(/\.jpg$/, `-${w}.${ext}`)} ${w}w`).join(", ");
 
 /**
  * Split-flap board: one tile per letter. Both words are padded to the same length, so
@@ -394,13 +397,17 @@ export function Hero({ counts = { es: {}, ae: {} } }: { counts?: RegionCounts })
     <section className="hero" aria-label={t.hero.aria}>
       <div className="hero-media">
         {HERO_IMAGES.map((img) => (
-          <img
-            key={img.dest}
-            src={img.src}
-            alt={alt[img.dest]}
-            className={shown === img.dest ? "on" : undefined}
-            fetchPriority={img.dest === "es" ? "high" : undefined}
-          />
+          <picture key={img.dest}>
+            <source type="image/avif" srcSet={heroSrcSet(img.src, "avif")} sizes="100vw" />
+            <source type="image/webp" srcSet={heroSrcSet(img.src, "webp")} sizes="100vw" />
+            <img
+              src={img.src}
+              alt={alt[img.dest]}
+              className={shown === img.dest ? "on" : undefined}
+              fetchPriority={img.dest === "es" ? "high" : "low"}
+              decoding={img.dest === "es" ? "sync" : "async"}
+            />
+          </picture>
         ))}
       </div>
       <div className="hero-meta" aria-live="off">
@@ -411,7 +418,9 @@ export function Hero({ counts = { es: {}, ae: {} } }: { counts?: RegionCounts })
       </div>
       <div className="wrap hero-inner">
         <div className="hero-copy">
-          <h1>{t.hero.title}</h1>
+          <h1>
+            {t.hero.title} <span className="visually-hidden">{t.hero.titleEnd}</span>
+          </h1>
           <SplitFlap words={t.hero.flap} dest={shown} label={t.countries[shown]} reduce={reduce} />
           <p className="hero-lead">{t.hero.lead}</p>
           <div className="dest-switch" role="group" aria-label={t.hero.chooseDestination}>

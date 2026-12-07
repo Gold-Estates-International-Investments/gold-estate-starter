@@ -27,22 +27,22 @@ export function PropertyCard({
   const { t, formatPrice, locale } = useI18n();
   const saved = useIsFavorite(l.id);
   // Every home on the site comes from the PMS and has a detail page.
-  const href = l.pid ? propertyPath(locale.code, l.id, l.title) : undefined;
+  const href = l.pid ? propertyPath(locale.code, l.id, l.slug) : undefined;
+  // The first cards are in view at once (often the largest image of the page): no lazy loading.
+  const load = {
+    loading: index < 2 ? ("eager" as const) : ("lazy" as const),
+    decoding: "async" as const,
+  };
   return (
     <article className="card" style={{ animationDelay: `${70 * index + 40}ms` }}>
       <div className="card-media">
         {l.img ? (
           href ? (
             <Link to={href as never} tabIndex={-1} aria-hidden="true">
-              <img {...cardPhoto(l.img)} alt="" loading="lazy" decoding="async" />
+              <img {...cardPhoto(l.img)} alt="" {...load} />
             </Link>
           ) : (
-            <img
-              {...cardPhoto(l.img)}
-              alt={`${l.title}, ${l.town}`}
-              loading="lazy"
-              decoding="async"
-            />
+            <img {...cardPhoto(l.img)} alt={`${l.title}, ${l.town}`} {...load} />
           )
         ) : null}
         <span className="card-country">{t.countries[l.c]}</span>
