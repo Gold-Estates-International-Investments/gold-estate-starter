@@ -328,6 +328,15 @@ async function translate(src, lang) {
 // ── when and which market ────────────────────────────────────────────────────────────
 
 const brief = await api({ action: "guide_brief" });
+// Never two articles on one day: older plans may still have them (moved before planning).
+if (!DRY) {
+  const fix = await api({ action: "blog_fix_doubles" }).catch((err) => {
+    console.warn(`blog_fix_doubles not available (${err.message.slice(0, 120)})`);
+    return { moves: [] };
+  });
+  for (const m of fix.moves)
+    console.log(`  article ${m.id}: ${m.from} → ${m.to} (was a second article that day)`);
+}
 const cp = await api({ action: "content_plan" });
 const articlesNow = cp.posts.filter((p) => p.kind === "article");
 const takenDays = articlesNow.map((p) => brusselsDay(p.at));
