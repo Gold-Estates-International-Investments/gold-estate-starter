@@ -24,6 +24,10 @@ snelheid).
   pagina's), werkt pas na Publish: houd daar rekening mee bij de volgorde.
 - **Nooit gepubliceerde git-geschiedenis herschrijven** (geen force push, rebase, amend).
 - **Niets online zonder goedkeuring van een mens**: teksten komen als concept in de PMS.
+- **Zelf meedenken (Bruno, 7 dec.)**: Claude meldt na elke taak ongevraagd wat er nog
+  ontbreekt om de beste te zijn in SEO, AIO en GEO (en in UX/conversie), kort en gerangschikt
+  op effect, en legt bij nieuwe onderwerpen zelf de sterkste concurrent ernaast. Niet wachten
+  tot Bruno het ontdekt.
 - **Eerlijk melden**: zeggen wat getest is en wat niet; pdf's en pagina's nakijken zoals de
   gebruiker ze ziet (ook in Apple-pdf-lezers: geen doorzichtigheid in pdf's).
 - **Design**: voor alles wat de gebruiker ziet de skill `impeccable` gebruiken; content via de
@@ -181,14 +185,35 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   (src/lib/llms.server.ts); robots.txt noemt ook Amazon, DuckDuckGo, Mistral, Meta, Apple;
   H1 homepage volledig ("… Spanje of Dubai", verborgen tekst achter het letterbord) en
   nieuwe meta description; gidsen tonen "Bijgewerkt <maand>" en hebben datePublished.
-- **Actielijst SEO/AIO/GEO** (nog te doen, in deze volgorde): (1) regio- en gemeentepagina's
-  verrijken voor de 10–20 belangrijkste gemeenten (markt, prijzen per type, voordelen,
-  aandachtspunten, "geschikt voor / niet voor", Place-schema) via skill gold-estates-content,
-  als concept; (2) auteur per gids (Person-schema) — Bruno beslist wie op naam mag; (3)
-  teampagina `/team` met Person-schema; (4) één kennishub (Gidsen, Marktrapporten, Nieuws)
-  met themapagina's; (5) FAQ-blok op de homepage; (6) vergelijkingsgidsen (Spanje vs Dubai,
-  nieuwbouw vs herverkoop); (7) rendementscalculator; (8) beslissen over indexering van
-  vertaalde woningpagina's.
+- **Auteurs** (7 dec., beslist door Bruno): elk artikel en elke gids staat op naam van een
+  teamlid. Standaard **Bruno De Troch**; afwisselend **Bruno Van Den Driessche** (financieel:
+  financiering, belastingen, kosten, investeren), **Vanessa Aerens** (makelaardij: NIE,
+  notaris, contracten, vergunningen) en **Nicolas Devriendt** (sales en panden: nieuwbouw,
+  herverkoop, kopen). Marktbarometers: Vanessa (Dubai), Nicolas (Spanje). Beslist op de titel
+  (src/lib/pms/authors.ts); nieuwe concepten krijgen dit voorstel, goedkeuren zonder auteur
+  kan niet (PMS → Blog). Bestaande 327 teksten zonder auteur: db/pms/088_assign_authors.sql
+  (240 Bruno DT, 58 Nicolas, 24 Bruno VDD, 5 Vanessa). Op de site: "Door <naam>, <functie>"
+  met foto en Person-schema, link naar de teampagina (/team, /nl-be/team, /fr/equipe,
+  /es/equipo, /pl/zespol).
+- **Actielijst SEO/AIO/GEO** (nog te doen, in deze volgorde):
+  1. **Alle gemeentepagina's** (beslist door Bruno: alle, niet alleen de top 20; 140 met tekst +
+     31 zonder tekst die nu een 301 krijgen). (a) Een automatisch marktblok uit de database:
+     aantal woningen, mediaanprijs en prijs per m² per type, aandeel zeezicht/zwembad,
+     nieuwbouw vs herverkoop. (b) Redactionele blokken per gemeente in alle talen: ligging en
+     sfeer, bereikbaarheid (luchthaven), voordelen, aandachtspunten, geschikt voor / niet
+     geschikt voor, 4–5 vragen met FAQPage-schema, Place-schema met coördinaten. Geschreven
+     door Opus (skill gold-estates-content, alleen controleerbare feiten), vertaald door
+     Sonnet, 's nachts als **concept** in een nieuwe tabel (area_texts) met een PMS-scherm
+     "Gemeenten" om na te lezen en goed te keuren; de site leest goedgekeurde teksten, anders
+     de huidige tekst uit src/data/areas.
+  2. FAQ-blok op de homepage (FAQPage), eerst ter goedkeuring.
+  3. Eén kennishub (Gidsen, Marktrapporten, Nieuws) met themapagina's.
+  4. Vergelijkingsgidsen als concept (Spanje vs Dubai, nieuwbouw vs herverkoop, Costa Blanca
+     vs Costa del Sol).
+  5. Eigen audit van Claude: schema op woningpagina's (Offer/prijs), 47 modulepreloads
+     (snelheid), IndexNow voor Bing/ChatGPT, merkgegevens overal gelijk (Google-profiel,
+     LinkedIn, sameAs), bio en LinkedIn per teamlid (blog_authors.bio_i18n, linkedin_url).
+  6. Rendementscalculator; beslissen over indexering van vertaalde woningpagina's.
 
 ## 6. Lopende zaken
 
