@@ -231,10 +231,13 @@ Bij Bruno:
   gold-estates.be, goldestates.be en gold-estates.eu (met en zonder www) zijn extra domeinen
   in AI Studio. AI Studio zelf stuurt ze met een 301 naar gold-estates.com, pad en query
   behouden (getest via https). De regel in src/server.ts is alleen een vangnet.
-- Cloudflare (zone gold-estates.com): Cache Rule "HTML aan de rand" (hostname gold-estates.com,
-  niet /pms-admin*, /api*): Eligible for cache, Edge TTL "use cache-control header if present,
-  bypass if not". En de WAF-regel die *.php / /modules/ met 403 blokkeert uitzetten of laten
-  overslaan, anders ziet Google de 410 niet.
+- Cloudflare (rechtgezet 7 dec.): Bruno heeft **geen eigen Cloudflare-zone** voor
+  gold-estates.com. De DNS staat bij Neostrada (A-record 162.159.140.166 = Cloudflare van AI
+  Studio); WAF en cache zijn van het platform. De 403 op /modules/property/save_web.php?id=…
+  (274 oude adressen) komt van die WAF en is niet door ons te wijzigen: Google laat ze
+  vanzelf vallen, weinig impact. Edge-cache van HTML: alleen via AI Studio-support (vragen of
+  ze Cloudflare-CDN-Cache-Control respecteren) of door de DNS naar een eigen Cloudflare-zone
+  te verhuizen (groter werk, niet nodig: TTFB is nu 0,14–0,52 s).
 
 - Instagram → Facebook doordelen uitzetten voor Gold Estates (Accountcentrum).
 - Testleads van 25 november als test markeren (PMS → Aanvragen, 30 dagen).
