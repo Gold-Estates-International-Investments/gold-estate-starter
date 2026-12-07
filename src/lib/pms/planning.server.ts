@@ -181,6 +181,7 @@ export interface CronJob {
     minutes: number[];
     wdays: number[];
     mdays: number[];
+    months?: number[];
   };
 }
 
@@ -462,6 +463,65 @@ function brussels(d: Date) {
     mi: +p["minute"]!,
     s: +p["second"]!,
   };
+}
+
+/** UTC milliseconds of a wall-clock time in Brussels (handles summer and winter time). */
+function brusselsToUtc(y: number, mo: number, d: number, h: number, mi: number): number {
+  let t = Date.UTC(y, mo - 1, d, h, mi);
+  for (let i = 0; i < 2; i++) {
+    const b = brussels(new Date(t));
+    const shown = Date.UTC(b.y, b.mo - 1, b.d, b.h, b.mi);
+    t += Date.UTC(y, mo - 1, d, h, mi) - shown;
+  }
+  return t;
+}
+
+/**
+ * The next start of a job, worked out from its schedule (Brussels time), as a Unix timestamp
+ * in seconds. Costs no cron-job.org call: the job list often has no nextExecution, and a job
+ * that was just made or changed has none in the cache yet. null: nothing within 400 days.
+ */
+export function nextRun(
+  schedule: Pick<CronJob["schedule"], "hours" | "minutes" | "wdays" | "mdays"> & {
+    months?: number[];
+  },
+  now = Date.now(),
+): number | null {
+  const any = (list: number[] | undefined, v: number) =>
+    !list?.length || list.includes(-1) || list.includes(v);
+  const hours = schedule.hours.includes(-1)
+    ? [...Array(24).keys()]
+    : [...schedule.hours].sort((a, b) => a - b);
+  const minutes = schedule.minutes.includes(-1)
+    ? [...Array(60).keys()]
+    : [...schedule.minutes].sort((a, b) => a - b);
+  const today = brussels(new Date(now));
+  for (let i = 0; i < 400; i++) {
+    // Noon of the day i days ahead, read back in Brussels, gives that day's date.
+    const day = brussels(new Date(Date.UTC(today.y, today.mo - 1, today.d + i, 12)));
+    const wday = new Date(Date.UTC(day.y, day.mo - 1, day.d)).getUTCDay();
+    // cron-job.org, like cron: when both days of month and days of week are set, either matches.
+    const mdaySet = !schedule.mdays.includes(-1) && schedule.mdays.length > 0;
+    const wdaySet = !schedule.wdays.includes(-1) && schedule.wdays.length > 0;
+    const dayOk =
+      mdaySet && wdaySet
+        ? schedule.mdays.includes(day.d) || schedule.wdays.includes(wday)
+        : any(schedule.mdays, day.d) && any(schedule.wdays, wday);
+    if (!dayOk || !any(schedule.months, day.mo)) continue;
+    for (const h of hours) {
+      for (const m of minutes) {
+        const t = brusselsToUtc(day.y, day.mo, day.d, h, m);
+        if (t > now) return Math.floor(t / 1000);
+      }
+    }
+  }
+  return null;
+}
+
+/** cron-job.org's own prediction when it is still in the future, else our own. */
+export function nextStart(job: CronJob, now = Date.now()): number | null {
+  if (job.nextExecution && job.nextExecution * 1000 > now) return job.nextExecution;
+  return nextRun(job.schedule, now);
 }
 
 /**

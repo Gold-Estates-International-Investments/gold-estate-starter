@@ -107,7 +107,7 @@ export const getPlanning = createServerFn({ method: "POST" })
               time: hm(j.schedule.hours[0] ?? 0, j.schedule.minutes[0] ?? 0),
               lastStatus: j.lastStatus,
               lastExecution: j.lastExecution,
-              nextExecution: j.nextExecution,
+              nextExecution: p.nextStart(j),
             }
           : null,
         runs: runs[t.workflow] ?? [],

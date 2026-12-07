@@ -208,4 +208,36 @@ describe("planning", () => {
     const blog = bodies.find((j) => j.url.includes("/write-blog.yml/"))!;
     expect(JSON.parse(blog.extendedData.body)).toEqual({ ref: "main" });
   }, 30_000);
+
+  test("next start worked out from the schedule, in Brussels time, without API calls", () => {
+    const now = Date.parse("2026-12-07T15:00:00Z"); // Monday 16:00 Brussels
+    const iso = (t: number | null) => new Date(t! * 1000).toISOString();
+    const daily = { hours: [2], minutes: [41], wdays: [-1], mdays: [-1] };
+    expect(iso(p.nextRun(daily, now))).toBe("2026-12-08T01:41:00.000Z");
+    expect(iso(p.nextRun({ hours: [3], minutes: [37], wdays: [1], mdays: [-1] }, now))).toBe(
+      "2026-12-14T02:37:00.000Z",
+    );
+    expect(iso(p.nextRun({ hours: [23], minutes: [41], wdays: [-1], mdays: [1, 15] }, now))).toBe(
+      "2026-12-15T22:41:00.000Z",
+    );
+    // Summer time: 02:41 Brussels is 00:41 UTC.
+    expect(iso(p.nextRun(daily, Date.parse("2027-07-01T12:00:00Z")))).toBe(
+      "2027-07-02T00:41:00.000Z",
+    );
+    // cron-job.org's own prediction wins while it is in the future; a stale one is replaced.
+    const job = {
+      jobId: 1,
+      enabled: true,
+      title: "",
+      url: "",
+      lastStatus: 0,
+      lastExecution: 0,
+      schedule: { timezone: "Europe/Brussels", ...daily },
+    };
+    expect(p.nextStart({ ...job, nextExecution: 1_900_000_000 }, now)).toBe(1_900_000_000);
+    expect(iso(p.nextStart({ ...job, nextExecution: 1_000 }, now))).toBe(
+      "2026-12-08T01:41:00.000Z",
+    );
+    expect(iso(p.nextStart({ ...job, nextExecution: null }, now))).toBe("2026-12-08T01:41:00.000Z");
+  });
 });
