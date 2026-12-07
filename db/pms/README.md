@@ -79,6 +79,7 @@ records it under `supabase/migrations/` and regenerates
 | `087_meta_whatsapp.sql` | Meta ads: WhatsApp as third destination (drafts with opening message), click ID of a WhatsApp chat on the lead | no |
 | `088_assign_authors.sql` | Existing articles and guides without an author get one by title (src/lib/pms/authors.ts) | see docs/stand-van-zaken.md |
 | `089_fixed_urls.sql` | Fixed addresses for homes and projects (reference / keywords, project key / keywords): word list `url_words`, keywords per language in `property_urls` and `project_urls`, made on arrival by a trigger and fixed at first publication; one-off fill of all existing ones; "URL bijwerken" (`property_url_refresh`, `project_url_refresh`); docs/vaste-urls.md | no |
+| `090_area_texts.sql` | Richer town pages: `area_texts` (editorial blocks per town and language, concept → approved in PMS → Gemeenten) and `area_market()` (live market figures per town: medians per kind of home, sea view, pool, new build/resale) | no |
 
 ## Notes
 

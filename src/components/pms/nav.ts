@@ -5,6 +5,7 @@ import {
   Landmark,
   LayoutDashboard,
   Mail,
+  MapPinned,
   Megaphone,
   Rss,
   ShieldCheck,
@@ -74,6 +75,13 @@ export const PMS_NAV: PmsNavItem[] = [
     label: "SEO & Content",
     icon: TrendingUp,
     motion: "pop",
+  },
+  {
+    key: "towns",
+    to: "/pms-admin/gemeenten",
+    label: "Gemeenten",
+    icon: MapPinned,
+    motion: "bounce",
   },
   {
     key: "requests",
