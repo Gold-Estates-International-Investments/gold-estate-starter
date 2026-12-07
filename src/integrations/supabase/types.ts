@@ -57,6 +57,64 @@ export type Database = {
         }
         Relationships: []
       }
+      area_texts: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          author: string | null
+          batch: string | null
+          blocks: NonNullable<Json>
+          created_at: string
+          edited_by: string | null
+          facts: Json | null
+          id: number
+          locale: string
+          model: string | null
+          region: string
+          status: string
+          town_name: string
+          town_slug: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          author?: string | null
+          batch?: string | null
+          blocks?: NonNullable<Json>
+          created_at?: string
+          edited_by?: string | null
+          facts?: Json | null
+          id?: never
+          locale: string
+          model?: string | null
+          region: string
+          status?: string
+          town_name: string
+          town_slug: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          author?: string | null
+          batch?: string | null
+          blocks?: NonNullable<Json>
+          created_at?: string
+          edited_by?: string | null
+          facts?: Json | null
+          id?: never
+          locale?: string
+          model?: string | null
+          region?: string
+          status?: string
+          town_name?: string
+          town_slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       blog_authors: {
         Row: {
           active: boolean
@@ -1762,6 +1820,42 @@ export type Database = {
           },
         ]
       }
+      project_urls: {
+        Row: {
+          created_at: string
+          fixed_at: string | null
+          project_id: number
+          slugs: NonNullable<Json>
+          updated_at: string
+          url_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          fixed_at?: string | null
+          project_id: number
+          slugs: NonNullable<Json>
+          updated_at?: string
+          url_key: string
+        }
+        Update: {
+          created_at?: string
+          fixed_at?: string | null
+          project_id?: number
+          slugs?: NonNullable<Json>
+          updated_at?: string
+          url_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_urls_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           content_i18n: NonNullable<Json>
@@ -2472,6 +2566,39 @@ export type Database = {
         }
         Relationships: []
       }
+      property_urls: {
+        Row: {
+          created_at: string
+          fixed_at: string | null
+          property_id: number
+          slugs: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          fixed_at?: string | null
+          property_id: number
+          slugs: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          fixed_at?: string | null
+          property_id?: number
+          slugs?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_urls_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: true
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       property_youtube: {
         Row: {
           generated_at: string
@@ -2669,6 +2796,31 @@ export type Database = {
         }
         Relationships: []
       }
+      url_words: {
+        Row: {
+          base: string
+          kind: string
+          locale: string
+          new_build: string | null
+          resale: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          base: string
+          kind: string
+          locale: string
+          new_build?: string | null
+          resale?: string | null
+        }
+        Update: {
+          base?: string
+          kind?: string
+          locale?: string
+          new_build?: string | null
+          resale?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -2729,6 +2881,10 @@ export type Database = {
         }[]
       }
       approve_blog_refresh: { Args: { _post_id: number }; Returns: number }
+      area_market: {
+        Args: { _country: string; _towns: string[] }
+        Returns: Json
+      }
       blog_gsc_queries: {
         Args: { _days?: number; _post_id: number }
         Returns: {
@@ -2845,6 +3001,7 @@ export type Database = {
         }[]
       }
       pms_dashboard: { Args: Record<PropertyKey, never>; Returns: Json }
+      project_url_refresh: { Args: { _project_id: number }; Returns: Json }
       property_detail: {
         Args: { _locale?: string; _reference: string }
         Returns: Json
@@ -2870,6 +3027,9 @@ export type Database = {
           title_i18n: Json
         }[]
       }
+      property_url_refresh: { Args: { _property_id: number }; Returns: Json }
+      property_url_slugs: { Args: { _locale: string }; Returns: Json }
+      property_url_slugs_of: { Args: { _reference: string }; Returns: Json }
       property_video: { Args: { _reference: string }; Returns: string }
       region_counts: {
         Args: Record<PropertyKey, never>
@@ -3028,6 +3188,7 @@ export type Database = {
         }[]
       }
       site_project: { Args: { _locale?: string; _slug: string }; Returns: Json }
+      site_project_urls: { Args: Record<PropertyKey, never>; Returns: Json }
       site_projects: { Args: { _locale?: string }; Returns: Json }
       sitemap_properties: {
         Args: { _limit?: number; _offset?: number }

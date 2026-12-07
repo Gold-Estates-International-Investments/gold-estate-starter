@@ -34,6 +34,7 @@ const TASKS: Record<string, string> = {
   "market-report": "Marktbarometer",
   social: "Social posts",
   top3: "Top 3",
+  "area-texts": "Gemeenteteksten (7 talen)",
   "blog-targets": "Blogindeling",
   "blog-cta": "Blog-CTA's",
   "seo-ideas": "SEO-ideeën",
