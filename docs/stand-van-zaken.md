@@ -2,7 +2,7 @@
 
 Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
 eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
-geldt. Laatste grote update: 7 december 2026 (SEO/AIO/GEO-basis);
+geldt. Laatste grote update: 7 december 2026 (vaste URL's woningen/projecten, SEO/AIO/GEO-basis);
 eerder 4 december 2026 (formulieren sneller, SEO-fixes Search Console,
 snelheid).
 
@@ -147,7 +147,7 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   verbiedt de Cloudflare-cache in de Worker. De site markeert openbare HTML nu met
   `Cloudflare-CDN-Cache-Control: s-maxage=300, stale-while-revalidate=86400` (niet voor
   /pms-admin, /api, previews, cookies). Werkt pas met een Cache Rule in Cloudflare (bij
-  Bruno). Lettertype zelf gehost, hero-foto als AVIF met preload.
+  AI Studio, zie §6). Lettertype zelf gehost, hero-foto als AVIF met preload.
 - **Foto's op de site** staan altijd op onze eigen site of in Supabase, nooit rechtstreeks van
   Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
   Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
@@ -181,6 +181,15 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   (src/lib/llms.server.ts); robots.txt noemt ook Amazon, DuckDuckGo, Mistral, Meta, Apple;
   H1 homepage volledig ("… Spanje of Dubai", verborgen tekst achter het letterbord) en
   nieuwe meta description; gidsen tonen "Bijgewerkt <maand>" en hebben datePublished.
+- **Vaste URL's woningen en projecten** (7 dec., docs/vaste-urls.md, db/pms/088): woning
+  `/nl/aanbod/<referentie>/<zoekwoorden>` (bv. `ge-app-malag-i7683/nieuwbouw-appartement-estepona`),
+  project `/nl/projecten/<sleutel>/<zoekwoorden>` (sleutel = unitnummering ge-blr, ge-ico-3, ge-ps,
+  anders gp-<id>). Zoekwoorden alleen uit feiten (type, nieuwbouw/herverkoop, gemeente, Tenerife /
+  Dubai-wijk), per taal opgeslagen in `property_urls`/`project_urls`, gemaakt bij binnenkomst
+  (databasetrigger, alle imports en handmatig) en vast vanaf de eerste publicatie. Een
+  herschreven titel verandert de URL nooit; alleen de knop "URL bijwerken" in de PMS (gelogd).
+  Alle oude vormen (titeladres, oudere titel, alleen referentie, verkeerde woorden, Mediaelx,
+  oude projectadressen) → precies één 301, query behouden. Woordenlijst in tabel `url_words`.
 - **Actielijst SEO/AIO/GEO** (nog te doen, in deze volgorde): (1) regio- en gemeentepagina's
   verrijken voor de 10–20 belangrijkste gemeenten (markt, prijzen per type, voordelen,
   aandachtspunten, "geschikt voor / niet voor", Place-schema) via skill gold-estates-content,
@@ -206,10 +215,18 @@ Bij Bruno:
   gold-estates.be, goldestates.be en gold-estates.eu (met en zonder www) zijn extra domeinen
   in AI Studio. AI Studio zelf stuurt ze met een 301 naar gold-estates.com, pad en query
   behouden (getest via https). De regel in src/server.ts is alleen een vangnet.
-- Cloudflare (zone gold-estates.com): Cache Rule "HTML aan de rand" (hostname gold-estates.com,
-  niet /pms-admin*, /api*): Eligible for cache, Edge TTL "use cache-control header if present,
-  bypass if not". En de WAF-regel die *.php / /modules/ met 403 blokkeert uitzetten of laten
-  overslaan, anders ziet Google de 410 niet.
+- **Vaste URL's live zetten** (7 dec.): akkoord om `claude/festive-maxwell-chiz66` in `main` te
+  zetten; dan SQL 088 uitvoeren (licht, enkele seconden; liefst na 22:00), dan Publish; daarna
+  alle sitemaps opnieuw indienen in Search Console en `node scripts/seo-check/check.mjs` draaien.
+- Cloudflare (vastgesteld 7 dec.): gold-estates.com heeft **geen eigen Cloudflare-zone**. De DNS
+  staat bij Neostrada (een/twee/drie.dnssrv.nl), de A-record wijst naar het Cloudflare-platform
+  van AI Studio (www → vibe.ludicrous.cloud). De 403 op elk `*.php`/`.asp`-adres is een WAF-regel
+  van AI Studio's zone (blokpagina: "You are unable to access vibe.ludicrous.cloud"), en ook de
+  Cache Rule voor HTML kan alleen daar. Beide aanvragen bij AI Studio-support (prompt in het
+  gesprek van 7 dec.): WAF-uitzondering voor gold-estates.com op `.php` (zodat de Worker 410
+  geeft) en edge-cache die `Cloudflare-CDN-Cache-Control` volgt. Alternatief: DNS naar een eigen
+  Cloudflare-account en de zone ervoor zetten (Orange-to-Orange): lost de cache op, de WAF van
+  AI Studio blijft dan wel gelden.
 
 - Instagram → Facebook doordelen uitzetten voor Gold Estates (Accountcentrum).
 - Testleads van 25 november als test markeren (PMS → Aanvragen, 30 dagen).
@@ -237,7 +254,7 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   (TEST, @example.com, telkens ander adres) met scripts/forms/measure-forms.cjs; doel < 1,5 s.
 
 - **Sitecontrole** (voorstel 4 dec., wacht op keuze van Bruno): nachtelijke Playwright-check
-  zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/088). GitHub Free: ±2.000
+  zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/089). GitHub Free: ±2.000
   min/maand, nu al ±1.500 gebruikt (+ Meta ads elke nacht); daarom advies: elke nacht 2 talen
   (±150–180 min/maand) + snelle check van alle Dubai-foto-URL's. Daarna Dubai-foto's
   (5.331, ±1,6 GB) naar Supabase via copy-images/shrink, en de 4 Unsplash-foto's in

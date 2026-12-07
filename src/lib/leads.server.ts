@@ -6,6 +6,7 @@
 import { ghlKey, leadNote, submitLead, type LeadInput, type LeadResult } from "./lead.server";
 import { formInfo } from "./forms";
 import type { XmsJourney } from "./xms-journey";
+import type { Locale } from "@/i18n";
 import { getRequest } from "@tanstack/react-start/server";
 import { xms, describeVisitor } from "@/server/xms-messenger";
 
@@ -254,6 +255,22 @@ export async function deliverLead(id: number | null, d: LeadDelivery): Promise<L
     // Everything XMS needs for the WhatsApp messages, the tags and the GOAT webhook: which form
     // (own ID and name per form, src/lib/forms.ts), all tags, the page and a ready-made note.
     const info = formInfo(form);
+    // The home of the form at its fixed address (db/pms/088), in the visitor's language.
+    let propertyUrl = "";
+    if (journey?.property_ref) {
+      try {
+        const { propertyHref } = await import("./property-urls.server");
+        const { siteUrl } = await import("./site-url.server");
+        const code = (
+          ["nl", "nl-be", "en", "fr", "fr-be", "es", "pl", "de"].includes(lead.language)
+            ? lead.language
+            : "nl-be"
+        ) as Locale;
+        propertyUrl = `${siteUrl()}${await propertyHref(code, journey.property_ref)}`;
+      } catch {
+        propertyUrl = "";
+      }
+    }
     // The visitor's journey as a readable note (stap 4a): one fact per line.
     const journeyNote = journey
       ? [
@@ -266,6 +283,7 @@ export async function deliverLead(id: number | null, d: LeadDelivery): Promise<L
                 .filter(Boolean)
                 .join(", ")}`
             : "",
+          propertyUrl ? `Woning op de site: ${propertyUrl}` : "",
           journey.page_url ? `Pagina: ${journey.page_url}` : "",
           journey.referrer ? `Herkomst: ${journey.referrer}` : "",
           journey.utm_campaign || journey.utm_source

@@ -2,24 +2,12 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { propertyHead, PropertyView } from "@/components/listings/property-page";
 import { guideHead, guideHref, GuideView } from "@/components/guides/guides-page";
 import { projectHead, ProjectView } from "@/components/projects/project-page";
-import { projectSlug } from "@/components/projects/projects-page";
-import {
-  contentLocale,
-  localeForGuides,
-  localeForListings,
-  localeForProjects,
-  projectPath,
-  propertyPath,
-  referenceFromSlug,
-  type Locale,
-} from "@/i18n";
+import { localeForGuides, localeForListings, localeForProjects, type Locale } from "@/i18n";
 import { getGuide, getGuideByOldSlug, getGuides } from "@/lib/guides.functions";
 import { RegionView, regionHead } from "@/components/areas/area-page";
 import { localeForAreas, regionBySlug } from "@/lib/areas";
 import { getRegionPage } from "@/lib/areas.functions";
-import { getProperty } from "@/lib/listings.functions";
-import { projectHrefFor } from "@/lib/project-link";
-import { getProject, getProjects } from "@/lib/projects.functions";
+import { loadProjectPage, loadPropertyPage } from "@/lib/detail-routes";
 import {
   localeForPartners,
   partnerHead,
@@ -31,8 +19,9 @@ import { getPartner } from "@/lib/partners.functions";
 
 /**
  * Detail pages in the other languages:
- * - a property: /nl/aanbod/ge-app-alica-i13755-…
- * - a project:  /nl-be/projecten/pure-sea-…
+ * - a property or project without its keywords (/nl/aanbod/ge-app-malag-i7683, an old title
+ *   address, /nl-be/projecten/<old slug>): one 301 to its fixed address, which has a third part
+ *   ($listings_.$slug_.$town.tsx)
  * - a guide:    /nl/gidsen/een-woning-kopen-in-spanje
  * - a region:   /nl-be/regios/costa-blanca-noord
  */
@@ -79,35 +68,11 @@ export const Route = createFileRoute("/$lang/$listings_/$slug")({
       return { kind: "region" as const, r, region, locale: areaLocale };
     }
     const projectLocale = localeForProjects(params.lang, params.listings);
-    if (projectLocale) {
-      const project = await getProject({
-        data: { slug: params.slug, locale: contentLocale(projectLocale) },
-      });
-      if (!project) throw notFound();
-      const canonical = projectPath(projectLocale, projectSlug(project, projectLocale));
-      if (current !== canonical) throw redirect({ href: canonical, statusCode: 301 });
-      return { kind: "project" as const, project, locale: projectLocale };
-    }
+    if (projectLocale)
+      return loadProjectPage(projectLocale, params.slug, current, location.searchStr);
     const locale = localeForListings(params.lang, params.listings) as Locale | undefined;
-    const reference = referenceFromSlug(params.slug);
-    if (!locale || !reference) throw notFound();
-    // The home and the project list (for the link to its project) at the same time.
-    const projects = getProjects({ data: { locale: contentLocale(locale) } });
-    projects.catch(() => {});
-    const p = await getProperty({ data: { reference, locale: contentLocale(locale) } });
-    if (!p) throw notFound();
-    const canonical = propertyPath(
-      locale,
-      p.reference,
-      p.titles[contentLocale(locale)] ?? p.text?.title,
-    );
-    if (current !== canonical) throw redirect({ href: canonical, statusCode: 301 });
-    return {
-      kind: "property" as const,
-      p,
-      locale,
-      projectHref: await projectHrefFor(p.project, locale, projects),
-    };
+    if (!locale) throw notFound();
+    return loadPropertyPage(locale, params.slug, current, location.searchStr);
   },
   head: ({ loaderData, params }) => {
     if (loaderData?.kind === "guide") return guideHead(loaderData.locale, loaderData.g);

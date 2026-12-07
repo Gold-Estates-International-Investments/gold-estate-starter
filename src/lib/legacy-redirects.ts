@@ -21,6 +21,7 @@ import {
   projectsPath,
   propertyPath,
   type Locale,
+  type UrlSlugs,
 } from "@/i18n";
 
 /**
@@ -164,6 +165,8 @@ const search = (code: Locale, q: string) => `${listingsPath(code)}?q=${encodeURI
 
 export type LegacyLookup = (mediaelxId: number) => Promise<{
   reference: string | null;
+  /** Fixed keywords of the home's address per language (db/pms/088). */
+  slugs?: UrlSlugs | null;
   town: string | null;
   region: string | null;
   /** Known as sold in the PMS (db/pms/036); unknown before that. */
@@ -221,7 +224,8 @@ async function mapLegacy(
       // Database hiccup: similar homes are better than an error page.
       console.error("legacy redirect lookup failed", err);
     }
-    if (found?.reference) return propertyPath(code, found.reference);
+    // Straight to the fixed address (reference + keywords): one 301, never via another address.
+    if (found?.reference) return propertyPath(code, found.reference, found.slugs);
     // Similar homes, with a message on top: sold, or no longer available. A home that is
     // still in the PMS but deliberately not shown (e.g. resale, db/pms/041): no message.
     const hidden = found && !found.sold;
