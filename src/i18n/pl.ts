@@ -626,7 +626,7 @@ export const pl: Dict = {
     errBot: "Nie udało się potwierdzić, że nie jesteś robotem. Spróbuj ponownie za chwilę.",
     titleA: "",
     titleB: "Porozmawiajmy",
-    lead: "Napisz, co masz na myśli. Doradca, który zna oba rynki, skontaktuje się z Tobą w ciągu jednego dnia roboczego, po niderlandzku, francusku lub angielsku.",
+    lead: "Napisz, co masz na myśli. Doradca, który zna oba rynki, skontaktuje się z Tobą w ciągu jednego dnia roboczego, po niderlandzku lub angielsku.",
     interest: "Interesuje mnie",
     name: "Imię i nazwisko",
     email: "E-mail",

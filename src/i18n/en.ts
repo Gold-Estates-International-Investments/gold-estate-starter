@@ -629,7 +629,7 @@ export const en = {
     errBot: "We could not confirm you are not a robot. Please try again in a moment.",
     titleA: "Let’s",
     titleB: "talk",
-    lead: "Tell us what you have in mind. An advisor who knows both markets gets back to you within one working day, in Dutch, French or English.",
+    lead: "Tell us what you have in mind. An advisor who knows both markets gets back to you within one working day, in Dutch or English.",
     interest: "Interested in",
     name: "Name",
     email: "Email",

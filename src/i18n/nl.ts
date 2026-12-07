@@ -628,7 +628,7 @@ export const nl: Dict = {
     errBot: "We konden niet bevestigen dat je geen robot bent. Probeer het zo meteen opnieuw.",
     titleA: "Laten we",
     titleB: "praten",
-    lead: "Vertel ons wat je in gedachten hebt. Een adviseur die beide markten kent, neemt binnen één werkdag contact met je op, in het Nederlands, Frans of Engels.",
+    lead: "Vertel ons wat je in gedachten hebt. Een adviseur die beide markten kent, neemt binnen één werkdag contact met je op, in het Nederlands of Engels.",
     interest: "Interesse in",
     name: "Naam",
     email: "E-mail",
