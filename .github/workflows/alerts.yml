@@ -76,6 +76,14 @@ jobs:
             }
             throw new Error(`${body.action} failed`);
           }
+          // A planned run: GitHub's schedule, or a dispatch started at night (22:00–06:59 Brussels),
+          // as PMS → Planning does through cron-job.org. A run by hand during the day never alerts.
+          function planned() {
+            if (env.RUN_EVENT === "schedule") return true;
+            if (env.RUN_EVENT !== "workflow_dispatch" || !env.RUN_AT) return false;
+            const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Brussels", hour: "2-digit", hourCycle: "h23" }).format(new Date(env.RUN_AT)));
+            return h >= 22 || h < 7;
+          }
           let failed = false;
           if (env.RUN_NAME) {
             const file = (env.RUN_FILE || "").split("/").pop().replace(/@.*$/, "").replace(/\.ya?ml$/, "");
@@ -83,14 +91,13 @@ jobs:
             console.log(`${env.RUN_NAME} (${env.RUN_EVENT}): ${env.RUN_RESULT}`);
             if (env.RUN_RESULT === "success") {
               console.log(JSON.stringify(await api({ action: "alert_resolve", key })));
-            } else if (["schedule", "workflow_dispatch"].includes(env.RUN_EVENT) && ["failure", "timed_out", "startup_failure"].includes(env.RUN_RESULT)) {
-              // workflow_dispatch too: PMS → Planning starts the nightly tasks that way (cron-job.org).
+            } else if (planned() && ["failure", "timed_out", "startup_failure"].includes(env.RUN_RESULT)) {
               const day = (env.RUN_AT || "").slice(0, 10);
               console.log(JSON.stringify(await api({
                 action: "alert_raise",
                 key,
                 title: `Taak mislukt: ${env.RUN_NAME}`,
-                detail: `De run van ${day} (${env.RUN_EVENT === "schedule" ? "gepland" : "gestart via Planning of met de hand"}) eindigde met "${env.RUN_RESULT}". Open de run voor de foutmelding; een volgende geslaagde run haalt deze melding weg.`,
+                detail: `De run van ${day} (${env.RUN_EVENT === "schedule" ? "gepland" : "gestart via PMS → Planning"}) eindigde met "${env.RUN_RESULT}". Open de run voor de foutmelding; een volgende geslaagde run haalt deze melding weg.`,
                 url: env.RUN_URL,
               })));
             }
