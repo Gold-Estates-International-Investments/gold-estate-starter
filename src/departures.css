@@ -2036,14 +2036,14 @@
   }
   .foot-grid {
     display: grid;
-    grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr 1fr;
     gap: 32px;
   }
   .foot-grid > div {
     padding-top: 24px;
     border-top: 1px solid var(--line-dark);
   }
-  .site-footer h4 {
+  .site-footer .label {
     margin: 0 0 12px;
     color: var(--gold);
   }
@@ -4284,13 +4284,14 @@
     border-bottom: 1px solid var(--line);
     background: var(--white);
   }
-  .fav-head h2 {
+  .fav-head .fav-title {
     margin: 0;
+    line-height: 1.04;
     font-size: 24px;
     font-weight: 300;
     letter-spacing: -0.02em;
   }
-  .fav-head h2 .num {
+  .fav-head .fav-title .num {
     color: var(--ink-3);
     font-size: 18px;
   }
@@ -4319,7 +4320,9 @@
     height: 36px;
     color: var(--gold);
   }
-  .fav-empty h3 {
+  .fav-empty .fav-heading {
+    letter-spacing: -0.03em;
+    line-height: 1.04;
     margin: 8px 0 0;
     color: var(--ink);
     font-size: 20px;
@@ -4399,7 +4402,9 @@
     background: var(--paper);
     border-top: 3px solid var(--gold);
   }
-  .fav-send h3 {
+  .fav-send .fav-heading {
+    letter-spacing: -0.03em;
+    line-height: 1.04;
     margin: 0;
     font-size: 20px;
     font-weight: 400;

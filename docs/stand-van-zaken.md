@@ -2,7 +2,9 @@
 
 Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
 eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
-geldt. Laatste grote update: 4 december 2026 (formulieren sneller, nooit blokkeren).
+geldt. Laatste grote update: 7 december 2026 (SEO/AIO/GEO-basis);
+eerder 4 december 2026 (formulieren sneller, SEO-fixes Search Console,
+snelheid).
 
 ## 1. Hoe we samenwerken
 
@@ -132,6 +134,20 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   op vraag van Bruno, 4 dec.).
 - **Filterpaneel op de homepage**: de hero groeit mee als het paneel open is, anders werden
   slaapkamers, prijs, extra's en de knop afgeknipt op tablet/laptop (4 dec.).
+- **SEO-fixes Search Console** (4 dec.): gemeente- en typepagina's zonder eigen pagina (geen
+  tekst in src/data/areas of < 3 woningen; 31 gemeenten) geven een 301 naar de regiopagina in
+  dezelfde taal; "In de buurt" linkt alleen nog naar gemeenten met een pagina. Oude adressen
+  gaan in **één** 301 naar de definitieve pagina (server volgt de eigen 301's, src/server.ts).
+  De root `/` is de Engelse pagina en x-default: altijd 200, nooit een taalomleiding op taal
+  of locatie (alleen wie zelf een taal koos, cookie ge_lang, gaat naar die taal); bezoekers
+  krijgen een taalsuggestie. Oude Mediaelx-paden (/modules/, *.php …) geven 410. `/…/null`
+  → 301 naar het overzicht. Gidsen met een gewijzigde slug → 301. Controle:
+  `node scripts/seo-check/check.mjs` (alle sitemap-URL's, voorbeelden, interne links).
+- **Snelheid** (4 dec.): het platform (AI Studio) zet `no-cache` op elke HTML-pagina en
+  verbiedt de Cloudflare-cache in de Worker. De site markeert openbare HTML nu met
+  `Cloudflare-CDN-Cache-Control: s-maxage=300, stale-while-revalidate=86400` (niet voor
+  /pms-admin, /api, previews, cookies). Werkt pas met een Cache Rule in Cloudflare (bij
+  Bruno). Lettertype zelf gehost, hero-foto als AVIF met preload.
 - **Foto's op de site** staan altijd op onze eigen site of in Supabase, nooit rechtstreeks van
   Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
   Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
@@ -158,6 +174,22 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   WhatsApp (gesprek met de bot, geen formulier); WhatsApp pas inzetten als de eerste twee niet
   volstaan. Beslissingen WhatsApp: docs/meta-ads.md §9b.
 
+- **SEO/AIO/GEO-basis** (7 dec., na vergelijking met Directimo): menu linkt regio's en
+  Dubai-wijken naar hun vaste pagina (niet meer naar zoekresultaten); footer heeft een kolom
+  Regio's; menu, footer en favorieten gebruiken geen H2/H3 meer (alleen de pagina-inhoud);
+  `/llms.txt` wordt automatisch opgebouwd uit regio's, gemeenten, gidsen en projecten
+  (src/lib/llms.server.ts); robots.txt noemt ook Amazon, DuckDuckGo, Mistral, Meta, Apple;
+  H1 homepage volledig ("… Spanje of Dubai", verborgen tekst achter het letterbord) en
+  nieuwe meta description; gidsen tonen "Bijgewerkt <maand>" en hebben datePublished.
+- **Actielijst SEO/AIO/GEO** (nog te doen, in deze volgorde): (1) regio- en gemeentepagina's
+  verrijken voor de 10–20 belangrijkste gemeenten (markt, prijzen per type, voordelen,
+  aandachtspunten, "geschikt voor / niet voor", Place-schema) via skill gold-estates-content,
+  als concept; (2) auteur per gids (Person-schema) — Bruno beslist wie op naam mag; (3)
+  teampagina `/team` met Person-schema; (4) één kennishub (Gidsen, Marktrapporten, Nieuws)
+  met themapagina's; (5) FAQ-blok op de homepage; (6) vergelijkingsgidsen (Spanje vs Dubai,
+  nieuwbouw vs herverkoop); (7) rendementscalculator; (8) beslissen over indexering van
+  vertaalde woningpagina's.
+
 ## 6. Lopende zaken
 
 Bij Bruno:
@@ -166,6 +198,18 @@ Bij Bruno:
   form, page_type, property_ref, language) publiceren; daarna in GA4 als belangrijke gebeurtenis.
 - GHL: nakijken welke workflow een tweede GOAT-contact met bron "Media ELX" maakt (vermoedelijk
   op de tag "new lead mediaelx 2" of het formulier-event van de site); niets aangepast door Claude.
+- .be-domeinen (7 dec.): gold-estates.be en goldestates.be (DNS bij Neostrada, A-record
+  31.186.169.41) tonen via https een fout (certificaat van group.totaalholding.nl) en een lege
+  Neostrada-standaardpagina, geen omleiding. Advies: DNS naar Cloudflare en daar één Redirect
+  Rule (301 → https://gold-estates.com/nl-be), of bij Neostrada SSL aanzetten voor de
+  doorverwijzing. "golestates.be" bestaat niet (niet geregistreerd). Opgelost (7 dec.):
+  gold-estates.be, goldestates.be en gold-estates.eu (met en zonder www) zijn extra domeinen
+  in AI Studio. AI Studio zelf stuurt ze met een 301 naar gold-estates.com, pad en query
+  behouden (getest via https). De regel in src/server.ts is alleen een vangnet.
+- Cloudflare (zone gold-estates.com): Cache Rule "HTML aan de rand" (hostname gold-estates.com,
+  niet /pms-admin*, /api*): Eligible for cache, Edge TTL "use cache-control header if present,
+  bypass if not". En de WAF-regel die *.php / /modules/ met 403 blokkeert uitzetten of laten
+  overslaan, anders ziet Google de 410 niet.
 
 - Instagram → Facebook doordelen uitzetten voor Gold Estates (Accountcentrum).
 - Testleads van 25 november als test markeren (PMS → Aanvragen, 30 dagen).

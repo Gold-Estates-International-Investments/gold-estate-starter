@@ -151,7 +151,7 @@ function SendForm({ list }: { list: Favorite[] }) {
     );
   return (
     <form className="fav-send" noValidate onSubmit={onSubmit} aria-busy={sending}>
-      <h3>{t.favorites.sendTitle}</h3>
+      <p className="fav-heading">{t.favorites.sendTitle}</p>
       <p>{t.favorites.sendText}</p>
       <label className="hp-field" aria-hidden="true">
         Website
@@ -230,9 +230,9 @@ export function FavoritesPanel() {
         inert={!open}
       >
         <div className="fav-head">
-          <h2>
+          <p className="fav-title">
             {t.favorites.title} <span className="num">({list.length})</span>
-          </h2>
+          </p>
           <button
             type="button"
             className="fav-close"
@@ -245,7 +245,7 @@ export function FavoritesPanel() {
         {list.length === 0 ? (
           <div className="fav-empty">
             <Icon name="heart" />
-            <h3>{t.favorites.empty}</h3>
+            <p className="fav-heading">{t.favorites.empty}</p>
             <p>{t.favorites.emptyText}</p>
           </div>
         ) : (

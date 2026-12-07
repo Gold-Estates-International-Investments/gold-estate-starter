@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { blogPath, legalPath, privacyPath, useI18n } from "@/i18n";
+import { blogPath, legalPath, listingsPath, privacyPath, projectsPath, useI18n } from "@/i18n";
+import { areasPath, REGIONS, regionPath } from "@/lib/areas";
 import { openConsentSettings } from "@/lib/consent";
 import { Certifications } from "@/components/legal/legal-page";
 import { GuideLinks } from "@/components/guides/guides-page";
@@ -112,7 +113,7 @@ export function SiteFooter() {
             </div>
           </div>
           <div>
-            <h4 className="label">{t.footer.spainOffice}</h4>
+            <p className="label">{t.footer.spainOffice}</p>
             <ul>
               <li>Calle Valentia 7</li>
               <li>03570 La Vila Joiosa</li>
@@ -120,7 +121,7 @@ export function SiteFooter() {
             </ul>
           </div>
           <div>
-            <h4 className="label">{t.footer.dubai}</h4>
+            <p className="label">{t.footer.dubai}</p>
             <ul>
               <li>Office 1-345, Bin Dasmal Building 1</li>
               <li>Al Quoz Industrial First</li>
@@ -128,11 +129,30 @@ export function SiteFooter() {
             </ul>
           </div>
           <div>
-            <h4 className="label">{t.footer.guides}</h4>
+            <p className="label">{t.areas.nav}</p>
+            <ul>
+              {REGIONS.map((r) => (
+                <li key={r.key}>
+                  <a href={regionPath(locale.code, r)}>{r.name[locale.code]}</a>
+                </li>
+              ))}
+              <li>
+                <a href={areasPath(locale.code)}>{t.areas.nav}</a>
+              </li>
+              <li>
+                <a href={listingsPath(locale.code)}>{t.nav.properties}</a>
+              </li>
+              <li>
+                <a href={projectsPath(locale.code)}>{t.nav.projects}</a>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <p className="label">{t.footer.guides}</p>
             <GuideLinks />
           </div>
           <div>
-            <h4 className="label">{t.journal.title}</h4>
+            <p className="label">{t.journal.title}</p>
             <ArticleLinks />
           </div>
         </div>

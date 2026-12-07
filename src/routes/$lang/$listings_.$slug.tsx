@@ -13,7 +13,7 @@ import {
   referenceFromSlug,
   type Locale,
 } from "@/i18n";
-import { getGuide, getGuides } from "@/lib/guides.functions";
+import { getGuide, getGuideByOldSlug, getGuides } from "@/lib/guides.functions";
 import { RegionView, regionHead } from "@/components/areas/area-page";
 import { localeForAreas, regionBySlug } from "@/lib/areas";
 import { getRegionPage } from "@/lib/areas.functions";
@@ -61,7 +61,12 @@ export const Route = createFileRoute("/$lang/$listings_/$slug")({
         getGuide({ data: { slug: params.slug, locale: guideLocale } }),
         getGuides(),
       ]);
-      if (!g) throw notFound();
+      if (!g) {
+        // An address that changed after publication: one 301 to the guide's current address.
+        const moved = await getGuideByOldSlug({ data: { slug: params.slug } });
+        if (moved) throw redirect({ href: guideHref(moved, guideLocale), statusCode: 301 });
+        throw notFound();
+      }
       const canonical = guideHref(g, guideLocale);
       if (current !== canonical) throw redirect({ href: canonical, statusCode: 301 });
       return { kind: "guide" as const, g, others, locale: guideLocale };

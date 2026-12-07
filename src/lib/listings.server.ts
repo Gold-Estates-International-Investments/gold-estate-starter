@@ -447,7 +447,9 @@ function readPlan(r: PlanRow, locale: string): PropertyPlan {
 /** One home for the detail page, or null when it is not (or no longer) published. */
 export async function propertyDetail(reference: string, locale: string) {
   try {
-    // Everything the page needs is asked at the same time, not one after the other.
+    // Everything the page needs is asked at the same time, not one after the other. The
+    // place list (for the link to the town page) as well: otherwise a third round trip.
+    void import("./places.server").then((m) => m.placeIndex()).catch(() => null);
     const [raw, video, since, plans] = await Promise.all([
       rpc<
         | (Omit<PropertyDetail, "images" | "nearby" | "video"> & {

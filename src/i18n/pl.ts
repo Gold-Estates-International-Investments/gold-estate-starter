@@ -5,7 +5,7 @@ export const pl: Dict = {
   meta: {
     title: "Gold Estates — Nieruchomości w Hiszpanii i Dubaju",
     description:
-      "Gold Estates sprzedaje, rozwija i buduje nieruchomości na hiszpańskich wybrzeżach i w Dubaju.",
+      "Nowe i używane nieruchomości na wybrzeżach Hiszpanii oraz projekty off-plan w Dubaju. Licencjonowana belgijska firma z osobistą opieką aż do odbioru kluczy.",
   },
   countries: { es: "Hiszpania", ae: "Dubaj", both: "Hiszpania i Dubaj", belgium: "Belgia" },
   nav: {
@@ -36,6 +36,8 @@ export const pl: Dict = {
   hero: {
     aria: "Hiszpania i Dubaj",
     title: "Twój następny adres:",
+    /** End of the H1 for search engines and screen readers (hidden: the split-flap shows it). */
+    titleEnd: "Hiszpania lub Dubaj",
     flap: { es: "HISZPANIA", ae: "DUBAJ" },
     lead: "Gold Estates sprzedaje, rozwija i buduje domy na hiszpańskich wybrzeżach oraz wspiera Twoją inwestycję w Dubaju. Jeden zespół, dwa kierunki.",
     chooseDestination: "Wybierz kierunek",

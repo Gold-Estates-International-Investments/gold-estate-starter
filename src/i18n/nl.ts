@@ -5,7 +5,7 @@ export const nl: Dict = {
   meta: {
     title: "Gold Estates — Vastgoed in Spanje & Dubai",
     description:
-      "Gold Estates verkoopt, ontwikkelt en bouwt vastgoed aan de Spaanse kusten en in Dubai.",
+      "Nieuwbouw en bestaande woningen aan de Spaanse kusten en off-plan projecten in Dubai. Belgisch, erkend makelaarskantoor met persoonlijke begeleiding tot aan de sleutels.",
   },
   countries: { es: "Spanje", ae: "Dubai", both: "Spanje & Dubai", belgium: "België" },
   nav: {
@@ -36,6 +36,8 @@ export const nl: Dict = {
   hero: {
     aria: "Spanje en Dubai",
     title: "Je volgende adres ligt in",
+    /** End of the H1 for search engines and screen readers (hidden: the split-flap shows it). */
+    titleEnd: "Spanje of Dubai",
     flap: { es: "SPANJE", ae: "DUBAI" },
     lead: "Gold Estates verkoopt, ontwikkelt en bouwt woningen aan de Spaanse kusten en begeleidt je investering in Dubai. Eén team, twee bestemmingen.",
     chooseDestination: "Kies je bestemming",

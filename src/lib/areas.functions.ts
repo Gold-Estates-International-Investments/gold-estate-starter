@@ -65,3 +65,22 @@ export const getTownTypePage = createServerFn({ method: "GET" })
     if (out) setResponseHeaders(new Headers({ "cache-control": CACHE }));
     return out;
   });
+
+/**
+ * A town address without a page: the slug of the same town's page under its other spelling,
+ * or null (then the caller sends the visitor to the region page). Both with a 301.
+ */
+export const getTownRedirect = createServerFn({ method: "GET" })
+  .validator((d: { key: string; slug: string }) =>
+    z
+      .object({
+        key: z.enum(REGIONS.map((r) => r.key) as [string, ...string[]]),
+        slug: z.string().max(120),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { townRedirect } = await import("./areas.server");
+    const r = REGIONS.find((x) => x.key === data.key)!;
+    return townRedirect(r, data.slug);
+  });
