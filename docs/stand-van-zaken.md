@@ -104,7 +104,7 @@ snelheid).
 | Marktbarometer               | met de hand, maandelijks | Opus                    | Dubai en Spanje tegelijk; pdf + advertenties                                                                                |
 | Wekelijkse mail              | dagelijks                | –                       | woningvoorstellen                                                                                                           |
 | Meta ads                     | elke nacht               | –                       | cijfers alle campagnes, Meta-formulierleads, GOAT-fases, Conversions API; maakt of wijzigt nooit campagnes                  |
-| Gemeenteteksten (Town texts) | elke nacht 02:41         | Opus (vertalen: Sonnet) | redactionele blokken gemeente-/wijkpagina's, 8/nacht, meeste woningen eerst; concept in PMS → Gemeenten                    |
+| Gemeenteteksten (Town texts) | elke nacht 02:41         | Opus (vertalen: Sonnet) | redactionele blokken gemeente-/wijkpagina's, 8/nacht, meeste woningen eerst; concept in PMS → Gemeenten                     |
 
 Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik via
 `scripts/pms-import/usage.mjs`.
@@ -263,7 +263,13 @@ Bij Bruno:
   adressen in orde. Nog: sitemaps opnieuw indienen in Search Console (na de laatste Publish).
   Losse punten uit dezelfde controle: artikel 313 (fr-be) linkt naar
   `www.gold-estates.be/corona-deal` zonder https (404; link uit de tekst halen); artikel 269
-  bestaat alleen in het Frans (hreflang alleen fr, de checker meldt dat).
+  bestaat alleen in het Frans (hreflang alleen fr, de checker meldt dat): wordt vertaald.
+- **Blog vertalen** (7 dec., beslist door Bruno: artikel 269 in alle talen): GitHub Action
+  "Blog translate" (scripts/pms-import/blog-translate.mjs, Sonnet) voegt alleen ontbrekende
+  talen toe aan online artikels, zonder bestaande tekst te wijzigen; meteen online (vertaling
+  van een goedgekeurde tekst). Invoer: nummers zoals in het adres (`269`) of `missing` (alle
+  artikels met een ontbrekende taal, max. `limit`). Bloglinks met woorden van een andere taal
+  worden bij het tonen naar het juiste adres gezet (geen 301).
 - Cloudflare (rechtgezet 7 dec.): Bruno heeft **geen eigen Cloudflare-zone** voor
   gold-estates.com. De DNS staat bij Neostrada (A-record 162.159.140.166 = Cloudflare van AI
   Studio); WAF en cache zijn van het platform. De 403 op /modules/property/save_web.php?id=…
