@@ -305,6 +305,13 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   goedkeuring. Social: zonder nieuw artikel of gids een woning, ook 60/40. Regels in
   `src/lib/content-mix.ts` (+ test die faalt bij meer dan 10 procentpunt afwijking).
 
+- **SEO-gegevens: SE Ranking** (Bruno, 7 dec.): gekozen boven Semrush/Ahrefs/DataForSEO, vooral
+  voor AI-zichtbaarheid (ChatGPT, Perplexity, Gemini, AI Overviews, AI Mode) via de API. Start met
+  de gratis proef (14 dagen, 100k credits). Claude bouwt de maandmeting op de proefsleutel, meet
+  het echte verbruik per stap (credits vóór/na, 0-credit-oproep `/v1/account/subscription`) en
+  geeft vóór het einde van de proef het verbruik per maand + advies Wallet ($50/250k, verloopt
+  nooit) of abonnement. Sleutel: GitHub-secret `SERANKING_API_KEY`.
+
 ## 6. Lopende zaken
 
 **SEO/AIO/GEO-actielijst** (7 dec., uit vergelijking met directimo.com; nog niets uitgevoerd,
