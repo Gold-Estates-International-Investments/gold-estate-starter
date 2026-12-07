@@ -1,7 +1,8 @@
 # Blog translate (scripts/pms-import/blog-translate.mjs): online articles that miss a site
 # language get it, as a faithful translation (Sonnet) of their current text. Only missing
 # languages are added, never overwriting a text; they are online at once, with hreflang.
-# By hand: post_ids "269" (numbers as in the address, comma separated) or "missing" (all).
+# By hand: post_ids "269" (numbers as in the address, comma separated) or "missing" (all);
+# about 2 minutes per article, so "missing" runs in batches (limit), each run picks up the rest.
 name: Blog translate
 
 on:
@@ -29,7 +30,7 @@ permissions:
 jobs:
   translate:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
