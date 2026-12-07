@@ -181,6 +181,15 @@ function PlanningPage() {
               . Zie docs/planning.md.
             </p>
           )}
+          {v.tokenWarning && (
+            <p className="mt-6 border border-red-700 bg-white p-4 text-sm text-red-700">
+              {v.tokenDaysLeft < 0
+                ? "De GitHub-sleutel is verlopen: de nachtelijke taken starten niet meer."
+                : `De GitHub-sleutel vervalt over ${v.tokenDaysLeft} dagen.`}{" "}
+              Maak een nieuwe aan (docs/planning.md, stap 1), vervang GITHUB_DISPATCH_TOKEN in AI
+              Studio, klik Publish en daarna hier op "Sleutel bijwerken".
+            </p>
+          )}
           {v.error && <p className="mt-4 text-sm text-red-700">{v.error}</p>}
           {message && <p className="mt-4 text-sm">{message}</p>}
 
@@ -203,13 +212,16 @@ function PlanningPage() {
             </div>
             <div className="border border-line bg-white p-4">
               <p className="text-xs text-muted-foreground">GitHub-sleutel vervalt</p>
-              <p className="mt-1 text-lg">
-                {v.tokenExpires
-                  ? whenIso(v.tokenExpires.replace(" UTC", "Z").replace(" ", "T"))
-                  : "–"}
+              <p className={`mt-1 text-lg ${v.tokenWarning ? "text-red-700" : ""}`}>
+                {new Date(v.tokenExpires).toLocaleDateString("nl-BE", {
+                  timeZone: "Europe/Brussels",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                })}
               </p>
               <p className="text-xs text-muted-foreground">
-                tijdig vernieuwen, dan "Sleutel bijwerken"
+                nog {v.tokenDaysLeft} dagen; tijdig vernieuwen, dan "Sleutel bijwerken"
               </p>
             </div>
           </div>

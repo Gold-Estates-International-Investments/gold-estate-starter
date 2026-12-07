@@ -23,17 +23,22 @@ tests `src/lib/bun-tests/planning.test.ts` (`npm run test:links`).
   dag toe. De PMS stopt bij 80, de rest is reserve.
   - De lijst van cron-job.org wordt hoogstens om de 20 minuten opgehaald en in de database bewaard.
   - De geschiedenis van cron-job.org wordt nooit opgehaald. Het resultaat komt uit GitHub.
-- **De vervaldatum van de GitHub-sleutel**, die GitHub bij elke oproep meestuurt.
+- **De vervaldatum van de GitHub-sleutel** (8 december 2027; GitHub stuurt de echte datum bij elke
+  oproep mee). Vanaf een maand vooraf staat er een rode waarschuwing bovenaan.
 - **Uren kiezen:** alleen 's nachts (22:00–06:59). Een uur overdag wordt geweigerd.
 
 ## Eenmalig instellen (Bruno)
+
+Stap 1 en 2 zijn gedaan op 7 december 2026: het account op cron-job.org (tijdzone
+Europe/Brussels) en beide sleutels bestaan. De GitHub-sleutel vervalt op 8 december 2027.
 
 ### 1. GitHub-sleutel (fine-grained, ongeveer 5 minuten)
 
 1. GitHub → je profielfoto → **Settings** → **Developer settings** → **Personal access tokens** →
    **Fine-grained tokens** → **Generate new token**.
 2. **Token name:** `cron-job.org planning`.
-3. **Expiration:** 90 dagen (of een vaste datum). Het scherm Planning toont de vervaldatum.
+3. **Expiration:** een vaste datum (nu 8 december 2027). Het scherm Planning toont de
+   vervaldatum en waarschuwt een maand vooraf.
 4. **Resource owner:** Gold-Estates-International-Investments. Moet de organisatie fine-grained
    tokens nog goedkeuren, dan doet een eigenaar dat bij Settings → Personal access tokens.
 5. **Repository access:** *Only select repositories* → `gold-estate-starter`.

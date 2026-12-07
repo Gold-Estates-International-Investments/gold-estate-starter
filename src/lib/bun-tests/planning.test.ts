@@ -179,4 +179,18 @@ describe("planning", () => {
       ),
     ).toBe(true);
   });
+
+  test("token expiry: GitHub's date wins, else 8 Dec 2027; warning from one month before", () => {
+    expect(p.tokenExpiry("2027-12-08 00:00:00 +0100")).toBe("2027-12-08T00:00:00+01:00");
+    expect(p.tokenExpiry("2027-03-01 12:00:00 UTC")).toBe("2027-03-01T12:00:00Z");
+    expect(p.tokenExpiry(null)).toBe("2027-12-08T00:00:00+01:00");
+    const exp = p.tokenExpiry(null);
+    expect(p.tokenDaysLeft(exp, Date.parse("2027-11-01T12:00:00Z"))).toBeGreaterThan(
+      p.TOKEN_WARN_DAYS,
+    );
+    expect(p.tokenDaysLeft(exp, Date.parse("2027-11-08T12:00:00Z"))).toBeLessThanOrEqual(
+      p.TOKEN_WARN_DAYS,
+    );
+    expect(p.tokenDaysLeft(exp, Date.parse("2027-12-09T12:00:00Z"))).toBeLessThan(0);
+  });
 });
