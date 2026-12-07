@@ -29,6 +29,10 @@ snelheid).
   ontbreekt om de beste te zijn in SEO, AIO en GEO (en in UX/conversie), kort en gerangschikt
   op effect, en legt bij nieuwe onderwerpen zelf de sterkste concurrent ernaast. Niet wachten
   tot Bruno het ontdekt.
+- **Meerwaarde (Bruno, 7 dec.)**: alles wat automatisch gemaakt wordt, moet echte meerwaarde
+  hebben: een echte vraag van kopers beantwoorden, eigen gegevens (woningen, prijzen, vluchten)
+  of lokale kennis toevoegen, feiten met bron, en duidelijk anders zijn dan wat al op de site staat.
+  Geen tekst om de tekst. Bij twijfel liever niet publiceren. Ook als publiceren automatisch wordt.
 - **Eerlijk melden**: zeggen wat getest is en wat niet; pdf's en pagina's nakijken zoals de
   gebruiker ze ziet (ook in Apple-pdf-lezers: geen doorzichtigheid in pdf's).
 - **Design**: voor alles wat de gebruiker ziet de skill `impeccable` gebruiken; content via de
