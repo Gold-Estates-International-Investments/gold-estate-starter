@@ -154,19 +154,30 @@ async function regionTowns(r: Region) {
       (r.country === "ae" ? p.country === "ae" && !p.town : p.town && p.region === r.db),
   );
   places.sort((a, b) => b.available - a.available);
+  // The name (and address) of a place's page: the spelling that has a written text, so an
+  // address Google knows stays the same when spellings merge ("Villajoyosa" with "La
+  // Villajoyosa / Vila Joiosa"); else the spelling with the most homes.
+  const nameOf = (p: Place) => {
+    if (t?.towns[townSlug(p.label)]) return p.label;
+    return p.names.find((n) => t?.towns[townSlug(n)]) ?? p.label;
+  };
   return {
     index,
     texts: t,
     approved,
     places,
-    towns: places.map((p): AreaTown => ({
-      name: p.label,
-      slug: townSlug(p.label),
-      homes: p.available,
-      page:
-        p.available >= MIN_HOMES &&
-        (Boolean(t?.towns[townSlug(p.label)]) || hasApproved(approved, r, townSlug(p.label))),
-    })),
+    nameOf,
+    towns: places.map((p): AreaTown => {
+      const name = nameOf(p);
+      const slug = townSlug(name);
+      return {
+        name,
+        slug,
+        homes: p.available,
+        page:
+          p.available >= MIN_HOMES && (Boolean(t?.towns[slug]) || hasApproved(approved, r, slug)),
+      };
+    }),
   };
 }
 
@@ -236,8 +247,8 @@ export async function townPage(
 ): Promise<TownPageData | null> {
   const locale = contentLocale(code);
   return memo(`area:${r.key}:${slug}:${locale}`, 10 * 60_000, async () => {
-    const { index, texts: t, approved, places, towns } = await regionTowns(r);
-    const place = places.find((p) => townSlug(p.label) === slug);
+    const { index, texts: t, approved, places, towns, nameOf } = await regionTowns(r);
+    const place = places.find((p) => townSlug(nameOf(p)) === slug);
     // The approved editorial text first, else the written introduction.
     // In this language: the approved text, else the written one; only then English.
     const own = approved.get(`${r.key}/${slug}`)?.[locale] ?? null;
@@ -257,11 +268,11 @@ export async function townPage(
     const pages = new Map(towns.map((x) => [x.slug, x]));
     // Only towns with a page of their own: a town without one would be a link to a 404.
     const nearby = near
-      .map((p) => pages.get(townSlug(p.label)))
+      .map((p) => pages.get(townSlug(nameOf(p))))
       .filter((x): x is AreaTown => Boolean(x?.page));
     return {
       key: r.key,
-      name: place?.label ?? slug,
+      name: place ? nameOf(place) : slug,
       slug,
       text,
       blocks,
@@ -286,7 +297,7 @@ const compact = (s: string) => s.replace(/-/g, "");
  * "dubailand"), or null for the region page above it.
  */
 export async function townRedirect(r: Region, slug: string): Promise<string | null> {
-  const [{ places, approved }, t] = await Promise.all([regionTowns(r), texts(r)]);
+  const [{ places, approved, nameOf }, t] = await Promise.all([regionTowns(r), texts(r)]);
   const withText = [
     ...Object.keys(t?.towns ?? {}),
     ...[...approved.keys()]
@@ -299,7 +310,7 @@ export async function townRedirect(r: Region, slug: string): Promise<string | nu
   const place = places.find((p) =>
     [p.label, ...p.names].some((n) => n && compact(townSlug(n)) === want),
   );
-  const own = place ? townSlug(place.label) : null;
+  const own = place ? townSlug(nameOf(place)) : null;
   return own && own !== slug && withText.includes(own) ? own : null;
 }
 
@@ -323,12 +334,12 @@ export async function townPageFor(
   const r = dubai ? REGIONS.find((x) => x.key === "dubai") : REGIONS.find((x) => x.db === regionDb);
   const want = (dubai ? (area ?? regionDb) : town)?.trim();
   if (!r || !want) return null;
-  const { places, towns } = await regionTowns(r);
+  const { places, towns, nameOf } = await regionTowns(r);
   const place = places.find((p) => p.label === want || p.names.includes(want));
   if (!place) return null;
-  const slug = townSlug(place.label);
+  const slug = townSlug(nameOf(place));
   return towns.find((x) => x.slug === slug && x.page)
-    ? { name: place.label, slug, region: r.key }
+    ? { name: nameOf(place), slug, region: r.key }
     : null;
 }
 
@@ -359,8 +370,8 @@ export async function townTypePage(
   const town = await townPage(code, r, slug);
   if (!town || !town.types.some((t) => t.type === type)) return null;
   return memo(`area:${r.key}:${slug}:${type}:${locale}`, 10 * 60_000, async () => {
-    const { places } = await regionTowns(r);
-    const place = places.find((p) => townSlug(p.label) === slug);
+    const { places, nameOf } = await regionTowns(r);
+    const place = places.find((p) => townSlug(nameOf(p)) === slug);
     const scope = { ...placeScope(r, place?.names ?? [town.name]), _types: TYPE_CODES[type] };
     const rows = await rpc<Row[]>("search_properties", {
       _locale: locale,
@@ -429,18 +440,19 @@ export async function townsForTexts() {
     nearby: string[];
   }> = [];
   for (const r of REGIONS) {
-    const { index, texts: t, places, towns } = await regionTowns(r);
+    const { index, texts: t, places, towns, nameOf } = await regionTowns(r);
     const pages = new Map(towns.map((x) => [x.slug, x]));
     for (const p of places) {
       if (p.available < MIN_HOMES) continue;
-      const slug = townSlug(p.label);
+      const name = nameOf(p);
+      const slug = townSlug(name);
       const cur = t?.towns[slug];
       const intro = (cur?.["nl-be"] ?? cur?.["en"])?.intro ?? null;
       out.push({
         region: r.key,
         regionName: r.name["nl-be"],
         country: r.country,
-        name: p.label,
+        name,
         slug,
         names: p.names,
         homes: p.available,
