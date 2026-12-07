@@ -103,6 +103,13 @@ export const localeForPrivacy = (lang: string | undefined, slug: string): Locale
   return code && PRIVACY_SLUG[privacyKey(code)] === slug ? code : undefined;
 };
 
+/** The team page: "/team", "/nl-be/team", "/fr/equipe", … */
+export const teamPath = (code: Locale) => `${localePrefix(code)}/${dictionaries[code].team.slug}`;
+export const localeForTeam = (lang: string | undefined, slug: string): Locale | undefined => {
+  const code = localeFromSegment(lang);
+  return code && dictionaries[code].team.slug === slug ? code : undefined;
+};
+
 /** URL of the guides overview: "/guides", "/nl/gidsen", "/es/guias", "/de/ratgeber", … */
 export const guidesPath = (code: Locale) =>
   `${localePrefix(code)}/${dictionaries[code].guides.slug}`;
