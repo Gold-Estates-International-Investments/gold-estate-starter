@@ -17,10 +17,13 @@ export function PropertyCard({
   filters,
   index,
   bookOnDetail = false,
+  eager = false,
 }: {
   l: Listing;
   filters: Filters | null;
   index: number;
+  /** Only where the cards are the first thing on the page (the listings page). */
+  eager?: boolean;
   /** "Book a viewing" opens the form on the home's own page (used where there is no #talk). */
   bookOnDetail?: boolean;
 }) {
@@ -28,9 +31,11 @@ export function PropertyCard({
   const saved = useIsFavorite(l.id);
   // Every home on the site comes from the PMS and has a detail page.
   const href = l.pid ? propertyPath(locale.code, l.id, l.title) : undefined;
-  // The first cards are in view at once (often the largest image of the page): no lazy loading.
+  // On the listings page the first cards are in view at once (often the largest image of the
+  // page): no lazy loading there. Elsewhere the cards sit below the fold: an eager card made
+  // the server preload its photo, which then competed with the real LCP image on phones.
   const load = {
-    loading: index < 2 ? ("eager" as const) : ("lazy" as const),
+    loading: eager && index < 2 ? ("eager" as const) : ("lazy" as const),
     decoding: "async" as const,
   };
   return (
@@ -248,15 +253,18 @@ export function ListingGrid({
   filters,
   query,
   searchId,
+  eager = false,
 }: {
   list: Listing[];
   filters: Filters | null;
   query: string;
   searchId: number;
+  /** The grid is the first thing on the page: load the first photos at once. */
+  eager?: boolean;
 }) {
   const { t } = useI18n();
   const items: ReactNode[] = list.map((l, i) => (
-    <PropertyCard key={`${searchId}-${l.id}`} l={l} filters={filters} index={i} />
+    <PropertyCard key={`${searchId}-${l.id}`} l={l} filters={filters} index={i} eager={eager} />
   ));
   if (!list.length) {
     items.push(

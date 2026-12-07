@@ -97,6 +97,8 @@ export function SiteFooter() {
               alt="Gold Estates International Investments"
               width={482}
               height={89}
+              loading="lazy"
+              decoding="async"
             />
             <p style={{ maxWidth: "34ch" }}>{t.footer.tagline}</p>
             <div className="foot-connect">
