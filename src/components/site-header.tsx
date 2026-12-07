@@ -1,4 +1,4 @@
-import { areasPath } from "@/lib/areas";
+import { areasPath, REGIONS, regionByDb, regionPath, townPath } from "@/lib/areas";
 import { useEffect, useRef, useState } from "react";
 import { rememberLanguage } from "@/lib/language-choice";
 import { restoreLanguageHandoff, saveLanguageHandoff } from "@/lib/language-handoff";
@@ -18,6 +18,7 @@ import {
   projectsPath,
   localeHome,
   useI18n,
+  type Locale,
   type LocaleInfo,
 } from "@/i18n";
 import { searchActions } from "@/lib/search-store";
@@ -184,30 +185,31 @@ function HeaderNote() {
   );
 }
 
+/**
+ * A region in the menu links to its own page (indexable), not to a search: a Spanish coast to
+ * its region page, a Dubai community to its page under Dubai. Coasts without a page keep the search.
+ */
+function regionHref(code: Locale, region: string, country: Country): string {
+  if (country === "ae") {
+    const dubai = REGIONS.find((x) => x.country === "ae");
+    if (dubai) return townPath(code, dubai, region);
+  }
+  const r = regionByDb(region);
+  return r ? regionPath(code, r) : `${listingsPath(code)}?q=${encodeURIComponent(region)}`;
+}
+
 function RegionList({ country, onPick }: { country: Country; onPick: () => void }) {
   const { t, locale } = useI18n();
-  const home = localeHome(locale.code);
   return (
     <div className="site-menu-col">
-      <h3 className="label">{t.countries[country]}</h3>
+      <p className="label">{t.countries[country]}</p>
       <ul>
         {board
           .filter((r) => r.c === country)
           .map((r) => (
             <li key={r.region}>
-              <a
-                href={
-                  r.c === "es"
-                    ? `${listingsPath(locale.code)}?q=${encodeURIComponent(r.region)}`
-                    : `${home}#results`
-                }
-                onClick={() => {
-                  searchActions.browse(r.c);
-                  searchActions.run(r.region);
-                  onPick();
-                }}
-              >
-                {r.region}
+              <a href={regionHref(locale.code, r.region, r.c)} onClick={onPick}>
+                {regionByDb(r.region)?.name[locale.code] ?? r.region}
               </a>
             </li>
           ))}
@@ -250,7 +252,7 @@ function SiteMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
         <RegionList country="es" onPick={onClose} />
         <RegionList country="ae" onPick={onClose} />
         <div className="site-menu-col">
-          <h3 className="label">{t.footer.guides}</h3>
+          <p className="label">{t.footer.guides}</p>
           <GuideLinks onPick={onClose} />
         </div>
       </div>

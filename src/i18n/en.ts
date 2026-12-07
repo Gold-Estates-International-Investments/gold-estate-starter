@@ -7,7 +7,7 @@ export const en = {
   meta: {
     title: "Gold Estates — Property in Spain & Dubai",
     description:
-      "Gold Estates sells, develops and builds property on the Spanish coasts and in Dubai.",
+      "New-build and resale homes on the Spanish coasts and off-plan projects in Dubai. Belgian-run and licensed, with personal guidance from the first question to the keys.",
   },
   countries: { es: "Spain", ae: "Dubai", both: "Spain & Dubai", belgium: "Belgium" },
   nav: {
@@ -38,6 +38,8 @@ export const en = {
   hero: {
     aria: "Spain and Dubai",
     title: "Your next address is in",
+    /** End of the H1 for search engines and screen readers (hidden: the split-flap shows it). */
+    titleEnd: "Spain or Dubai",
     /** Split-flap words; may differ in length (the board adds blank tiles). */
     flap: { es: "SPAIN", ae: "DUBAI" },
     lead: "Gold Estates sells, develops and builds homes on the Spanish coasts and guides your investment in Dubai. One team, two destinations.",

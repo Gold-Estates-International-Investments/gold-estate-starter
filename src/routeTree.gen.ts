@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as GuidesRouteImport } from './routes/guides'
 import { Route as LegalInformationRouteImport } from './routes/legal-information'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as PmsAdminRouteRouteImport } from './routes/pms-admin/route'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -82,6 +83,11 @@ const GuidesRoute = GuidesRouteImport.update({
 const LegalInformationRoute = LegalInformationRouteImport.update({
   id: '/legal-information',
   path: '/legal-information',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PartnersRoute = PartnersRouteImport.update({
@@ -373,6 +379,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRoute
   '/guides': typeof GuidesRoute
   '/legal-information': typeof LegalInformationRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/partners': typeof PartnersRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
@@ -433,6 +440,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogRoute
   '/guides': typeof GuidesRoute
   '/legal-information': typeof LegalInformationRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/partners': typeof PartnersRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
@@ -495,6 +503,7 @@ export interface FileRoutesById {
   '/blog': typeof BlogRoute
   '/guides': typeof GuidesRoute
   '/legal-information': typeof LegalInformationRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/partners': typeof PartnersRoute
   '/privacy': typeof PrivacyRoute
   '/projects': typeof ProjectsRoute
@@ -558,6 +567,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/guides'
     | '/legal-information'
+    | '/llms.txt'
     | '/partners'
     | '/privacy'
     | '/projects'
@@ -618,6 +628,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/guides'
     | '/legal-information'
+    | '/llms.txt'
     | '/partners'
     | '/privacy'
     | '/projects'
@@ -679,6 +690,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/guides'
     | '/legal-information'
+    | '/llms.txt'
     | '/partners'
     | '/privacy'
     | '/projects'
@@ -741,6 +753,7 @@ export interface RootRouteChildren {
   BlogRoute: typeof BlogRoute
   GuidesRoute: typeof GuidesRoute
   LegalInformationRoute: typeof LegalInformationRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   PartnersRoute: typeof PartnersRoute
   PrivacyRoute: typeof PrivacyRoute
   ProjectsRoute: typeof ProjectsRoute
@@ -799,6 +812,13 @@ declare module '@tanstack/react-router' {
       path: '/legal-information'
       fullPath: '/legal-information'
       preLoaderRoute: typeof LegalInformationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/partners': {
@@ -1251,6 +1271,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRoute: BlogRoute,
   GuidesRoute: GuidesRoute,
   LegalInformationRoute: LegalInformationRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   PartnersRoute: PartnersRoute,
   PrivacyRoute: PrivacyRoute,
   ProjectsRoute: ProjectsRoute,
