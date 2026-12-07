@@ -2,7 +2,7 @@
 
 Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
 eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
-geldt. Laatste grote update: 7 december 2026 (SEO/AIO/GEO-basis);
+geldt. Laatste grote update: 7 december 2026 (SEO/AIO/GEO-basis, snelheid gsm);
 eerder 4 december 2026 (formulieren sneller, SEO-fixes Search Console,
 snelheid).
 
@@ -152,6 +152,15 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   `Cloudflare-CDN-Cache-Control: s-maxage=300, stale-while-revalidate=86400` (niet voor
   /pms-admin, /api, previews, cookies). Werkt pas met een Cache Rule in Cloudflare (bij
   Bruno). Lettertype zelf gehost, hero-foto als AVIF met preload.
+- **Snelheid op gsm** (7 dec., SEO-gesprek onderwerp 1): de server zet de head in gsm-volgorde
+  (src/lib/html-order.ts): de LCP-foto (fetchPriority high) direct na de CSS, lettertype en de
+  ~56 modulepreloads onderaan de body (alle scripts blijven, hydratatie even snel). Kaartfoto's
+  onder de vouw (home, regio, gelijkaardige woningen) laden lazy; alleen /aanbod laadt de
+  eerste 2 meteen. Woningslider: foto 3+ pas na het laden. Menu en footer delen één
+  gidsen-oproep (was 2× per pagina). Lokale meting (Lighthouse mobiel, met compressie):
+  home LCP 5,0 → 2,4 s; aanbod/regio/woning gelijk (±2,0–2,3 s). Productie opnieuw meten na
+  Publish. TTFB vanuit de VS (PSI-lab) is 0,3–1,3 s: de edge-cache mag van het platform niet
+  (altijd MISS).
 - **Foto's op de site** staan altijd op onze eigen site of in Supabase, nooit rechtstreeks van
   Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
   Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
@@ -210,8 +219,8 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   3. Eén kennishub (Gidsen, Marktrapporten, Nieuws) met themapagina's.
   4. Vergelijkingsgidsen als concept (Spanje vs Dubai, nieuwbouw vs herverkoop, Costa Blanca
      vs Costa del Sol).
-  5. Eigen audit van Claude: schema op woningpagina's (Offer/prijs), 47 modulepreloads
-     (snelheid), IndexNow voor Bing/ChatGPT, merkgegevens overal gelijk (Google-profiel,
+  5. Eigen audit van Claude: schema op woningpagina's (Offer/prijs), ~~47 modulepreloads
+     (snelheid)~~ (7 dec. gedaan, zie Snelheid op gsm), IndexNow voor Bing/ChatGPT, merkgegevens overal gelijk (Google-profiel,
      LinkedIn, sameAs), bio en LinkedIn per teamlid (blog_authors.bio_i18n, linkedin_url).
   6. Rendementscalculator; beslissen over indexering van vertaalde woningpagina's.
 
