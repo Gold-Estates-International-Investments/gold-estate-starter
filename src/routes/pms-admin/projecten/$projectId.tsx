@@ -1,3 +1,4 @@
+import { FixedUrl } from "@/components/pms/fixed-url";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AvailabilitySelect, availabilityOf } from "@/components/pms/availability";
 import { Link, createFileRoute } from "@tanstack/react-router";
@@ -156,6 +157,7 @@ function ProjectPage() {
               </p>
               <h1 className="mt-2 text-4xl font-light tracking-[-0.03em]">{p.name}</h1>
               {p.price_from && <p className="mt-2 text-lg">Vanaf {formatEuro(p.price_from)}</p>}
+              <FixedUrl kind="project" id={p.id} canEdit={canEdit} />
 
               <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-px border border-line bg-line text-center">
                 {[

@@ -33,9 +33,9 @@ test("article links never end in /null", () => {
     }
 });
 
-test("a normal home still gets its full address", () => {
+test("a normal home gets its fixed address: reference / keywords", () => {
   assert.equal(
-    propertyPath("nl", "GE_VIL_MALAG_I7471", "Zeezicht en design"),
-    "/nl/aanbod/ge-vil-malag-i7471-zeezicht-en-design",
+    propertyPath("nl", "GE_VIL_MALAG_I7471", { nl: "nieuwbouw-villa-ojen" }),
+    "/nl/aanbod/ge-vil-malag-i7471/nieuwbouw-villa-ojen",
   );
 });

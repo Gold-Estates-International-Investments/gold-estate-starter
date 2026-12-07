@@ -4,6 +4,7 @@ import { en, type Dict } from "./en";
 import { es } from "./es";
 import { fr } from "./fr";
 import {
+  contentLocale,
   getLocale,
   localeFromPathname,
   localeFromSegment,
@@ -144,16 +145,41 @@ export const slugify = (text: string) =>
     .slice(0, 70)
     .replace(/-+[^-]*$/, (m) => (m.length < 4 ? "" : m));
 
-/** Detail page URL: /nl/aanbod/ge-app-alica-i13755-zonnig-appartement-in-altea */
+/**
+ * Keywords of a page per language, stored once in the database (db/pms/088_fixed_urls.sql):
+ * { nl: "nieuwbouw-appartement-estepona", en: "new-build-apartment-estepona", … }.
+ */
+export type UrlSlugs = Partial<Record<string, string | null | undefined>>;
+
+/** Only stored keywords go into an address (lowercase words and dashes), never a title. */
+export const cleanUrlWords = (words: unknown): string =>
+  typeof words === "string" && words.length <= 80 && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(words)
+    ? words
+    : "";
+
+/** Keywords for one language: the language's own, else those of its text language (fr-be → fr). */
+export const urlWordsFor = (code: Locale, words: string | UrlSlugs | null | undefined): string =>
+  words && typeof words === "object"
+    ? cleanUrlWords(words[code]) || cleanUrlWords(words[contentLocale(code)])
+    : cleanUrlWords(words);
+
+/** "GE_APP_MALAG_I7683" → "ge-app-malag-i7683": the fixed key of a home's address. */
+export const propertyKey = (reference: string | number) =>
+  String(reference).toLowerCase().replace(/_/g, "-");
+
+/**
+ * Detail page URL: /nl/aanbod/ge-app-malag-i7683/nieuwbouw-appartement-estepona — the full
+ * reference, then the home's fixed keywords in that language (one string, or all languages).
+ * A title never goes into the address: it changes when a text is rewritten.
+ */
 export const propertyPath = (
   code: Locale,
   reference: string | null | undefined,
-  title?: string | null,
+  words?: string | UrlSlugs | null,
 ) => {
   if (!usableSlug(reference)) return listingsPath(code);
-  const ref = String(reference).toLowerCase().replace(/_/g, "-");
-  const words = title ? slugify(title) : "";
-  return `${listingsPath(code)}/${words ? `${ref}-${words}` : ref}`;
+  const w = urlWordsFor(code, words);
+  return `${listingsPath(code)}/${propertyKey(reference)}${w ? `/${w}` : ""}`;
 };
 
 /** Reference from a detail URL slug ("ge-app-alica-i13755-…" → "GE_APP_ALICA_I13755"). */

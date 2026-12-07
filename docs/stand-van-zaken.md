@@ -2,7 +2,8 @@
 
 Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
 eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
-geldt. Laatste grote update: 7 december 2026 (SEO/AIO/GEO-basis);
+geldt. Laatste grote update: 7 december 2026 (gemeentepagina's verrijkt, vaste URL's
+woningen/projecten, SEO/AIO/GEO-basis);
 eerder 4 december 2026 (formulieren sneller, SEO-fixes Search Console,
 snelheid).
 
@@ -103,6 +104,7 @@ snelheid).
 | Marktbarometer               | met de hand, maandelijks | Opus                    | Dubai en Spanje tegelijk; pdf + advertenties                                                                                |
 | Wekelijkse mail              | dagelijks                | –                       | woningvoorstellen                                                                                                           |
 | Meta ads                     | elke nacht               | –                       | cijfers alle campagnes, Meta-formulierleads, GOAT-fases, Conversions API; maakt of wijzigt nooit campagnes                  |
+| Gemeenteteksten (Town texts) | elke nacht 02:41         | Opus (vertalen: Sonnet) | redactionele blokken gemeente-/wijkpagina's, 8/nacht, meeste woningen eerst; concept in PMS → Gemeenten                    |
 
 Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik via
 `scripts/pms-import/usage.mjs`.
@@ -134,6 +136,8 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   toont altijd "X van Y beschikbaar", en bij een filter hoeveel units getoond worden.
 - **Testleads**: knop "Test" in PMS → Aanvragen; testen tellen nergens mee (db/pms/082).
 - **Knoppen** breken nooit uit hun kader (min-height, tekst mag op twee regels).
+  Uitzondering: de knop in de kopbalk heeft geen min-height (anders steekt de hele rij 4 px
+  onder de kopbalk uit, met lijntjes in de hero; 4 dec.).
 - **Letterbord homepage**: alleen SPANJE en DUBAI (T&T Design als derde woord teruggedraaid
   op vraag van Bruno, 4 dec.).
 - **Filterpaneel op de homepage**: de hero groeit mee als het paneel open is, anders werden
@@ -151,7 +155,7 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   verbiedt de Cloudflare-cache in de Worker. De site markeert openbare HTML nu met
   `Cloudflare-CDN-Cache-Control: s-maxage=300, stale-while-revalidate=86400` (niet voor
   /pms-admin, /api, previews, cookies). Werkt pas met een Cache Rule in Cloudflare (bij
-  Bruno). Lettertype zelf gehost, hero-foto als AVIF met preload.
+  AI Studio, zie §6). Lettertype zelf gehost, hero-foto als AVIF met preload.
 - **Foto's op de site** staan altijd op onze eigen site of in Supabase, nooit rechtstreeks van
   Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
   Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
@@ -167,7 +171,9 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   (src/lib/phone-e164.ts). GA4: `generate_lead` via dataLayer (alleen met toestemming
   statistieken; form, page_type, property_ref, language). GOAT-controle: eerst e-mail, dan
   telefoon; lege body = niet gevonden; verkoper staat in goat_note. Meetscript:
-  scripts/forms/measure-forms.cjs (vóór: ±5 s per formulier op 4G).
+  scripts/forms/measure-forms.cjs (4G, headless): vóór ±5 s, na 1,74–2,25 s (21/21 gelukt);
+  daarvan 1,5 s wachten op Turnstile (geeft een testbrowser nooit een token), server ±0,3 s.
+  Testaanvragen gaan ook naar HighLevel, XMS en GOAT: daar zelf verwijderen.
 - **Meta-advertenties** (3 dec., docs/meta-ads.md): app "XMS Marketing & Sales OS"
   (1398512392213553), systeemgebruiker "XMS OS – API", account act_1329197531843839, dataset
   "GOAT | Gold Estates V1" (1045833471745308). De PMS maakt alleen **gepauzeerde** concepten
@@ -185,6 +191,15 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   (src/lib/llms.server.ts); robots.txt noemt ook Amazon, DuckDuckGo, Mistral, Meta, Apple;
   H1 homepage volledig ("… Spanje of Dubai", verborgen tekst achter het letterbord) en
   nieuwe meta description; gidsen tonen "Bijgewerkt <maand>" en hebben datePublished.
+- **Vaste URL's woningen en projecten** (7 dec., docs/vaste-urls.md, db/pms/089): woning
+  `/nl/aanbod/<referentie>/<zoekwoorden>` (bv. `ge-app-malag-i7683/nieuwbouw-appartement-estepona`),
+  project `/nl/projecten/<sleutel>/<zoekwoorden>` (sleutel = unitnummering ge-blr, ge-ico-3, ge-ps,
+  anders gp-<id>). Zoekwoorden alleen uit feiten (type, nieuwbouw/herverkoop, gemeente, Tenerife /
+  Dubai-wijk), per taal opgeslagen in `property_urls`/`project_urls`, gemaakt bij binnenkomst
+  (databasetrigger, alle imports en handmatig) en vast vanaf de eerste publicatie. Een
+  herschreven titel verandert de URL nooit; alleen de knop "URL bijwerken" in de PMS (gelogd).
+  Alle oude vormen (titeladres, oudere titel, alleen referentie, verkeerde woorden, Mediaelx,
+  oude projectadressen) → precies één 301, query behouden. Woordenlijst in tabel `url_words`.
 - **Auteurs** (7 dec., beslist door Bruno): elk artikel en elke gids staat op naam van een
   teamlid. Standaard **Bruno De Troch**; afwisselend **Bruno Van Den Driessche** (financieel:
   financiering, belastingen, kosten, investeren), **Vanessa Aerens** (makelaardij: NIE,
@@ -195,6 +210,18 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   (240 Bruno DT, 58 Nicolas, 24 Bruno VDD, 5 Vanessa). Op de site: "Door <naam>, <functie>"
   met foto en Person-schema, link naar de teampagina (/team, /nl-be/team, /fr/equipe,
   /es/equipo, /pl/zespol).
+- **Gemeentepagina's verrijkt** (7 dec., db/pms/090): elke gemeente-/wijkpagina krijgt
+  automatisch een **marktblok** (functie `area_market`: woningen, mediaanprijs, vanaf en mediaan
+  €/m² per soort, % zeezicht / ≤ 1 km strand / zwembad, nieuwbouw vs herverkoop; geen blok onder
+  5 woningen, een soort pas vanaf 3, een aandeel van 0 % wordt niet getoond) en Place-schema met
+  coördinaten + cijfers als tekst. **Redactionele blokken** (inleiding, ligging en sfeer,
+  bereikbaarheid, voordelen, goed om te weten, ideaal / minder geschikt voor, 5 vragen + FAQPage)
+  in tabel `area_texts`, geschreven door de nachtelijke taak "Town texts"
+  (scripts/pms-import/area-texts.mjs): alleen controleerbare feiten (luchthavens in vogelvlucht,
+  geen prijzen/cijfers in de tekst), lijst "Te controleren" voor de redacteur. Goedkeuren in
+  **PMS → Gemeenten**; de site toont de goedgekeurde tekst, anders src/data/areas. Een gemeente
+  zonder tekst (nu 301) krijgt na goedkeuring een eigen pagina (MIN_HOMES = 3 blijft) en komt
+  vanzelf in sitemap, llms.txt en "In de buurt".
 - **Actielijst SEO/AIO/GEO** (nog te doen, in deze volgorde):
   1. **Alle gemeentepagina's** (beslist door Bruno: alle, niet alleen de top 20; 140 met tekst +
      31 zonder tekst die nu een 301 krijgen). (a) Een automatisch marktblok uit de database:
@@ -231,6 +258,8 @@ Bij Bruno:
   gold-estates.be, goldestates.be en gold-estates.eu (met en zonder www) zijn extra domeinen
   in AI Studio. AI Studio zelf stuurt ze met een 301 naar gold-estates.com, pad en query
   behouden (getest via https). De regel in src/server.ts is alleen een vangnet.
+- **Vaste URL's live zetten** (7 dec.): staat in `main` (akkoord Bruno). Bij Bruno: SQL 089
+  uitvoeren (licht, enkele seconden; liefst na 22:00), dan Publish; daarna alle sitemaps opnieuw indienen in Search Console en `node scripts/seo-check/check.mjs` draaien.
 - Cloudflare (rechtgezet 7 dec.): Bruno heeft **geen eigen Cloudflare-zone** voor
   gold-estates.com. De DNS staat bij Neostrada (A-record 162.159.140.166 = Cloudflare van AI
   Studio); WAF en cache zijn van het platform. De 403 op /modules/property/save_web.php?id=…
@@ -269,11 +298,12 @@ Bij Bruno:
 
 Bij Claude (voorgesteld of afgesproken, nog te doen):
 
-- **Formulieren "na"-meting** (4 dec.): na samenvoegen + Publish per formulier 3 testaanvragen
-  (TEST, @example.com, telkens ander adres) met scripts/forms/measure-forms.cjs; doel < 1,5 s.
+- **Gemeenteteksten**: na SQL 090 + samenvoegen + Publish de test op Villajoyosa en Business
+  Bay draaien (workflow "Town texts", handmatig), daarna nachtelijk verder. Daarna
+  `node scripts/seo-check/check.mjs` draaien.
 
 - **Sitecontrole** (voorstel 4 dec., wacht op keuze van Bruno): nachtelijke Playwright-check
-  zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/088). GitHub Free: ±2.000
+  zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/091). GitHub Free: ±2.000
   min/maand, nu al ±1.500 gebruikt (+ Meta ads elke nacht); daarom advies: elke nacht 2 talen
   (±150–180 min/maand) + snelle check van alle Dubai-foto-URL's. Daarna Dubai-foto's
   (5.331, ±1,6 GB) naar Supabase via copy-images/shrink, en de 4 Unsplash-foto's in

@@ -35,6 +35,7 @@ import { Route as PmsAdminAccountRouteImport } from './routes/pms-admin/account'
 import { Route as PmsAdminEMailRouteImport } from './routes/pms-admin/e-mail'
 import { Route as PmsAdminFeedsRouteImport } from './routes/pms-admin/feeds'
 import { Route as PmsAdminGebruikersRouteImport } from './routes/pms-admin/gebruikers'
+import { Route as PmsAdminGemeentenRouteImport } from './routes/pms-admin/gemeenten'
 import { Route as PmsAdminKostenRouteImport } from './routes/pms-admin/kosten'
 import { Route as PmsAdminLoginRouteImport } from './routes/pms-admin/login'
 import { Route as PmsAdminMetaRouteImport } from './routes/pms-admin/meta'
@@ -65,6 +66,8 @@ import { Route as PmsAdminPandenNieuwRouteImport } from './routes/pms-admin/pand
 import { Route as PmsAdminPandenTekstenRouteImport } from './routes/pms-admin/panden/teksten'
 import { Route as PmsAdminProjectenIndexRouteImport } from './routes/pms-admin/projecten/index'
 import { Route as PmsAdminProjectenProjectIdRouteImport } from './routes/pms-admin/projecten/$projectId'
+import { Route as ProjectsSlugWordsRouteImport } from './routes/projects_.$slug_.$words'
+import { Route as PropertiesSlugWordsRouteImport } from './routes/properties_.$slug_.$words'
 import { Route as RegionsSlugTownRouteImport } from './routes/regions_.$slug_.$town'
 import { Route as LangListingsSlugTownRouteImport } from './routes/$lang/$listings_.$slug_.$town'
 import { Route as ApiMailOpenKeyRouteImport } from './routes/api/mail/open.$key'
@@ -199,6 +202,11 @@ const PmsAdminFeedsRoute = PmsAdminFeedsRouteImport.update({
 const PmsAdminGebruikersRoute = PmsAdminGebruikersRouteImport.update({
   id: '/gebruikers',
   path: '/gebruikers',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
+const PmsAdminGemeentenRoute = PmsAdminGemeentenRouteImport.update({
+  id: '/gemeenten',
+  path: '/gemeenten',
   getParentRoute: () => PmsAdminRouteRoute,
 } as any)
 const PmsAdminKostenRoute = PmsAdminKostenRouteImport.update({
@@ -353,6 +361,16 @@ const PmsAdminProjectenProjectIdRoute =
     path: '/projecten/$projectId',
     getParentRoute: () => PmsAdminRouteRoute,
   } as any)
+const ProjectsSlugWordsRoute = ProjectsSlugWordsRouteImport.update({
+  id: '/projects_/$slug_/$words',
+  path: '/projects/$slug/$words',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PropertiesSlugWordsRoute = PropertiesSlugWordsRouteImport.update({
+  id: '/properties_/$slug_/$words',
+  path: '/properties/$slug/$words',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegionsSlugTownRoute = RegionsSlugTownRouteImport.update({
   id: '/regions_/$slug_/$town',
   path: '/regions/$slug/$town',
@@ -406,6 +424,7 @@ export interface FileRoutesByFullPath {
   '/pms-admin/e-mail': typeof PmsAdminEMailRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
+  '/pms-admin/gemeenten': typeof PmsAdminGemeentenRoute
   '/pms-admin/kosten': typeof PmsAdminKostenRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
   '/pms-admin/meta': typeof PmsAdminMetaRoute
@@ -434,6 +453,8 @@ export interface FileRoutesByFullPath {
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
   '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
+  '/projects/$slug/$words': typeof ProjectsSlugWordsRoute
+  '/properties/$slug/$words': typeof PropertiesSlugWordsRoute
   '/regions/$slug/$town': typeof RegionsSlugTownRoute
   '/pms-admin/blog/': typeof PmsAdminBlogIndexRoute
   '/pms-admin/panden/': typeof PmsAdminPandenIndexRoute
@@ -468,6 +489,7 @@ export interface FileRoutesByTo {
   '/pms-admin/e-mail': typeof PmsAdminEMailRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
+  '/pms-admin/gemeenten': typeof PmsAdminGemeentenRoute
   '/pms-admin/kosten': typeof PmsAdminKostenRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
   '/pms-admin/meta': typeof PmsAdminMetaRoute
@@ -496,6 +518,8 @@ export interface FileRoutesByTo {
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
   '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
+  '/projects/$slug/$words': typeof ProjectsSlugWordsRoute
+  '/properties/$slug/$words': typeof PropertiesSlugWordsRoute
   '/regions/$slug/$town': typeof RegionsSlugTownRoute
   '/pms-admin/blog': typeof PmsAdminBlogIndexRoute
   '/pms-admin/panden': typeof PmsAdminPandenIndexRoute
@@ -532,6 +556,7 @@ export interface FileRoutesById {
   '/pms-admin/e-mail': typeof PmsAdminEMailRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
+  '/pms-admin/gemeenten': typeof PmsAdminGemeentenRoute
   '/pms-admin/kosten': typeof PmsAdminKostenRoute
   '/pms-admin/login': typeof PmsAdminLoginRoute
   '/pms-admin/meta': typeof PmsAdminMetaRoute
@@ -560,6 +585,8 @@ export interface FileRoutesById {
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
   '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
+  '/projects_/$slug_/$words': typeof ProjectsSlugWordsRoute
+  '/properties_/$slug_/$words': typeof PropertiesSlugWordsRoute
   '/regions_/$slug_/$town': typeof RegionsSlugTownRoute
   '/pms-admin/blog/': typeof PmsAdminBlogIndexRoute
   '/pms-admin/panden/': typeof PmsAdminPandenIndexRoute
@@ -597,6 +624,7 @@ export interface FileRouteTypes {
     | '/pms-admin/e-mail'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
+    | '/pms-admin/gemeenten'
     | '/pms-admin/kosten'
     | '/pms-admin/login'
     | '/pms-admin/meta'
@@ -625,6 +653,8 @@ export interface FileRouteTypes {
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
     | '/pms-admin/projecten/$projectId'
+    | '/projects/$slug/$words'
+    | '/properties/$slug/$words'
     | '/regions/$slug/$town'
     | '/pms-admin/blog/'
     | '/pms-admin/panden/'
@@ -659,6 +689,7 @@ export interface FileRouteTypes {
     | '/pms-admin/e-mail'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
+    | '/pms-admin/gemeenten'
     | '/pms-admin/kosten'
     | '/pms-admin/login'
     | '/pms-admin/meta'
@@ -687,6 +718,8 @@ export interface FileRouteTypes {
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
     | '/pms-admin/projecten/$projectId'
+    | '/projects/$slug/$words'
+    | '/properties/$slug/$words'
     | '/regions/$slug/$town'
     | '/pms-admin/blog'
     | '/pms-admin/panden'
@@ -722,6 +755,7 @@ export interface FileRouteTypes {
     | '/pms-admin/e-mail'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
+    | '/pms-admin/gemeenten'
     | '/pms-admin/kosten'
     | '/pms-admin/login'
     | '/pms-admin/meta'
@@ -750,6 +784,8 @@ export interface FileRouteTypes {
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
     | '/pms-admin/projecten/$projectId'
+    | '/projects_/$slug_/$words'
+    | '/properties_/$slug_/$words'
     | '/regions_/$slug_/$town'
     | '/pms-admin/blog/'
     | '/pms-admin/panden/'
@@ -797,6 +833,8 @@ export interface RootRouteChildren {
   ApiMailTrackRoute: typeof ApiMailTrackRoute
   ApiMailUnsubscribeRoute: typeof ApiMailUnsubscribeRoute
   ApiPmsImportRoute: typeof ApiPmsImportRoute
+  ProjectsSlugWordsRoute: typeof ProjectsSlugWordsRoute
+  PropertiesSlugWordsRoute: typeof PropertiesSlugWordsRoute
   RegionsSlugTownRoute: typeof RegionsSlugTownRoute
   LangListingsSlugTownRoute: typeof LangListingsSlugTownRoute
   ApiMailOpenKeyRoute: typeof ApiMailOpenKeyRoute
@@ -986,6 +1024,13 @@ declare module '@tanstack/react-router' {
       path: '/gebruikers'
       fullPath: '/pms-admin/gebruikers'
       preLoaderRoute: typeof PmsAdminGebruikersRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
+    '/pms-admin/gemeenten': {
+      id: '/pms-admin/gemeenten'
+      path: '/gemeenten'
+      fullPath: '/pms-admin/gemeenten'
+      preLoaderRoute: typeof PmsAdminGemeentenRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
     '/pms-admin/kosten': {
@@ -1198,6 +1243,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PmsAdminProjectenProjectIdRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
+    '/projects_/$slug_/$words': {
+      id: '/projects_/$slug_/$words'
+      path: '/projects/$slug/$words'
+      fullPath: '/projects/$slug/$words'
+      preLoaderRoute: typeof ProjectsSlugWordsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/properties_/$slug_/$words': {
+      id: '/properties_/$slug_/$words'
+      path: '/properties/$slug/$words'
+      fullPath: '/properties/$slug/$words'
+      preLoaderRoute: typeof PropertiesSlugWordsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/regions_/$slug_/$town': {
       id: '/regions_/$slug_/$town'
       path: '/regions/$slug/$town'
@@ -1242,6 +1301,7 @@ interface PmsAdminRouteRouteChildren {
   PmsAdminEMailRoute: typeof PmsAdminEMailRoute
   PmsAdminFeedsRoute: typeof PmsAdminFeedsRoute
   PmsAdminGebruikersRoute: typeof PmsAdminGebruikersRoute
+  PmsAdminGemeentenRoute: typeof PmsAdminGemeentenRoute
   PmsAdminKostenRoute: typeof PmsAdminKostenRoute
   PmsAdminLoginRoute: typeof PmsAdminLoginRoute
   PmsAdminMetaRoute: typeof PmsAdminMetaRoute
@@ -1265,6 +1325,7 @@ const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
   PmsAdminEMailRoute: PmsAdminEMailRoute,
   PmsAdminFeedsRoute: PmsAdminFeedsRoute,
   PmsAdminGebruikersRoute: PmsAdminGebruikersRoute,
+  PmsAdminGemeentenRoute: PmsAdminGemeentenRoute,
   PmsAdminKostenRoute: PmsAdminKostenRoute,
   PmsAdminLoginRoute: PmsAdminLoginRoute,
   PmsAdminMetaRoute: PmsAdminMetaRoute,
@@ -1323,6 +1384,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMailTrackRoute: ApiMailTrackRoute,
   ApiMailUnsubscribeRoute: ApiMailUnsubscribeRoute,
   ApiPmsImportRoute: ApiPmsImportRoute,
+  ProjectsSlugWordsRoute: ProjectsSlugWordsRoute,
+  PropertiesSlugWordsRoute: PropertiesSlugWordsRoute,
   RegionsSlugTownRoute: RegionsSlugTownRoute,
   LangListingsSlugTownRoute: LangListingsSlugTownRoute,
   ApiMailOpenKeyRoute: ApiMailOpenKeyRoute,

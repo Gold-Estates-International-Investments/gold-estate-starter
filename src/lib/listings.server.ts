@@ -10,6 +10,7 @@ import { placeIndex } from "./places.server";
 import { videoShape } from "./video-shape.server";
 import { parseQuery } from "./property-search";
 import type { Listing, Offer, PropertyTag, PropertyType } from "@/data/gold-estates";
+import type { Locale, UrlSlugs } from "@/i18n";
 
 export interface ListingQuery {
   locale: string;
@@ -212,9 +213,27 @@ async function attachOffers(items: Listing[]) {
   }
 }
 
-/** Ready-made main photos (db/pms/053) and Dubai selling points, asked at the same time. */
-export async function finishCards(items: Listing[]) {
-  const [ready] = await Promise.all([mainPhotosFor(items.map((l) => l.img)), attachOffers(items)]);
+/** The fixed keywords of each home's address in this language (db/pms/089). */
+async function attachUrlWords(items: Listing[], locale: string) {
+  if (!items.some((l) => l.pid)) return;
+  const { propertyUrlMap } = await import("./property-urls.server");
+  const map = await propertyUrlMap(locale as Locale).catch(() => ({}) as Record<string, string>);
+  for (const l of items) {
+    const words = l.pid ? map[l.id.toUpperCase()] : undefined;
+    if (words) l.slug = words;
+  }
+}
+
+/**
+ * Ready-made main photos (db/pms/053), Dubai selling points and the address keywords, asked at
+ * the same time.
+ */
+export async function finishCards(items: Listing[], locale: string) {
+  const [ready] = await Promise.all([
+    mainPhotosFor(items.map((l) => l.img)),
+    attachOffers(items),
+    attachUrlWords(items, locale),
+  ]);
   for (const l of items) l.img = mainPhoto(ready, l.img);
 }
 
@@ -262,7 +281,7 @@ async function searchOnce(q: ListingQuery): Promise<ListingPage> {
     if (inPlace) {
       const rows = inPlace.rows;
       const items = rows.map(toListing);
-      await finishCards(items);
+      await finishCards(items, q.locale);
       return { ok: true, items, total: Number(rows[0]?.total ?? 0), place: inPlace.place };
     }
     if (q.country) {
@@ -277,7 +296,7 @@ async function searchOnce(q: ListingQuery): Promise<ListingPage> {
     }
     const rows = data ?? [];
     const items = rows.map(toListing);
-    await finishCards(items);
+    await finishCards(items, q.locale);
     return { ok: true, items, total: Number(rows[0]?.total ?? 0) };
   } catch (err) {
     console.error("searchListings failed:", err);
@@ -354,6 +373,8 @@ async function loadRegionCounts(): Promise<RegionCounts> {
 }
 
 export interface PropertyDetail {
+  /** Fixed keywords of the address in every language (db/pms/089); never the title. */
+  urlSlugs?: UrlSlugs;
   /** No longer in the feed (sold or withdrawn): the page stays, with a message (db/pms/040). */
   gone?: boolean;
   /** Since when the home is sold / off the market (db/pms/055); after 6 months: noindex. */
@@ -450,6 +471,9 @@ export async function propertyDetail(reference: string, locale: string) {
     // Everything the page needs is asked at the same time, not one after the other. The
     // place list (for the link to the town page) as well: otherwise a third round trip.
     void import("./places.server").then((m) => m.placeIndex()).catch(() => null);
+    const slugs = import("./property-urls.server")
+      .then((m) => m.propertyUrlSlugs(reference))
+      .catch(() => null);
     const [raw, video, since, plans] = await Promise.all([
       rpc<
         | (Omit<PropertyDetail, "images" | "nearby" | "video"> & {
@@ -492,8 +516,10 @@ export async function propertyDetail(reference: string, locale: string) {
       if (lr && /^GE[-_ ]/i.test(lr)) unitNumber = lr.trim();
     }
     const offMarketSince = raw.sold || raw.gone ? since : null;
+    const urlSlugs = await slugs;
     return {
       ...raw,
+      ...(urlSlugs ? { urlSlugs } : {}),
       ...(offMarketSince ? { offMarketSince } : {}),
       ...(video ? { video } : {}),
       ...(shape ? { videoShape: shape } : {}),
