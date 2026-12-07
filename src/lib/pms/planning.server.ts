@@ -118,6 +118,16 @@ export const TASKS: PlannedTask[] = [
     when: "elke nacht",
   },
   {
+    key: "seo-data",
+    label: "SEO-data (dashboard)",
+    workflow: "seo-data.yml",
+    hour: 6,
+    minute: 13,
+    wdays: [-1],
+    mdays: [-1],
+    when: "elke nacht (maandag ook snelheid en top 10)",
+  },
+  {
     key: "social-plan",
     label: "Social planner",
     workflow: "social-plan.yml",
