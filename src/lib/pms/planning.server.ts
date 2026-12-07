@@ -133,21 +133,20 @@ export const TASKS: PlannedTask[] = [
   },
 ];
 export const TEST_WORKFLOW = "clock-test.yml";
-/**
- * Expiry date of the fine-grained GitHub token, as Bruno set it (made 7 Dec 2026). GitHub also
- * sends the real date with every call; that one wins when present.
- */
-export const TOKEN_EXPIRES_FALLBACK = "2027-12-08T00:00:00+01:00";
-/** Warn this many days before the token expires. */
+/** Warn this many days before the GitHub token expires (only when it has an expiry date). */
 export const TOKEN_WARN_DAYS = 31;
 
-/** GitHub's "2027-12-08 00:00:00 +0100" (or "… UTC") as an ISO date, else the known date. */
-export function tokenExpiry(header: string | null): string {
+/**
+ * The token's expiry as an ISO date, from the header GitHub sends with every call
+ * ("2027-12-08 00:00:00 +0100" or "… UTC"). null: the token does not expire (Bruno's choice,
+ * 7 Dec 2026) or GitHub did not say.
+ */
+export function tokenExpiry(header: string | null): string | null {
   const m = header?.match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) ?(UTC|[+-]\d{4})?$/);
-  if (!m) return TOKEN_EXPIRES_FALLBACK;
+  if (!m) return null;
   const zone = !m[3] || m[3] === "UTC" ? "Z" : `${m[3].slice(0, 3)}:${m[3].slice(3)}`;
   const iso = `${m[1]}T${m[2]}${zone}`;
-  return Number.isNaN(Date.parse(iso)) ? TOKEN_EXPIRES_FALLBACK : iso;
+  return Number.isNaN(Date.parse(iso)) ? null : iso;
 }
 
 export function tokenDaysLeft(iso: string, now = Date.now()): number {
