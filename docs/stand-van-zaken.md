@@ -131,6 +131,10 @@ Doeladres (7 dec.): één regel in elke workflow: gekozen target > variabele IMP
 hoogstens één mail per probleem per dag; een geslaagde run haalt de melding weg. Controleert ook
 of er binnen 10 dagen een goedgekeurd artikel gepland staat. Meta ads wordt niet gevolgd.
 
+Gemeten kosten (7 dec., eerste runs): nieuw artikel ±$3,2 (7 talen), blogupdate ±$4, gids ±$12.
+Raming: ±$40/maand artikels (13), gidsen ±$45, blogupdates ±$160/maand zolang de top 50 loopt
+(10/week), daarna ±$40.
+
 Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik via
 `scripts/pms-import/usage.mjs`.
 
@@ -194,8 +198,9 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   meer doen.
 - **Foto's op de site** staan altijd op onze eigen site of in Supabase, nooit rechtstreeks van
   Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
-  Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
-  een nachtelijke sitecontrole (kapotte foto's, knoppen, links).
+  woningfoto's van de feeds (66.648, waarvan Dubai/files.alnair.ae 5.331) zijn nog extern
+  (via wsrv.nl): plan is ze allemaal naar eigen opslag te zetten; daarna is een aparte
+  fotocontrole niet nodig.
 - **Formulieren** (4 dec.): de server antwoordt "Bedankt" zodra de lead in `leads` staat;
   HighLevel, XMS, wekelijkse mail en bevestigingsmail volgen op de achtergrond
   (`ctx.waitUntil`, src/lib/background.server.ts); mislukt HighLevel, dan neemt de nachtelijke
@@ -329,8 +334,9 @@ Bij Bruno:
 - **Planning nachtelijke taken (7 dec.)**: GitHub startte geplande taken tot 10 uur te laat
   (overdag). Nu: nachtslot op alle zware workflows (night-gate.yml, op main) + cron-job.org als
   klok via workflow_dispatch, te beheren in PMS → Planning (docs/planning.md, db/pms/091).
-  Bruno: GitHub-sleutel en cron-job.org-account aanmaken, geheimen in AI Studio, 091 laten
-  uitvoeren, Publish, dan proef en taken aanmaken in Planning.
+  **In gebruik** (bevestigd door Bruno): alle nachttaken, ook Town texts, starten stipt via
+  cron-job.org, met het nachtslot als vangnet. Workflows samenvoegen is daarvoor niet nodig.
+  GitHub-minuten binnen de gratis hoeveelheid ($0 gefactureerd in december).
 - Cloudflare (rechtgezet 7 dec.): Bruno heeft **geen eigen Cloudflare-zone** voor
   gold-estates.com. De DNS staat bij Neostrada (A-record 162.159.140.166 = Cloudflare van AI
   Studio); WAF en cache zijn van het platform. De 403 op /modules/property/save_web.php?id=…
@@ -373,12 +379,12 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   Bay draaien (workflow "Town texts", handmatig), daarna nachtelijk verder. Daarna
   `node scripts/seo-check/check.mjs` draaien.
 
-- **Sitecontrole** (voorstel 4 dec., wacht op keuze van Bruno): nachtelijke Playwright-check
-  zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/091). GitHub Free: ±2.000
-  min/maand, nu al ±1.500 gebruikt (+ Meta ads elke nacht); daarom advies: elke nacht 2 talen
-  (±150–180 min/maand) + snelle check van alle Dubai-foto-URL's. Daarna Dubai-foto's
-  (5.331, ±1,6 GB) naar Supabase via copy-images/shrink, en de 4 Unsplash-foto's in
-  src/data/gold-estates.ts. Supabase-abonnement nakijken (gratis = 1 GB opslag).
+- **Foto's naar eigen opslag** (wacht op "ja" van Bruno): eerst Dubai (5.331, ±1,6 GB), dan
+  Spanje (±61.000, ±18–20 GB) via copy-images/shrink; nieuwe foto's mee in de nachtelijke
+  import, foto's van verdwenen woningen ook uit de opslag; de 4 Unsplash-foto's in
+  src/data/gold-estates.ts (alleen reservevulling). Eerst Supabase-abonnement nakijken
+  (gratis = 1 GB opslag). Sitecontrole (knoppen, links, JS-fouten) voorlopig niet bouwen;
+  later eventueel wekelijks.
 - Conversie verhogen: brochure-download op woning- en projectpagina's, vaste knop op gsm,
   marktbarometer-aanbod op blogs/gidsen, meetoverzicht per pagina (bezoekers vs. leads).
 - Advertentiebeelden Dubai opnieuw met de nieuwe kerncijfers; campagnedocument bijwerken.

@@ -202,6 +202,8 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("settings") }),
   // Content plan and mix Spain/Dubai (src/lib/pms/content-plan.server.ts), read-only.
   z.object({ action: z.literal("content_plan") }),
+  // Never two articles on one day: moves the extra ones to the next free day.
+  z.object({ action: z.literal("blog_fix_doubles"), dry: z.boolean().optional() }),
   // Alerts (src/lib/pms/alerts.server.ts): from the GitHub workflow "Alerts".
   z.object({
     action: z.literal("alert_raise"),
@@ -448,7 +450,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
           title: z.string().min(3).max(300),
           excerpt: z.string().max(1000),
           html: z.string().min(200).max(200000),
-          summary: z.string().max(4000),
+          summary: z.string().max(12000),
           faq: z
             .array(z.object({ q: z.string().max(500), a: z.string().max(3000) }))
             .max(8)
@@ -1082,6 +1084,11 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "content_plan": {
       const { contentPlan } = await import("@/lib/pms/content-plan.server");
       return contentPlan();
+    }
+
+    case "blog_fix_doubles": {
+      const { fixDoubleDays } = await import("@/lib/pms/content-plan.server");
+      return fixDoubleDays(req.dry ?? false);
     }
 
     case "alert_raise": {
