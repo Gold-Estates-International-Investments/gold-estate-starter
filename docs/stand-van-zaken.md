@@ -24,7 +24,15 @@ snelheid).
   **Publish**. Geef die prompt altijd letterlijk. Wat de site nodig heeft (nieuwe import-acties,
   pagina's), werkt pas na Publish: houd daar rekening mee bij de volgorde.
 - **Nooit gepubliceerde git-geschiedenis herschrijven** (geen force push, rebase, amend).
-- **Niets online zonder goedkeuring van een mens**: teksten komen als concept in de PMS.
+- **Volautomatisch publiceren (Bruno, 7 dec.; vervangt "niets online zonder goedkeuring")**:
+  automatisch gemaakte teksten (blogs, gidsen, vernieuwingen, Top 3, gemeenteteksten, FAQ)
+  gaan zonder menselijke goedkeuring en zonder vetovenster online, mits ze de automatische
+  kwaliteitscontrole halen (feiten met bron, regel Meerwaarde, toegelaten regio's, geen
+  overlap). Wat de controle niet haalt, blijft concept. Nog niet ingebouwd: tot de
+  kringloop in het groeigesprek klaar is, werkt de huidige goedkeuring in de PMS gewoon.
+  Uitzonderingen: advertenties met budget (blijven gepauzeerde concepten). Open: akkoord van
+  Vanessa, Nicolas en Bruno VDD om automatisch onder hun naam te verschijnen (regel §3);
+  zolang dat er niet is, staan automatisch gepubliceerde teksten op naam van Bruno De Troch.
 - **Zelf meedenken (Bruno, 7 dec.)**: Claude meldt na elke taak ongevraagd wat er nog
   ontbreekt om de beste te zijn in SEO, AIO en GEO (en in UX/conversie), kort en gerangschikt
   op effect, en legt bij nieuwe onderwerpen zelf de sterkste concurrent ernaast. Niet wachten
