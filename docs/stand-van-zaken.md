@@ -159,8 +159,10 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   eerste 2 meteen. Woningslider: foto 3+ pas na het laden. Menu en footer delen één
   gidsen-oproep (was 2× per pagina). Lokale meting (Lighthouse mobiel, met compressie):
   home LCP 5,0 → 2,4 s; aanbod/regio/woning gelijk (±2,0–2,3 s). Productie opnieuw meten na
-  Publish. TTFB vanuit de VS (PSI-lab) is 0,3–1,3 s: de edge-cache mag van het platform niet
-  (altijd MISS).
+  Publish. Homepage haalt nog maar de 3 getoonde artikels op (getHomeJournal), niet de hele
+  blogindex. TTFB vanuit de VS is 0,24–1,3 s; de edge-cache mag van het platform niet (altijd
+  MISS) en dat is niet te wijzigen, ook niet via AI Studio-support: geen Cloudflare-voorstellen
+  meer doen.
 - **Foto's op de site** staan altijd op onze eigen site of in Supabase, nooit rechtstreeks van
   Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
   Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
