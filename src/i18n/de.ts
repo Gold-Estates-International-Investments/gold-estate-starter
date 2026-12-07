@@ -181,7 +181,8 @@ export const de: Dict = {
     resale: "Bestand",
     delivery: "Fertigstellung",
     interested: "Interesse an dieser Immobilie?",
-    interestedText: "Ein Berater antwortet innerhalb eines Werktags, auf Niederländisch oder Englisch.",
+    interestedText:
+      "Ein Berater antwortet innerhalb eines Werktags, auf Niederländisch oder Englisch.",
     notFoundTitle: "Diese Immobilie ist nicht mehr verfügbar",
     notFoundText:
       "Sie wurde vielleicht verkauft oder vom Markt genommen. Sehen Sie sich ähnliche Immobilien an.",

@@ -181,7 +181,8 @@ export const pl: Dict = {
     resale: "Rynek wtórny",
     delivery: "Oddanie",
     interested: "Zainteresowany tym domem?",
-    interestedText: "Doradca odpowie w ciągu jednego dnia roboczego, po niderlandzku lub angielsku.",
+    interestedText:
+      "Doradca odpowie w ciągu jednego dnia roboczego, po niderlandzku lub angielsku.",
     notFoundTitle: "Ta nieruchomość nie jest już dostępna",
     notFoundText: "Mogła zostać sprzedana lub wycofana. Zobacz podobne nieruchomości.",
     project: "Inwestycja",

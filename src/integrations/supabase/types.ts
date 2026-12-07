@@ -2679,6 +2679,56 @@ export type Database = {
           },
         ]
       }
+      seo_actions: {
+        Row: {
+          created_at: string
+          items: NonNullable<Json>
+          stats: Json | null
+          week: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          items: NonNullable<Json>
+          stats?: Json | null
+          week: string
+        }
+        Update: {
+          created_at?: string
+          items?: NonNullable<Json>
+          stats?: Json | null
+          week?: string
+        }
+        Relationships: []
+      }
+      seo_facts: {
+        Row: {
+          data: NonNullable<Json>
+          date: string
+          key: string
+          source: string
+          sub: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          data?: NonNullable<Json>
+          date: string
+          key: string
+          source: string
+          sub?: string
+          updated_at?: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          date?: string
+          key?: string
+          source?: string
+          sub?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       seo_ideas: {
         Row: {
           created_at: string
@@ -2698,6 +2748,95 @@ export type Database = {
           id?: never
           items?: NonNullable<Json>
           week?: string
+        }
+        Relationships: []
+      }
+      seo_runs: {
+        Row: {
+          credits: number | null
+          detail: Json | null
+          id: number
+          items: number
+          ok: boolean
+          ran_at: string
+          run_url: string | null
+          source: string
+          summary: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          credits?: number | null
+          detail?: Json | null
+          id?: number
+          items?: number
+          ok: boolean
+          ran_at?: string
+          run_url?: string | null
+          source: string
+          summary?: string | null
+        }
+        Update: {
+          credits?: number | null
+          detail?: Json | null
+          id?: number
+          items?: number
+          ok?: boolean
+          ran_at?: string
+          run_url?: string | null
+          source?: string
+          summary?: string | null
+        }
+        Relationships: []
+      }
+      seo_urls: {
+        Row: {
+          coverage: string | null
+          first_seen: string
+          google_canonical: string | null
+          indexed: boolean | null
+          indexnow_at: string | null
+          indexnow_lastmod: string | null
+          inspected_at: string | null
+          kind: string | null
+          last_crawl: string | null
+          last_seen: string
+          lastmod: string | null
+          not_indexed_since: string | null
+          url: string
+          verdict: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          coverage?: string | null
+          first_seen?: string
+          google_canonical?: string | null
+          indexed?: boolean | null
+          indexnow_at?: string | null
+          indexnow_lastmod?: string | null
+          inspected_at?: string | null
+          kind?: string | null
+          last_crawl?: string | null
+          last_seen?: string
+          lastmod?: string | null
+          not_indexed_since?: string | null
+          url: string
+          verdict?: string | null
+        }
+        Update: {
+          coverage?: string | null
+          first_seen?: string
+          google_canonical?: string | null
+          indexed?: boolean | null
+          indexnow_at?: string | null
+          indexnow_lastmod?: string | null
+          inspected_at?: string | null
+          kind?: string | null
+          last_crawl?: string | null
+          last_seen?: string
+          lastmod?: string | null
+          not_indexed_since?: string | null
+          url?: string
+          verdict?: string | null
         }
         Relationships: []
       }
@@ -3162,6 +3301,34 @@ export type Database = {
           key: string
         }[]
       }
+      seo_facts_agg: {
+        Args: {
+          _by?: string
+          _from: string
+          _limit?: number
+          _order?: string
+          _source: string
+          _to: string
+        }
+        Returns: {
+          key: string
+          vals: Json
+        }[]
+      }
+      seo_facts_agg_admin: {
+        Args: {
+          _by?: string
+          _from: string
+          _limit?: number
+          _order?: string
+          _source: string
+          _to: string
+        }
+        Returns: {
+          key: string
+          vals: Json
+        }[]
+      }
       seo_group: {
         Args: {
           _by: string
@@ -3200,6 +3367,28 @@ export type Database = {
           key: string
         }[]
       }
+      seo_index_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          indexed: number
+          inspected: number
+          kind: string
+          not_indexed: number
+          urls: number
+          waiting_7d: number
+        }[]
+      }
+      seo_lead_keywords: {
+        Args: { _from: string; _limit?: number; _to: string }
+        Returns: {
+          avg_position: number
+          clicks: number
+          est_leads: number
+          impressions: number
+          query: string
+          top_page: string
+        }[]
+      }
       seo_lead_pages: {
         Args: { _from: string; _limit?: number; _to: string }
         Returns: {
@@ -3208,6 +3397,54 @@ export type Database = {
           leads: number
           page: string
           top_queries: string[]
+        }[]
+      }
+      seo_lead_pages_admin: {
+        Args: { _from: string; _limit?: number; _to: string }
+        Returns: {
+          clicks: number
+          ga4_leads: number
+          google: number
+          impressions: number
+          leads: number
+          organic: number
+          page: string
+          sessions: number
+        }[]
+      }
+      seo_lead_pages2: {
+        Args: { _from: string; _limit?: number; _to: string }
+        Returns: {
+          clicks: number
+          ga4_leads: number
+          google: number
+          impressions: number
+          leads: number
+          organic: number
+          page: string
+          sessions: number
+        }[]
+      }
+      seo_leads_summary: { Args: Record<PropertyKey, never>; Returns: Json }
+      seo_leads_summary_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      seo_query_pages_admin: {
+        Args: {
+          _from: string
+          _limit?: number
+          _max_pos?: number
+          _min_impr?: number
+          _min_pos?: number
+          _to: string
+        }
+        Returns: {
+          avg_position: number
+          clicks: number
+          impressions: number
+          page: string
+          query: string
         }[]
       }
       site_places: {
