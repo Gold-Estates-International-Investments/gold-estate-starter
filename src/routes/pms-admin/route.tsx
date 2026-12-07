@@ -67,7 +67,7 @@ function PmsGate() {
   return (
     <div className="pms-root min-h-screen bg-paper text-ink">
       <PmsHeader />
-      <main className="pt-[72px]">
+      <main className="pms-apple pt-[72px]">
         <OpsAlerts />
         <Outlet />
       </main>
