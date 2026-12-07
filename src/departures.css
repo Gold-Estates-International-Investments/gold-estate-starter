@@ -5875,6 +5875,206 @@
   }
 }
 
+/* Town pages: market block, editorial blocks and questions (area-page.tsx, db/pms/089). */
+@layer components {
+  .area-market,
+  .area-story,
+  .area-faq {
+    padding-top: clamp(48px, 6vw, 88px);
+  }
+  .area-market h2,
+  .area-story h2 {
+    max-width: 24ch;
+    margin: 0;
+    font-size: clamp(26px, 3vw, 38px);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .area-market-lead {
+    max-width: 62ch;
+    margin: 12px 0 0;
+    color: var(--ink-3);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  .area-market-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(240px, 1fr);
+    gap: 32px clamp(32px, 5vw, 72px);
+    align-items: start;
+    margin-top: 32px;
+  }
+  .area-market-table {
+    overflow-x: auto;
+  }
+  .area-market table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+  }
+  .area-market th,
+  .area-market td {
+    padding: 14px 0 14px 20px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .area-market th:first-child {
+    padding-left: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  .area-market thead th {
+    padding-top: 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--ink);
+    color: var(--gold-ink);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .area-market tbody th {
+    font-weight: 400;
+  }
+  .area-market tbody tr {
+    border-bottom: 1px solid var(--line);
+  }
+  .area-market tfoot th,
+  .area-market tfoot td {
+    font-weight: 600;
+  }
+  .area-market .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .area-market-shares {
+    margin: 0;
+    border-top: 2px solid var(--ink);
+  }
+  .area-market-shares > div {
+    display: grid;
+    grid-template-columns: 2.9em minmax(0, 1fr);
+    gap: 0 14px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .area-market-shares dt {
+    white-space: nowrap;
+    font-size: 24px;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+  }
+  .area-market-shares dd {
+    margin: 0;
+    color: var(--ink-3);
+  }
+  .area-market-bar {
+    grid-column: 1 / -1;
+    display: block;
+    height: 3px;
+    margin-top: 12px;
+    background: var(--line);
+  }
+  .area-market-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--gold);
+  }
+  .area-market-note {
+    max-width: 70ch;
+    margin: 20px 0 0;
+    color: var(--ink-3);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .area-story-part + .area-story-part {
+    margin-top: clamp(36px, 4vw, 56px);
+  }
+  .area-story-part p {
+    max-width: 68ch;
+    margin: 16px 0 0;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  .area-story-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px clamp(32px, 5vw, 72px);
+    margin-top: clamp(40px, 5vw, 64px);
+  }
+  .area-story-list h2 {
+    font-size: clamp(22px, 2.4vw, 28px);
+  }
+  .area-story-list h3 {
+    margin: 0;
+    color: var(--gold-ink);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .area-story-fit .area-story-list h3 {
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--ink);
+  }
+  .area-story-list ul {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .area-story-fit .area-story-list ul {
+    margin-top: 0;
+  }
+  .area-story-list li {
+    position: relative;
+    padding: 12px 0 12px 26px;
+    border-bottom: 1px solid var(--line);
+    line-height: 1.6;
+  }
+  .area-story-list li::before {
+    content: "";
+    position: absolute;
+    top: calc(12px + 0.8em);
+    left: 2px;
+    width: 12px;
+    height: 2px;
+    background: var(--gold);
+  }
+  .area-story-note li::before,
+  .area-story-minus li::before {
+    background: var(--ink-3);
+  }
+  .area-faq .guide-faq {
+    margin-top: 0;
+  }
+  @media (min-width: 901px) {
+    /* The first line of the figures on the same height as the line under the table header. */
+    .area-market-shares {
+      margin-top: 33px;
+    }
+  }
+  @media (max-width: 900px) {
+    .area-market-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 760px) {
+    .area-story-pair {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .area-market .area-market-from {
+      display: none;
+    }
+    .area-market th,
+    .area-market td {
+      padding-left: 12px;
+      font-size: 15px;
+    }
+  }
+}
+
 /* ---- Partner pages (/nl/partners, /partners/<slug>; db/pms/067) ------------------------ */
 @layer components {
   .partners-lead {
