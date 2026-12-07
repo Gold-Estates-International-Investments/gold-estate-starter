@@ -151,3 +151,89 @@ export async function blogLinkTargets(lang: string) {
     listings: `${site}${i18n.listingsPath(code)}`,
   };
 }
+
+const BLOG_LOCALES = ["nl", "nl-be", "en", "fr", "es", "de", "pl"] as const;
+
+/**
+ * Published articles and guides that miss one or more site languages, for translating them
+ * (scripts/pms-import/blog-translate.mjs). `ids` are article numbers as in the address
+ * (/fr/blog/269-…: below 1000 the old-site number, legacy_id; else the id); without ids every
+ * article that misses a language, up to `limit`.
+ */
+export async function blogTranslateTodo(ids: number[] | undefined, limit: number) {
+  const db = await admin();
+  let q = db
+    .from("blog_posts")
+    .select("id, legacy_id, kind, blog_post_translations(locale)")
+    .eq("status", "published")
+    .order("published_at", { ascending: false });
+  if (ids?.length) {
+    const legacy = ids.filter((i) => i < 1000);
+    const own = ids.filter((i) => i >= 1000);
+    const parts = [
+      legacy.length ? `legacy_id.in.(${legacy.join(",")})` : "",
+      own.length ? `id.in.(${own.join(",")})` : "",
+    ].filter(Boolean);
+    q = q.or(parts.join(","));
+  }
+  const r = await q.limit(2000);
+  if (r.error) throw new Error(r.error.message);
+  type Row = {
+    id: number;
+    legacy_id: number | null;
+    kind: string;
+    blog_post_translations: Array<{ locale: string }>;
+  };
+  return ((r.data ?? []) as Row[])
+    .map((p) => {
+      const have = p.blog_post_translations.map((t) => t.locale);
+      return {
+        id: p.id,
+        legacy_id: p.legacy_id,
+        kind: p.kind,
+        have,
+        missing: BLOG_LOCALES.filter((l) => !have.includes(l)),
+      };
+    })
+    .filter((p) => p.have.length && p.missing.length)
+    .slice(0, limit);
+}
+
+/**
+ * New language versions of an online article (a faithful translation of its approved text):
+ * only languages the article does not have yet, never overwriting a text. A slug already used
+ * in that language gets the article number added.
+ */
+export async function blogTranslationAdd(
+  rows: Array<{
+    post_id: number;
+    locale: string;
+    title: string;
+    slug: string;
+    excerpt: string;
+    html: string;
+    faq?: Array<{ q: string; a: string }> | undefined;
+  }>,
+) {
+  const db = await admin();
+  let saved = 0;
+  for (const t of rows) {
+    const has = await db
+      .from("blog_post_translations")
+      .select("locale")
+      .eq("post_id", t.post_id)
+      .eq("locale", t.locale)
+      .maybeSingle();
+    if (has.error) throw new Error(has.error.message);
+    if (has.data) continue;
+    const row = { ...t, faq: t.faq ?? [], origin: "ai", locked: false };
+    let res = await db.from("blog_post_translations").insert(row);
+    if (res.error && /slug/.test(res.error.message))
+      res = await db
+        .from("blog_post_translations")
+        .insert({ ...row, slug: `${t.slug}-${t.post_id}` });
+    if (res.error) throw new Error(res.error.message);
+    saved += 1;
+  }
+  return { saved, skipped: rows.length - saved };
+}

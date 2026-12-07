@@ -396,6 +396,34 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("blog_refresh_source"), post_id: z.number().int() }),
   z.object({
+    action: z.literal("blog_translate_todo"),
+    post_ids: z.array(z.number().int().positive()).max(200).optional(),
+    limit: z.number().int().min(1).max(500).optional(),
+  }),
+  z.object({
+    action: z.literal("blog_translation_add"),
+    rows: z
+      .array(
+        z.object({
+          post_id: z.number().int(),
+          locale: z.enum(["nl", "nl-be", "en", "fr", "es", "de", "pl"]),
+          title: z.string().min(3).max(300),
+          slug: z
+            .string()
+            .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+            .max(120),
+          excerpt: z.string().max(1000),
+          html: z.string().min(200).max(200000),
+          faq: z
+            .array(z.object({ q: z.string().max(500), a: z.string().max(3000) }))
+            .max(8)
+            .optional(),
+        }),
+      )
+      .min(1)
+      .max(10),
+  }),
+  z.object({
     action: z.literal("blog_refresh_save"),
     rows: z
       .array(
@@ -1005,6 +1033,17 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "blog_refresh_source": {
       const { blogRefreshSource } = await import("@/lib/pms/blog-refresh.server");
       return blogRefreshSource(req.post_id);
+    }
+
+    case "blog_translate_todo": {
+      // Online articles that miss a site language (scripts/pms-import/blog-translate.mjs).
+      const { blogTranslateTodo } = await import("@/lib/pms/blog-refresh.server");
+      return blogTranslateTodo(req.post_ids, req.limit ?? 50);
+    }
+
+    case "blog_translation_add": {
+      const { blogTranslationAdd } = await import("@/lib/pms/blog-refresh.server");
+      return blogTranslationAdd(req.rows);
     }
 
     case "blog_refresh_save": {

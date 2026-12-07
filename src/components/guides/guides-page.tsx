@@ -361,6 +361,20 @@ export function GuideView({
   );
 }
 
+// Menu and footer share one request per page load (it was fetched twice on every page).
+let guideList: Promise<GuideSummary[]> | null = null;
+function shuffledGuides() {
+  guideList ??= import("@/lib/guides.functions")
+    .then((m) => m.getGuides())
+    // A different choice on every visit (only in the browser, after loading).
+    .then((list) => [...list].sort(() => Math.random() - 0.5))
+    .catch((err: unknown) => {
+      guideList = null;
+      throw err;
+    });
+  return guideList;
+}
+
 /**
  * Footer and menu: the first guides (order from the PMS) and "All guides". Loaded after the
  * page is shown, so it never slows a page down.
@@ -370,10 +384,8 @@ export function GuideLinks({ onPick, max = 4 }: { onPick?: () => void; max?: num
   const [guides, setGuides] = useState<GuideSummary[]>([]);
   useEffect(() => {
     let live = true;
-    void import("@/lib/guides.functions")
-      .then((m) => m.getGuides())
-      // A different choice on every visit (only in the browser, after loading).
-      .then((list) => live && setGuides([...list].sort(() => Math.random() - 0.5)))
+    void shuffledGuides()
+      .then((list) => live && setGuides(list))
       .catch(() => {});
     return () => {
       live = false;
