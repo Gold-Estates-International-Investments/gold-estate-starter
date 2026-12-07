@@ -5,6 +5,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { localeHome } from "./i18n/locales";
 import { chooseLocale, isBot } from "./lib/language-choice";
 import { withEdgeCache } from "./lib/edge-cache";
+import { withHtmlOrder } from "./lib/html-order";
 import { legacyTarget, type ProjectLookup } from "./lib/legacy-redirects";
 import { legacyHome } from "./lib/property-urls.server";
 import { contentLocale } from "./i18n/locales";
@@ -404,8 +405,9 @@ async function handle(
     if (language) return withSecurityHeaders(request, language);
     const handler = await getServerEntry();
     // Public pages come from the edge cache when possible (src/lib/edge-cache.ts).
+    // Head in phone order (src/lib/html-order.ts), before the page is stored in the cache.
     const response = await withEdgeCache(request, ctx, async () =>
-      normalizeCatastrophicSsrResponse(await handler.fetch(request, env, ctx)),
+      withHtmlOrder(await normalizeCatastrophicSsrResponse(await handler.fetch(request, env, ctx))),
     );
     if (!inner) logNotFound(request, response, ctx);
     return withSecurityHeaders(request, withCdnCache(request, response));

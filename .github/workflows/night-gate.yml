@@ -1,0 +1,60 @@
+# Night gate (called by every heavy nightly workflow): heavy jobs only run at night (22:00–06:59
+# Brussels, AGENTS.md). GitHub often starts scheduled runs hours late, sometimes in the
+# afternoon, which would load the database while visitors are on the site.
+#
+# - Scheduled run (event "schedule") outside the night: skipped; the next night runs it.
+# - Scheduled run when this workflow already ran (or is running) since the start of tonight's
+#   window, by any trigger: skipped, so the exact database clock (db/pms/091) and GitHub's late
+#   schedule never both run the same job.
+# - Every other trigger (by hand, or the database clock via workflow_dispatch) always runs.
+name: Night gate
+
+on:
+  workflow_call:
+    inputs:
+      workflow:
+        description: "File name of the calling workflow, e.g. write-blog.yml"
+        required: true
+        type: string
+    outputs:
+      go:
+        description: "'true' when the calling job may run"
+        value: ${{ jobs.gate.outputs.go }}
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    steps:
+      - name: Night and once per night
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          WORKFLOW: ${{ inputs.workflow }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          go=true
+          hour=$(TZ=Europe/Brussels date +%-H)
+          if [ "$EVENT" = "schedule" ]; then
+            if [ "$hour" -lt 22 ] && [ "$hour" -ge 7 ]; then
+              echo "Scheduled run started at ${hour}h Brussels (GitHub was late): skipped, the next night runs it."
+              go=false
+            else
+              # Start of tonight's window: 22:00 Brussels today, or yesterday when it is past midnight.
+              day=$([ "$hour" -ge 22 ] && echo today || echo yesterday)
+              d=$(TZ=Europe/Brussels date -d "$day" +%F)
+              since=$(date -u -d "TZ=\"Europe/Brussels\" $d 22:00" +%Y-%m-%dT%H:%M:%SZ)
+              others=$(gh api "repos/$REPO/actions/workflows/$WORKFLOW/runs?created=%3E%3D${since}&per_page=50" \
+                -q "[.workflow_runs[] | select(.id != $RUN_ID and (.conclusion == \"success\" or .status != \"completed\"))] | length")
+              if [ "${others:-0}" -gt 0 ]; then
+                echo "Already ran (or running) tonight: skipped."
+                go=false
+              fi
+            fi
+          fi
+          echo "event=$EVENT hour=${hour}h Brussels go=$go"
+          echo "go=$go" >> "$GITHUB_OUTPUT"

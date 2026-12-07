@@ -6,7 +6,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { setResponseHeaders } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { blogPosts, type BlogPost } from "@/data/blog";
+import { blogPosts, postsForLocale, type BlogPost } from "@/data/blog";
 import { blogArticleFaq, blogArticleHtml, blogIndex } from "./blog-db.server";
 import { articleHtml } from "./blog.server";
 
@@ -23,6 +23,24 @@ export const getBlogIndex = createServerFn({ method: "GET" }).handler(
     return blogPosts;
   },
 );
+
+/**
+ * The three articles of the homepage in one language: those marked "featured" in the PMS first,
+ * then the newest. Chosen on the server, so a visit to the homepage never downloads the whole
+ * blog index (all articles in all languages).
+ */
+export const getHomeJournal = createServerFn({ method: "GET" })
+  .validator((data: { lang: string }) =>
+    z.object({ lang: z.enum(["nl", "nl-be", "en", "fr", "fr-be", "es", "pl", "de"]) }).parse(data),
+  )
+  .handler(async ({ data }): Promise<Array<BlogPost & { featured?: boolean }>> => {
+    const fromDb = await blogIndex();
+    const all: Array<BlogPost & { featured?: boolean }> = fromDb?.length ? fromDb : blogPosts;
+    if (fromDb?.length) setResponseHeaders(new Headers({ "cache-control": CACHE }));
+    const mine = postsForLocale(all, data.lang as Parameters<typeof postsForLocale>[1]);
+    const featured = mine.filter((p) => p.featured);
+    return [...new Map([...featured, ...mine].map((p) => [p.id, p])).values()].slice(0, 3);
+  });
 
 export const getArticle = createServerFn({ method: "GET" })
   .validator((data: { id: number; lang: string }) =>
