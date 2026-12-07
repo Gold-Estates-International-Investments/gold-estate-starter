@@ -9,6 +9,7 @@ import { contact, team, testimonials, type Country, googleProfile } from "@/data
 import { usePhone } from "@/lib/phone";
 import { useReveal } from "@/hooks/use-departures";
 import { useI18n } from "@/i18n";
+import { personPath } from "@/lib/people";
 import { useBotGuard } from "@/lib/bot-guard";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
 import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
@@ -155,18 +156,20 @@ function kernT(text: string) {
   );
 }
 
-export function Team() {
-  const { t } = useI18n();
+/** The team: a section on the homepage, the main content (with an h1) on the team page. */
+export function Team({ page = false }: { page?: boolean }) {
+  const { t, locale } = useI18n();
   const ref = useReveal<HTMLUListElement>();
+  const Heading = page ? "h1" : "h2";
   return (
     <section className="team wrap" id="team" aria-labelledby="team-title">
       <div className="results-bar">
-        <h2 id="team-title">{kernT(t.team.title)}</h2>
+        <Heading id="team-title">{kernT(t.team.title)}</Heading>
         <p>{t.team.intro}</p>
       </div>
       <ul className="team-grid reveal" ref={ref}>
         {team.map((m) => (
-          <li key={m.id} className="team-card">
+          <li key={m.id} className="team-card" id={page ? m.slug : undefined}>
             <figure>
               <img
                 src={m.photo}
@@ -179,7 +182,13 @@ export function Team() {
             </figure>
             <div className="team-meta">
               <span className="label">{t.team.markets[m.market]}</span>
-              <strong>{m.name}</strong>
+              {page ? (
+                <h2 className="team-name">{m.name}</h2>
+              ) : (
+                <a className="team-name" href={personPath(locale.code, m)}>
+                  {m.name}
+                </a>
+              )}
               <span>{t.team.roles[m.id]}</span>
             </div>
           </li>

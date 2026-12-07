@@ -37,6 +37,8 @@ export interface GuideDetail extends GuideSummary {
   faq: GuideFaq[];
   seoTitle: string | null;
   seoDescription: string | null;
+  /** Author slug (blog_authors.slug, chosen when approving), or null: the company. */
+  author: string | null;
 }
 
 function dbConfig() {
@@ -68,6 +70,7 @@ interface Row {
   published_at?: string | null;
   cover_path: string | null;
   cover_url: string | null;
+  blog_authors?: { slug: string; name: string } | null;
   blog_post_translations: Array<{
     locale: TextLocale;
     title: string;
@@ -159,7 +162,7 @@ export async function guideBySlug(slug: string, code: Locale): Promise<GuideDeta
     const id = hit[0]?.post_id;
     if (!id) return null;
     const rows = await rest<Row[]>(
-      `blog_posts?select=id,sort_order,updated_at,published_at,cover_path,cover_url,blog_post_translations(locale,title,slug,excerpt,html,faq,seo_title,seo_description)&id=eq.${id}&kind=eq.guide&status=eq.published&limit=1`,
+      `blog_posts?select=id,sort_order,updated_at,published_at,cover_path,cover_url,blog_authors(slug,name),blog_post_translations(locale,title,slug,excerpt,html,faq,seo_title,seo_description)&id=eq.${id}&kind=eq.guide&status=eq.published&limit=1`,
     );
     const r = rows[0];
     if (!r) return null;
@@ -179,6 +182,7 @@ export async function guideBySlug(slug: string, code: Locale): Promise<GuideDeta
       faq,
       seoTitle: t.seo_title ?? null,
       seoDescription: t.seo_description ?? null,
+      author: r.blog_authors?.slug ?? null,
     };
   } catch (err) {
     console.error("guideBySlug failed:", err);

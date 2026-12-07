@@ -13,6 +13,7 @@ import { db, formatDate } from "@/lib/pms/db";
  */
 interface Row {
   id: number;
+  author_id: number | null;
   published_at: string | null;
   topic: string;
   blog_post_translations: Array<{ locale: string; title: string }>;
@@ -26,7 +27,7 @@ export function NewArticlesPanel() {
     queryFn: async () => {
       const r = await db
         .from("blog_posts")
-        .select("id, published_at, topic, blog_post_translations(locale, title)")
+        .select("id, author_id, published_at, topic, blog_post_translations(locale, title)")
         .eq("status", "review")
         .eq("kind", "article")
         .eq("source", "ai")
@@ -36,6 +37,25 @@ export function NewArticlesPanel() {
       if (r.error) throw r.error;
       return (r.data ?? []) as Row[];
     },
+  });
+  const authors = useQuery({
+    queryKey: ["pms", "blog-authors"],
+    queryFn: async () => {
+      const r = await db
+        .from("blog_authors")
+        .select("id, name")
+        .eq("active", true)
+        .order("sort_order");
+      if (r.error) throw r.error;
+      return (r.data ?? []) as Array<{ id: number; name: string }>;
+    },
+  });
+  const setAuthor = useMutation({
+    mutationFn: async ({ id, author }: { id: number; author: number | null }) => {
+      const r = await db.from("blog_posts").update({ author_id: author }).eq("id", id);
+      if (r.error) throw r.error;
+    },
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["pms", "blog-new-ai"] }),
   });
   const approve = useMutation({
     mutationFn: async (ids: number[]) => {
@@ -49,6 +69,8 @@ export function NewArticlesPanel() {
   });
   const rows = list.data ?? [];
   if (!rows.length) return null;
+  // An article goes online under the name of a team member: no author, no approval.
+  const ready = rows.filter((r) => r.author_id);
   const title = (r: Row) =>
     r.blog_post_translations.find((t) => t.locale === "nl")?.title ??
     r.blog_post_translations[0]?.title ??
@@ -64,16 +86,21 @@ export function NewArticlesPanel() {
           </h2>
           <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
             Geschreven door Claude, met de cijfers nagekeken bij officiële bronnen, in alle talen.
-            Lees ze (potlood) en keur goed: elk artikel komt dan vanzelf online op zijn datum.
+            Lees ze (potlood), kies wie tekent (de voorgestelde auteur leest het artikel na) en keur
+            goed: elk artikel komt dan vanzelf online op zijn datum.
           </p>
         </div>
         {auth.isEditor && (
           <Button
             size="sm"
-            disabled={approve.isPending}
-            onClick={() => approve.mutate(rows.map((r) => r.id))}
+            disabled={approve.isPending || !ready.length}
+            onClick={() => approve.mutate(ready.map((r) => r.id))}
+            title={
+              ready.length < rows.length ? "Artikels zonder auteur worden overgeslagen" : undefined
+            }
           >
             <Check className="size-4" /> Alles goedkeuren volgens planning
+            {ready.length < rows.length ? ` (${ready.length})` : ""}
           </Button>
         )}
       </div>
@@ -92,13 +119,37 @@ export function NewArticlesPanel() {
                   : `gepland op ${formatDate(r.published_at!)}`}
               </div>
             </div>
+            <select
+              aria-label="Auteur"
+              value={r.author_id ? String(r.author_id) : ""}
+              disabled={!auth.isEditor || setAuthor.isPending}
+              onChange={(e) =>
+                setAuthor.mutate({
+                  id: r.id,
+                  author: e.target.value ? Number(e.target.value) : null,
+                })
+              }
+              className="h-9 border border-input bg-white px-2 text-sm"
+            >
+              <option value="">Kies een auteur…</option>
+              {(authors.data ?? []).map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
             <Button size="sm" variant="outline" asChild>
               <Link to="/pms-admin/blog/$postId" params={{ postId: String(r.id) }}>
                 <Pencil className="size-4" /> Lees
               </Link>
             </Button>
             {auth.isEditor && (
-              <Button size="sm" disabled={approve.isPending} onClick={() => approve.mutate([r.id])}>
+              <Button
+                size="sm"
+                disabled={approve.isPending || !r.author_id}
+                title={r.author_id ? undefined : "Kies eerst een auteur"}
+                onClick={() => approve.mutate([r.id])}
+              >
                 <Check className="size-4" /> Goedkeuren
               </Button>
             )}
