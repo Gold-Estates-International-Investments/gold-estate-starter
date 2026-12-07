@@ -244,7 +244,7 @@ Bij Bruno:
 
 Bij Claude (voorgesteld of afgesproken, nog te doen):
 
-- **Gemeenteteksten**: na SQL 089 + samenvoegen + Publish de test op La Villajoyosa en Business
+- **Gemeenteteksten**: na SQL 089 + samenvoegen + Publish de test op Villajoyosa en Business
   Bay draaien (workflow "Town texts", handmatig), daarna nachtelijk verder. Daarna
   `node scripts/seo-check/check.mjs` draaien.
 
