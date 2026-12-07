@@ -8,6 +8,7 @@
  * wait for it. A home that is not in the list yet (just published) is asked for on its own.
  */
 import { contentLocale, propertyPath, type Locale, type UrlSlugs } from "@/i18n";
+import type { LegacyLookup } from "./legacy-redirects";
 import { memo } from "./memo.server";
 
 function dbConfig() {
@@ -108,3 +109,20 @@ export function projectUrls(): Promise<ProjectUrl[]> {
     }),
   ).then((x) => x ?? []);
 }
+
+/**
+ * Finds an old Mediaelx home number in the database (db/pms/027_legacy_property.sql), with
+ * the home's fixed keywords, so an old link goes straight to the final address.
+ */
+export const legacyHome: LegacyLookup = async (mediaelxId) => {
+  const rows = await call<Array<{
+    reference: string | null;
+    town: string | null;
+    region: string | null;
+    sold?: boolean | null;
+  }> | null>("legacy_property", { _mediaelx_id: mediaelxId });
+  const home = rows?.[0] ?? null;
+  if (!home?.reference) return home;
+  const slugs = await propertyUrlSlugs(home.reference).catch(() => null);
+  return { ...home, slugs };
+};

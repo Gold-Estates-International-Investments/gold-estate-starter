@@ -146,7 +146,7 @@ export const slugify = (text: string) =>
     .replace(/-+[^-]*$/, (m) => (m.length < 4 ? "" : m));
 
 /**
- * Keywords of a page per language, stored once in the database (db/pms/088_fixed_urls.sql):
+ * Keywords of a page per language, stored once in the database (db/pms/089_fixed_urls.sql):
  * { nl: "nieuwbouw-appartement-estepona", en: "new-build-apartment-estepona", … }.
  */
 export type UrlSlugs = Partial<Record<string, string | null | undefined>>;
