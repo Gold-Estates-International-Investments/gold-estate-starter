@@ -6,9 +6,9 @@ import { PMS_GROUPS, PMS_NAV, navGroup } from "./nav";
 /**
  * Every PMS section in five groups (Overzicht, Leads & aanvragen, Aanbod, Groei, Beheer),
  * with a count where something waits: red for a problem, grey for open work.
- * Used as the fixed sidebar on a laptop and inside the "Menu" panel on a phone.
+ * Shown inside the "Menu" panel, which opens only when needed.
  */
-export function GroupedNav({ variant }: { variant: "side" | "panel" }) {
+export function GroupedNav({ variant }: { variant: "panel" }) {
   const auth = usePmsAuth();
   const pulse = usePulse(auth.isAdmin);
   const badges = navBadges(pulse.data);

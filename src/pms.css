@@ -689,11 +689,6 @@
     cursor: pointer;
     transition: background 0.2s var(--ease);
   }
-  .is-side .pms-gnav-link,
-  .pms-side-foot .pms-gnav-link {
-    min-height: 36px;
-    font-size: 14px;
-  }
   .pms-gnav-link:hover {
     background: var(--paper);
   }
@@ -739,36 +734,5 @@
   .pms-gnav-sublink:hover,
   .pms-gnav-sublink.is-active {
     color: var(--ink);
-  }
-  .pms-side {
-    display: none;
-  }
-  @media (min-width: 1024px) {
-    .pms-side {
-      position: fixed;
-      top: 72px;
-      bottom: 0;
-      left: 0;
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      width: 232px;
-      overflow-y: auto;
-      background: var(--white);
-      border-right: 1px solid var(--line);
-    }
-    .pms-side .pms-gnav {
-      flex: 1;
-    }
-    .pms-side-foot {
-      padding: 8px 0;
-      border-top: 1px solid var(--line);
-    }
-    .pms-main {
-      padding-left: 232px;
-    }
-    .pms-main .wrap {
-      --pad: clamp(20px, 2.5vw, 40px);
-    }
   }
 }
