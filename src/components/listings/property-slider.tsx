@@ -13,9 +13,19 @@ export function PropertySlider({ images, title }: { images: string[]; title: str
   const [current, setCurrent] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
   const count = images.length;
+  // Photos from the third on start after the page has loaded (or on the first swipe): on a
+  // phone they otherwise shared the bandwidth with the first photo, the LCP of the page.
+  const [rest, setRest] = useState(false);
+  useEffect(() => {
+    const show = () => setRest(true);
+    if (document.readyState === "complete") return show();
+    window.addEventListener("load", show, { once: true });
+    return () => window.removeEventListener("load", show);
+  }, []);
 
   // Which photo is at the left edge (for the counter and the arrow states).
   const onScroll = () => {
+    if (!rest) setRest(true);
     const el = track.current;
     const first = el?.children[0] as HTMLElement | undefined;
     if (!el || !first) return;
@@ -45,7 +55,7 @@ export function PropertySlider({ images, title }: { images: string[]; title: str
             aria-label={`${t.detail.enlarge} – ${i + 1}/${count}`}
           >
             <img
-              {...largePhoto(src)}
+              {...(i < 2 || rest ? largePhoto(src) : {})}
               alt={i === 0 ? title : ""}
               loading={i === 0 ? "eager" : "lazy"}
               fetchPriority={i === 0 ? "high" : undefined}
