@@ -140,7 +140,7 @@ export function organizationLd(code: Locale) {
           { "@type": "Place", name: "Tenerife, Spain" },
           { "@type": "City", name: "Dubai, United Arab Emirates" },
         ],
-        knowsLanguage: ["nl", "en"],
+        knowsLanguage: ["nl", "en", "fr", "es", "pl", "de"],
         contactPoint: {
           "@type": "ContactPoint",
           telephone: contact.vipPhone.replace(/\s/g, ""),
