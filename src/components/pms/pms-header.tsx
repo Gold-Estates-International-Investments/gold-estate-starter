@@ -1,15 +1,17 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, ExternalLink, LogOut, Menu, X } from "lucide-react";
+import { ExternalLink, LogOut, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { ROLE_LABELS } from "@/lib/pms/db";
 import { PmsAvatar } from "./avatar";
 import { DEFAULT_RECENT, PMS_NAV, matchNav, pushRecent, readRecent, type PmsNavItem } from "./nav";
+import { GroupedNav } from "./grouped-nav";
 import { RewriteIndicator } from "./rewrite-progress";
 
 /**
- * PMS header: the site's white bar with the logo, the three sections used last, and a
- * compact side panel behind "Menu" with every section.
+ * PMS header: the site's white bar with the logo and the three sections used last. On a
+ * laptop the grouped sidebar (route.tsx) holds every section; on a phone or tablet the same
+ * grouped list opens behind "Menu".
  */
 export function PmsHeader() {
   const auth = usePmsAuth();
@@ -53,7 +55,7 @@ export function PmsHeader() {
             />
           </Link>
 
-          <nav className="pms-bar" aria-label="Snelmenu">
+          <nav className="pms-bar lg:invisible" aria-label="Snelmenu">
             {recentItems.map((item) => (
               <BarLink key={item.key} item={item} />
             ))}
@@ -74,7 +76,7 @@ export function PmsHeader() {
               />
             </Link>
             <button
-              className="tool menu-btn pms-menu-btn"
+              className="tool menu-btn pms-menu-btn lg:hidden"
               type="button"
               aria-label={open ? "Menu sluiten" : "Menu openen"}
               aria-expanded={open}
@@ -118,20 +120,9 @@ export function PmsHeader() {
           </div>
         </div>
 
-        <nav className="pms-panel-nav" aria-label="Alle onderdelen">
-          <div className="label px-5 pb-2 pt-5 text-muted-foreground">Onderdelen</div>
-          {allowed.map((item) =>
-            item.soon ? (
-              <span key={item.key} className="pms-panel-link is-soon">
-                <item.icon className="pms-ico" aria-hidden="true" />
-                <span className="flex-1">{item.label}</span>
-                <span className="pms-soon">Binnenkort</span>
-              </span>
-            ) : (
-              <PanelGroup key={item.key} item={item} />
-            ),
-          )}
-        </nav>
+        <div className="pms-panel-nav">
+          <GroupedNav variant="panel" />
+        </div>
 
         <div className="pms-panel-foot">
           <a href="/" target="_blank" rel="noreferrer" className="pms-panel-link motion-nudge">
@@ -186,57 +177,6 @@ function BarLink({ item, recent = false }: { item: PmsNavItem; recent?: boolean 
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-/** Side-panel entry; items with sub-pages are folded by default and open with the arrow. */
-function PanelGroup({ item }: { item: PmsNavItem }) {
-  const [open, setOpen] = useState(false);
-
-  const link = (
-    <Link
-      to={item.to}
-      activeOptions={{ exact: Boolean(item.exact) }}
-      activeProps={{ className: "is-active" }}
-      className={`pms-panel-link motion-${item.motion} flex-1`}
-    >
-      <item.icon className="pms-ico" aria-hidden="true" />
-      <span className="flex-1">{item.label}</span>
-    </Link>
-  );
-  if (!item.children?.length) return link;
-
-  return (
-    <div className={`pms-panel-group${open ? " is-open" : ""}`}>
-      <div className="flex items-stretch">
-        {link}
-        <button
-          type="button"
-          className="pms-panel-toggle"
-          aria-expanded={open}
-          aria-label={open ? `${item.label} dichtklappen` : `${item.label} openklappen`}
-          onClick={() => setOpen((o) => !o)}
-        >
-          <ChevronDown className="size-4" />
-        </button>
-      </div>
-      {open && (
-        <div className="pms-panel-sub">
-          {item.children.map((c) => (
-            <Link
-              key={c.to}
-              to={c.to}
-              activeOptions={{ exact: Boolean(c.exact) }}
-              activeProps={{ className: "is-active" }}
-              className="pms-panel-sublink motion-pop"
-            >
-              <c.icon className="pms-ico" aria-hidden="true" />
-              <span className="flex-1">{c.label}</span>
-            </Link>
-          ))}
-        </div>
-      )}
     </div>
   );
 }
