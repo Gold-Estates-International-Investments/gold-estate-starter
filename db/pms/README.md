@@ -77,6 +77,7 @@ records it under `supabase/migrations/` and regenerates
 | `080_blog_ranking.sql` | Blog articles by Search Console clicks (old addresses included) and the effect of a refresh | no |
 | `086_meta_ads.sql` | Meta ads: origin of every lead (campaign, ad set, ad, lead form, fbclid, UTM, home), GOAT stage and viewing/sale per lead, Meta campaigns and daily figures, PMS drafts (always paused), Conversions API log (docs/meta-ads.md) | no |
 | `087_meta_whatsapp.sql` | Meta ads: WhatsApp as third destination (drafts with opening message), click ID of a WhatsApp chat on the lead | no |
+| `089_area_texts.sql` | Richer town pages: `area_texts` (editorial blocks per town and language, concept → approved in PMS → Gemeenten) and `area_market()` (live market figures per town: medians per kind of home, sea view, pool, new build/resale) | no |
 
 ## Notes
 

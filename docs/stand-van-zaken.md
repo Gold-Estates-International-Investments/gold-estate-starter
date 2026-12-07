@@ -2,7 +2,7 @@
 
 Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
 eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
-geldt. Laatste grote update: 7 december 2026 (SEO/AIO/GEO-basis);
+geldt. Laatste grote update: 7 december 2026 (gemeentepagina's verrijkt, SEO/AIO/GEO-basis);
 eerder 4 december 2026 (formulieren sneller, SEO-fixes Search Console,
 snelheid).
 
@@ -99,6 +99,7 @@ snelheid).
 | Marktbarometer               | met de hand, maandelijks | Opus                    | Dubai en Spanje tegelijk; pdf + advertenties                                                                                |
 | Wekelijkse mail              | dagelijks                | –                       | woningvoorstellen                                                                                                           |
 | Meta ads                     | elke nacht               | –                       | cijfers alle campagnes, Meta-formulierleads, GOAT-fases, Conversions API; maakt of wijzigt nooit campagnes                  |
+| Gemeenteteksten (Town texts) | elke nacht 02:41         | Opus (vertalen: Sonnet) | redactionele blokken gemeente-/wijkpagina's, 8/nacht, meeste woningen eerst; concept in PMS → Gemeenten                    |
 
 Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik via
 `scripts/pms-import/usage.mjs`.
@@ -181,10 +182,20 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   (src/lib/llms.server.ts); robots.txt noemt ook Amazon, DuckDuckGo, Mistral, Meta, Apple;
   H1 homepage volledig ("… Spanje of Dubai", verborgen tekst achter het letterbord) en
   nieuwe meta description; gidsen tonen "Bijgewerkt <maand>" en hebben datePublished.
-- **Actielijst SEO/AIO/GEO** (nog te doen, in deze volgorde): (1) regio- en gemeentepagina's
-  verrijken voor de 10–20 belangrijkste gemeenten (markt, prijzen per type, voordelen,
-  aandachtspunten, "geschikt voor / niet voor", Place-schema) via skill gold-estates-content,
-  als concept; (2) auteur per gids (Person-schema) — Bruno beslist wie op naam mag; (3)
+- **Gemeentepagina's verrijkt** (7 dec., db/pms/089): elke gemeente-/wijkpagina krijgt
+  automatisch een **marktblok** (functie `area_market`: woningen, mediaanprijs, vanaf en mediaan
+  €/m² per soort, % zeezicht / ≤ 1 km strand / zwembad, nieuwbouw vs herverkoop; geen blok onder
+  5 woningen, een soort pas vanaf 3, een aandeel van 0 % wordt niet getoond) en Place-schema met
+  coördinaten + cijfers als tekst. **Redactionele blokken** (inleiding, ligging en sfeer,
+  bereikbaarheid, voordelen, goed om te weten, ideaal / minder geschikt voor, 5 vragen + FAQPage)
+  in tabel `area_texts`, geschreven door de nachtelijke taak "Town texts"
+  (scripts/pms-import/area-texts.mjs): alleen controleerbare feiten (luchthavens in vogelvlucht,
+  geen prijzen/cijfers in de tekst), lijst "Te controleren" voor de redacteur. Goedkeuren in
+  **PMS → Gemeenten**; de site toont de goedgekeurde tekst, anders src/data/areas. Een gemeente
+  zonder tekst (nu 301) krijgt na goedkeuring een eigen pagina (MIN_HOMES = 3 blijft) en komt
+  vanzelf in sitemap, llms.txt en "In de buurt".
+- **Actielijst SEO/AIO/GEO** (nog te doen, in deze volgorde): (1) ~~gemeentepagina's verrijken~~
+  (gebouwd 7 dec., zie hierboven; nalezen en goedkeuren loopt); (2) auteur per gids (Person-schema) — Bruno beslist wie op naam mag; (3)
   teampagina `/team` met Person-schema; (4) één kennishub (Gidsen, Marktrapporten, Nieuws)
   met themapagina's; (5) FAQ-blok op de homepage; (6) vergelijkingsgidsen (Spanje vs Dubai,
   nieuwbouw vs herverkoop); (7) rendementscalculator; (8) beslissen over indexering van
@@ -233,6 +244,10 @@ Bij Bruno:
   stuurt niets). Bruno: in GHL nakijken welke workflow deze events stuurt.
 
 Bij Claude (voorgesteld of afgesproken, nog te doen):
+
+- **Gemeenteteksten**: na SQL 089 + samenvoegen + Publish de test op La Villajoyosa en Business
+  Bay draaien (workflow "Town texts", handmatig), daarna nachtelijk verder. Daarna
+  `node scripts/seo-check/check.mjs` draaien.
 
 - **Formulieren "na"-meting** (4 dec.): na samenvoegen + Publish per formulier 3 testaanvragen
   (TEST, @example.com, telkens ander adres) met scripts/forms/measure-forms.cjs; doel < 1,5 s.

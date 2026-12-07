@@ -1,10 +1,14 @@
 /**
  * Data for the region and town pages (src/components/areas/area-page.tsx): the towns of a
  * region from the homes in the database (src/lib/places.ts), live figures and homes per town,
- * and the written introductions (src/data/areas/<region>.json). Kept 10 minutes in memory.
+ * the market figures per town (db/pms/089 area_market) and the texts: the approved editorial
+ * blocks (db/pms/089 area_texts, PMS → Gemeenten) or else the written introductions
+ * (src/data/areas/<region>.json). Kept 10 minutes in memory.
  */
 import type { Listing, PropertyType } from "@/data/gold-estates";
 import { contentLocale, type Locale } from "@/i18n";
+import { introHtml, type AreaBlocks } from "./area-blocks";
+import { approvedAreaTexts, pickBlocks, type ApprovedTexts } from "./area-texts.server";
 import {
   AREA_TYPES,
   MIN_HOMES,
@@ -39,6 +43,51 @@ async function texts(r: Region) {
 }
 const pick = (m: Record<string, Text> | undefined, code: Locale): Text | null =>
   m?.[contentLocale(code)] ?? m?.["en"] ?? null;
+
+/** A town has an approved editorial text (in any language). */
+const hasApproved = (a: ApprovedTexts, r: Region, slug: string) => a.has(`${r.key}/${slug}`);
+
+/** The intro and description of an approved text, in the shape of a src/data/areas text. */
+const blocksText = (b: AreaBlocks | null): Text | null =>
+  b && b.intro.length
+    ? { intro: introHtml(b), metaDescription: b.meta_description || b.intro[0]!.slice(0, 155) }
+    : null;
+
+/** Live market figures of a town (db/pms/089 area_market); null before 089 runs. */
+export interface AreaMarket {
+  homes: number;
+  median_price: number | null;
+  median_m2: number | null;
+  n_m2: number;
+  sea_view: number;
+  beach_known: number;
+  beach_1km: number;
+  pool: number;
+  new_build: number;
+  resale: number;
+  types: Array<{
+    type: "apartment" | "penthouse" | "bungalow" | "townhouse" | "villa";
+    homes: number;
+    median_price: number;
+    from_price: number;
+    median_m2: number | null;
+  }>;
+}
+
+/** Below this many homes the figures say too little: no market block. */
+export const MARKET_MIN = 5;
+/** A kind of home gets its own row from this many homes. */
+export const MARKET_TYPE_MIN = 3;
+
+async function market(r: Region, names: string[]): Promise<AreaMarket | null> {
+  if (!names.length) return null;
+  try {
+    const m = await rpc<AreaMarket>("area_market", { _country: r.country, _towns: names });
+    return m && Number(m.homes) >= MARKET_MIN ? m : null;
+  } catch {
+    return null;
+  }
+}
 
 export interface AreaTown {
   name: string;
@@ -96,7 +145,7 @@ const placeScope = (r: Region, names: string[]): Record<string, unknown> => ({
 
 /** The towns of a region with homes for sale, biggest first. */
 async function regionTowns(r: Region) {
-  const [index, t] = await Promise.all([placeIndex(), texts(r)]);
+  const [index, t, approved] = await Promise.all([placeIndex(), texts(r), approvedAreaTexts()]);
   // Spain: the towns of the costa. Dubai: its communities (all homes have town "Dubai").
   const places = (index?.places ?? []).filter(
     (p) =>
@@ -108,12 +157,15 @@ async function regionTowns(r: Region) {
   return {
     index,
     texts: t,
+    approved,
     places,
     towns: places.map((p): AreaTown => ({
       name: p.label,
       slug: townSlug(p.label),
       homes: p.available,
-      page: p.available >= MIN_HOMES && Boolean(t?.towns[townSlug(p.label)]),
+      page:
+        p.available >= MIN_HOMES &&
+        (Boolean(t?.towns[townSlug(p.label)]) || hasApproved(approved, r, townSlug(p.label))),
     })),
   };
 }
@@ -166,6 +218,12 @@ export interface TownPageData {
   name: string;
   slug: string;
   text: Text | null;
+  /** The approved editorial blocks (PMS → Gemeenten), or null. */
+  blocks: AreaBlocks | null;
+  /** Live market figures, or null with too few homes. */
+  market: AreaMarket | null;
+  /** Centre of the town's homes (schema.org Place). */
+  geo: { lat: number; lng: number } | null;
   figures: AreaFigures;
   homes: Listing[];
   nearby: AreaTown[];
@@ -178,14 +236,23 @@ export async function townPage(
 ): Promise<TownPageData | null> {
   const locale = contentLocale(code);
   return memo(`area:${r.key}:${slug}:${locale}`, 10 * 60_000, async () => {
-    const { index, texts: t, places, towns } = await regionTowns(r);
+    const { index, texts: t, approved, places, towns } = await regionTowns(r);
     const place = places.find((p) => townSlug(p.label) === slug);
-    const text = pick(t?.towns[slug], code);
+    // The approved editorial text first, else the written introduction.
+    // In this language: the approved text, else the written one; only then English.
+    const own = approved.get(`${r.key}/${slug}`)?.[locale] ?? null;
+    const written = t?.towns[slug]?.[locale] ?? null;
+    const blocks = own ?? (written ? null : pickBlocks(approved, r.key, slug, locale));
+    const text = blocksText(blocks) ?? written ?? pick(t?.towns[slug], code);
     // Only towns with a written text get a page (a town without homes for a while keeps it).
     if (!text) return null;
     const names = place?.names ?? [];
     const scope = names.length ? placeScope(r, names) : regionScope(r);
-    const [f, list] = await Promise.all([figures(locale, scope), homes(locale, scope)]);
+    const [f, list, m] = await Promise.all([
+      figures(locale, scope),
+      homes(locale, scope),
+      market(r, names),
+    ]);
     const near: Place[] = place && index ? nearbyPlaces(index, place, 40) : [];
     const pages = new Map(towns.map((x) => [x.slug, x]));
     // Only towns with a page of their own: a town without one would be a link to a 404.
@@ -197,6 +264,9 @@ export async function townPage(
       name: place?.label ?? slug,
       slug,
       text,
+      blocks,
+      market: m,
+      geo: place?.lat != null && place.lng != null ? { lat: place.lat, lng: place.lng } : null,
       figures: f,
       homes: list,
       nearby,
@@ -216,8 +286,13 @@ const compact = (s: string) => s.replace(/-/g, "");
  * "dubailand"), or null for the region page above it.
  */
 export async function townRedirect(r: Region, slug: string): Promise<string | null> {
-  const [{ places }, t] = await Promise.all([regionTowns(r), texts(r)]);
-  const withText = Object.keys(t?.towns ?? {});
+  const [{ places, approved }, t] = await Promise.all([regionTowns(r), texts(r)]);
+  const withText = [
+    ...Object.keys(t?.towns ?? {}),
+    ...[...approved.keys()]
+      .filter((k) => k.startsWith(`${r.key}/`))
+      .map((k) => k.slice(r.key.length + 1)),
+  ];
   const want = compact(slug.toLowerCase());
   const direct = withText.find((x) => x !== slug && compact(x) === want);
   if (direct) return direct;
@@ -331,4 +406,62 @@ export async function areaTypesForSitemap() {
     out.push(...batch.flat());
   }
   return out;
+}
+
+/**
+ * Every town and community with homes for sale, biggest first, for the nightly writer of the
+ * editorial texts (scripts/pms-import/area-texts.mjs, import action area_todo): its names,
+ * centre, whether it has a page now and its current introduction (Flemish).
+ */
+export async function townsForTexts() {
+  const out: Array<{
+    region: string;
+    regionName: string;
+    country: "es" | "ae";
+    name: string;
+    slug: string;
+    names: string[];
+    homes: number;
+    lat: number | null;
+    lng: number | null;
+    page: boolean;
+    currentIntro: string | null;
+    nearby: string[];
+  }> = [];
+  for (const r of REGIONS) {
+    const { index, texts: t, places, towns } = await regionTowns(r);
+    const pages = new Map(towns.map((x) => [x.slug, x]));
+    for (const p of places) {
+      if (p.available < MIN_HOMES) continue;
+      const slug = townSlug(p.label);
+      const cur = t?.towns[slug];
+      const intro = (cur?.["nl-be"] ?? cur?.["en"])?.intro ?? null;
+      out.push({
+        region: r.key,
+        regionName: r.name["nl-be"],
+        country: r.country,
+        name: p.label,
+        slug,
+        names: p.names,
+        homes: p.available,
+        lat: p.lat,
+        lng: p.lng,
+        page: Boolean(pages.get(slug)?.page),
+        currentIntro: intro
+          ? intro
+              .replace(/<[^>]+>/g, " ")
+              .replace(/\s+/g, " ")
+              .trim()
+          : null,
+        nearby: index ? nearbyPlaces(index, p, 6).map((x) => x.label) : [],
+      });
+    }
+  }
+  return out.sort((a, b) => b.homes - a.homes);
+}
+
+/** The market figures of a town, for the nightly writer (same as on the page). */
+export async function marketFor(regionKey: string, names: string[]) {
+  const r = REGIONS.find((x) => x.key === regionKey);
+  return r ? market(r, names) : null;
 }
