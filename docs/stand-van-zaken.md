@@ -225,6 +225,16 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
      (snelheid)~~ (7 dec. gedaan, zie Snelheid op gsm), IndexNow voor Bing/ChatGPT, merkgegevens overal gelijk (Google-profiel,
      LinkedIn, sameAs), bio en LinkedIn per teamlid (blog_authors.bio_i18n, linkedin_url).
   6. Rendementscalculator; beslissen over indexering van vertaalde woningpagina's.
+  7. **Einddoel: SEO/AIO/GEO-autopilot in de PMS** (7 dec.): maandelijkse lus meten (GSC, Bing,
+     AI-zichtbaarheid, Common Crawl, snelheid) → analyse door Claude → voorstellen → één
+     goedkeuringsscherm → publiceren → opnieuw meten → maandrapport per mail; max. ±1 u/maand
+     werk voor Bruno. Goedkeuring per inhoudstype uitschakelbaar met automatische kwaliteits-
+     controles, maar niets uitzetten zolang de beslissing hier niet staat. Talen: nu niets op
+     noindex; over ±4 weken indexering, klikken en leads per taal meten, dan beslist Bruno over
+     nl/nl-be en fr/fr-be.
+- **Grootte serverbundel** (7 dec.): 3,8 MB, gecomprimeerd 1,1 MB (Cloudflare-limiet 3 MB gratis,
+  10 MB betaald). Grootste delen zijn de gemeenteteksten in src/data/areas (dubai 240 KB,
+  costa-blanca-south 186 KB …); die verhuizen later naar de database (area_texts).
 
 ## 6. Lopende zaken
 
