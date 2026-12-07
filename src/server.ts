@@ -5,7 +5,8 @@ import { renderErrorPage } from "./lib/error-page";
 import { localeHome } from "./i18n/locales";
 import { chooseLocale, isBot } from "./lib/language-choice";
 import { withEdgeCache } from "./lib/edge-cache";
-import { legacyTarget, type LegacyLookup, type ProjectLookup } from "./lib/legacy-redirects";
+import { legacyTarget, type ProjectLookup } from "./lib/legacy-redirects";
+import { legacyHome } from "./lib/property-urls.server";
 import { contentLocale } from "./i18n/locales";
 import { projectPath } from "./i18n";
 import { PRODUCTION_HOSTS } from "./lib/seo";
@@ -122,32 +123,6 @@ function withCdnCache(request: Request, response: Response): Response {
   });
 }
 
-/** Finds an old Mediaelx home number in the database (db/pms/027_legacy_property.sql). */
-const lookupLegacyHome: LegacyLookup = async (mediaelxId) => {
-  const url = process.env["SUPABASE_URL"] ?? (import.meta.env["VITE_SUPABASE_URL"] as string);
-  const key =
-    process.env["SUPABASE_PUBLISHABLE_KEY"] ??
-    (import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"] as string);
-  const res = await fetch(`${url}/rest/v1/rpc/legacy_property`, {
-    method: "POST",
-    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ _mediaelx_id: mediaelxId }),
-  });
-  if (!res.ok) throw new Error(`legacy_property ${res.status}`);
-  const rows = (await res.json()) as Array<{
-    reference: string | null;
-    town: string | null;
-    region: string | null;
-    sold?: boolean | null;
-  }>;
-  const home = rows[0] ?? null;
-  if (!home?.reference) return home;
-  // The fixed keywords (db/pms/088), so the old link goes straight to the final address.
-  const { propertyUrlSlugs } = await import("./lib/property-urls.server");
-  const slugs = await propertyUrlSlugs(home.reference).catch(() => null);
-  return { ...home, slugs };
-};
-
 /**
  * A project's page in a language, for old project links: the same unique addresses as the
  * projects overview and sitemap (src/lib/projects.server.ts), e.g. the three Iconic Tenerife
@@ -255,7 +230,7 @@ async function legacyRedirect(request: Request): Promise<Response | null> {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const url = new URL(request.url);
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/pms-admin")) return null;
-  let target = await legacyTarget(url.pathname, lookupLegacyHome, lookupProject);
+  let target = await legacyTarget(url.pathname, legacyHome, lookupProject);
   // "/nl/" → "/nl": one address per page, permanently (the router would answer 307).
   if (!target && url.pathname.length > 1 && url.pathname.endsWith("/"))
     target = `${url.pathname.replace(/\/+$/, "")}${url.search}`;
