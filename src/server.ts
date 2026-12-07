@@ -140,7 +140,12 @@ const lookupLegacyHome: LegacyLookup = async (mediaelxId) => {
     region: string | null;
     sold?: boolean | null;
   }>;
-  return rows[0] ?? null;
+  const home = rows[0] ?? null;
+  if (!home?.reference) return home;
+  // The fixed keywords (db/pms/088), so the old link goes straight to the final address.
+  const { propertyUrlSlugs } = await import("./lib/property-urls.server");
+  const slugs = await propertyUrlSlugs(home.reference).catch(() => null);
+  return { ...home, slugs };
 };
 
 /**

@@ -81,7 +81,7 @@ async function homes(locale: string, scope: Record<string, unknown>, n = 12) {
     ...scope,
   });
   const items: Listing[] = rows.map(toListing);
-  await finishCards(items);
+  await finishCards(items, locale);
   return items;
 }
 
@@ -296,7 +296,7 @@ export async function townTypePage(
     });
     const items = rows.map(toListing);
     const shown = items.slice(0, 24);
-    await finishCards(shown);
+    await finishCards(shown, locale);
     const prices = rows.map((x) => Number(x.price ?? 0)).filter((n) => n > 0);
     const beds = rows.map((x) => Number(x.bedrooms ?? 0)).filter((n) => n > 0);
     return {

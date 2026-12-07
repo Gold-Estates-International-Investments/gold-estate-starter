@@ -1,24 +1,20 @@
-import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { projectHead, ProjectView } from "@/components/projects/project-page";
-import { projectSlug } from "@/components/projects/projects-page";
-import { projectPath } from "@/i18n";
-import { getProject } from "@/lib/projects.functions";
+import { loadProjectPage } from "@/lib/detail-routes";
 
-/** Project page in English: /projects/pure-sea-… */
+/**
+ * A project in English without its keywords (/projects/ge-blr, or an old address such as
+ * /projects/blue-line-residence-exclusive-frontline-beach-project): one 301 to its fixed address
+ * (projects_.$slug_.$words.tsx).
+ */
 export const Route = createFileRoute("/projects_/$slug")({
-  loader: async ({ params }) => {
-    const p = await getProject({ data: { slug: params.slug, locale: "en" } });
-    if (!p) throw notFound();
-    const canonical = projectPath("en", projectSlug(p, "en"));
-    if (canonical !== `/projects/${params.slug}`)
-      throw redirect({ href: canonical, statusCode: 301 });
-    return p;
-  },
-  head: ({ loaderData }) => projectHead("en", loaderData ?? null),
+  loader: ({ params, location }) =>
+    loadProjectPage("en", params.slug, `/projects/${params.slug}`, location.searchStr),
+  head: ({ loaderData }) => projectHead("en", loaderData?.project ?? null),
   component: Page,
   notFoundComponent: () => <ProjectView p={null} />,
 });
 
 function Page() {
-  return <ProjectView p={Route.useLoaderData()} />;
+  return <ProjectView p={Route.useLoaderData().project} />;
 }

@@ -11,9 +11,17 @@
  * 5. internal links: on a sample of pages (CRAWL_PAGES, default 120), does every link to our
  *    own site answer 200 at once (no 404, no redirect), and is there never "/null" or
  *    "/undefined" in a link?
+ * 6. fixed addresses (db/pms/088): every home and project in the sitemaps has the format
+ *    /<language>/<word>/<reference or project key>/<keywords>; per language FIXED_HOMES (20)
+ *    homes and FIXED_PROJECTS (5) projects answer 200 with a canonical to themselves and
+ *    hreflang in the same format; the title address of before 7 Dec 2026
+ *    (title-urls-sample.txt), an older title, the reference alone, wrong keywords and old
+ *    Mediaelx links give exactly one 301 to the right fixed address. A home whose address
+ *    changed since the last run (fixed-urls-snapshot.json; only "URL bijwerken" may do that)
+ *    is reported: a rewritten title must never change it.
  * Prints a report; exit code 1 when something needs attention.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const SITE = (process.env.SITE ?? "https://gold-estates.com").replace(/\/$/, "");
 const UA = "GoldEstatesSiteCheck/1.0";
@@ -321,9 +329,9 @@ const EXPECT = [
   ["/fr/regions/costa-blanca-sud/hondon-de-los-frailes", "301 /fr/regions/costa-blanca-sud"],
   [
     "/de/eigentum/2715/villa/neue-gebaude/spanien/alicante/benitachell/cumbres-del-sol/",
-    "301 /de/immobilien/ge-vil-alica-i14675-*",
+    "301 /de/immobilien/ge-vil-alica-i14675/*",
   ],
-  ["/nl/woning/1042/villa/nieuwbouw/spanje/malaga/ojen/x/", "301 /nl/aanbod/ge-vil-malag-i7471-*"],
+  ["/nl/woning/1042/villa/nieuwbouw/spanje/malaga/ojen/x/", "301 /nl/aanbod/ge-vil-malag-i7471/*"],
   ["/", "200"],
   ["/nl-be", "200"],
   ["/properties/null", "301 /properties"],
@@ -365,6 +373,164 @@ const expectChecks = await pool(EXPECT, 4, async ([path, want]) => {
     : `${path}: 301 to ${to}, which gives ${next.status} (not one step to a 200)`;
 });
 for (const e of expectChecks) if (e) problems.push(`Example ${e}`);
+
+// Fixed addresses (db/pms/088).
+const LISTINGS = {
+  nl: "/nl/aanbod",
+  "nl-be": "/nl-be/aanbod",
+  en: "/properties",
+  fr: "/fr/biens",
+  "fr-be": "/fr-be/biens",
+  es: "/es/propiedades",
+  pl: "/pl/nieruchomosci",
+  de: "/de/immobilien",
+};
+const PROJECTS = {
+  nl: "/nl/projecten",
+  "nl-be": "/nl-be/projecten",
+  en: "/projects",
+  fr: "/fr/projets",
+  "fr-be": "/fr-be/projets",
+  es: "/es/proyectos",
+  pl: "/pl/inwestycje",
+  de: "/de/projekte",
+};
+const WORDS = "[a-z0-9]+(?:-[a-z0-9]+)*";
+const HOME_RE = new RegExp(
+  `^(${Object.values(LISTINGS).join("|")})/(ge-[a-z]+-[a-z]+-i\\d+)/(${WORDS})$`,
+);
+const PROJECT_RE = new RegExp(`^(${Object.values(PROJECTS).join("|")})/([a-z0-9-]+)/(${WORDS})$`);
+const pathOf = (u) => new URL(u).pathname;
+const fixedHomes = new Map(); // "/nl/aanbod|ge-app-malag-i7683" → fixed path
+let formatBad = 0;
+for (const u of uniqueSitemapUrls) {
+  const path = pathOf(u);
+  const isHome = Object.values(LISTINGS).some((b) => path.startsWith(`${b}/`));
+  const isProject = Object.values(PROJECTS).some((b) => path.startsWith(`${b}/`));
+  if (!isHome && !isProject) continue;
+  const m = path.match(isHome ? HOME_RE : PROJECT_RE);
+  if (!m) {
+    if (++formatBad <= 20) problems.push(`Sitemap address not in the fixed format: ${path}`);
+    continue;
+  }
+  if (isHome) {
+    if (m[3].length > 60 || m[3].split("-").length > 6)
+      problems.push(`Keywords too long (${m[3].length} chars): ${path}`);
+    fixedHomes.set(`${m[1]}|${m[2]}`, path);
+  }
+}
+if (formatBad > 20) problems.push(`… and ${formatBad - 20} more sitemap addresses not fixed`);
+
+// One step: path → exactly one 301 to `want` (a fixed path), which answers 200.
+let offline = 0;
+async function oneStepTo(path, want, mayBeGone = false) {
+  const r = await get(`${SITE}${path}`, "manual");
+  await r.body?.cancel?.().catch(() => {});
+  // A home of the old list that is no longer online (taken offline in the PMS): not found.
+  if (mayBeGone && r.status === 404) {
+    offline++;
+    return null;
+  }
+  if (r.status !== 301) return `${path}: expected 301, got ${r.status}`;
+  const loc = new URL(r.headers.get("location") ?? "", SITE);
+  if (want && loc.pathname !== want) return `${path}: 301 to ${loc.pathname}, expected ${want}`;
+  const next = await get(loc.href, "manual");
+  await next.body?.cancel?.().catch(() => {});
+  return next.status === 200 ? null : `${path}: 301 to ${loc.pathname}, which gives ${next.status}`;
+}
+const pick = (list, n) => [...list].sort(() => Math.random() - 0.5).slice(0, n);
+const FIXED_HOMES = Number(process.env.FIXED_HOMES ?? 20);
+const FIXED_PROJECTS = Number(process.env.FIXED_PROJECTS ?? 5);
+const fixedTests = [];
+for (const [code, base] of Object.entries(LISTINGS)) {
+  const homes = [...fixedHomes].filter(([k]) => k.startsWith(`${base}|`));
+  for (const [k, path] of pick(homes, FIXED_HOMES)) {
+    const ref = k.split("|")[1];
+    fixedTests.push(["page", path, code]);
+    fixedTests.push(["redirect", `${base}/${ref}`, path]); // the reference alone
+    fixedTests.push(["redirect", `${base}/${ref}-een-oudere-titel-van-deze-woning`, path]);
+    fixedTests.push(["redirect", `${base}/${ref}/iets-anders`, path]); // wrong keywords
+  }
+  const projects = uniqueSitemapUrls.map(pathOf).filter((p) => p.startsWith(`${PROJECTS[code]}/`));
+  for (const path of pick(projects, FIXED_PROJECTS)) {
+    fixedTests.push(["page", path, code]);
+    fixedTests.push(["redirect", path.split("/").slice(0, -1).join("/"), path]); // key alone
+  }
+}
+// The title addresses of before (sitemaps of 7 Dec 2026): one 301 to the fixed address.
+const titleSample = readFileSync(new URL("./title-urls-sample.txt", import.meta.url), "utf8")
+  .split("\n")
+  .map((l) => l.trim())
+  .filter((l) => l.startsWith("/"));
+for (const old of titleSample) {
+  const base = Object.values(LISTINGS).find((b) => old.startsWith(`${b}/`));
+  const ref = old.slice((base ?? "").length + 1).match(/^ge-[a-z]+-[a-z]+-i\d+/)?.[0];
+  if (base && ref) {
+    const want = fixedHomes.get(`${base}|${ref}`);
+    // Still online: one 301 to its fixed address. No longer in the sitemap: may be gone.
+    fixedTests.push(want ? ["redirect", old, want] : ["gone", old, null]);
+  } else fixedTests.push(["redirect", old, null]);
+}
+const fixedResults = await pool(fixedTests, 6, async ([kind, path, x]) => {
+  if (kind === "redirect") return oneStepTo(path, x);
+  if (kind === "gone") return oneStepTo(path, null, true);
+  const page = await langInfo(`${SITE}${path}`);
+  if (page.status !== 200) return `${path}: ${page.status}`;
+  if (pathOf(page.canonical || SITE) !== path) return `${path}: canonical ${page.canonical}`;
+  for (const [lang, href] of page.alts) {
+    const p = pathOf(href);
+    if (!HOME_RE.test(p) && !PROJECT_RE.test(p))
+      return `${path}: hreflang ${lang} not in the fixed format: ${p}`;
+  }
+  return page.alts.size >= 8 ? null : `${path}: only ${page.alts.size} hreflang versions`;
+});
+const fixedBad = fixedResults.filter(Boolean);
+for (const e of fixedBad.slice(0, 40)) problems.push(`Fixed address ${e}`);
+if (fixedBad.length > 40)
+  problems.push(`… and ${fixedBad.length - 40} more fixed-address problems`);
+// Old Mediaelx home links (old-urls-sample.txt) must land on a fixed address (or the search).
+for (const r of results)
+  if (
+    r.ok &&
+    r.to &&
+    /\/(woning|eigentum|property|propiedad|propriete|nieruchomosc)\/\d+/.test(r.path)
+  ) {
+    const to = new URL(r.to, SITE).pathname;
+    const home = Object.values(LISTINGS).some((b) => to.startsWith(`${b}/`));
+    if (home && !HOME_RE.test(to)) problems.push(`Old home link ${r.path} → ${to}: not fixed`);
+  }
+
+// The fixed addresses never change by themselves (a rewritten title must not change them):
+// compare with the last run. Only "URL bijwerken" in the PMS may change one.
+const SNAPSHOT = new URL("./fixed-urls-snapshot.json", import.meta.url);
+const nowFixed = Object.fromEntries(
+  [...fixedHomes]
+    .filter(([k]) => k.startsWith("/nl-be/aanbod|"))
+    .map(([k, v]) => [k.split("|")[1], v]),
+);
+let changedUrls = 0;
+let snapshotNote = "";
+if (Object.keys(nowFixed).length) {
+  let before = null;
+  try {
+    before = JSON.parse(readFileSync(SNAPSHOT, "utf8"));
+  } catch {
+    before = null;
+  }
+  if (before) {
+    for (const [ref, path] of Object.entries(nowFixed))
+      if (before[ref] && before[ref] !== path) {
+        changedUrls++;
+        if (changedUrls <= 20)
+          problems.push(
+            `Fixed address changed: ${before[ref]} → ${path} (only "URL bijwerken" may)`,
+          );
+      }
+    snapshotNote = `${changedUrls} changed since the last run`;
+  } else snapshotNote = "first run, snapshot made";
+  if (process.env.WRITE_SNAPSHOT !== "0")
+    writeFileSync(SNAPSHOT, `${JSON.stringify({ ...(before ?? {}), ...nowFixed }, null, 0)}\n`);
+}
 
 // Internal links: every link to our own site on a sample of pages answers 200 at once.
 const CRAWL_PAGES = Number(process.env.CRAWL_PAGES ?? 120);
@@ -421,6 +587,9 @@ console.log(
   `Internal links: ${linkChecks.length} unique links on ${crawlFrom.length} pages, not 200 at once: ${linkBad.length}`,
 );
 console.log(`Old addresses checked: ${results.length}, working: ${results.length - bad.length}`);
+console.log(
+  `Fixed addresses: ${fixedHomes.size} homes in the sitemaps, ${formatBad} not in the fixed format; ${fixedTests.length} tests (pages, reference alone, older title, wrong keywords, key alone, ${titleSample.length} title addresses of before), failed: ${fixedBad.length}, no longer online (404): ${offline}; ${snapshotNote}`,
+);
 console.log(`Sitemap files: ${files.length}, homes in nl-be sitemap: ${homeUrls.length}`);
 console.log(
   `hreflang checked on ${hreflangChecked} pages (${pageCache.size} pages loaded for reciprocity)`,

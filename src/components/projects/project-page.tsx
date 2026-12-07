@@ -264,7 +264,7 @@ function UnitsTable({ p }: { p: SiteProjectDetail }) {
           <tbody>
             {shown.map((u) => {
               const href =
-                u.status !== "sold" ? propertyPath(locale.code, u.reference, u.title) : undefined;
+                u.status !== "sold" ? propertyPath(locale.code, u.reference, u.slug) : undefined;
               const photo = u.image?.url;
               return (
                 <tr key={u.id} className={`is-${u.status}`}>
