@@ -37,8 +37,8 @@ export interface PlanningView {
   cacheMinutes: number;
   callsToday: number;
   callLimit: number;
-  tokenExpires: string;
-  tokenDaysLeft: number;
+  tokenExpires: string | null;
+  tokenDaysLeft: number | null;
   tokenWarning: boolean;
   test: { at: string; createdAt: string; jobId: number } | null;
   testRuns: { status: string; conclusion: string | null; createdAt: string; url: string }[];
@@ -62,8 +62,8 @@ export const getPlanning = createServerFn({ method: "POST" })
       cacheMinutes: p.CACHE_MS / 60_000,
       callsToday: 0,
       callLimit: p.CALL_LIMIT,
-      tokenExpires: p.TOKEN_EXPIRES_FALLBACK,
-      tokenDaysLeft: p.tokenDaysLeft(p.TOKEN_EXPIRES_FALLBACK),
+      tokenExpires: null,
+      tokenDaysLeft: null,
       tokenWarning: false,
       test: null,
       testRuns: [],
@@ -90,8 +90,8 @@ export const getPlanning = createServerFn({ method: "POST" })
     } catch (e) {
       view.error = e instanceof Error ? e.message : String(e);
     }
-    view.tokenDaysLeft = p.tokenDaysLeft(view.tokenExpires);
-    view.tokenWarning = view.tokenDaysLeft <= p.TOKEN_WARN_DAYS;
+    view.tokenDaysLeft = view.tokenExpires ? p.tokenDaysLeft(view.tokenExpires) : null;
+    view.tokenWarning = view.tokenDaysLeft !== null && view.tokenDaysLeft <= p.TOKEN_WARN_DAYS;
     view.rows = p.TASKS.map((t) => {
       const j = p.jobForTask(jobs, t);
       return {
