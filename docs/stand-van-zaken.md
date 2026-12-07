@@ -258,8 +258,12 @@ Bij Bruno:
   gold-estates.be, goldestates.be en gold-estates.eu (met en zonder www) zijn extra domeinen
   in AI Studio. AI Studio zelf stuurt ze met een 301 naar gold-estates.com, pad en query
   behouden (getest via https). De regel in src/server.ts is alleen een vangnet.
-- **Vaste URL's live zetten** (7 dec.): staat in `main` (akkoord Bruno). Bij Bruno: SQL 089
-  uitvoeren (licht, enkele seconden; liefst na 22:00), dan Publish; daarna alle sitemaps opnieuw indienen in Search Console en `node scripts/seo-check/check.mjs` draaien.
+- **Vaste URL's live** (7 dec.): SQL 089 uitgevoerd, live. Controle 13:37: 31.296
+  woningadressen (3.912 × 8 talen) in het nieuwe formaat, 968 doorverwijstests en 690 oude
+  adressen in orde. Nog: sitemaps opnieuw indienen in Search Console (na de laatste Publish).
+  Losse punten uit dezelfde controle: artikel 313 (fr-be) linkt naar
+  `www.gold-estates.be/corona-deal` zonder https (404; link uit de tekst halen); artikel 269
+  bestaat alleen in het Frans (hreflang alleen fr, de checker meldt dat).
 - Cloudflare (rechtgezet 7 dec.): Bruno heeft **geen eigen Cloudflare-zone** voor
   gold-estates.com. De DNS staat bij Neostrada (A-record 162.159.140.166 = Cloudflare van AI
   Studio); WAF en cache zijn van het platform. De 403 op /modules/property/save_web.php?id=…
