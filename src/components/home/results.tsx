@@ -27,7 +27,7 @@ export function PropertyCard({
   const { t, formatPrice, locale } = useI18n();
   const saved = useIsFavorite(l.id);
   // Every home on the site comes from the PMS and has a detail page.
-  const href = l.pid ? propertyPath(locale.code, l.id, l.title) : undefined;
+  const href = l.pid ? propertyPath(locale.code, l.id, l.slug) : undefined;
   // The first cards are in view at once (often the largest image of the page): no lazy loading.
   const load = {
     loading: index < 2 ? ("eager" as const) : ("lazy" as const),

@@ -20,6 +20,7 @@ import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as PropertiesRouteImport } from './routes/properties'
 import { Route as RegionsRouteImport } from './routes/regions'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TeamRouteImport } from './routes/team'
 import { Route as WhatsappRouteImport } from './routes/whatsapp'
 import { Route as LangListingsRouteImport } from './routes/$lang/$listings'
 import { Route as LangBlogRouteImport } from './routes/$lang/blog'
@@ -65,6 +66,8 @@ import { Route as PmsAdminPandenNieuwRouteImport } from './routes/pms-admin/pand
 import { Route as PmsAdminPandenTekstenRouteImport } from './routes/pms-admin/panden/teksten'
 import { Route as PmsAdminProjectenIndexRouteImport } from './routes/pms-admin/projecten/index'
 import { Route as PmsAdminProjectenProjectIdRouteImport } from './routes/pms-admin/projecten/$projectId'
+import { Route as ProjectsSlugWordsRouteImport } from './routes/projects_.$slug_.$words'
+import { Route as PropertiesSlugWordsRouteImport } from './routes/properties_.$slug_.$words'
 import { Route as RegionsSlugTownRouteImport } from './routes/regions_.$slug_.$town'
 import { Route as LangListingsSlugTownRouteImport } from './routes/$lang/$listings_.$slug_.$town'
 import { Route as ApiMailOpenKeyRouteImport } from './routes/api/mail/open.$key'
@@ -124,6 +127,11 @@ const RegionsRoute = RegionsRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamRoute = TeamRouteImport.update({
+  id: '/team',
+  path: '/team',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WhatsappRoute = WhatsappRouteImport.update({
@@ -353,6 +361,16 @@ const PmsAdminProjectenProjectIdRoute =
     path: '/projecten/$projectId',
     getParentRoute: () => PmsAdminRouteRoute,
   } as any)
+const ProjectsSlugWordsRoute = ProjectsSlugWordsRouteImport.update({
+  id: '/projects_/$slug_/$words',
+  path: '/projects/$slug/$words',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PropertiesSlugWordsRoute = PropertiesSlugWordsRouteImport.update({
+  id: '/properties_/$slug_/$words',
+  path: '/properties/$slug/$words',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegionsSlugTownRoute = RegionsSlugTownRouteImport.update({
   id: '/regions_/$slug_/$town',
   path: '/regions/$slug/$town',
@@ -392,6 +410,7 @@ export interface FileRoutesByFullPath {
   '/properties': typeof PropertiesRoute
   '/regions': typeof RegionsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/team': typeof TeamRoute
   '/whatsapp': typeof WhatsappRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
@@ -434,6 +453,8 @@ export interface FileRoutesByFullPath {
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
   '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
+  '/projects/$slug/$words': typeof ProjectsSlugWordsRoute
+  '/properties/$slug/$words': typeof PropertiesSlugWordsRoute
   '/regions/$slug/$town': typeof RegionsSlugTownRoute
   '/pms-admin/blog/': typeof PmsAdminBlogIndexRoute
   '/pms-admin/panden/': typeof PmsAdminPandenIndexRoute
@@ -454,6 +475,7 @@ export interface FileRoutesByTo {
   '/properties': typeof PropertiesRoute
   '/regions': typeof RegionsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/team': typeof TeamRoute
   '/whatsapp': typeof WhatsappRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
@@ -496,6 +518,8 @@ export interface FileRoutesByTo {
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
   '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
+  '/projects/$slug/$words': typeof ProjectsSlugWordsRoute
+  '/properties/$slug/$words': typeof PropertiesSlugWordsRoute
   '/regions/$slug/$town': typeof RegionsSlugTownRoute
   '/pms-admin/blog': typeof PmsAdminBlogIndexRoute
   '/pms-admin/panden': typeof PmsAdminPandenIndexRoute
@@ -518,6 +542,7 @@ export interface FileRoutesById {
   '/properties': typeof PropertiesRoute
   '/regions': typeof RegionsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/team': typeof TeamRoute
   '/whatsapp': typeof WhatsappRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
@@ -560,6 +585,8 @@ export interface FileRoutesById {
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
   '/pms-admin/projecten/$projectId': typeof PmsAdminProjectenProjectIdRoute
+  '/projects_/$slug_/$words': typeof ProjectsSlugWordsRoute
+  '/properties_/$slug_/$words': typeof PropertiesSlugWordsRoute
   '/regions_/$slug_/$town': typeof RegionsSlugTownRoute
   '/pms-admin/blog/': typeof PmsAdminBlogIndexRoute
   '/pms-admin/panden/': typeof PmsAdminPandenIndexRoute
@@ -583,6 +610,7 @@ export interface FileRouteTypes {
     | '/properties'
     | '/regions'
     | '/sitemap.xml'
+    | '/team'
     | '/whatsapp'
     | '/$lang/$listings'
     | '/$lang/blog'
@@ -625,6 +653,8 @@ export interface FileRouteTypes {
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
     | '/pms-admin/projecten/$projectId'
+    | '/projects/$slug/$words'
+    | '/properties/$slug/$words'
     | '/regions/$slug/$town'
     | '/pms-admin/blog/'
     | '/pms-admin/panden/'
@@ -645,6 +675,7 @@ export interface FileRouteTypes {
     | '/properties'
     | '/regions'
     | '/sitemap.xml'
+    | '/team'
     | '/whatsapp'
     | '/$lang/$listings'
     | '/$lang/blog'
@@ -687,6 +718,8 @@ export interface FileRouteTypes {
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
     | '/pms-admin/projecten/$projectId'
+    | '/projects/$slug/$words'
+    | '/properties/$slug/$words'
     | '/regions/$slug/$town'
     | '/pms-admin/blog'
     | '/pms-admin/panden'
@@ -708,6 +741,7 @@ export interface FileRouteTypes {
     | '/properties'
     | '/regions'
     | '/sitemap.xml'
+    | '/team'
     | '/whatsapp'
     | '/$lang/$listings'
     | '/$lang/blog'
@@ -750,6 +784,8 @@ export interface FileRouteTypes {
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
     | '/pms-admin/projecten/$projectId'
+    | '/projects_/$slug_/$words'
+    | '/properties_/$slug_/$words'
     | '/regions_/$slug_/$town'
     | '/pms-admin/blog/'
     | '/pms-admin/panden/'
@@ -772,6 +808,7 @@ export interface RootRouteChildren {
   PropertiesRoute: typeof PropertiesRoute
   RegionsRoute: typeof RegionsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TeamRoute: typeof TeamRoute
   WhatsappRoute: typeof WhatsappRoute
   LangListingsRoute: typeof LangListingsRoute
   LangBlogRoute: typeof LangBlogRoute
@@ -796,6 +833,8 @@ export interface RootRouteChildren {
   ApiMailTrackRoute: typeof ApiMailTrackRoute
   ApiMailUnsubscribeRoute: typeof ApiMailUnsubscribeRoute
   ApiPmsImportRoute: typeof ApiPmsImportRoute
+  ProjectsSlugWordsRoute: typeof ProjectsSlugWordsRoute
+  PropertiesSlugWordsRoute: typeof PropertiesSlugWordsRoute
   RegionsSlugTownRoute: typeof RegionsSlugTownRoute
   LangListingsSlugTownRoute: typeof LangListingsSlugTownRoute
   ApiMailOpenKeyRoute: typeof ApiMailOpenKeyRoute
@@ -880,6 +919,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team': {
+      id: '/team'
+      path: '/team'
+      fullPath: '/team'
+      preLoaderRoute: typeof TeamRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/whatsapp': {
@@ -1197,6 +1243,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PmsAdminProjectenProjectIdRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
+    '/projects_/$slug_/$words': {
+      id: '/projects_/$slug_/$words'
+      path: '/projects/$slug/$words'
+      fullPath: '/projects/$slug/$words'
+      preLoaderRoute: typeof ProjectsSlugWordsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/properties_/$slug_/$words': {
+      id: '/properties_/$slug_/$words'
+      path: '/properties/$slug/$words'
+      fullPath: '/properties/$slug/$words'
+      preLoaderRoute: typeof PropertiesSlugWordsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/regions_/$slug_/$town': {
       id: '/regions_/$slug_/$town'
       path: '/regions/$slug/$town'
@@ -1299,6 +1359,7 @@ const rootRouteChildren: RootRouteChildren = {
   PropertiesRoute: PropertiesRoute,
   RegionsRoute: RegionsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TeamRoute: TeamRoute,
   WhatsappRoute: WhatsappRoute,
   LangListingsRoute: LangListingsRoute,
   LangBlogRoute: LangBlogRoute,
@@ -1323,6 +1384,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMailTrackRoute: ApiMailTrackRoute,
   ApiMailUnsubscribeRoute: ApiMailUnsubscribeRoute,
   ApiPmsImportRoute: ApiPmsImportRoute,
+  ProjectsSlugWordsRoute: ProjectsSlugWordsRoute,
+  PropertiesSlugWordsRoute: PropertiesSlugWordsRoute,
   RegionsSlugTownRoute: RegionsSlugTownRoute,
   LangListingsSlugTownRoute: LangListingsSlugTownRoute,
   ApiMailOpenKeyRoute: ApiMailOpenKeyRoute,

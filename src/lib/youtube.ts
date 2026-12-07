@@ -82,8 +82,10 @@ export interface YtFacts {
   town: string | null;
   region: string | null;
   country_code: string | null;
-  /** Page title per content language (for the address of the page). */
+  /** Page title per content language. */
   titles: Record<string, string>;
+  /** Fixed keywords of the page's address per language (db/pms/089), never the title. */
+  urlSlugs?: Record<string, string>;
 }
 
 export interface YtTexts {
@@ -199,8 +201,7 @@ const num = (lang: YtLang, n: number) => n.toLocaleString(INTL[lang], { maximumF
 
 /** The home's page with the YouTube UTM tags (the full address, so no redirect drops them). */
 export function ytLink(lang: YtLang, f: YtFacts) {
-  const title = f.titles[CONTENT_LOCALE[lang]] ?? f.titles["en"] ?? null;
-  const path = propertyPath(SITE_LOCALE[lang], f.reference, title);
+  const path = propertyPath(SITE_LOCALE[lang], f.reference, f.urlSlugs);
   return `${SITE_ORIGIN}${path}?utm_source=youtube&utm_medium=video&utm_campaign=${encodeURIComponent(f.reference)}`;
 }
 

@@ -15,12 +15,39 @@ import {
   type Favorite,
 } from "@/lib/favorites";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
+import { getPropertyHrefs } from "@/lib/listings.functions";
 import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
 import { trackGenerateLead } from "@/lib/trackers";
 
-function FavoriteRow({ f }: { f: Favorite }) {
-  const { t, locale, formatPrice } = useI18n();
-  const href = f.pid ? propertyPath(locale.code, f.id, f.title) : undefined;
+/**
+ * Fixed addresses of the saved homes in the page's language (db/pms/088), asked when the panel
+ * opens. Until they are known, the reference alone (one 301 to the same page).
+ */
+function useFavoriteHrefs(list: Favorite[]) {
+  const { locale } = useI18n();
+  const fetchHrefs = useServerFn(getPropertyHrefs);
+  const [hrefs, setHrefs] = useState<Record<string, string>>({});
+  const refs = list
+    .filter((f) => f.pid)
+    .map((f) => f.id)
+    .slice(0, 100);
+  const key = `${locale.code}:${refs.join(",")}`;
+  useEffect(() => {
+    if (!refs.length) return;
+    let live = true;
+    fetchHrefs({ data: { references: refs, code: locale.code } })
+      .then((x) => live && setHrefs(x))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return (f: Favorite) => (f.pid ? (hrefs[f.id] ?? propertyPath(locale.code, f.id)) : undefined);
+}
+
+function FavoriteRow({ f, href }: { f: Favorite; href: string | undefined }) {
+  const { t, formatPrice } = useI18n();
   return (
     <li className="fav-row">
       <a className="fav-row-img" href={href} tabIndex={-1} aria-hidden="true">
@@ -53,7 +80,13 @@ function FavoriteRow({ f }: { f: Favorite }) {
   );
 }
 
-function SendForm({ list }: { list: Favorite[] }) {
+function SendForm({
+  list,
+  hrefFor,
+}: {
+  list: Favorite[];
+  hrefFor: (f: Favorite) => string | undefined;
+}) {
   const { t, locale, formatPrice } = useI18n();
   const sendLead = useServerFn(sendLeadFn);
   const guard = useBotGuard();
@@ -80,7 +113,7 @@ function SendForm({ list }: { list: Favorite[] }) {
     const lines = list.map(
       (f) =>
         `• ${f.title} (ref. ${f.id})${f.price ? ` – ${formatPrice(f.price)}` : ""}${
-          f.pid ? `\n  ${origin}${propertyPath(locale.code, f.id, f.title)}` : ""
+          f.pid ? `\n  ${origin}${hrefFor(f)}` : ""
         }`,
     );
     const lead = {
@@ -100,7 +133,7 @@ function SendForm({ list }: { list: Favorite[] }) {
       // For the e-mail with the list (src/lib/mail.server.ts).
       items: list.slice(0, 30).map((f) => ({
         title: f.title,
-        url: f.pid ? `${origin}${propertyPath(locale.code, f.id, f.title)}` : "",
+        url: f.pid ? `${origin}${hrefFor(f)}` : "",
         image: f.img && /^https?:\/\//.test(f.img) ? f.img : f.img ? `${origin}${f.img}` : "",
         price: f.price ? formatPrice(f.price) : "",
         place: [f.town, f.region].filter(Boolean).join(" · "),
@@ -201,6 +234,7 @@ export function FavoritesPanel() {
   const { t } = useI18n();
   const open = useFavoritesPanel();
   const list = useFavorites();
+  const hrefFor = useFavoriteHrefs(open ? list : []);
 
   useEffect(() => {
     if (!open) return;
@@ -252,10 +286,10 @@ export function FavoritesPanel() {
           <>
             <ul className="fav-list">
               {list.map((f) => (
-                <FavoriteRow key={f.id} f={f} />
+                <FavoriteRow key={f.id} f={f} href={hrefFor(f)} />
               ))}
             </ul>
-            <SendForm list={list} />
+            <SendForm list={list} hrefFor={hrefFor} />
           </>
         )}
       </aside>

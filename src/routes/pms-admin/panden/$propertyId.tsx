@@ -1,4 +1,5 @@
-import { SiteLink } from "@/components/pms/site-link";
+import { FixedUrl } from "@/components/pms/fixed-url";
+import { SiteLink, usePropertyUrlSlugs } from "@/components/pms/site-link";
 import { YoutubePanel } from "@/components/pms/youtube-panel";
 import { MetaPanel } from "@/components/pms/meta-panel";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -164,6 +165,7 @@ function PropertyPage() {
   });
 
   const p = prop.data;
+  const urlSlugs = usePropertyUrlSlugs(p?.published ? [id] : []);
   const cover = imageUrl(p?.property_images?.[0]);
   const isFeed = p?.source === "feed";
 
@@ -199,6 +201,7 @@ function PropertyPage() {
                 {[p["town"], p["province"]].filter(Boolean).join(", ")} ·{" "}
                 {formatEuro((p["price"] as number) ?? null)} · gewijzigd {formatDate(p.updated_at)}
               </p>
+              <FixedUrl kind="property" id={p.id} reference={p.reference} canEdit={auth.isEditor} />
               <div className="mt-4">
                 <AvailabilitySwitch
                   id={p.id}
@@ -211,6 +214,7 @@ function PropertyPage() {
             <div className="flex flex-wrap items-start gap-2">
               <SiteLink
                 reference={p.reference}
+                slugs={urlSlugs.data?.get(p.id)}
                 published={Boolean(p.published)}
                 archived={Boolean(p["archived_at"])}
               />

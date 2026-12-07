@@ -599,6 +599,14 @@ export const de: Dict = {
     ],
   },
   team: {
+    /** Address word of the team page (/team, /nl/team, /fr/equipe …). */
+    slug: "team",
+    metaTitle: "Das Gold Estates Team: Immobilienberater für Spanien und Dubai",
+    metaDescription:
+      "Lernen Sie das Team von Gold Estates kennen: lizenzierte Makler und Vertriebsleiter in Belgien, Spanien und Dubai, die Sie von der ersten Frage bis zur Schlüsselübergabe begleiten.",
+    /** Before the author's name on guides and articles. */
+    by: "Von",
+    nav: "Unser Team",
     title: "Das Gold Estates Team",
     intro:
       "Sechs Spezialisten in Belgien, Spanien und Dubai. Ein fester Ansprechpartner, vom ersten Gespräch bis zur Schlüsselübergabe.",

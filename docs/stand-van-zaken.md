@@ -2,7 +2,8 @@
 
 Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
 eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
-geldt. Laatste grote update: 7 december 2026 (gemeentepagina's verrijkt, SEO/AIO/GEO-basis);
+geldt. Laatste grote update: 7 december 2026 (gemeentepagina's verrijkt, vaste URL's
+woningen/projecten, SEO/AIO/GEO-basis);
 eerder 4 december 2026 (formulieren sneller, SEO-fixes Search Console,
 snelheid).
 
@@ -24,6 +25,10 @@ snelheid).
   pagina's), werkt pas na Publish: houd daar rekening mee bij de volgorde.
 - **Nooit gepubliceerde git-geschiedenis herschrijven** (geen force push, rebase, amend).
 - **Niets online zonder goedkeuring van een mens**: teksten komen als concept in de PMS.
+- **Zelf meedenken (Bruno, 7 dec.)**: Claude meldt na elke taak ongevraagd wat er nog
+  ontbreekt om de beste te zijn in SEO, AIO en GEO (en in UX/conversie), kort en gerangschikt
+  op effect, en legt bij nieuwe onderwerpen zelf de sterkste concurrent ernaast. Niet wachten
+  tot Bruno het ontdekt.
 - **Eerlijk melden**: zeggen wat getest is en wat niet; pdf's en pagina's nakijken zoals de
   gebruiker ze ziet (ook in Apple-pdf-lezers: geen doorzichtigheid in pdf's).
 - **Design**: voor alles wat de gebruiker ziet de skill `impeccable` gebruiken; content via de
@@ -148,7 +153,7 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   verbiedt de Cloudflare-cache in de Worker. De site markeert openbare HTML nu met
   `Cloudflare-CDN-Cache-Control: s-maxage=300, stale-while-revalidate=86400` (niet voor
   /pms-admin, /api, previews, cookies). Werkt pas met een Cache Rule in Cloudflare (bij
-  Bruno). Lettertype zelf gehost, hero-foto als AVIF met preload.
+  AI Studio, zie §6). Lettertype zelf gehost, hero-foto als AVIF met preload.
 - **Foto's op de site** staan altijd op onze eigen site of in Supabase, nooit rechtstreeks van
   Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
   Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
@@ -182,7 +187,26 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   (src/lib/llms.server.ts); robots.txt noemt ook Amazon, DuckDuckGo, Mistral, Meta, Apple;
   H1 homepage volledig ("… Spanje of Dubai", verborgen tekst achter het letterbord) en
   nieuwe meta description; gidsen tonen "Bijgewerkt <maand>" en hebben datePublished.
-- **Gemeentepagina's verrijkt** (7 dec., db/pms/089): elke gemeente-/wijkpagina krijgt
+- **Vaste URL's woningen en projecten** (7 dec., docs/vaste-urls.md, db/pms/089): woning
+  `/nl/aanbod/<referentie>/<zoekwoorden>` (bv. `ge-app-malag-i7683/nieuwbouw-appartement-estepona`),
+  project `/nl/projecten/<sleutel>/<zoekwoorden>` (sleutel = unitnummering ge-blr, ge-ico-3, ge-ps,
+  anders gp-<id>). Zoekwoorden alleen uit feiten (type, nieuwbouw/herverkoop, gemeente, Tenerife /
+  Dubai-wijk), per taal opgeslagen in `property_urls`/`project_urls`, gemaakt bij binnenkomst
+  (databasetrigger, alle imports en handmatig) en vast vanaf de eerste publicatie. Een
+  herschreven titel verandert de URL nooit; alleen de knop "URL bijwerken" in de PMS (gelogd).
+  Alle oude vormen (titeladres, oudere titel, alleen referentie, verkeerde woorden, Mediaelx,
+  oude projectadressen) → precies één 301, query behouden. Woordenlijst in tabel `url_words`.
+- **Auteurs** (7 dec., beslist door Bruno): elk artikel en elke gids staat op naam van een
+  teamlid. Standaard **Bruno De Troch**; afwisselend **Bruno Van Den Driessche** (financieel:
+  financiering, belastingen, kosten, investeren), **Vanessa Aerens** (makelaardij: NIE,
+  notaris, contracten, vergunningen) en **Nicolas Devriendt** (sales en panden: nieuwbouw,
+  herverkoop, kopen). Marktbarometers: Vanessa (Dubai), Nicolas (Spanje). Beslist op de titel
+  (src/lib/pms/authors.ts); nieuwe concepten krijgen dit voorstel, goedkeuren zonder auteur
+  kan niet (PMS → Blog). Bestaande 327 teksten zonder auteur: db/pms/088_assign_authors.sql
+  (240 Bruno DT, 58 Nicolas, 24 Bruno VDD, 5 Vanessa). Op de site: "Door <naam>, <functie>"
+  met foto en Person-schema, link naar de teampagina (/team, /nl-be/team, /fr/equipe,
+  /es/equipo, /pl/zespol).
+- **Gemeentepagina's verrijkt** (7 dec., db/pms/090): elke gemeente-/wijkpagina krijgt
   automatisch een **marktblok** (functie `area_market`: woningen, mediaanprijs, vanaf en mediaan
   €/m² per soort, % zeezicht / ≤ 1 km strand / zwembad, nieuwbouw vs herverkoop; geen blok onder
   5 woningen, een soort pas vanaf 3, een aandeel van 0 % wordt niet getoond) en Place-schema met
@@ -194,12 +218,25 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   **PMS → Gemeenten**; de site toont de goedgekeurde tekst, anders src/data/areas. Een gemeente
   zonder tekst (nu 301) krijgt na goedkeuring een eigen pagina (MIN_HOMES = 3 blijft) en komt
   vanzelf in sitemap, llms.txt en "In de buurt".
-- **Actielijst SEO/AIO/GEO** (nog te doen, in deze volgorde): (1) ~~gemeentepagina's verrijken~~
-  (gebouwd 7 dec., zie hierboven; nalezen en goedkeuren loopt); (2) auteur per gids (Person-schema) — Bruno beslist wie op naam mag; (3)
-  teampagina `/team` met Person-schema; (4) één kennishub (Gidsen, Marktrapporten, Nieuws)
-  met themapagina's; (5) FAQ-blok op de homepage; (6) vergelijkingsgidsen (Spanje vs Dubai,
-  nieuwbouw vs herverkoop); (7) rendementscalculator; (8) beslissen over indexering van
-  vertaalde woningpagina's.
+- **Actielijst SEO/AIO/GEO** (nog te doen, in deze volgorde):
+  1. **Alle gemeentepagina's** (beslist door Bruno: alle, niet alleen de top 20; 140 met tekst +
+     31 zonder tekst die nu een 301 krijgen). (a) Een automatisch marktblok uit de database:
+     aantal woningen, mediaanprijs en prijs per m² per type, aandeel zeezicht/zwembad,
+     nieuwbouw vs herverkoop. (b) Redactionele blokken per gemeente in alle talen: ligging en
+     sfeer, bereikbaarheid (luchthaven), voordelen, aandachtspunten, geschikt voor / niet
+     geschikt voor, 4–5 vragen met FAQPage-schema, Place-schema met coördinaten. Geschreven
+     door Opus (skill gold-estates-content, alleen controleerbare feiten), vertaald door
+     Sonnet, 's nachts als **concept** in een nieuwe tabel (area_texts) met een PMS-scherm
+     "Gemeenten" om na te lezen en goed te keuren; de site leest goedgekeurde teksten, anders
+     de huidige tekst uit src/data/areas.
+  2. FAQ-blok op de homepage (FAQPage), eerst ter goedkeuring.
+  3. Eén kennishub (Gidsen, Marktrapporten, Nieuws) met themapagina's.
+  4. Vergelijkingsgidsen als concept (Spanje vs Dubai, nieuwbouw vs herverkoop, Costa Blanca
+     vs Costa del Sol).
+  5. Eigen audit van Claude: schema op woningpagina's (Offer/prijs), 47 modulepreloads
+     (snelheid), IndexNow voor Bing/ChatGPT, merkgegevens overal gelijk (Google-profiel,
+     LinkedIn, sameAs), bio en LinkedIn per teamlid (blog_authors.bio_i18n, linkedin_url).
+  6. Rendementscalculator; beslissen over indexering van vertaalde woningpagina's.
 
 ## 6. Lopende zaken
 
@@ -217,10 +254,15 @@ Bij Bruno:
   gold-estates.be, goldestates.be en gold-estates.eu (met en zonder www) zijn extra domeinen
   in AI Studio. AI Studio zelf stuurt ze met een 301 naar gold-estates.com, pad en query
   behouden (getest via https). De regel in src/server.ts is alleen een vangnet.
-- Cloudflare (zone gold-estates.com): Cache Rule "HTML aan de rand" (hostname gold-estates.com,
-  niet /pms-admin*, /api*): Eligible for cache, Edge TTL "use cache-control header if present,
-  bypass if not". En de WAF-regel die *.php / /modules/ met 403 blokkeert uitzetten of laten
-  overslaan, anders ziet Google de 410 niet.
+- **Vaste URL's live zetten** (7 dec.): staat in `main` (akkoord Bruno). Bij Bruno: SQL 089
+  uitvoeren (licht, enkele seconden; liefst na 22:00), dan Publish; daarna alle sitemaps opnieuw indienen in Search Console en `node scripts/seo-check/check.mjs` draaien.
+- Cloudflare (rechtgezet 7 dec.): Bruno heeft **geen eigen Cloudflare-zone** voor
+  gold-estates.com. De DNS staat bij Neostrada (A-record 162.159.140.166 = Cloudflare van AI
+  Studio); WAF en cache zijn van het platform. De 403 op /modules/property/save_web.php?id=…
+  (274 oude adressen) komt van die WAF en is niet door ons te wijzigen: Google laat ze
+  vanzelf vallen, weinig impact. Edge-cache van HTML: alleen via AI Studio-support (vragen of
+  ze Cloudflare-CDN-Cache-Control respecteren) of door de DNS naar een eigen Cloudflare-zone
+  te verhuizen (groter werk, niet nodig: TTFB is nu 0,14–0,52 s).
 
 - Instagram → Facebook doordelen uitzetten voor Gold Estates (Accountcentrum).
 - Testleads van 25 november als test markeren (PMS → Aanvragen, 30 dagen).
@@ -245,7 +287,7 @@ Bij Bruno:
 
 Bij Claude (voorgesteld of afgesproken, nog te doen):
 
-- **Gemeenteteksten**: na SQL 089 + samenvoegen + Publish de test op Villajoyosa en Business
+- **Gemeenteteksten**: na SQL 090 + samenvoegen + Publish de test op Villajoyosa en Business
   Bay draaien (workflow "Town texts", handmatig), daarna nachtelijk verder. Daarna
   `node scripts/seo-check/check.mjs` draaien.
 
@@ -253,7 +295,7 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   (TEST, @example.com, telkens ander adres) met scripts/forms/measure-forms.cjs; doel < 1,5 s.
 
 - **Sitecontrole** (voorstel 4 dec., wacht op keuze van Bruno): nachtelijke Playwright-check
-  zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/088). GitHub Free: ±2.000
+  zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/091). GitHub Free: ±2.000
   min/maand, nu al ±1.500 gebruikt (+ Meta ads elke nacht); daarom advies: elke nacht 2 talen
   (±150–180 min/maand) + snelle check van alle Dubai-foto-URL's. Daarna Dubai-foto's
   (5.331, ±1,6 GB) naar Supabase via copy-images/shrink, en de 4 Unsplash-foto's in
