@@ -20,7 +20,13 @@ import { appendFileSync } from "node:fs";
 import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
 import { trackUsage } from "./usage.mjs";
-import { brusselsDay, pickMarket, shareOf, weekOf } from "../../src/lib/content-mix.ts";
+import {
+  brusselsDay,
+  pickMarket,
+  shareOf,
+  weekOf,
+  windowCounts,
+} from "../../src/lib/content-mix.ts";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
@@ -477,6 +483,35 @@ if (DRY) {
     for (const p of sorted) if (p.channel === ch) c[p.market] += 1;
     if (c.es + c.ae)
       out.push(`- ${name[ch]}: ${c.es} Spanje, ${c.ae} Dubai (${shareOf(c)}% Spanje)`);
+  }
+  // The real share: what was already planned or sent (all channels) plus this plan.
+  if (cp) {
+    const end = Date.now() + 7 * WEEKS * 864e5;
+    const both = [
+      ...cp.social.filter((x) => Date.parse(x.at) <= end),
+      ...sorted.map((p) => ({ at: p.at, market: p.market })),
+    ];
+    out.push(
+      "",
+      "Met wat al gepland of verstuurd is (alle kanalen):",
+      "",
+      "| Week van | Spanje | Dubai | Aandeel Spanje |",
+      "|---|---|---|---|",
+    );
+    for (const w of [...new Set(both.map((p) => weekOf(p.at)))].sort()) {
+      const c = { es: 0, ae: 0 };
+      for (const p of both) if (weekOf(p.at) === w) c[p.market] += 1;
+      out.push(`| ${w} | ${c.es} | ${c.ae} | ${shareOf(c)}% |`);
+    }
+    const win = (at) => {
+      const c = windowCounts(both, new Date(at).toISOString());
+      return `${shareOf(c)}% Spanje (${c.es} Spanje, ${c.ae} Dubai)`;
+    };
+    out.push(
+      "",
+      `- Afgelopen 4 weken (tot vandaag): ${win(Date.now())}`,
+      `- 4 weken tot het einde van deze test: ${win(end)}`,
+    );
   }
   console.log(out.join("\n"));
   if (process.env.GITHUB_STEP_SUMMARY)
