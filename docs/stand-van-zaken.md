@@ -237,7 +237,11 @@ Bij Bruno:
   (274 oude adressen) komt van die WAF en is niet door ons te wijzigen: Google laat ze
   vanzelf vallen, weinig impact. Edge-cache van HTML: alleen via AI Studio-support (vragen of
   ze Cloudflare-CDN-Cache-Control respecteren) of door de DNS naar een eigen Cloudflare-zone
-  te verhuizen (groter werk, niet nodig: TTFB is nu 0,14–0,52 s).
+  te verhuizen (groter werk). Meting 7 dec. (vanuit de VS): startpagina 0,9–1,0 s, blog 0,37 s.
+  Het platform overschrijft onze cache-control naar no-cache en weigert de Cache API ("This
+  Worker is not permitted to access the default cache"); alleen ons geheugencache werkt.
+  Actie Bruno: supportvraag aan AI Studio (prompt in gesprek 7 dec.). Eerst meten in
+  PageSpeed Insights (Europa) voor de prioriteit.
 
 - Instagram → Facebook doordelen uitzetten voor Gold Estates (Accountcentrum).
 - Testleads van 25 november als test markeren (PMS → Aanvragen, 30 dagen).
