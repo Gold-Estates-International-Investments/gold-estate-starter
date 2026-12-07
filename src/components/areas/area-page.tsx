@@ -19,13 +19,18 @@ import type {
   TownPageData,
   TypePageData,
 } from "@/lib/areas.server";
-import { breadcrumbLd, jsonLd, languageLinks, shareMeta } from "@/lib/seo";
+import { breadcrumbLd, jsonLd, languageLinks, shareMeta, SITE_ORIGIN } from "@/lib/seo";
+import type { AreaBlocks } from "@/lib/area-blocks";
+import { AREA_LABELS } from "./area-labels";
 
 /**
  * Region and town pages: /nl-be/regios, /nl-be/regios/costa-blanca-noord,
  * /nl-be/regios/costa-blanca-noord/javea. Title with the search phrase ("Nieuwbouw en woningen
  * te koop in Jávea"), a written introduction, live figures and homes from the PMS, the towns
- * of the region or the towns nearby, and the contact form.
+ * of the region or the towns nearby, and the contact form. Town pages add the market block
+ * (live medians per kind of home, db/pms/089 area_market), the approved editorial blocks
+ * (location, getting there, advantages, good to know, suited for, questions; PMS → Gemeenten)
+ * and schema.org Place and FAQPage data.
  */
 
 const price = (code: Locale, n: number) =>
@@ -107,9 +112,59 @@ export function townHead(code: Locale, r: Region, d: TownPageData | null) {
           { name: d.name, path },
         ]),
       ),
+      jsonLd(placeLd(code, r, d, path, description)),
+      ...(d.blocks?.faq.length ? [jsonLd(faqLd(d.blocks))] : []),
     ],
   };
 }
+
+/** The town as a schema.org Place: centre point, region, and the market figures as text. */
+function placeLd(code: Locale, r: Region, d: TownPageData, path: string, description: string) {
+  const l = AREA_LABELS[code];
+  const m = d.market;
+  const facts = m
+    ? l.summary(
+        m.homes,
+        m.median_price ? price(code, m.median_price) : null,
+        m.median_m2 ? price(code, m.median_m2) : null,
+      )
+    : null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Place",
+    "@id": `${SITE_ORIGIN}${path}#place`,
+    name: d.name,
+    url: `${SITE_ORIGIN}${path}`,
+    description: facts ? `${description.replace(/[.!?]?\s*$/, ".")} ${facts}` : description,
+    ...(d.geo
+      ? {
+          geo: {
+            "@type": "GeoCoordinates",
+            latitude: Number(d.geo.lat.toFixed(5)),
+            longitude: Number(d.geo.lng.toFixed(5)),
+          },
+        }
+      : {}),
+    containedInPlace: {
+      "@type": r.city ? "City" : "AdministrativeArea",
+      name: r.name[code],
+      url: `${SITE_ORIGIN}${regionPath(code, r)}`,
+      ...(r.country === "ae"
+        ? { containedInPlace: { "@type": "Country", name: "United Arab Emirates" } }
+        : { containedInPlace: { "@type": "Country", name: "Spain" } }),
+    },
+  };
+}
+
+const faqLd = (b: AreaBlocks) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: b.faq.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+});
 
 const typeTitle = (code: Locale, type: AreaType, name: string) => {
   const a = dictionaries[code].areas;
@@ -183,6 +238,198 @@ function Intro({ html }: { html: string | undefined }) {
   return html ? (
     <div className="area-intro ge-prose" dangerouslySetInnerHTML={{ __html: html }} />
   ) : null;
+}
+
+const pct = (n: number, of: number) => Math.round((100 * n) / Math.max(1, of));
+
+/**
+ * "De markt in Finestrat": the homes for sale now, per kind of home (median price, cheapest,
+ * median per m²) and what share has sea views, a pool, is near the beach and is new build.
+ * Only figures that exist: kinds with too few homes, a share of 0 (often missing data) and
+ * beach distances known for too few homes are left out.
+ */
+function MarketBlock({ data }: { data: TownPageData }) {
+  const { locale } = useI18n();
+  const code = locale.code;
+  const m = data.market;
+  if (!m) return null;
+  const l = AREA_LABELS[code];
+  const rows = m.types.filter((t) => t.homes >= 3);
+  const shares: Array<[number, string]> = [];
+  if (m.sea_view > 0) shares.push([pct(m.sea_view, m.homes), l.seaView]);
+  if (m.beach_1km > 0 && m.beach_known >= Math.max(5, 0.8 * m.homes))
+    shares.push([pct(m.beach_1km, m.beach_known), l.beach]);
+  if (m.pool > 0) shares.push([pct(m.pool, m.homes), l.pool]);
+  const split = m.new_build + m.resale;
+  return (
+    <section className="wrap area-market" aria-labelledby="area-market-title">
+      <h2 id="area-market-title">{l.marketTitle(data.name)}</h2>
+      <p className="area-market-lead">{l.marketLead(m.homes, data.name)}</p>
+      <div className="area-market-grid">
+        <div className="area-market-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{l.kind}</th>
+                <th scope="col" className="num">
+                  {l.homes}
+                </th>
+                <th scope="col" className="num">
+                  {l.median}
+                </th>
+                <th scope="col" className="num area-market-from">
+                  {l.from}
+                </th>
+                <th scope="col" className="num">
+                  {l.perM2}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((t) => (
+                <tr key={t.type}>
+                  <th scope="row">{l.kinds[t.type]}</th>
+                  <td className="num">{t.homes}</td>
+                  <td className="num">{price(code, t.median_price)}</td>
+                  <td className="num area-market-from">{price(code, t.from_price)}</td>
+                  <td className="num">{t.median_m2 ? price(code, t.median_m2) : "–"}</td>
+                </tr>
+              ))}
+            </tbody>
+            {rows.length !== 1 && (
+              <tfoot>
+                <tr>
+                  <th scope="row">{l.all}</th>
+                  <td className="num">{m.homes}</td>
+                  <td className="num">{m.median_price ? price(code, m.median_price) : "–"}</td>
+                  <td className="num area-market-from">
+                    {m.types.length ? price(code, Math.min(...m.types.map((t) => t.from_price))) : "–"}
+                  </td>
+                  <td className="num">
+                    {m.median_m2 && m.n_m2 >= 3 ? price(code, m.median_m2) : "–"}
+                  </td>
+                </tr>
+              </tfoot>
+            )}
+          </table>
+        </div>
+        {(shares.length > 0 || split > 0) && (
+          <dl className="area-market-shares">
+            {shares.map(([n, label]) => (
+              <div key={label}>
+                <dt className="num">{n}%</dt>
+                <dd>{label}</dd>
+              </div>
+            ))}
+            {split > 0 && (
+              <div className="area-market-split">
+                <dt className="num">{pct(m.new_build, split)}%</dt>
+                <dd>
+                  {l.newBuild}
+                  {m.resale > 0 && (
+                    <>
+                      {" · "}
+                      <span className="num">{pct(m.resale, split)}%</span> {l.resale}
+                    </>
+                  )}
+                </dd>
+                <span className="area-market-bar" aria-hidden="true">
+                  <span style={{ width: `${pct(m.new_build, split)}%` }} />
+                </span>
+              </div>
+            )}
+          </dl>
+        )}
+      </div>
+      <p className="area-market-note">{l.marketNote}</p>
+    </section>
+  );
+}
+
+/** The approved editorial blocks: location, getting there, advantages, good to know, for whom. */
+function Editorial({ name, b }: { name: string; b: AreaBlocks | null }) {
+  const { locale } = useI18n();
+  if (!b) return null;
+  const l = AREA_LABELS[locale.code];
+  const list = (items: string[]) => (
+    <ul>
+      {items.map((x, i) => (
+        <li key={i}>{x}</li>
+      ))}
+    </ul>
+  );
+  return (
+    <section className="wrap area-story" aria-label={l.location(name)}>
+      {b.location.length > 0 && (
+        <div className="area-story-part">
+          <h2>{l.location(name)}</h2>
+          {b.location.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+      )}
+      {b.access.length > 0 && (
+        <div className="area-story-part">
+          <h2>{l.access}</h2>
+          {b.access.map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+      )}
+      {(b.advantages.length > 0 || b.watchouts.length > 0) && (
+        <div className="area-story-pair">
+          {b.advantages.length > 0 && (
+            <div className="area-story-list area-story-plus">
+              <h2>{l.advantages(name)}</h2>
+              {list(b.advantages)}
+            </div>
+          )}
+          {b.watchouts.length > 0 && (
+            <div className="area-story-list area-story-note">
+              <h2>{l.watchouts}</h2>
+              {list(b.watchouts)}
+            </div>
+          )}
+        </div>
+      )}
+      {(b.suited.length > 0 || b.not_suited.length > 0) && (
+        <div className="area-story-pair area-story-fit">
+          {b.suited.length > 0 && (
+            <div className="area-story-list area-story-plus">
+              <h3>{l.suited}</h3>
+              {list(b.suited)}
+            </div>
+          )}
+          {b.not_suited.length > 0 && (
+            <div className="area-story-list area-story-minus">
+              <h3>{l.notSuited}</h3>
+              {list(b.not_suited)}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Questions and answers (also FAQPage data in the head). */
+function TownFaq({ name, b }: { name: string; b: AreaBlocks | null }) {
+  const { locale } = useI18n();
+  if (!b?.faq.length) return null;
+  const l = AREA_LABELS[locale.code];
+  return (
+    <section className="wrap area-faq" aria-labelledby="area-faq-title">
+      <div className="guide-faq">
+        <h2 id="area-faq-title">{l.faq(name)}</h2>
+        {b.faq.map((f, i) => (
+          <details key={i} className="guide-faq-item" open={i === 0}>
+            <summary>{f.q}</summary>
+            <div>{f.a}</div>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 /** All homes of a place in the listings (the search finds the town and its spellings). */
@@ -326,14 +573,24 @@ export function TownView({ r, data }: { r: Region; data: TownPageData }) {
             </nav>
           )}
         </section>
+        <MarketBlock data={data} />
         {data.homes.length > 0 && (
           <section className="results wrap" aria-labelledby="area-homes-title">
             <div className="results-bar">
               <h2 id="area-homes-title">{t.areas.latest(data.name)}</h2>
             </div>
             <ListingGrid list={data.homes} filters={null} query="" searchId={0} />
+            {data.figures.homes > data.homes.length && (
+              <p className="area-more">
+                <a className="btn btn-ink" href={searchHref(code, data.name)}>
+                  {t.areas.seeAll(data.figures.homes, data.name)} <Icon name="arrow" />
+                </a>
+              </p>
+            )}
           </section>
         )}
+        <Editorial name={data.name} b={data.blocks} />
+        <TownFaq name={data.name} b={data.blocks} />
         {data.nearby.length > 0 && (
           <section className="wrap area-towns" aria-labelledby="area-near-title">
             <h2 id="area-near-title" className="label">
