@@ -125,6 +125,10 @@ Doeladres (7 dec.): één regel in elke workflow: gekozen target > variabele IMP
 hoogstens één mail per probleem per dag; een geslaagde run haalt de melding weg. Controleert ook
 of er binnen 10 dagen een goedgekeurd artikel gepland staat. Meta ads wordt niet gevolgd.
 
+Gemeten kosten (7 dec., eerste runs): nieuw artikel ±$3,2 (7 talen), blogupdate ±$4, gids ±$12.
+Raming: ±$40/maand artikels (13), gidsen ±$45, blogupdates ±$160/maand zolang de top 50 loopt
+(10/week), daarna ±$40.
+
 Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik via
 `scripts/pms-import/usage.mjs`.
 
