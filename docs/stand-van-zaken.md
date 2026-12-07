@@ -311,6 +311,12 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   het echte verbruik per stap (credits vóór/na, 0-credit-oproep `/v1/account/subscription`) en
   geeft vóór het einde van de proef het verbruik per maand + advies Wallet ($50/250k, verloopt
   nooit) of abonnement. Sleutel: GitHub-secret `SERANKING_API_KEY`.
+  Ingesteld door Bruno (7 dec.): project gold-estates.com (id 13314305), 7 zoekmachines, 30
+  zoekwoorden in 5 groepen, concurrenten hipestates.com, azull.info, hihomes.es,
+  spaansvastgoed.be, uniqestates.be; SE Visible met 10 prompts (ChatGPT, AI Overviews, AI Mode,
+  Brussel). **Regel: de SE Ranking- en UptimeRobot-connector alleen lezen; niets wijzigen zonder
+  akkoord van Bruno; API-credits bijhouden** (100.000 tot 21 dec.; stand bij start: 100.000).
+  UptimeRobot: monitor https://gold-estates.com/nl, 5 min, mail bij uitval (7 dec.).
 
 ## 6. Lopende zaken
 
