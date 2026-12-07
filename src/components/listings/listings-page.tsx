@@ -255,6 +255,7 @@ export function ListingsView({ initial }: { initial: ListingResult }) {
             filters={search.q && filters ? withoutRelaxed(filters, data.data?.relaxed) : null}
             query={search.q ?? ""}
             searchId={0}
+            eager
           />
           {pages > 1 && (
             <nav className="pager" aria-label={t.listings.page(page, pages)}>

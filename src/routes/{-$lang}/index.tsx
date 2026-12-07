@@ -1,5 +1,4 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { postsForLocale } from "@/data/blog";
 import { jsonLd, languageLinks, organizationLd, shareMeta } from "@/lib/seo";
 import { DepartureBoard } from "@/components/home/departure-board";
 import { Hero, heroSrcSet } from "@/components/home/hero";
@@ -7,7 +6,7 @@ import { Journal } from "@/components/home/journal";
 import { Results } from "@/components/home/results";
 import { Builder, Jobs, MobileCta, Talk, Team, Voice } from "@/components/home/sections";
 import { dictionaries, localeFromSegment, localeHome, locales } from "@/i18n";
-import { getBlogIndex } from "@/lib/blog.functions";
+import { getHomeJournal } from "@/lib/blog.functions";
 import { getFlightTable, getRegionCounts } from "@/lib/listings.functions";
 import { loadListings } from "@/lib/use-listings";
 
@@ -34,17 +33,11 @@ export const Route = createFileRoute("/{-$lang}/")({
       }),
       // Homes per region for the departure board (empty when the database is unavailable).
       getRegionCounts().catch(() => ({ es: {}, ae: {} })),
-      getBlogIndex().catch(() => []),
+      // Homepage articles in the visitor's language, chosen on the server (only three).
+      getHomeJournal({ data: { lang: code } }).catch(() => []),
       // Direct flights per departure airport for the board (db/pms/054).
       getFlightTable().catch(() => ({})),
-    ]).then(([selection, counts, blog, flights]) => {
-      // Homepage articles in the visitor's language: those marked "featured" in the PMS
-      // first, then the newest. Only these three go to the browser.
-      const mine = postsForLocale(blog, code);
-      const featured = mine.filter((p) => "featured" in p && p.featured);
-      const journal = [...new Map([...featured, ...mine].map((p) => [p.id, p])).values()];
-      return { selection, counts, flights, journal: journal.slice(0, 3) };
-    });
+    ]).then(([selection, counts, journal, flights]) => ({ selection, counts, flights, journal }));
     return data;
   },
   head: ({ params }) => {
