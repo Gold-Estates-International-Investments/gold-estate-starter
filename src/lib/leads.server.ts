@@ -84,7 +84,31 @@ async function storeOrigin(
   }
 }
 
-/** Stores the lead; returns its id, or null when the table is not there (before 018). */
+/** The consent this person agreed to: version, language, exact text and time (db/pms/078). */
+async function consentColumns(language: string) {
+  try {
+    const [{ dictionaries }, { CONSENT_VERSION, consentPlain }] = await Promise.all([
+      import("@/i18n"),
+      import("./consent-version"),
+    ]);
+    const dict =
+      (dictionaries as Record<string, { talk: { consent: string } }>)[language] ?? dictionaries.nl;
+    return {
+      consent_version: CONSENT_VERSION,
+      consent_locale: language,
+      consent_text: consentPlain(dict.talk.consent),
+      consent_at: new Date().toISOString(),
+    };
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Stores the lead in one insert (with consent, tags, page and airport); returns its id, or
+ * null when it could not be stored. Older databases lack some columns: then it is stored
+ * with fewer columns (consent before 078, airport before 054, tags/page before 045).
+ */
 async function store(
   lead: LeadInput,
   form: string,
@@ -92,7 +116,7 @@ async function store(
   tags: string[],
   page: string | undefined,
   airport?: { code: string; chosen: boolean },
-) {
+): Promise<number | null> {
   try {
     const client = await db();
     const row = {
@@ -105,46 +129,23 @@ async function store(
       language: lead.language,
       verified,
     };
+    const consent = await consentColumns(lead.language);
     const withAirport = airport ? { airport: airport.code, airport_chosen: airport.chosen } : {};
-    let { data, error } = await client
-      .from("leads")
-      .insert({ ...row, tags, page: page ?? null, ...withAirport })
-      .select("id")
-      .single();
-    // Before db/pms/054 there are no airport columns (the airport is still in the tags).
-    if (error && /airport/.test(error.message))
-      ({ data, error } = await client
-        .from("leads")
-        .insert({ ...row, tags, page: page ?? null })
-        .select("id")
-        .single());
-    // Before db/pms/045 there are no tags/page columns.
-    if (error && /tags|page/.test(error.message))
-      ({ data, error } = await client.from("leads").insert(row).select("id").single());
-    if (error) throw error;
-    const id = (data as { id: number }).id;
-    // The consent this person agreed to: version, language, exact text and time (db/pms/078).
-    try {
-      const [{ dictionaries }, { CONSENT_VERSION, consentPlain }] = await Promise.all([
-        import("@/i18n"),
-        import("./consent-version"),
-      ]);
-      const dict =
-        (dictionaries as Record<string, { talk: { consent: string } }>)[lead.language] ??
-        dictionaries.nl;
-      await client
-        .from("leads")
-        .update({
-          consent_version: CONSENT_VERSION,
-          consent_locale: lead.language,
-          consent_text: consentPlain(dict.talk.consent),
-          consent_at: new Date().toISOString(),
-        })
-        .eq("id", id);
-    } catch {
-      // Before db/pms/078: no consent columns yet.
+    const tries = [
+      { ...row, tags, page: page ?? null, ...withAirport, ...consent },
+      { ...row, tags, page: page ?? null, ...withAirport },
+      { ...row, tags, page: page ?? null },
+      row,
+    ];
+    let lastError: unknown = null;
+    for (const values of tries) {
+      const { data, error } = await client.from("leads").insert(values).select("id").single();
+      if (!error) return (data as { id: number }).id;
+      lastError = error;
+      // Only a missing column is worth a smaller insert; anything else is a real failure.
+      if (!/column|schema cache|consent|airport|tags|page/i.test(error.message)) break;
     }
-    return id;
+    throw lastError;
   } catch (err) {
     console.error("leads: could not store lead", err);
     return null;
@@ -177,23 +178,70 @@ async function mark(id: number, result: LeadResult, attempts: number) {
   }
 }
 
+/** Tag (and PMS label "limiet bereikt") of a request over the abuse limit: stored for review,
+ *  never sent to HighLevel or XMS Messenger, skipped by the nightly retry. */
+export const TAG_LIMITED = "limiet-bereikt";
+
 /**
- * Store, then send to HighLevel. The visitor gets "ok" as soon as the lead is safely stored,
- * even if HighLevel fails (the nightly retry takes over).
+ * Is the same request (same e-mail, form and page) already stored in the last 2 minutes?
+ * A double click or a second tap: answered "thank you" without a second lead.
  */
-export async function acceptLead(
-  lead: LeadInput,
+export async function isDuplicate(
+  email: string,
   form: string,
-  verified: boolean | null,
-  tags: string[] = [],
-  page?: string,
-  airport?: { code: string; chosen: boolean },
-  journey?: XmsJourney | null,
-  origin?: LeadOrigin,
-): Promise<LeadResult> {
-  const id = await store(lead, form, verified, tags, page, airport);
-  if (id != null) await storeOrigin(id, origin, journey?.property_ref);
-  const result = await submitLead(lead, [...tags, ...(verified === false ? [TAG_UNVERIFIED] : [])]);
+  page: string | undefined,
+): Promise<boolean> {
+  try {
+    const client = await db();
+    const since = new Date(Date.now() - 2 * 60_000).toISOString();
+    let q = client
+      .from("leads")
+      .select("id")
+      .ilike(
+        "email",
+        email.trim().replace(/[\\%_]/g, (c) => `\\${c}`),
+      )
+      .eq("form", form)
+      .gte("created_at", since)
+      .limit(1);
+    q = page ? q.eq("page", page) : q.is("page", null);
+    const { data, error } = await q;
+    if (error) return false;
+    return (data ?? []).length > 0;
+  } catch {
+    return false;
+  }
+}
+
+export interface LeadDelivery {
+  lead: LeadInput;
+  form: string;
+  verified: boolean | null;
+  tags: string[];
+  page?: string | undefined;
+  airport?: { code: string; chosen: boolean } | undefined;
+  journey?: XmsJourney | null | undefined;
+  origin?: LeadOrigin | undefined;
+}
+
+/**
+ * Step 1, while the visitor waits: store the lead. Returns its id, or null when the database
+ * could not take it (then deliverLead must run before answering, so the lead is not lost).
+ */
+export async function storeLead(d: LeadDelivery): Promise<number | null> {
+  return store(d.lead, d.form, d.verified, d.tags, d.page, d.airport);
+}
+
+/**
+ * Step 2, after the answer (runInBackground): origin, HighLevel and XMS Messenger. A failed
+ * HighLevel send stays 'failed' and the nightly retry (retryLeads) sends it again.
+ */
+export async function deliverLead(id: number | null, d: LeadDelivery): Promise<LeadResult> {
+  const { lead, form, verified, tags, page, airport, journey, origin } = d;
+  const [, result] = await Promise.all([
+    id != null ? storeOrigin(id, origin, journey?.property_ref) : Promise.resolve(),
+    submitLead(lead, [...tags, ...(verified === false ? [TAG_UNVERIFIED] : [])]),
+  ]);
   if (id != null) await mark(id, result, 1);
   // XMS Messenger: notify staff on WhatsApp about the new lead. Never breaks the form.
   // Runs regardless of whether the CRM accepted the lead — it is an independent notification
@@ -268,12 +316,7 @@ export async function acceptLead(
   } catch (err) {
     console.error("xms: could not register lead", err);
   }
-  // The confirmation / favourites mail is sent in lead.functions.ts (src/lib/confirm-mail.server.ts).
-  // The visitor gets "ok" as soon as the lead is safely stored, even if the CRM failed
-  // (the nightly retry takes over). The CRM's own error text stays on the server only.
-  if (id != null && !result.ok) return { ok: true };
-  const { detail: _detail, ...visible } = result;
-  return visible;
+  return result;
 }
 
 /** Sends stored leads that did not reach HighLevel yet (up to 7 days old, 10 attempts). */
@@ -293,6 +336,8 @@ export async function retryLeads(limit = 25) {
     q = checked
       ? q.not("crm_status", "in", "(sent,found)").is("handled_at", null)
       : q.neq("crm_status", "sent");
+    // Requests over the abuse limit wait for a person in PMS → Aanvragen (db/pms/045: tags).
+    if (cols.includes("tags")) q = q.not("tags", "cs", `{${TAG_LIMITED}}`);
     return q;
   };
   let { data, error } = await query(`${columns}, tags`);

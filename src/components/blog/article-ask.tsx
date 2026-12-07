@@ -14,7 +14,8 @@ import { useBotGuard } from "@/lib/bot-guard";
 import { behaviourFields, rememberVisitor } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
-import { trackLeadSubmission } from "@/lib/lead-tracking";
+import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
+import { trackGenerateLead } from "@/lib/trackers";
 import type { ArticleCta } from "@/lib/blog-cta.server";
 
 export const ASK_ID = "vraag";
@@ -112,17 +113,12 @@ export function AskSection({
       });
       guard.reset();
       if (!result.ok) {
-        setStatus(
-          result.error === "rate"
-            ? t.talk.errRate
-            : result.error === "bot"
-              ? t.talk.errBot + guard.debugCode()
-              : t.talk.errSend,
-        );
+        setStatus(t.talk.errSend);
         return;
       }
       rememberVisitor((result as { visitor?: string }).visitor);
-      trackLeadSubmission(lead);
+      trackLeadSubmission(withStoredPhone(lead, result));
+      trackGenerateLead({ form: "blog", language: locale.code });
       setStatus("");
       form.reset();
       setDone(true);

@@ -9,7 +9,7 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "node --test src/lib/meta/*.test.ts",
+    "test": "node --test src/lib/meta/*.test.ts src/lib/*.test.ts",
     "test:links": "bun test src/lib/null-links.test.ts",
     "format": "prettier --write ."
   },

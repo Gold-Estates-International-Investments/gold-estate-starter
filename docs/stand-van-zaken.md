@@ -2,7 +2,8 @@
 
 Dit document is het geheugen over alle gesprekken heen. Elk nieuw gesprek met Claude leest het
 eerst (zie `CLAUDE.md`). Werk het bij als er iets beslist of afgewerkt wordt: wat hier staat,
-geldt. Laatste grote update: 4 december 2026 (SEO-fixes Search Console, snelheid).
+geldt. Laatste grote update: 4 december 2026 (formulieren sneller, SEO-fixes Search Console,
+snelheid).
 
 ## 1. Hoe we samenwerken
 
@@ -37,13 +38,35 @@ geldt. Laatste grote update: 4 december 2026 (SEO-fixes Search Console, snelheid
 - Persoonsgegevens (namen, e-mails, gsm's van leads) nooit in logboeken van GitHub-taken.
 - Eén toestemmingsvakje op formulieren; de toestemming wordt per lead bewaard (db/pms/078).
 - Het nummer **+32 460 25 68 49** is enkel om te **bellen**, niet voor WhatsApp.
-- Bedrijfsgegevens: `docs/bedrijfsgegevens.md`. GOAT-endpoints: `docs/goat-api.md` (het
-  GOAT-dashboard op gold-estates.vercel.app bestaat niet meer; nieuw adres vragen aan Goat
-  Marketing).
+- Bedrijfsgegevens: `docs/bedrijfsgegevens.md`. GOAT-endpoints: `docs/goat-api.md`.
+- **GHL-connector voor Claude** (claude.ai, Cowork, Claude Code): officiële URL
+  `https://services.leadconnectorhq.com/mcp/anthropic/v2`, inloggen via OAuth (sub-account(s)
+  kiezen bij het toestaan). Niet `/mcp/` (vraagt pit-sleutel + locationId-header) en niet
+  `/mcp/openai/v2/` (voor ChatGPT). GHL location-id Gold Estates: 0fu8c2Te17KqLDYyr8RE.
+  Gekoppeld op 5 dec. als "GHL MCP Connector" (werkt; agency-koppeling met 7 subaccounts, o.a.
+  andere XMS-klanten: altijd locationId van Gold Estates gebruiken).
+  Daarnaast (5 dec.) twee API-sleutelconnectors op `/mcp/`: "GHL Gold Estates (API-sleutel)"
+  (subaccount-PIT + locationId-header) en "GHL Agency (API-sleutel)" (`/mcp/?account=agency`,
+  agency-PIT). Beide getest: locatie, contacten en pipelines werken, met dezelfde 36 tools.
+  De agency-sleutel geeft geen extra mogelijkheden maar wel toegang tot alle klanten: advies is
+  enkel de subaccount-connector te houden.
+- **GOAT (CRM van de verkoop)**: inloggen op **https://goldestate.salesgoat.ai/** (sinds 5 dec.;
+  het oude gold-estates.vercel.app bestaat niet meer). API: n8n.srv1410779.hstgr.cloud/webhook/….
+  **GOAT-connector voor Claude bestaat al in XMS Messenger** (niet opnieuw bouwen): adres
+  `<XMS Messenger>/mcp` (zie XMS Messenger → Instellingen → Claude-connector), inloggen via
+  OAuth met het XMS-wachtwoord. Twaalf tools: leads zoeken/oplijsten/stats, verkopers en teams
+  (zonder tokens), lead aanmaken/wijzigen/archiveren, terugbelnotitie, verkopers beheren.
+  GOAT-sleutel en archieffase staan in die instellingen; elk gebruik staat in het logboek.
 - Cloudsessies (omgeving "Accenta") hebben netwerkgeheimen voor GOAT en GHL
   (services.leadconnectorhq.com, integratie "GHL alleen lezen"): de proxy voegt de sleutel toe,
   Claude ziet hem nooit. Claude gebruikt GHL alleen om te lezen en toont enkel totalen, geen
   namen of contactgegevens. Sleutel intrekken in GHL stopt alleen deze toegang.
+- Omgeving **"gold-estate-starter"** (de gewone omgeving voor deze repository, 5 dec.): beperkte
+  lijst van 27 adressen (site, Supabase, feeds, Dubai-ontwikkelaars, GHL backend, Acumbamail,
+  GOAT) + netwerkgeheimen voor Alnair en **GOAT** (n8n.srv1410779.hstgr.cloud, getest: 6.889
+  contacten). Een nieuw geheim werkt in een lopend gesprek pas na een tijdje. Geheimen toevoegen
+  via claude.ai in de browser ("Voeg geheim toe"); het scherm "Bewerk omgeving" op de iPad
+  **niet opslaan**: dat zet de netwerktoegang op "Volledig".
 - Regio's waar we actief zijn: Costa Blanca, Costa Cálida, Costa de Almería, Costa del Sol,
   Tenerife (Costa Adeje) en Dubai. Geen voorstellen of pagina's over andere regio's.
 
@@ -106,6 +129,8 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   toont altijd "X van Y beschikbaar", en bij een filter hoeveel units getoond worden.
 - **Testleads**: knop "Test" in PMS → Aanvragen; testen tellen nergens mee (db/pms/082).
 - **Knoppen** breken nooit uit hun kader (min-height, tekst mag op twee regels).
+- **Letterbord homepage**: alleen SPANJE en DUBAI (T&T Design als derde woord teruggedraaid
+  op vraag van Bruno, 4 dec.).
 - **Filterpaneel op de homepage**: de hero groeit mee als het paneel open is, anders werden
   slaapkamers, prijs, extra's en de knop afgeknipt op tablet/laptop (4 dec.).
 - **SEO-fixes Search Console** (4 dec.): gemeente- en typepagina's zonder eigen pagina (geen
@@ -126,6 +151,18 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   Unsplash of andere externe sites (de Dubai-foto op de homepage verdween zo, 3 dec.). De
   Dubai-projectfoto's (files.alnair.ae) zijn nog extern: verhuizen staat gepland, samen met
   een nachtelijke sitecontrole (kapotte foto's, knoppen, links).
+- **Formulieren** (4 dec.): de server antwoordt "Bedankt" zodra de lead in `leads` staat;
+  HighLevel, XMS, wekelijkse mail en bevestigingsmail volgen op de achtergrond
+  (`ctx.waitUntil`, src/lib/background.server.ts); mislukt HighLevel, dan neemt de nachtelijke
+  retry het over. Turnstile laadt zodra het formulier in beeld komt, max. 1,5 s wachten.
+  Alleen honeypot, "te snel" (< 2,5 s) en > 2 links houden iets tegen. Limiet (vangnet):
+  20/10 min en 50/dag, niet bevestigd 10/10 min; daarboven toch "Bedankt", bewaard met label
+  **Limiet bereikt** (tag `limiet-bereikt`), niet naar CRM/XMS, nakijken in PMS → Aanvragen.
+  Zelfde e-mail + formulier + pagina binnen 2 min = stil overgeslagen. Telefoon altijd E.164
+  (src/lib/phone-e164.ts). GA4: `generate_lead` via dataLayer (alleen met toestemming
+  statistieken; form, page_type, property_ref, language). GOAT-controle: eerst e-mail, dan
+  telefoon; lege body = niet gevonden; verkoper staat in goat_note. Meetscript:
+  scripts/forms/measure-forms.cjs (vóór: ±5 s per formulier op 4G).
 - **Meta-advertenties** (3 dec., docs/meta-ads.md): app "XMS Marketing & Sales OS"
   (1398512392213553), systeemgebruiker "XMS OS – API", account act_1329197531843839, dataset
   "GOAT | Gold Estates V1" (1045833471745308). De PMS maakt alleen **gepauzeerde** concepten
@@ -140,6 +177,10 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
 
 Bij Bruno:
 
+- GTM: tag GA4-event `generate_lead` (trigger: aangepaste gebeurtenis generate_lead, parameters
+  form, page_type, property_ref, language) publiceren; daarna in GA4 als belangrijke gebeurtenis.
+- GHL: nakijken welke workflow een tweede GOAT-contact met bron "Media ELX" maakt (vermoedelijk
+  op de tag "new lead mediaelx 2" of het formulier-event van de site); niets aangepast door Claude.
 - .be-domeinen (7 dec.): gold-estates.be en goldestates.be (DNS bij Neostrada, A-record
   31.186.169.41) tonen via https een fout (certificaat van group.totaalholding.nl) en een lege
   Neostrada-standaardpagina, geen omleiding. Advies: DNS naar Cloudflare en daar één Redirect
@@ -152,15 +193,17 @@ Bij Bruno:
   niet /pms-admin*, /api*): Eligible for cache, Edge TTL "use cache-control header if present,
   bypass if not". En de WAF-regel die *.php / /modules/ met 403 blokkeert uitzetten of laten
   overslaan, anders ziet Google de 410 niet.
+
 - Instagram → Facebook doordelen uitzetten voor Gold Estates (Accountcentrum).
 - Testleads van 25 november als test markeren (PMS → Aanvragen, 30 dagen).
 - Top 3-voorstellen nalezen en goedkeuren (PMS → SEO & Content → Top 3).
 - Marktbarometers nalezen (vooral stukken op naam van teamleden); titel van Joost bevestigen;
   BRN van Vanessa voor Dubai-advertenties (en Trakheesi nakijken).
 - Abonnement: Claude Pro is te klein; advies Max 20x met een limiet op extra verbruik.
-- GOAT-dashboardadres opvragen bij Goat Marketing; API-sleutel uit het Google Doc halen of
-  laten vernieuwen.
-- Meta: db/pms/086_meta_ads.sql laten uitvoeren; token van "XMS OS – API" maken en als
+- GOAT-API-sleutel uit het Google Doc halen of laten vernieuwen.
+- Goat Marketing vragen: het endpoint get-all-users geeft ook Google-tokens en Telnyx-SIP-
+  wachtwoorden van de verkopers terug (veiligheidsrisico, 5 dec. vastgesteld; Claude toont ze nooit).
+- Meta: SQL 086 en 087 zijn uitgevoerd (3 dec., door AI Studio bevestigd); token van "XMS OS – API" maken en als
   enige secret `META_SYSTEM_USER_TOKEN` in AI Studio zetten (de ID's staan in de code); daarna
   GitHub → Actions → "Meta ads" eenmaal met 90 dagen draaien.
 - GOAT-fases staan in de code (hot lead + intake + infotrip = gekwalificeerd, Sold = verkoop);
@@ -173,6 +216,9 @@ Bij Bruno:
   stuurt niets). Bruno: in GHL nakijken welke workflow deze events stuurt.
 
 Bij Claude (voorgesteld of afgesproken, nog te doen):
+
+- **Formulieren "na"-meting** (4 dec.): na samenvoegen + Publish per formulier 3 testaanvragen
+  (TEST, @example.com, telkens ander adres) met scripts/forms/measure-forms.cjs; doel < 1,5 s.
 
 - **Sitecontrole** (voorstel 4 dec., wacht op keuze van Bruno): nachtelijke Playwright-check
   zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/088). GitHub Free: ±2.000
