@@ -75,7 +75,7 @@ async function loadFacts(propertyId: number) {
   };
   const titles: Record<string, string> = {};
   for (const t of p.property_translations) if (t.title) titles[t.locale] = t.title;
-  // The page's fixed address (db/pms/088).
+  // The page's fixed address (db/pms/089).
   const url = await (db as unknown as import("@supabase/supabase-js").SupabaseClient)
     .from("property_urls")
     .select("slugs")

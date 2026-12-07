@@ -84,7 +84,7 @@ export interface YtFacts {
   country_code: string | null;
   /** Page title per content language. */
   titles: Record<string, string>;
-  /** Fixed keywords of the page's address per language (db/pms/088), never the title. */
+  /** Fixed keywords of the page's address per language (db/pms/089), never the title. */
   urlSlugs?: Record<string, string>;
 }
 

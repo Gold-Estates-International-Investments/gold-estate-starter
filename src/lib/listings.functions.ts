@@ -64,7 +64,7 @@ export const getProperty = createServerFn({ method: "GET" })
   });
 
 /**
- * Fixed addresses (db/pms/088) of a few homes in one site language, e.g. for the favourites
+ * Fixed addresses (db/pms/089) of a few homes in one site language, e.g. for the favourites
  * kept in the browser: { "GE_APP_MALAG_I7683": "/nl/aanbod/ge-app-malag-i7683/nieuwbouw-…" }.
  */
 export const getPropertyHrefs = createServerFn({ method: "GET" })

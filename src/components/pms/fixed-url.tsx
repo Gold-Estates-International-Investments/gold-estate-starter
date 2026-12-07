@@ -9,7 +9,7 @@ import { SITE_ORIGIN } from "@/lib/seo";
 type Row = { slugs: UrlSlugs; fixed_at: string | null; url_key?: string };
 
 /**
- * The fixed address of a home or project (db/pms/088) and the button "URL bijwerken".
+ * The fixed address of a home or project (db/pms/089) and the button "URL bijwerken".
  * The keywords are made once from the facts and never change by themselves (not when a text
  * is rewritten). Only when a fact was wrong or really changed (type, new build / resale,
  * town): new keywords, and the old address sends visitors and Google on with one 301.
@@ -38,7 +38,7 @@ export function FixedUrl({
         .select(kind === "property" ? "slugs, fixed_at" : "slugs, fixed_at, url_key")
         .eq(idCol, id)
         .maybeSingle();
-      if (error) return null; // before db/pms/088
+      if (error) return null; // before db/pms/089
       return data as Row | null;
     },
   });

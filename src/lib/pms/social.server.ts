@@ -108,7 +108,7 @@ export async function socialCandidates() {
     image_url: string | null;
   };
   const homeRows = ((homes.data ?? []) as H[]).filter((h) => h.image_path || h.image_url);
-  // The fixed address of each home (db/pms/088), never one made from its title.
+  // The fixed address of each home (db/pms/089), never one made from its title.
   const { propertyHrefs } = await import("@/lib/property-urls.server");
   const hrefs = await propertyHrefs(
     "nl",

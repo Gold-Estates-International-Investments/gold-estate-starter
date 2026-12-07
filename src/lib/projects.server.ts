@@ -35,7 +35,7 @@ export interface SiteProject {
 export interface ProjectUnit {
   id: number;
   reference: string;
-  /** Fixed keywords of the unit's own address in the page's language (db/pms/088). */
+  /** Fixed keywords of the unit's own address in the page's language (db/pms/089). */
   slug?: string;
   /** Our unit numbering (e.g. "GE-ICO_3 - 6.01", "GE-BLR J6"): the PMS's legacy reference. */
   number?: string | null;
@@ -462,7 +462,7 @@ async function baseSlugs() {
 const URL_LOCALES = ["nl", "nl-be", "en", "fr", "es", "pl", "de"] as const;
 
 /**
- * Fixed addresses (db/pms/088): every language's slug becomes "<key>/<keywords>", e.g.
+ * Fixed addresses (db/pms/089): every language's slug becomes "<key>/<keywords>", e.g.
  * "ge-blr/blue-line-residence-nieuwbouw-benidorm", so every link built with projectPath (cards,
  * sitemap, hreflang, feeds, llms.txt, old links) is the fixed address. Projects without a
  * stored key keep their old slugs.

@@ -213,7 +213,7 @@ async function attachOffers(items: Listing[]) {
   }
 }
 
-/** The fixed keywords of each home's address in this language (db/pms/088). */
+/** The fixed keywords of each home's address in this language (db/pms/089). */
 async function attachUrlWords(items: Listing[], locale: string) {
   if (!items.some((l) => l.pid)) return;
   const { propertyUrlMap } = await import("./property-urls.server");
@@ -373,7 +373,7 @@ async function loadRegionCounts(): Promise<RegionCounts> {
 }
 
 export interface PropertyDetail {
-  /** Fixed keywords of the address in every language (db/pms/088); never the title. */
+  /** Fixed keywords of the address in every language (db/pms/089); never the title. */
   urlSlugs?: UrlSlugs;
   /** No longer in the feed (sold or withdrawn): the page stays, with a message (db/pms/040). */
   gone?: boolean;

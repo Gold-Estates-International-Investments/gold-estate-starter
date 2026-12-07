@@ -1,6 +1,6 @@
 # Vaste URL's: 10 voorbeelden oud → nieuw per taal (7 december 2026)
 
-Oude adressen uit de live sitemaps van 7 december; nieuwe adressen berekend met db/pms/088 op de feiten van dezelfde woningen.
+Oude adressen uit de live sitemaps van 7 december; nieuwe adressen berekend met db/pms/089 op de feiten van dezelfde woningen.
 
 ## nl
 

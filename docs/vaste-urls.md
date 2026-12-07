@@ -1,6 +1,6 @@
 # Vaste URL's voor woningen en projecten (7 december 2026)
 
-Beslist door Bruno, gebouwd in `db/pms/088_fixed_urls.sql` en de sitecode.
+Beslist door Bruno, gebouwd in `db/pms/089_fixed_urls.sql` en de sitecode.
 
 ## Formaat
 
@@ -80,7 +80,7 @@ fr-be gebruikt de Franse woorden.
 
 Volgorde nieuwbouw/herverkoop: nl, nl-be, en, de en pl "nieuw" vóór het type, herverkoop erna
 (nl/nl-be/de) of ervoor (en); fr en es altijd na het type, met het juiste geslacht in het Frans
-en Pools. De volledige lijst (ook de vormen met … hierboven) staat in `db/pms/088_fixed_urls.sql`.
+en Pools. De volledige lijst (ook de vormen met … hierboven) staat in `db/pms/089_fixed_urls.sql`.
 
 ## Controle
 

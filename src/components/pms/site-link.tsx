@@ -5,7 +5,7 @@ import { db } from "@/lib/pms/db";
 import { SITE_ORIGIN } from "@/lib/seo";
 
 /**
- * Fixed address keywords (db/pms/088) of the homes on a PMS page, in one query:
+ * Fixed address keywords (db/pms/089) of the homes on a PMS page, in one query:
  * Map(property id → { "nl-be": "nieuwbouw-appartement-estepona", … }).
  */
 export function usePropertyUrlSlugs(ids: readonly number[]) {
@@ -19,7 +19,7 @@ export function usePropertyUrlSlugs(ids: readonly number[]) {
         .from("property_urls")
         .select("property_id, slugs")
         .in("property_id", [...ids]);
-      // Before db/pms/088 the table does not exist: links fall back to the reference (one 301).
+      // Before db/pms/089 the table does not exist: links fall back to the reference (one 301).
       if (error) return new Map<number, UrlSlugs>();
       return new Map(
         ((data ?? []) as Array<{ property_id: number; slugs: UrlSlugs }>).map((r) => [

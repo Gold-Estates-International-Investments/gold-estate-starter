@@ -214,16 +214,24 @@ async function buildSitemap(name: string): Promise<string | null> {
       ...ALL().map((c) => propertyUrlMap(c)),
     ]);
     const words = new Map(ALL().map((c, i) => [c, maps[i]!]));
-    // The fixed address of every home (db/pms/088): reference + stored keywords, never a title.
+    // No keywords at all (db/pms/089 not run yet, or the database did not answer): keep the
+    // stored copy rather than store an empty sitemap.
+    if (homes.length && !Object.keys(words.get(code) ?? {}).length)
+      throw new Error(`No fixed addresses for ${code}`);
+    // The fixed address of every home (db/pms/089): reference + stored keywords, never a title.
     const pathFor = (h: HomeRow) => (c: Locale) =>
       propertyPath(c, h.reference, words.get(c)?.[h.reference.toUpperCase()] ?? null);
     // This language's address of every home, with all its language versions.
+    // A home without keywords yet (before db/pms/089, or the list is still refreshing) would get
+    // an address without words, which 301s: it joins the sitemap once its keywords are there.
     return urlset(
-      homes.map((h) => ({
-        loc: pathFor(h)(code),
-        lastmod: h.updated_at,
-        alts: alternates(ALL(), pathFor(h)),
-      })),
+      homes
+        .filter((h) => !!words.get(code)?.[h.reference.toUpperCase()])
+        .map((h) => ({
+          loc: pathFor(h)(code),
+          lastmod: h.updated_at,
+          alts: alternates(ALL(), pathFor(h)),
+        })),
     );
   }
   return null;
@@ -273,7 +281,7 @@ async function store(name: string, text: string) {
 }
 
 /**
- * Stored copies without this mark were made before the fixed addresses (db/pms/088) and still
+ * Stored copies without this mark were made before the fixed addresses (db/pms/089) and still
  * list the old title addresses: they are rebuilt at once.
  */
 const FIXED_URLS_MARK = "<!-- fixed-urls -->";
