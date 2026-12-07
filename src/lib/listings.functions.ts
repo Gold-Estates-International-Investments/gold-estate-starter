@@ -62,3 +62,23 @@ export const getProperty = createServerFn({ method: "GET" })
     if (detail) setResponseHeaders(new Headers({ "cache-control": CACHE }));
     return detail;
   });
+
+/**
+ * Fixed addresses (db/pms/089) of a few homes in one site language, e.g. for the favourites
+ * kept in the browser: { "GE_APP_MALAG_I7683": "/nl/aanbod/ge-app-malag-i7683/nieuwbouw-…" }.
+ */
+export const getPropertyHrefs = createServerFn({ method: "GET" })
+  .validator((data: { references: string[]; code: string }) =>
+    z
+      .object({
+        references: z.array(z.string().regex(/^[A-Za-z0-9_-]{3,40}$/)).max(100),
+        code: z.enum(["nl", "nl-be", "en", "fr", "fr-be", "es", "pl", "de"]),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data }) => {
+    const { propertyHrefs } = await import("./property-urls.server");
+    const map = await propertyHrefs(data.code, data.references);
+    setResponseHeaders(new Headers({ "cache-control": CACHE }));
+    return Object.fromEntries(map);
+  });

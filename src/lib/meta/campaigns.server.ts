@@ -3,7 +3,7 @@
  * created PAUSED through graph.server.ts (which enforces the rules) and saved in meta_drafts
  * for review. The PMS never switches a draft on: that happens after a human says yes.
  */
-import { propertyPath } from "@/i18n";
+import { propertyHref } from "@/lib/property-urls.server";
 import { siteUrl } from "@/lib/site-url.server";
 import { PMS_URL_TAGS } from "./attribution";
 import { destinationSpec, whatsappGreeting, type Destination } from "./destinations";
@@ -102,7 +102,7 @@ export async function draftDefaults(propertyId: number) {
     primaryText: t?.description
       ? `${firstSentences(t.description)}\n\nBekijk alle foto's en vraag vrijblijvend info aan.`
       : "Bekijk alle foto's en vraag vrijblijvend info aan.",
-    link: `${siteUrl()}${propertyPath("nl-be", p.reference, t?.title)}`,
+    link: `${siteUrl()}${await propertyHref("nl-be", p.reference)}`,
     whatsappText: whatsappGreeting(p.reference, p.town),
     image,
     reference: p.reference,

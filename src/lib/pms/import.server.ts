@@ -250,6 +250,40 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("blog_gsc_queries"), post_id: z.number().int() }),
   z.object({ action: z.literal("blog_targets_todo"), force: z.boolean().optional() }),
   z.object({ action: z.literal("boost_candidates"), limit: z.number().int().optional() }),
+  z.object({
+    action: z.literal("area_todo"),
+    limit: z.number().int().optional(),
+    towns: z.array(z.string().max(160)).max(30).optional(),
+  }),
+  z.object({
+    action: z.literal("area_text_save"),
+    facts: z.unknown(),
+    rows: z
+      .array(
+        z.object({
+          region: z.string().max(40),
+          town_slug: z.string().regex(/^[a-z0-9-]{2,120}$/),
+          town_name: z.string().max(160),
+          locale: z.enum(["nl-be", "nl", "en", "fr", "es", "de", "pl"]),
+          blocks: z.object({
+            intro: z.array(z.string().max(1500)).max(4),
+            meta_description: z.string().max(300),
+            location: z.array(z.string().max(2000)).max(4),
+            access: z.array(z.string().max(2000)).max(4),
+            advantages: z.array(z.string().max(600)).max(8),
+            watchouts: z.array(z.string().max(600)).max(8),
+            suited: z.array(z.string().max(400)).max(6),
+            not_suited: z.array(z.string().max(400)).max(6),
+            faq: z.array(z.object({ q: z.string().max(300), a: z.string().max(1500) })).max(8),
+            check: z.array(z.string().max(500)).max(12).optional(),
+          }),
+          author: z.string().max(80),
+          model: z.string().max(60),
+        }),
+      )
+      .min(1)
+      .max(7),
+  }),
   z.object({ action: z.literal("boost_recent"), paths: z.array(z.string().max(400)).max(50) }),
   z.object({ action: z.literal("boost_reject"), ids: z.array(z.number().int()).max(50) }),
   z.object({
@@ -915,6 +949,16 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "blog_gsc_queries": {
       const r = await db.rpc("blog_gsc_queries", { _post_id: req.post_id, _days: 180 });
       return ((r.data ?? []) as Array<{ query: string }>).map((x) => x.query);
+    }
+
+    case "area_todo": {
+      const { areaTodo } = await import("@/lib/pms/area-texts.server");
+      return areaTodo(req.limit ?? 8, req.towns ?? []);
+    }
+
+    case "area_text_save": {
+      const { areaTextSave } = await import("@/lib/pms/area-texts.server");
+      return areaTextSave(req.rows, req.facts ?? null);
     }
 
     case "boost_candidates": {
