@@ -167,7 +167,9 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   (src/lib/phone-e164.ts). GA4: `generate_lead` via dataLayer (alleen met toestemming
   statistieken; form, page_type, property_ref, language). GOAT-controle: eerst e-mail, dan
   telefoon; lege body = niet gevonden; verkoper staat in goat_note. Meetscript:
-  scripts/forms/measure-forms.cjs (vóór: ±5 s per formulier op 4G).
+  scripts/forms/measure-forms.cjs (4G, headless): vóór ±5 s, na 1,74–2,25 s (21/21 gelukt);
+  daarvan 1,5 s wachten op Turnstile (geeft een testbrowser nooit een token), server ±0,3 s.
+  Testaanvragen gaan ook naar HighLevel, XMS en GOAT: daar zelf verwijderen.
 - **Meta-advertenties** (3 dec., docs/meta-ads.md): app "XMS Marketing & Sales OS"
   (1398512392213553), systeemgebruiker "XMS OS – API", account act_1329197531843839, dataset
   "GOAT | Gold Estates V1" (1045833471745308). De PMS maakt alleen **gepauzeerde** concepten
@@ -271,9 +273,6 @@ Bij Bruno:
   stuurt niets). Bruno: in GHL nakijken welke workflow deze events stuurt.
 
 Bij Claude (voorgesteld of afgesproken, nog te doen):
-
-- **Formulieren "na"-meting** (4 dec.): na samenvoegen + Publish per formulier 3 testaanvragen
-  (TEST, @example.com, telkens ander adres) met scripts/forms/measure-forms.cjs; doel < 1,5 s.
 
 - **Sitecontrole** (voorstel 4 dec., wacht op keuze van Bruno): nachtelijke Playwright-check
   zonder AI, resultaten in PMS → Sitecontrole (SQL wordt db/pms/090). GitHub Free: ±2.000
