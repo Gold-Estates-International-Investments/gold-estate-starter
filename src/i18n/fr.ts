@@ -182,7 +182,7 @@ export const fr: Dict = {
     delivery: "Livraison",
     interested: "Ce bien vous intéresse ?",
     interestedText:
-      "Un conseiller vous répond dans un délai d'un jour ouvrable, dans votre langue.",
+      "Un conseiller vous répond dans un délai d'un jour ouvrable, en néerlandais ou en anglais.",
     notFoundTitle: "Ce bien n'est plus disponible",
     notFoundText: "Il a peut-être été vendu ou retiré de la vente. Découvrez des biens similaires.",
     project: "Projet",

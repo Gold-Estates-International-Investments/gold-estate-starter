@@ -46,7 +46,7 @@ async function build(): Promise<string> {
   out.push(
     "# Gold Estates International Investments",
     "",
-    "> Gold Estates is a Belgian-run real estate company that sells, develops and builds property on the Spanish coasts (Costa Blanca, Costa Calida, Costa de Almeria, Costa del Sol, Tenerife) and sells new-build (off-plan) projects in Dubai. Personal guidance from the first question to the keys, in Dutch, French, English and Spanish.",
+    "> Gold Estates is a Belgian-run real estate company that sells, develops and builds property on the Spanish coasts (Costa Blanca, Costa Calida, Costa de Almeria, Costa del Sol, Tenerife) and sells new-build (off-plan) projects in Dubai. Personal guidance from the first question to the keys, in Dutch and English.",
     "",
     "## Key facts",
     "",

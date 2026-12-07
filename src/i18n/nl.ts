@@ -181,7 +181,7 @@ export const nl: Dict = {
     resale: "Bestaande woning",
     delivery: "Oplevering",
     interested: "Interesse in deze woning?",
-    interestedText: "Een adviseur antwoordt binnen één werkdag, in jouw taal.",
+    interestedText: "Een adviseur antwoordt binnen één werkdag, in het Nederlands of Engels.",
     notFoundTitle: "Deze woning is niet meer beschikbaar",
     notFoundText:
       "Ze is misschien verkocht of uit de verkoop genomen. Bekijk vergelijkbare woningen.",
