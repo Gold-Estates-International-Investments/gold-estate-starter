@@ -181,7 +181,7 @@ export const es: Dict = {
     resale: "Segunda mano",
     delivery: "Entrega",
     interested: "¿Te interesa esta vivienda?",
-    interestedText: "Un asesor te responde en un día laborable, en tu idioma.",
+    interestedText: "Un asesor te responde en un día laborable, en neerlandés o inglés.",
     notFoundTitle: "Esta vivienda ya no está disponible",
     notFoundText: "Puede que se haya vendido o retirado. Mira viviendas similares.",
     project: "Promoción",

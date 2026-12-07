@@ -183,7 +183,7 @@ export const en = {
     resale: "Resale",
     delivery: "Delivery",
     interested: "Interested in this home?",
-    interestedText: "An advisor answers within one working day, in your language.",
+    interestedText: "An advisor answers within one working day, in Dutch or English.",
     notFoundTitle: "This home is no longer available",
     notFoundText: "It may have been sold or taken off the market. Have a look at similar homes.",
     project: "Development",
