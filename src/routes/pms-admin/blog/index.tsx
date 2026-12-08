@@ -22,6 +22,7 @@ import { BlogRefreshPanel } from "@/components/pms/blog-refresh-panel";
 import { NewArticlesPanel } from "@/components/pms/new-articles-panel";
 import { ContentMixPanel } from "@/components/pms/content-mix-panel";
 import { RefreshEffectPanel } from "@/components/pms/refresh-effect-panel";
+import { Fold } from "@/components/pms/ux";
 
 const PAGE_SIZE = 40;
 const LANGS = ["nl-be", "nl", "en", "fr", "es", "pl", "de"] as const;
@@ -162,10 +163,15 @@ function BlogPage() {
 
       {(list.error || counts.error) && <SchemaHint error={list.error ?? counts.error} />}
 
-      <ContentMixPanel />
+      {/* What waits for approval first; planning and effect folded away below. */}
       <NewArticlesPanel />
       <BlogRefreshPanel />
-      <RefreshEffectPanel />
+      <Fold title="Contentplanning Spanje / Dubai" hint="verdeling en drempel per land">
+        <ContentMixPanel />
+      </Fold>
+      <Fold title="Effect van bijgewerkte artikels" hint="klikken voor en na">
+        <RefreshEffectPanel />
+      </Fold>
 
       <div className="mt-6 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-5">
         {(Object.keys(BLOG_STATUS) as BlogStatus[]).map((s) => (
