@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { db } from "@/lib/pms/db";
 import { SchemaHint } from "@/lib/pms/schema-hint";
+import { deleteUnsubscribed } from "@/lib/pms/subscribers.functions";
 
 export const Route = createFileRoute("/pms-admin/e-mail")({
   component: MailPage,
@@ -82,6 +84,7 @@ function MailPage() {
   const qc = useQueryClient();
   const [day, setDay] = useState(brusselsDay());
   const [q, setQ] = useState("");
+  const [showGone, setShowGone] = useState(false);
 
   const stats = useQuery({
     queryKey: ["pms", "mail", "stats"],
@@ -196,6 +199,13 @@ function MailPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["pms", "mail"] }),
   });
 
+  const removeFn = useServerFn(deleteUnsubscribed);
+  const remove = useMutation({
+    mutationFn: (data: { ids: number[] } | { reason: "pms" }) => removeFn({ data }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["pms", "mail"] }),
+    onError: (e) => alert(e instanceof Error ? e.message : String(e)),
+  });
+
   const err = stats.error ?? mails.error ?? subs.error;
   const s = stats.data;
   const dayRows = mails.data ?? [];
@@ -209,7 +219,12 @@ function MailPage() {
     (a, m) => ((a[m.status] = (a[m.status] ?? 0) + 1), a),
     {},
   );
-  const subList = (subs.data ?? []).filter((x) => !q || x.email.includes(q.toLowerCase()));
+  const allSubs = subs.data ?? [];
+  const gone = allSubs.filter((x) => x.unsubscribed_at);
+  const gonePms = gone.filter((x) => x.unsubscribe_reason === "pms").length;
+  const subList = allSubs.filter(
+    (x) => (showGone || !x.unsubscribed_at) && (!q || x.email.includes(q.toLowerCase())),
+  );
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -348,12 +363,36 @@ function MailPage() {
       <section className="mt-10 bg-white p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="label text-gold-ink">Abonnees wekelijkse woningmail</h2>
-          <Input
-            placeholder="Zoek e-mail"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            className="w-60"
-          />
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={showGone}
+                onChange={(e) => setShowGone(e.target.checked)}
+              />
+              Uitgeschreven tonen ({gone.length})
+            </label>
+            {auth.isAdmin && gonePms > 0 && (
+              <button
+                type="button"
+                className="border border-line px-3 py-1.5 text-sm hover:bg-paper disabled:opacity-50"
+                disabled={remove.isPending}
+                onClick={() =>
+                  confirm(
+                    `${gonePms} adressen die in het PMS zijn uitgeschreven (testadressen) definitief verwijderen?`,
+                  ) && remove.mutate({ reason: "pms" })
+                }
+              >
+                Uitgeschreven via PMS verwijderen ({gonePms})
+              </button>
+            )}
+            <Input
+              placeholder="Zoek e-mail"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              className="w-60"
+            />
+          </div>
         </div>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
@@ -398,6 +437,19 @@ function MailPage() {
                     )}
                   </td>
                   <td className="px-3 py-2 text-right">
+                    {x.unsubscribed_at && auth.isAdmin && (
+                      <button
+                        type="button"
+                        className="text-xs text-muted-foreground underline"
+                        disabled={remove.isPending}
+                        onClick={() =>
+                          confirm(`${x.email} definitief verwijderen?`) &&
+                          remove.mutate({ ids: [x.id] })
+                        }
+                      >
+                        Verwijderen
+                      </button>
+                    )}
                     {!x.unsubscribed_at && auth.isEditor && (
                       <button
                         type="button"
