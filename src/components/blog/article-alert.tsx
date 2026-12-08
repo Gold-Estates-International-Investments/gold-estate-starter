@@ -1,7 +1,8 @@
 /**
  * Lead blocks in a blog article (db/pms/079): a property alert for the places the article is
- * about (e-mail and the consent box only; the places become the preferences of the weekly
- * property mail), and a call to action that fits the kind of article.
+ * about (first name, last name, e-mail, phone and the consent box, like every lead form; the
+ * places become the preferences of the weekly property mail), and a call to action that fits
+ * the kind of article.
  */
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
@@ -26,7 +27,7 @@ function names(list: string[], and: string) {
 }
 const AND: Record<string, string> = { nl: "en", en: "and", fr: "et", es: "y", de: "und", pl: "i" };
 
-/** The property alert: "Get new homes in {places}", e-mail and consent. */
+/** The property alert: "Get new homes in {places}", name, e-mail, phone and consent. */
 export function AlertBox({ cta, end }: { cta: ArticleCta | null | undefined; end?: boolean }) {
   const { t, locale } = useI18n();
   const sendLead = useServerFn(sendLeadFn);
@@ -44,21 +45,29 @@ export function AlertBox({ cta, end }: { cta: ArticleCta | null | undefined; end
     if (sending) return;
     const form = e.currentTarget;
     const data = new FormData(form);
+    const first = String(data.get("first") ?? "").trim();
+    const last = String(data.get("last") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
-    const emailEl = form.querySelector<HTMLInputElement>("input[type=email]");
-    if (!email || !emailEl?.checkValidity()) {
-      setStatus(t.talk.errEmail);
-      emailEl?.focus();
-      return;
-    }
+    const phone = String(data.get("phone") ?? "").trim();
+    const fail = (msg: string, name: string) => {
+      setStatus(msg);
+      form.querySelector<HTMLInputElement>(`input[name=${name}]`)?.focus();
+    };
+    if (!first) return fail(t.talk.errFirstName, "first");
+    if (!last) return fail(t.talk.errLastName, "last");
+    if (!/^\S+@\S+\.\S+$/.test(email)) return fail(t.talk.errEmail, "email");
+    if ((phone.match(/[0-9]/g) ?? []).length < 8) return fail(t.talk.errPhone, "phone");
     if (!form.querySelector<HTMLInputElement>("input[type=checkbox]")?.checked) {
       setStatus(t.talk.errConsent);
       return;
     }
     const lead = {
-      name: email.split("@")[0] || email,
+      name: `${first} ${last}`,
+      firstName: first,
+      lastName: last,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       email,
-      phone: "",
+      phone,
       interest: country,
       message: `Woningalert: ${places.join(", ") || "algemeen"}`,
       language: locale.code,
@@ -119,13 +128,40 @@ export function AlertBox({ cta, end }: { cta: ArticleCta | null | undefined; end
           </label>
           <div className="alert-row">
             <input
+              name="first"
+              required
+              autoComplete="given-name"
+              placeholder={`${t.detail.firstName}*`}
+              aria-label={t.detail.firstName}
+            />
+            <input
+              name="last"
+              required
+              autoComplete="family-name"
+              placeholder={`${t.detail.lastName}*`}
+              aria-label={t.detail.lastName}
+            />
+          </div>
+          <div className="alert-row">
+            <input
               name="email"
               type="email"
               required
               autoComplete="email"
-              placeholder={t.alert.email}
+              placeholder={`${t.alert.email}*`}
               aria-label={t.alert.email}
             />
+            <input
+              name="phone"
+              type="tel"
+              required
+              pattern="[^0-9]*([0-9][^0-9]*){8,}"
+              autoComplete="tel"
+              placeholder={`${t.talk.phone}*`}
+              aria-label={t.talk.phone}
+            />
+          </div>
+          <div className="alert-row">
             <button className="btn btn-gold" type="submit" disabled={sending}>
               {sending ? t.talk.sending : t.alert.button} <Icon name="arrow" />
             </button>

@@ -6405,6 +6405,9 @@
     flex-wrap: wrap;
     gap: 10px;
   }
+  .alert-row + .alert-row {
+    margin-top: 10px;
+  }
   .alert-row input {
     flex: 1 1 220px;
     min-width: 0;
