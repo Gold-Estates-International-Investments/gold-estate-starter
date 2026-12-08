@@ -228,7 +228,7 @@ function MailPage() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="wrap py-8 md:py-12">
       <p className="label text-gold-ink">Website</p>
       <h1 className="text-4xl font-light">E-mail</h1>
       <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
