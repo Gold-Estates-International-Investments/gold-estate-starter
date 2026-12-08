@@ -74,7 +74,7 @@ klik **Publish**.
      write) en de geheimen.
 
    Daarna **Proeftaak verwijderen** (ze vervalt ook vanzelf na 10 minuten).
-2. **Ontbrekende taken aanmaken** (9 taken). cron-job.org laat 5 nieuwe taken per minuut toe:
+2. **Ontbrekende taken aanmaken** (11 taken; de panden-import kwam erbij op 8 december 2026). cron-job.org laat 5 nieuwe taken per minuut toe:
    klik, wacht een minuut, klik opnieuw tot alles aangemaakt is.
 3. cron-job.org mailt je als een start mislukt.
 
@@ -86,3 +86,15 @@ klik **Publish**.
 - **Een taak tijdelijk stoppen:** vinkje "Aan" uitzetten in Planning.
 - **De oude GitHub-planning** (`schedule:` in de workflows) blijft als reserve. Door het nachtslot
   loopt ze nooit overdag en nooit dubbel.
+
+## Panden-import (8 december 2026)
+
+De nachtelijke panden-import (`pms-import.yml`: partnerfeeds, Alnair Dubai, foto's, teksten,
+sitemaps) stond bij de overstap op 7 december niet in de planning. Ze bleef op de planning van
+GitHub, die vannacht pas overdag startte; het nachtslot sloeg die runs over en meldde "gelukt".
+Zo kreeg de nacht van 7 op 8 december geen import. Nu:
+
+- de taak **Panden-import** staat in Planning (03:03, modus `nightly` = alles wat een geplande
+  run doet);
+- `content_check` (na elke taak via Alerts) controleert dat elke actieve feed in de laatste 30 uur
+  geïmporteerd werd. Zo niet: melding bovenaan de PMS en een mail aan de beheerders.

@@ -148,6 +148,19 @@ export const TASKS: PlannedTask[] = [
     mdays: [1, 15],
     when: "1e en 15e van de maand",
   },
+  {
+    // The property import (partner feeds + Alnair Dubai, photos, texts, sitemaps). Was left on
+    // GitHub's own schedule on 7 Dec; that started too late, so the night of 7-8 Dec had no import.
+    key: "pms-import",
+    label: "Panden-import (feeds en Alnair)",
+    workflow: "pms-import.yml",
+    hour: 3,
+    minute: 3,
+    wdays: [-1],
+    mdays: [-1],
+    when: "elke nacht",
+    inputs: { mode: "nightly", rewrite_wait: "90" },
+  },
 ];
 export const TEST_WORKFLOW = "clock-test.yml";
 /** Warn this many days before the GitHub token expires (only when it has an expiry date). */

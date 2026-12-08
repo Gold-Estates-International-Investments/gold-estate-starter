@@ -27,7 +27,7 @@ on:
         description: "What to import"
         type: choice
         options:
-          ["feeds", "projects", "rewrite", "blog", "dubai", "images", "guides", "photos", "blogcta"]
+          ["feeds", "nightly", "projects", "rewrite", "blog", "dubai", "images", "guides", "photos", "blogcta"]
         default: "feeds"
       target:
         description: "Site to import into (default: the IMPORT_TARGET variable, else dev)"
@@ -87,9 +87,10 @@ jobs:
               echo "Scheduled run started at ${hour}h Brussels (GitHub was late): skipped, the next night runs it."
               go=false
             else
-              # One scheduled import per night: skip when one already ran since 20:00 UTC yesterday/today.
+              # One import per night: skip when one already succeeded since 20:00 UTC yesterday/today,
+              # also when PMS → Planning (cron-job.org, mode "nightly") started it.
               since=$(date -u -d "$( [ "$(date -u +%-H)" -ge 20 ] && echo today || echo yesterday ) 20:00" +%Y-%m-%dT%H:%M:%SZ)
-              done_runs=$(gh api "repos/${{ github.repository }}/actions/workflows/pms-import.yml/runs?event=schedule&created=%3E%3D${since}&per_page=20" \
+              done_runs=$(gh api "repos/${{ github.repository }}/actions/workflows/pms-import.yml/runs?created=%3E%3D${since}&per_page=20" \
                 -q "[.workflow_runs[] | select(.id != ${{ github.run_id }} and .status == \"completed\" and .conclusion == \"success\")] | length")
               if [ "${done_runs:-0}" -gt 0 ]; then
                 echo "Tonight's import already ran: skipped."
@@ -185,7 +186,7 @@ jobs:
         run: node blog-cta.mjs
 
       - name: Dubai (projects from Alnair)
-        if: ${{ inputs.mode == 'dubai' || github.event_name == 'schedule' }}
+        if: ${{ inputs.mode == 'dubai' || inputs.mode == 'nightly' || github.event_name == 'schedule' }}
         working-directory: scripts/dubai-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
@@ -209,7 +210,7 @@ jobs:
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
         run: node import-projects.mjs
       - name: "Main photos (ready-made 800 px WebP for fast cards and property pages)"
-        if: ${{ inputs.mode == 'photos' || github.event_name == 'schedule' || inputs.mode == 'feeds' || inputs.mode == '' }}
+        if: ${{ inputs.mode == 'photos' || github.event_name == 'schedule' || inputs.mode == 'nightly' || inputs.mode == 'feeds' || inputs.mode == '' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
