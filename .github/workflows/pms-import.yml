@@ -179,7 +179,9 @@ jobs:
         run: node blog-cta.mjs
 
       - name: Dubai (projects from Alnair)
-        if: ${{ inputs.mode == 'dubai' || github.event_name == 'schedule' }}
+        # Also in the nightly run: PMS → Planning (cron-job.org) starts it as mode "feeds" without
+        # feed IDs. Since 14 Dec there is no GitHub schedule, so "schedule" alone never ran Dubai.
+        if: ${{ inputs.mode == 'dubai' || github.event_name == 'schedule' || ((inputs.mode == 'feeds' || inputs.mode == '') && inputs.feed_ids == '') }}
         working-directory: scripts/dubai-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}

@@ -82,7 +82,8 @@ jobs:
           REPORT_FILTER: ${{ inputs.filter }}
         run: node run.mjs report
       - name: Wat maken we? (Mondays, or by hand)
-        if: ${{ inputs.mode == 'ideas' || github.event_name == 'schedule' }}
+        # The nightly run from PMS → Planning (cron-job.org) is mode "nightly": Mondays only, below.
+        if: ${{ inputs.mode == 'ideas' || inputs.mode == 'nightly' || github.event_name == 'schedule' }}
         working-directory: scripts/seo
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
