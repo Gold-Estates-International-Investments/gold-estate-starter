@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { ExternalLink, Pencil, Plus, Rss } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { Fold } from "@/components/pms/ux";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -245,48 +246,49 @@ function FeedsPage() {
         ))}
       </div>
 
-      <h2 className="label mt-12 border-b-2 border-ink pb-3 text-gold-ink">Laatste imports</h2>
-      <div className="overflow-x-auto bg-white">
-        <table className="w-full min-w-[720px] text-sm">
-          <thead className="text-left text-xs text-muted-foreground">
-            <tr className="border-b border-line">
-              <th className="px-4 py-3 font-medium">Gestart</th>
-              <th className="px-4 py-3 font-medium">Feed</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 text-right font-medium">Nieuw</th>
-              <th className="px-4 py-3 text-right font-medium">Gewijzigd</th>
-              <th className="px-4 py-3 text-right font-medium">Verwijderd</th>
-              <th className="px-4 py-3 text-right font-medium">Fouten</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(runs.data ?? []).map((r) => (
-              <tr key={r.id} className="border-b border-line last:border-0">
-                <td className="px-4 py-3">{formatDate(r.started_at)}</td>
-                <td className="px-4 py-3">{feedName.get(r.feed_id) ?? r.feed_id}</td>
-                <td className="px-4 py-3">
-                  {r.status === "success"
-                    ? "Gelukt"
-                    : r.status === "failed"
-                      ? "Met fouten"
-                      : "Bezig"}
-                </td>
-                <td className="num px-4 py-3 text-right">{r.created_count}</td>
-                <td className="num px-4 py-3 text-right">{r.updated_count}</td>
-                <td className="num px-4 py-3 text-right">{r.removed_count}</td>
-                <td className="num px-4 py-3 text-right">{r.error_count}</td>
+      <Fold title="Laatste imports" hint="logboek per feed">
+        <div className="overflow-x-auto bg-white">
+          <table className="w-full min-w-[720px] text-sm">
+            <thead className="text-left text-xs text-muted-foreground">
+              <tr className="border-b border-line">
+                <th className="px-4 py-3 font-medium">Gestart</th>
+                <th className="px-4 py-3 font-medium">Feed</th>
+                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 text-right font-medium">Nieuw</th>
+                <th className="px-4 py-3 text-right font-medium">Gewijzigd</th>
+                <th className="px-4 py-3 text-right font-medium">Verwijderd</th>
+                <th className="px-4 py-3 text-right font-medium">Fouten</th>
               </tr>
-            ))}
-            {runs.data && runs.data.length === 0 && (
-              <tr>
-                <td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">
-                  Nog geen imports. De eerste start na het instellen van de importsleutel.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {(runs.data ?? []).map((r) => (
+                <tr key={r.id} className="border-b border-line last:border-0">
+                  <td className="px-4 py-3">{formatDate(r.started_at)}</td>
+                  <td className="px-4 py-3">{feedName.get(r.feed_id) ?? r.feed_id}</td>
+                  <td className="px-4 py-3">
+                    {r.status === "success"
+                      ? "Gelukt"
+                      : r.status === "failed"
+                        ? "Met fouten"
+                        : "Bezig"}
+                  </td>
+                  <td className="num px-4 py-3 text-right">{r.created_count}</td>
+                  <td className="num px-4 py-3 text-right">{r.updated_count}</td>
+                  <td className="num px-4 py-3 text-right">{r.removed_count}</td>
+                  <td className="num px-4 py-3 text-right">{r.error_count}</td>
+                </tr>
+              ))}
+              {runs.data && runs.data.length === 0 && (
+                <tr>
+                  <td colSpan={7} className="px-4 py-6 text-center text-muted-foreground">
+                    Nog geen imports. De eerste start na het instellen van de importsleutel.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Fold>
 
       {editing && (
         <FeedDialog

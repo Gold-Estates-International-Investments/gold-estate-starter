@@ -103,9 +103,7 @@ export function BlogRefreshPanel() {
                 #{p.post_id} · {byPost.get(p.post_id)!.length} talen · klaar op{" "}
                 {formatDate(p.created_at)}
               </div>
-              {p.summary && (
-                <p className="mt-1 whitespace-pre-line text-sm text-[#4b4e53]">{p.summary}</p>
-              )}
+              {p.summary && <p className="mt-1 line-clamp-2 text-sm text-[#4b4e53]">{p.summary}</p>}
             </div>
             <div className="flex items-center gap-2">
               <Button size="sm" variant="outline" onClick={() => setView(p)}>
