@@ -42,6 +42,22 @@ a{color:#8a6d2f}
 
 const localeOf = (l: string | null | undefined) => (l && l in dictionaries ? l : "en") as Locale;
 
+/**
+ * Without a valid link we do not know the reader's language: take the best match from the
+ * browser (Accept-Language), e.g. "nl-BE,nl;q=0.9" → nl-be, "fr-FR" → fr, else English.
+ */
+const browserLocale = (request: Request): Locale => {
+  const header = request.headers.get("accept-language") ?? "";
+  for (const part of header.split(",")) {
+    const tag = part.split(";")[0]!.trim().toLowerCase();
+    if (!tag) continue;
+    if (tag in dictionaries) return tag as Locale;
+    const base = tag.split("-")[0]!;
+    if (base in dictionaries) return base as Locale;
+  }
+  return "en";
+};
+
 const invalid = (code: Locale) => {
   const m = dictionaries[code].mail;
   return shell(
@@ -57,7 +73,7 @@ export const Route = createFileRoute("/api/mail/preferences")({
       GET: async ({ request }) => {
         const token = new URL(request.url).searchParams.get("t") ?? "";
         const view = await getPrefs(token);
-        if (!view) return invalid("en");
+        if (!view) return invalid(browserLocale(request));
         const code = localeOf(view.locale);
         const t = dictionaries[code];
         const m = t.mail;
@@ -132,7 +148,7 @@ export const Route = createFileRoute("/api/mail/preferences")({
           whatsapp: f.get("whatsapp") === "1",
           prefs,
         });
-        if (!locale) return invalid("en");
+        if (!locale) return invalid(browserLocale(request));
         const code = localeOf(locale);
         const m = dictionaries[code].mail;
         return shell(
