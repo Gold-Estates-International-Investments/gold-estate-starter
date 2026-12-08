@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { AlertCircle, Clock, TrendingUp, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { db, formatDate } from "@/lib/pms/db";
@@ -45,10 +46,10 @@ interface Todo {
   gain?: number;
 }
 
-const KIND: Record<Kind, { label: string; cls: string }> = {
-  problem: { label: "Probleem", cls: "bg-[#f7e3e1] text-[#b3261e]" },
-  warn: { label: "Let op", cls: "bg-[#fbefd9] text-[#8a5200]" },
-  chance: { label: "Kans", cls: "bg-[#e4f1e9] text-[#2e7d4f]" },
+const KIND: Record<Kind, { label: string; ico: string; icon: LucideIcon }> = {
+  problem: { label: "Probleem", ico: "is-red", icon: AlertCircle },
+  warn: { label: "Let op", ico: "is-gold", icon: Clock },
+  chance: { label: "Kans", ico: "is-grn", icon: TrendingUp },
 };
 
 /** What needs doing now, problems first. Only exceptions: a quiet night gives an empty list. */
@@ -132,95 +133,93 @@ function Overview() {
   const maxCh = Math.max(1, ...(p?.channels ?? []).map((c) => c[1]));
 
   return (
-    <div className="wrap py-8 md:py-10">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h1 className="text-3xl font-light tracking-[-0.03em] md:text-4xl">
-          {greeting()}
-          {firstName ? `, ${firstName}` : ""}
-        </h1>
-        <p className="text-xs text-muted-foreground">
-          {p?.updatedAt ? `Cijfers bijgewerkt ${formatDate(p.updatedAt)}` : "Cijfers laden…"}
-        </p>
-      </div>
+    <div className="ap-page">
+      <h1 className="ap-h1">
+        {greeting()}
+        {firstName ? `, ${firstName}` : ""}
+      </h1>
+      <p className="ap-intro">
+        {p?.updatedAt ? `Cijfers bijgewerkt ${formatDate(p.updatedAt)}` : "Cijfers laden…"}
+      </p>
 
-      {/* The four numbers that matter, each opening its own page. */}
-      <div className="mt-6 grid grid-cols-2 gap-px border border-line bg-line lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
-        <Link
-          to="/pms-admin/seo"
-          className="col-span-2 bg-white px-5 py-4 transition-colors hover:bg-paper lg:col-span-1"
-        >
-          <div className="label text-muted-foreground">Leads deze maand</div>
-          <div className="num mt-1 text-4xl font-light">
-            {L ? L.now : "…"}
-            <span className="text-lg text-muted-foreground"> / {L?.target ?? 50}</span>
-          </div>
-          {L ? (
-            <>
-              <div
-                className="relative mt-3 h-2 bg-paper"
-                role="img"
-                aria-label={`${L.now} van ${L.target} leads; verwacht ${L.pace} aan dit tempo`}
-              >
-                <span
-                  className="absolute inset-y-0 left-0 bg-gold/40"
-                  style={{ width: `${Math.min(100, (L.pace / L.target) * 100)}%` }}
-                />
-                <span
-                  className="absolute inset-y-0 left-0 bg-gold-ink"
-                  style={{ width: `${Math.min(100, (L.now / L.target) * 100)}%` }}
-                />
+      <div className="ap-grid">
+        {/* The goal: leads this month against the target. */}
+        <Link to="/pms-admin/seo" className="ap-tile ap-span12">
+          <div className="ap-hero">
+            <div>
+              <div className="ap-tile-h">Leads deze maand</div>
+              <div className="ap-bignum">
+                {L ? L.now : "…"}
+                <small> / {L?.target ?? 50}</small>
               </div>
-              <p className="num mt-2 text-xs text-muted-foreground">
-                Verwacht <b className="text-ink">{L.pace}</b> aan dit tempo (dag {L.day} van{" "}
-                {L.daysInMonth})
-                {L.prev != null ? (
-                  <>
-                    {" · "}vorige maand <b className="text-ink">{L.prev}</b>
-                  </>
-                ) : null}
-                {L.bySource.length ? (
-                  <> · {L.bySource.map(([k, v]) => `${k} ${v}`).join(", ")}</>
-                ) : null}
-              </p>
-            </>
-          ) : null}
+              {L ? (
+                <p>
+                  Aan dit tempo eindig je op <b>{L.pace}</b>
+                  {L.prev != null ? (
+                    <>
+                      {" "}
+                      · vorige maand <b>{L.prev}</b>
+                    </>
+                  ) : null}
+                  {L.bySource.length ? (
+                    <> · {L.bySource.map(([k, v]) => `${k} ${v}`).join(", ")}</>
+                  ) : null}
+                </p>
+              ) : null}
+            </div>
+            {L ? (
+              <div>
+                <div
+                  className="ap-meter"
+                  role="img"
+                  aria-label={`${L.now} van ${L.target} leads; verwacht ${L.pace} aan dit tempo`}
+                >
+                  <i
+                    className="is-pace"
+                    style={{ width: `${Math.min(100, (L.pace / L.target) * 100)}%` }}
+                  />
+                  <i
+                    className="is-now"
+                    style={{ width: `${Math.min(100, (L.now / L.target) * 100)}%` }}
+                  />
+                </div>
+                <div className="ap-ticks">
+                  <span>
+                    Dag <b>{L.day}</b> van {L.daysInMonth}
+                  </span>
+                  <span>
+                    Doel <b>{L.target}</b>
+                  </span>
+                </div>
+              </div>
+            ) : null}
+          </div>
         </Link>
-        <Kpi
+
+        <Tile
           to="/pms-admin/aanvragen"
           label="Aanvragen · 7 dagen"
           value={nf(p?.requests7)}
-          sub={
-            p?.missed ? (
-              <span className="font-semibold text-[#b3261e]">{p.missed} nog niet in CRM</span>
-            ) : (
-              "Alles in het CRM"
-            )
-          }
+          sub={p?.missed ? `${p.missed} nog niet in CRM` : "Alles in het CRM"}
+          tone={p?.missed ? "red" : "grn"}
         />
         {auth.isAdmin ? (
-          <Kpi
+          <Tile
             to="/pms-admin/kosten"
             label="AI-kosten · 31 dagen"
             value={p?.costs ? usd(p.costs.total31) : "…"}
-            sub={
-              p?.costs ? (
-                costSpike(p.costs) ? (
-                  <span className="font-semibold text-[#b3261e]">Vandaag {usd(p.costs.today)}</span>
-                ) : (
-                  `Vandaag ${usd(p.costs.today)}`
-                )
-              ) : null
-            }
+            sub={p?.costs ? `Vandaag ${usd(p.costs.today)}` : null}
+            tone={p?.costs && costSpike(p.costs) ? "red" : undefined}
           />
         ) : (
-          <Kpi
+          <Tile
             to="/pms-admin/seo"
             label="Google-klikken · 28 dagen"
             value={nf(p?.gsc?.clicks)}
             sub={p?.gsc ? `${nf(p.gsc.impressions)} vertoningen` : null}
           />
         )}
-        <Kpi
+        <Tile
           to="/pms-admin/panden"
           label="Panden online"
           value={nf(p?.online)}
@@ -229,135 +228,111 @@ function Overview() {
               ? `van ${nf(p.total)}${p.feedsOk ? ` · ${p.feedsOk.ok}/${p.feedsOk.active} feeds ok` : ""}`
               : null
           }
+          tone={p?.feedsOk && p.feedsOk.ok < p.feedsOk.active ? "red" : undefined}
         />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <section className="border border-line bg-white" aria-labelledby="todo-h">
-          <div className="flex items-baseline justify-between border-b border-line px-5 py-3">
-            <h2 id="todo-h" className="text-lg font-semibold">
-              Nu doen
-            </h2>
-            <span className="text-xs text-muted-foreground">
-              {pulse.isLoading
-                ? "laden…"
-                : `${list.length} ${list.length === 1 ? "punt" : "punten"}`}
-            </span>
-          </div>
-          {pulse.isLoading ? (
-            <p className="px-5 py-6 text-sm text-muted-foreground">Laden…</p>
-          ) : list.length === 0 ? (
-            <p className="px-5 py-6 text-sm text-muted-foreground">
-              Niets dringends. De nachttaken lopen; hier verschijnt alleen wat aandacht vraagt.
-            </p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {list.map((t) => (
-                <li
-                  key={t.key}
-                  className="grid grid-cols-[auto_1fr] items-start gap-x-3 gap-y-2 px-5 py-3 sm:grid-cols-[auto_1fr_auto]"
-                >
-                  <span
-                    className={`mt-0.5 whitespace-nowrap px-1.5 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.06em] ${KIND[t.kind].cls}`}
-                  >
-                    {KIND[t.kind].label}
-                  </span>
-                  <div className="min-w-0 text-sm">
-                    <b className="font-semibold">{t.title}</b>
-                    {t.gain ? (
-                      <span className="num ml-1.5 font-semibold text-[#2e7d4f]">
-                        +{nf(t.gain, 2)} leads/maand
-                      </span>
-                    ) : null}
-                    <p className="mt-0.5 text-[13px] text-muted-foreground">{t.detail}</p>
+      <div className="ap-sect">
+        <h2 id="todo-h">Nu doen</h2>
+        <span>
+          {pulse.isLoading ? "laden…" : `${list.length} ${list.length === 1 ? "punt" : "punten"}`}
+        </span>
+      </div>
+      <section className="ap-list" aria-labelledby="todo-h">
+        {pulse.isLoading ? (
+          <p className="ap-empty">Laden…</p>
+        ) : list.length === 0 ? (
+          <p className="ap-empty">
+            Niets dringends. De nachttaken lopen; hier verschijnt alleen wat aandacht vraagt.
+          </p>
+        ) : (
+          list.map((t) => {
+            const Icon = KIND[t.kind].icon;
+            return (
+              <Link key={t.key} to={t.to} className="ap-row">
+                <span className={`ap-ico ${KIND[t.kind].ico}`} aria-label={KIND[t.kind].label}>
+                  <Icon aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <div className="ap-t">{t.title}</div>
+                  <div className="ap-d">
+                    {t.gain ? <em>+{nf(t.gain, 2)} leads/maand · </em> : null}
+                    {t.detail}
                   </div>
-                  <Link
-                    to={t.to}
-                    className="col-start-2 inline-flex min-h-9 items-center justify-self-start whitespace-nowrap bg-ink px-3 text-[13px] font-semibold text-white transition-colors hover:bg-gold-ink sm:col-start-3 sm:justify-self-end"
-                  >
-                    {t.action}
-                  </Link>
-                </li>
+                </div>
+                <span className="ap-pill is-soft">{t.action}</span>
+              </Link>
+            );
+          })
+        )}
+      </section>
+
+      <div className="ap-grid">
+        <section className="ap-tile ap-span6" aria-labelledby="ch-h">
+          <div className="ap-tile-h" id="ch-h">
+            Bezoekers per kanaal · 30 dagen
+          </div>
+          {p?.channels.length ? (
+            <div className="ap-hbars">
+              {p.channels.map(([k, v]) => (
+                <div key={k} className="ap-hbar">
+                  <span>{k}</span>
+                  <i>
+                    <b style={{ width: `${(v / maxCh) * 100}%` }} />
+                  </i>
+                  <em>{nf(v)}</em>
+                </div>
               ))}
-            </ul>
+            </div>
+          ) : (
+            <p className="ap-note">{pulse.isLoading ? "Laden…" : "Nog geen GA4-gegevens."}</p>
           )}
         </section>
 
-        <section className="border border-line bg-white" aria-labelledby="ch-h">
-          <div className="flex items-baseline justify-between border-b border-line px-5 py-3">
-            <h2 id="ch-h" className="text-lg font-semibold">
-              Bezoekers per kanaal
-            </h2>
-            <span className="text-xs text-muted-foreground">GA4 · sessies, 30 dagen</span>
+        <Link to="/pms-admin/seo" className="ap-tile ap-span6" aria-label="SEO, naar de SEO-pagina">
+          <div className="ap-tile-h">Gevonden worden · 28 dagen</div>
+          <div className="ap-twin">
+            <div>
+              <div className="ap-big2">{nf(p?.gsc?.clicks)}</div>
+              <div className="ap-s">Google-klikken</div>
+            </div>
+            <div>
+              <div className="ap-big2">{p?.top10 ? p.top10.hit : "–"}</div>
+              <div className="ap-s">
+                {p?.top10 ? `van ${p.top10.total} woorden in top 10` : "woorden in top 10"}
+              </div>
+            </div>
           </div>
-          <div className="px-5 py-4">
-            {p?.channels.length ? (
-              <ul className="space-y-2">
-                {p.channels.map(([k, v]) => (
-                  <li
-                    key={k}
-                    className="grid grid-cols-[112px_1fr_40px] items-center gap-2 text-sm"
-                  >
-                    <span className="truncate">{k}</span>
-                    <span className="h-2.5 bg-paper">
-                      <span
-                        className="block h-full bg-gold"
-                        style={{ width: `${(v / maxCh) * 100}%` }}
-                      />
-                    </span>
-                    <span className="num text-right font-semibold">{nf(v)}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-muted-foreground">
-                {pulse.isLoading ? "Laden…" : "Nog geen GA4-gegevens."}
-              </p>
-            )}
-          </div>
-        </section>
+          <p className="ap-note">
+            {nf(p?.gsc?.impressions)} vertoningen · gem. positie{" "}
+            {p?.gsc?.position != null ? nf(p.gsc.position, 1) : "–"} · AI noemt ons{" "}
+            {p?.aiMentions ? `${p.aiMentions.hit}/${p.aiMentions.total}` : "–"} · online{" "}
+            {p?.uptime != null ? `${nf(p.uptime, 0)} %` : "–"}
+          </p>
+          <span className="ap-more">Naar SEO ›</span>
+        </Link>
       </div>
 
-      {/* SEO in one line; the details are on PMS → SEO. */}
-      <Link
-        to="/pms-admin/seo"
-        className="mt-6 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 lg:grid-cols-6"
-        aria-label="SEO-cijfers, naar de SEO-pagina"
-      >
-        {[
-          ["Google-klikken · 28 d", nf(p?.gsc?.clicks)],
-          ["Vertoningen", nf(p?.gsc?.impressions)],
-          ["Gem. positie", p?.gsc?.position != null ? nf(p.gsc.position, 1) : "–"],
-          ["Top 10 (SE Ranking)", p?.top10 ? `${p.top10.hit} / ${p.top10.total}` : "–"],
-          ["AI noemt ons", p?.aiMentions ? `${p.aiMentions.hit} / ${p.aiMentions.total}` : "–"],
-          ["Website online", p?.uptime != null ? `${nf(p.uptime, 0)} %` : "–"],
-        ].map(([k, v]) => (
-          <div key={k} className="bg-white px-4 py-3 transition-colors hover:bg-paper">
-            <div className="text-xs text-muted-foreground">{k}</div>
-            <div className="num mt-0.5 text-xl font-semibold">{v}</div>
-          </div>
-        ))}
-      </Link>
-
-      <details className="group mt-6 border border-line bg-white">
-        <summary className="flex cursor-pointer items-baseline justify-between px-5 py-3 text-lg font-semibold">
-          Feeds
-          <span className="text-xs font-normal text-muted-foreground">
+      <details className="ap-list mt-5">
+        <summary className="ap-row is-plain cursor-pointer">
+          <span className="ap-t">Feeds</span>
+          <span className="ap-s">
             {p?.feedsOk
-              ? `${p.feedsOk.ok} van ${p.feedsOk.active} actief ok · laatste import ${formatDate(p.feedsOk.last)}`
+              ? `${p.feedsOk.ok} van ${p.feedsOk.active} ok · laatste import ${formatDate(p.feedsOk.last)}`
               : "toon"}
           </span>
+          <span className="ap-chev">›</span>
         </summary>
         {feeds.error && <SchemaHint error={feeds.error} />}
-        <div className="overflow-x-auto border-t border-line">
+        <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead className="text-left text-xs text-muted-foreground">
               <tr className="border-b border-line">
-                <th className="px-5 py-2 font-medium">Naam</th>
-                <th className="px-4 py-2 font-medium">Prefix</th>
-                <th className="px-4 py-2 font-medium">Actief</th>
-                <th className="px-4 py-2 font-medium">Laatste import</th>
-                <th className="px-4 py-2 text-right font-medium">Panden</th>
+                <th className="px-5 py-2">Naam</th>
+                <th className="px-4 py-2">Prefix</th>
+                <th className="px-4 py-2">Actief</th>
+                <th className="px-4 py-2">Laatste import</th>
+                <th className="px-4 py-2 text-right">Panden</th>
               </tr>
             </thead>
             <tbody>
@@ -387,22 +362,24 @@ function Overview() {
   );
 }
 
-function Kpi({
+function Tile({
   to,
   label,
   value,
   sub,
+  tone,
 }: {
   to: string;
   label: string;
   value: string;
   sub: ReactNode;
+  tone?: "red" | "grn" | undefined;
 }) {
   return (
-    <Link to={to} className="bg-white px-5 py-4 transition-colors hover:bg-paper">
-      <div className="label text-muted-foreground">{label}</div>
-      <div className="num mt-1 text-3xl font-light">{value}</div>
-      {sub ? <div className="mt-1 text-xs text-muted-foreground">{sub}</div> : null}
+    <Link to={to} className="ap-tile ap-span4">
+      <div className="ap-tile-h">{label}</div>
+      <div className="ap-v">{value}</div>
+      {sub ? <div className={`ap-s${tone ? ` is-${tone}` : ""}`}>{sub}</div> : null}
     </Link>
   );
 }
