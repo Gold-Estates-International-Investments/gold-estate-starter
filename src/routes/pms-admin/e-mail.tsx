@@ -7,6 +7,7 @@ import { usePmsAuth } from "@/lib/pms/auth";
 import { db } from "@/lib/pms/db";
 import { SchemaHint } from "@/lib/pms/schema-hint";
 import { deleteUnsubscribed } from "@/lib/pms/subscribers.functions";
+import { Fold } from "@/components/pms/ux";
 
 export const Route = createFileRoute("/pms-admin/e-mail")({
   component: MailPage,
@@ -268,8 +269,6 @@ function MailPage() {
         ))}
       </div>
 
-      <AcumbaSection isAdmin={auth.isAdmin} />
-
       <section className="mt-10 bg-white p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 className="label text-gold-ink">Verzonden mails</h2>
@@ -466,7 +465,12 @@ function MailPage() {
           </table>
         </div>
       </section>
-      <InboundSection />
+      <Fold title="Acumbamail-instellingen" hint="afzender, DKIM, lijst en webhook">
+        <AcumbaSection isAdmin={auth.isAdmin} />
+      </Fold>
+      <Fold title="Ontvangen op contact.gold-estates.com" hint="antwoorden en bounces">
+        <InboundSection />
+      </Fold>
     </div>
   );
 }

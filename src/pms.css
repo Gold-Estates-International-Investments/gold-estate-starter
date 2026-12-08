@@ -799,7 +799,7 @@
   border-radius: 10px;
 }
 .pms-apple [role="group"].border,
-.pms-apple [role="tablist"].border {
+.pms-apple [role="tablist"]:not(.ap-tabs).border {
   border-radius: 10px;
   overflow: hidden;
 }
@@ -852,7 +852,7 @@
 }
 /* Segmented controls (period, filters): grey track, white selected segment. */
 .pms-apple [role="group"]:is(.border, .flex):has(> button[aria-pressed]),
-.pms-apple [role="tablist"]:has(> [aria-selected]) {
+.pms-apple [role="tablist"]:not(.ap-tabs):has(> [aria-selected]) {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 0;
@@ -863,7 +863,7 @@
   overflow: visible;
 }
 .pms-apple [role="group"]:has(> button[aria-pressed]) > button,
-.pms-apple [role="tablist"] > [role="tab"] {
+.pms-apple [role="tablist"]:not(.ap-tabs) > [role="tab"] {
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -871,11 +871,11 @@
   font-weight: 600;
 }
 .pms-apple [role="group"]:has(> button[aria-pressed]) > button:hover,
-.pms-apple [role="tablist"] > [role="tab"]:hover {
+.pms-apple [role="tablist"]:not(.ap-tabs) > [role="tab"]:hover {
   background: rgba(255, 255, 255, 0.55);
 }
 .pms-apple [role="group"] > button[aria-pressed="true"],
-.pms-apple [role="tablist"] > [aria-selected="true"] {
+.pms-apple [role="tablist"]:not(.ap-tabs) > [aria-selected="true"] {
   background: #fff;
   color: #111214;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
@@ -1420,4 +1420,100 @@ a.ap-row:hover {
   .pms-apple h1.font-light {
     font-size: 30px;
   }
+}
+
+/* ---- Tabs and folded blocks (components/pms/ux.tsx) ---- */
+.ap-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 28px;
+  border-bottom: 1px solid #e7e4dd;
+}
+.ap-tabs > button {
+  position: relative;
+  padding: 10px 16px 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #86868b;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.ap-tabs > button:hover {
+  color: #111214;
+}
+.ap-tabs > button[aria-selected="true"] {
+  color: #111214;
+}
+.ap-tabs > button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: #73643a;
+}
+.ap-tab-count {
+  display: inline-block;
+  min-width: 20px;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 980px;
+  font-size: 12px;
+  background: #ebe8e1;
+  color: #4b4e53;
+  text-align: center;
+}
+.ap-tab-count.is-alert {
+  background: #f9e9e7;
+  color: #b3261e;
+}
+.ap-tab-panel {
+  margin-top: 24px;
+}
+.ap-fold {
+  margin-top: 16px;
+  background: #fff;
+  border-radius: 18px;
+}
+.ap-fold > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 16px 22px;
+  cursor: pointer;
+  list-style: none;
+}
+.ap-fold > summary::-webkit-details-marker {
+  display: none;
+}
+.ap-fold > summary::before {
+  content: "›";
+  font-size: 20px;
+  line-height: 1;
+  color: #b6a46e;
+  transition: transform 0.15s;
+}
+.ap-fold[open] > summary::before {
+  transform: rotate(90deg);
+}
+.ap-fold-t {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.ap-fold-h {
+  font-size: 14px;
+  color: #86868b;
+}
+.ap-fold-body {
+  padding: 0 22px 20px;
+}
+/* A white box inside a fold does not need its own tile look. */
+.pms-apple .ap-fold-body > :is(section, div).bg-white {
+  padding-left: 0;
+  padding-right: 0;
 }

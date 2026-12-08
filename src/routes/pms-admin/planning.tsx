@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { Fold } from "@/components/pms/ux";
 import {
   createPlanningJobs,
   deletePlanningTest,
@@ -231,78 +232,6 @@ function PlanningPage() {
           </div>
 
           <section className="mt-8 border border-line bg-white">
-            <h2 className="border-b border-line px-4 py-3 font-medium">
-              Proef: komt de sleutel aan bij GitHub?
-            </h2>
-            <div className="px-4 py-3 text-sm">
-              {!v.test && (
-                <button
-                  type="button"
-                  disabled={busy || !v.configured.cronKey || !v.configured.ghToken}
-                  onClick={() =>
-                    act(
-                      async () =>
-                        `Proef ingepland om ${(await startTest()).at}. Kijk 3 minuten later opnieuw (knop "GitHub opnieuw lezen").`,
-                    )
-                  }
-                  className="border border-ink bg-ink px-3 py-1.5 text-white disabled:opacity-40"
-                >
-                  Proef starten
-                </button>
-              )}
-              {v.test && (
-                <div className="space-y-2">
-                  <p>
-                    Proef ingepland om {v.test.at}. Resultaat in GitHub:{" "}
-                    {testRun ? (
-                      <RunBadge run={testRun} />
-                    ) : (
-                      <span className="text-muted-foreground">
-                        nog geen run (wacht tot na {v.test.at})
-                      </span>
-                    )}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    Een run "gelukt" betekent: cron-job.org stuurt de sleutel correct door. Geen run
-                    enkele minuten na {v.test.at}: dan weigert GitHub, zie docs/planning.md.
-                  </p>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() =>
-                        act(async () => {
-                          await qc.fetchQuery({
-                            queryKey: ["pms", "planning"],
-                            queryFn: () => fetchPlanning({ data: { refreshRuns: true } }),
-                          });
-                          return "GitHub opnieuw gelezen.";
-                        })
-                      }
-                      className="border border-line px-3 py-1.5"
-                    >
-                      GitHub opnieuw lezen
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() =>
-                        act(async () => {
-                          await deleteTest();
-                          return "Proeftaak verwijderd.";
-                        })
-                      }
-                      className="border border-line px-3 py-1.5"
-                    >
-                      Proeftaak verwijderen
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
-
-          <section className="mt-8 border border-line bg-white">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
               <h2 className="font-medium">Taken</h2>
               <div className="flex gap-2 text-sm">
@@ -408,6 +337,79 @@ function PlanningPage() {
               (bijgewerkt {ago(v.runsFetchedAt)}). Klik erop voor het logboek in GitHub.
             </p>
           </section>
+          <Fold title="Proef: komt de sleutel aan bij GitHub?" hint="technische controle">
+            <section className="border border-line bg-white">
+              <h2 className="border-b border-line px-4 py-3 font-medium">
+                Proef: komt de sleutel aan bij GitHub?
+              </h2>
+              <div className="px-4 py-3 text-sm">
+                {!v.test && (
+                  <button
+                    type="button"
+                    disabled={busy || !v.configured.cronKey || !v.configured.ghToken}
+                    onClick={() =>
+                      act(
+                        async () =>
+                          `Proef ingepland om ${(await startTest()).at}. Kijk 3 minuten later opnieuw (knop "GitHub opnieuw lezen").`,
+                      )
+                    }
+                    className="border border-ink bg-ink px-3 py-1.5 text-white disabled:opacity-40"
+                  >
+                    Proef starten
+                  </button>
+                )}
+                {v.test && (
+                  <div className="space-y-2">
+                    <p>
+                      Proef ingepland om {v.test.at}. Resultaat in GitHub:{" "}
+                      {testRun ? (
+                        <RunBadge run={testRun} />
+                      ) : (
+                        <span className="text-muted-foreground">
+                          nog geen run (wacht tot na {v.test.at})
+                        </span>
+                      )}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Een run "gelukt" betekent: cron-job.org stuurt de sleutel correct door. Geen
+                      run enkele minuten na {v.test.at}: dan weigert GitHub, zie docs/planning.md.
+                    </p>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          act(async () => {
+                            await qc.fetchQuery({
+                              queryKey: ["pms", "planning"],
+                              queryFn: () => fetchPlanning({ data: { refreshRuns: true } }),
+                            });
+                            return "GitHub opnieuw gelezen.";
+                          })
+                        }
+                        className="border border-line px-3 py-1.5"
+                      >
+                        GitHub opnieuw lezen
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() =>
+                          act(async () => {
+                            await deleteTest();
+                            return "Proeftaak verwijderd.";
+                          })
+                        }
+                        className="border border-line px-3 py-1.5"
+                      >
+                        Proeftaak verwijderen
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+          </Fold>
         </>
       )}
     </div>

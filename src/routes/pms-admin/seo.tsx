@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Fragment, useMemo, useState } from "react";
+import { PageTabs } from "@/components/pms/ux";
 import { z } from "zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -127,7 +128,7 @@ const TABS: Array<[NonNullable<Search["tab"]>, string, string]> = [
 ];
 /** The tabs in four jobs, so the page shows 4 choices instead of 14. */
 const TAB_GROUPS: Array<{ label: string; tabs: Array<NonNullable<Search["tab"]>> }> = [
-  { label: "Dashboard", tabs: ["health"] },
+  { label: "Overzicht & te doen", tabs: ["health"] },
   {
     label: "Google-cijfers",
     tabs: ["queries", "chances", "questions", "pages", "kinds", "langs", "countries"],
@@ -162,6 +163,7 @@ function SeoPage() {
   const prevTo = dayAgo(days + 2);
   const prevFrom = dayAgo(days * 2 + 1);
   const [drill, setDrill] = useState<{ query?: string; page?: string } | null>(null);
+  const group = TAB_GROUPS.find((g) => g.tabs.includes(tab)) ?? TAB_GROUPS[0]!;
 
   const daily = useQuery({
     queryKey: ["pms", "seo", "daily", from, to],
@@ -302,133 +304,113 @@ function SeoPage() {
         />
       </div>
 
-      <ClicksChart days={daily.data?.now ?? []} />
+      <PageTabs
+        label="Onderdeel"
+        value={group.label}
+        onChange={(label) => {
+          setDrill(null);
+          const first = TAB_GROUPS.find((g) => g.label === label)!.tabs[0]!;
+          go({ tab: first === "health" ? undefined : first });
+        }}
+        tabs={TAB_GROUPS.map((g) => ({ key: g.label, label: g.label }))}
+      />
 
-      <div className="mt-10 grid gap-8 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <section className="min-w-0">
-          <nav className="flex flex-wrap gap-1" aria-label="Onderdeel">
-            {TAB_GROUPS.map((g) => {
-              const on = g.tabs.includes(tab);
-              return (
-                <button
-                  key={g.label}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => {
-                    if (on) return;
-                    setDrill(null);
-                    const first = g.tabs[0]!;
-                    go({ tab: first === "health" ? undefined : first });
-                  }}
-                  className={`min-h-9 border px-3 text-sm font-semibold ${on ? "border-ink bg-ink text-white" : "border-line bg-white hover:bg-paper"}`}
-                >
-                  {g.label}
-                </button>
-              );
-            })}
-          </nav>
-          {(() => {
-            const g = TAB_GROUPS.find((x) => x.tabs.includes(tab));
-            if (!g || g.tabs.length < 2) return null;
-            return (
-              <nav
-                className="mt-3 flex flex-wrap gap-x-5 gap-y-2 border-b border-line"
-                aria-label="Weergave"
+      <div className="ap-tab-panel min-w-0">
+        {group.tabs.length > 1 && (
+          <div className="ap-seg is-small" role="group" aria-label="Weergave">
+            {group.tabs.map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={tab === key}
+                onClick={() => {
+                  setDrill(null);
+                  go({ tab: key === "health" ? undefined : key });
+                }}
               >
-                {g.tabs.map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-current={tab === key ? "page" : undefined}
-                    onClick={() => {
-                      setDrill(null);
-                      go({ tab: key === "health" ? undefined : key });
-                    }}
-                    className={`-mb-px border-b-2 pb-2 text-sm font-semibold ${tab === key ? "border-gold text-ink" : "border-transparent text-muted-foreground hover:text-ink"}`}
-                  >
-                    {TABS.find((t) => t[0] === key)![1]}
-                  </button>
-                ))}
-              </nav>
-            );
-          })()}
-          <p className="mt-3 text-xs text-muted-foreground">{TABS.find((t) => t[0] === tab)![2]}</p>
-          {tab === "health" ? (
-            <SeoHealthPanel />
-          ) : tab === "content" ? (
-            <ContentPanel from={from} to={to} />
-          ) : tab === "chances-pages" ? (
-            <ChancesPanel days={days} />
-          ) : tab === "top3" ? (
-            <Top3Panel />
-          ) : tab === "links" ? (
-            <LinksPanel />
-          ) : tab === "traffic" ? (
-            <TrafficPanel />
-          ) : tab === "social" ? (
-            <SocialPanel />
-          ) : (
-            <FigureTable
-              rows={table.data ?? []}
-              loading={table.isLoading}
-              keyLabel={TABS.find((t) => t[0] === tab)![1]}
-              onPick={
-                tab === "pages"
-                  ? (key) => setDrill({ page: key })
-                  : ["queries", "chances", "questions"].includes(tab)
-                    ? (key) => setDrill({ query: key })
-                    : undefined
-              }
-              link={tab === "pages"}
-            />
-          )}
-        </section>
-
-        <aside className="space-y-6 xl:sticky xl:top-[96px] xl:self-start">
-          {drill && (
-            <section className="border border-line bg-white p-5">
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="text-sm font-semibold">
-                  {drill.query ? `Pagina's voor “${drill.query}”` : `Zoekwoorden van ${drill.page}`}
-                </h2>
-                <button type="button" className="text-xs underline" onClick={() => setDrill(null)}>
-                  sluiten
-                </button>
-              </div>
-              <FigureTable
-                rows={detail.data ?? []}
-                loading={detail.isLoading}
-                keyLabel={drill.query ? "Pagina" : "Zoekwoord"}
-                link={Boolean(drill.query)}
-                compact
-              />
-            </section>
-          )}
-          <section className="border border-line bg-white p-5">
-            <h2 className="text-sm font-semibold">Wat maken we? (elke maandag, door Claude)</h2>
-            {!ideas.data?.length && (
-              <p className="mt-2 text-xs text-muted-foreground">Nog geen lijst.</p>
-            )}
-            {ideas.data?.slice(0, 1).map((w) => (
-              <div key={w.week} className="mt-2">
-                <p className="text-xs text-muted-foreground">
-                  Week van {new Date(w.week).toLocaleDateString("nl-BE")}
-                </p>
-                <ol className="mt-2 list-decimal space-y-3 pl-4 text-sm">
-                  {w.items.map((i) => (
-                    <li key={i.title}>
-                      <strong>{i.title}</strong>
-                      <div className="text-xs text-muted-foreground">
-                        {i.format} · {i.language} · “{i.keyword}”
-                      </div>
-                      <div className="text-xs">{i.why}</div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
+                {TABS.find((t) => t[0] === key)![1]}
+              </button>
             ))}
+          </div>
+        )}
+        <p className="mt-3 text-sm text-muted-foreground">{TABS.find((t) => t[0] === tab)![2]}</p>
+        {group.label === "Google-cijfers" && <ClicksChart days={daily.data?.now ?? []} />}
+        {group.label === "Content maken" && (
+          <div className="mt-4">
+            <section className="border border-line bg-white p-5">
+              <h2 className="text-sm font-semibold">Wat maken we? (elke maandag, door Claude)</h2>
+              {!ideas.data?.length && (
+                <p className="mt-2 text-xs text-muted-foreground">Nog geen lijst.</p>
+              )}
+              {ideas.data?.slice(0, 1).map((w) => (
+                <div key={w.week} className="mt-2">
+                  <p className="text-xs text-muted-foreground">
+                    Week van {new Date(w.week).toLocaleDateString("nl-BE")}
+                  </p>
+                  <ol className="mt-2 list-decimal space-y-3 pl-4 text-sm">
+                    {w.items.map((i) => (
+                      <li key={i.title}>
+                        <strong>{i.title}</strong>
+                        <div className="text-xs text-muted-foreground">
+                          {i.format} · {i.language} · “{i.keyword}”
+                        </div>
+                        <div className="text-xs">{i.why}</div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
+            </section>
+          </div>
+        )}
+        {drill && (
+          <section className="mt-4 border border-line bg-white p-5">
+            <div className="flex items-start justify-between gap-3">
+              <h2 className="text-sm font-semibold">
+                {drill.query ? `Pagina's voor “${drill.query}”` : `Zoekwoorden van ${drill.page}`}
+              </h2>
+              <button type="button" className="text-xs underline" onClick={() => setDrill(null)}>
+                sluiten
+              </button>
+            </div>
+            <FigureTable
+              rows={detail.data ?? []}
+              loading={detail.isLoading}
+              keyLabel={drill.query ? "Pagina" : "Zoekwoord"}
+              link={Boolean(drill.query)}
+              compact
+            />
           </section>
-        </aside>
+        )}
+        {tab === "health" ? (
+          <SeoHealthPanel />
+        ) : tab === "content" ? (
+          <ContentPanel from={from} to={to} />
+        ) : tab === "chances-pages" ? (
+          <ChancesPanel days={days} />
+        ) : tab === "top3" ? (
+          <Top3Panel />
+        ) : tab === "links" ? (
+          <LinksPanel />
+        ) : tab === "traffic" ? (
+          <TrafficPanel />
+        ) : tab === "social" ? (
+          <SocialPanel />
+        ) : (
+          <FigureTable
+            rows={table.data ?? []}
+            loading={table.isLoading}
+            keyLabel={TABS.find((t) => t[0] === tab)![1]}
+            onPick={
+              tab === "pages"
+                ? (key) => setDrill({ page: key })
+                : ["queries", "chances", "questions"].includes(tab)
+                  ? (key) => setDrill({ query: key })
+                  : undefined
+            }
+            link={tab === "pages"}
+          />
+        )}
       </div>
     </div>
   );
