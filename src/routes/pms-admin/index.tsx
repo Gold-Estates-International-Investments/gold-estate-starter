@@ -133,7 +133,7 @@ function Overview() {
   const maxCh = Math.max(1, ...(p?.channels ?? []).map((c) => c[1]));
 
   return (
-    <div className="ap-page">
+    <div className="wrap ap-page">
       <h1 className="ap-h1">
         {greeting()}
         {firstName ? `, ${firstName}` : ""}
