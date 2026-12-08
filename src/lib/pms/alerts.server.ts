@@ -165,8 +165,54 @@ export async function resolveAlert(key: string) {
   return { key, resolved: true };
 }
 
+/** An active feed not imported for this long: alert (one nightly import plus a margin). */
+export const FEED_STALE_HOURS = 30;
+
+/**
+ * Checks that the nightly property import ran: every active feed (partner feeds and Alnair Dubai)
+ * must have a successful import within the last 30 hours. A task that is simply not started never
+ * fails, so the workflow alert alone does not catch it (night of 7-8 Dec 2026).
+ */
+export async function feedCheck(now = new Date()) {
+  const db = await admin();
+  const r = await db.from("feeds").select("name, last_run_at, last_status").eq("active", true);
+  if (r.error) throw new Error(r.error.message);
+  const feeds = (r.data ?? []) as {
+    name: string;
+    last_run_at: string | null;
+    last_status: string | null;
+  }[];
+  const limit = now.getTime() - FEED_STALE_HOURS * 36e5;
+  const stale = feeds.filter(
+    (f) => !f.last_run_at || Date.parse(f.last_run_at) < limit || f.last_status === "failed",
+  );
+  const key = "feeds:stale";
+  if (!stale.length) {
+    await resolveAlert(key);
+    return { ok: true, feeds: feeds.length };
+  }
+  const last = stale
+    .map((f) => f.last_run_at)
+    .filter(Boolean)
+    .sort()
+    .at(0);
+  const site = (process.env["SITE_URL"] ?? "https://gold-estates.com").replace(/\/$/, "");
+  await raiseAlert({
+    key,
+    title: `Panden niet bijgewerkt: ${stale.length} feed(s) zonder import in ${FEED_STALE_HOURS} uur`,
+    detail: `${stale.map((f) => f.name).join(", ")}. Oudste laatste import: ${last ? last.slice(0, 16).replace("T", " ") + " UTC" : "nooit"}. Controleer PMS → Planning (taak Panden-import) en de run in GitHub.`,
+    url: `${site}/pms-admin/feeds`,
+  });
+  return { ok: false, stale: stale.map((f) => f.name) };
+}
+
 /** Checks the blog plan: an approved article must be planned within the coming 10 days. */
 export async function contentCheck(now = new Date()) {
+  try {
+    await feedCheck(now);
+  } catch (e) {
+    console.log(`feed check: ${String(e)}`);
+  }
   const { contentPlan } = await import("./content-plan.server");
   const plan = await contentPlan(now);
   const limit = now.getTime() + APPROVED_AHEAD_DAYS * 864e5;
