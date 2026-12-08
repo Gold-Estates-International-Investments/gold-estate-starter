@@ -926,10 +926,9 @@
 }
 
 /* ---- Building blocks for the redesigned pages (ap-*) ---- */
+/* Width comes from .wrap (logo to menu), like every other PMS page. */
 .ap-page {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 40px 32px 72px;
+  padding-block: 40px 72px;
 }
 .ap-h1 {
   font-size: 40px;
