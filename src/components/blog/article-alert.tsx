@@ -90,7 +90,7 @@ export function AlertBox({ cta, end }: { cta: ArticleCta | null | undefined; end
           ...behaviourFields(),
           alert: { country, places: cta?.places ?? [], regions: cta?.regions ?? [] },
         },
-      })) as { ok: boolean; error?: string; visitor?: string };
+      })) as { ok: boolean; error?: string; visitor?: string; track?: boolean };
       guard.reset();
       if (!result.ok) {
         setStatus(t.talk.errSend);
@@ -98,7 +98,7 @@ export function AlertBox({ cta, end }: { cta: ArticleCta | null | undefined; end
       }
       rememberVisitor(result.visitor);
       trackLeadSubmission(withStoredPhone(lead, result));
-      trackGenerateLead({ form: "woningalert", language: locale.code });
+      trackGenerateLead({ form: "woningalert", language: locale.code, track: result.track });
       setStatus("");
       setDone(true);
     } catch {

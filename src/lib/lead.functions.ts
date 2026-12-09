@@ -8,6 +8,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { leadTags } from "./lead-tags";
+import { isTestLead } from "./lead-test";
 import { z } from "zod";
 import { guardSubmission, recordBlock } from "./bot-guard.server";
 import {
@@ -166,7 +167,7 @@ export const sendLead = createServerFn({ method: "POST" })
     // A filled honeypot means a bot: pretend it worked, but never touch the CRM.
     if (website) {
       runInBackground("record honeypot", () => recordBlock(form, "honeypot"));
-      return { ok: true };
+      return { ok: true, track: false };
     }
     const country = getRequest()?.headers.get("cf-ipcountry") ?? undefined;
     // Always with country code (E.164): HighLevel, XMS and GOAT then match the same person.
@@ -177,7 +178,7 @@ export const sendLead = createServerFn({ method: "POST" })
       guardSubmission({ form, token, elapsedMs: elapsed, text: `${lead.name} ${lead.message}` }),
       isDuplicate(lead.email, form, page),
     ]);
-    if (!guard.ok) return { ok: true };
+    if (!guard.ok) return { ok: true, track: false };
     // A guide download: a temporary link to the PDF (7 days), shown at once and mailed.
     const guideLink = async () => {
       if (!guide) return null;
@@ -185,7 +186,11 @@ export const sendLead = createServerFn({ method: "POST" })
       return guidePdfLink(guide.id, guide.locale).catch(() => null);
     };
     // The same request again within 2 minutes (double click): thank you, no second lead.
-    if (duplicate) return { ok: true, ...(guide ? { download: await guideLink() } : {}) };
+    // "track": whether the browser may count this as a GA4 conversion (generate_lead). Not for
+    // bots, blocked or limited requests, double clicks or test leads (PMS → Aanvragen "test").
+    const track = !isTestLead(lead.name, lead.email);
+    if (duplicate)
+      return { ok: true, track: false, ...(guide ? { download: await guideLink() } : {}) };
     const tags = leadTags({
       form,
       language: lead.language,
@@ -244,6 +249,7 @@ export const sendLead = createServerFn({ method: "POST" })
     }
     return {
       ok: true,
+      track: track && !guard.limited,
       // The number as stored (E.164), for the HighLevel form submission in the browser.
       ...(lead.phone ? { phone: lead.phone } : {}),
       ...(visitor ? { visitor } : {}),

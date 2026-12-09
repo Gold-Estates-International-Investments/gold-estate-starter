@@ -273,7 +273,7 @@ export function Talk() {
         return;
       }
       trackLeadSubmission(withStoredPhone(lead, result));
-      trackGenerateLead({ form: "contact", language: locale.code });
+      trackGenerateLead({ form: "contact", language: locale.code, track: result.track });
       setStatus("");
       form.reset();
       searchActions.setMessage("");
