@@ -118,7 +118,7 @@ export function AskSection({
       }
       rememberVisitor((result as { visitor?: string }).visitor);
       trackLeadSubmission(withStoredPhone(lead, result));
-      trackGenerateLead({ form: "blog", language: locale.code });
+      trackGenerateLead({ form: "blog", language: locale.code, track: result.track });
       setStatus("");
       form.reset();
       setDone(true);

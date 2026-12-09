@@ -1,4 +1,5 @@
 import type { Session } from "@supabase/supabase-js";
+import { markInternalBrowser } from "@/lib/trackers";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { db, type AppRole, type Profile } from "./db";
 
@@ -87,6 +88,8 @@ export function PmsAuthProvider({ children }: { children: ReactNode }) {
     // onAuthStateChange reports the stored session at start-up (INITIAL_SESSION) as well, so
     // no separate getSession() call is needed.
     const { data: sub } = db.auth.onAuthStateChange((_event, next) => {
+      // A team browser: its form submissions on the site never count as GA4 conversions.
+      if (next) markInternalBrowser();
       if (active) void load(next);
     });
     return () => {
