@@ -57,18 +57,38 @@ export async function openAlerts(): Promise<OpsAlert[]> {
     .sort((a, b) => Date.parse(b.last_at) - Date.parse(a.last_at));
 }
 
+const EXCLUDED_ALERT_EMAILS = new Set(["pmellema@brandnow.nl"]);
+
 async function adminEmails(): Promise<string[]> {
   const db = await admin();
   const set = await db.from("pms_settings").select("value").eq("key", "alert_email").maybeSingle();
   const own = (set.data as { value?: unknown } | null)?.value;
-  if (typeof own === "string" && own.includes("@")) return [own];
+  if (typeof own === "string" && own.includes("@")) {
+    const list = own
+      .split(/[,\s]+/)
+      .map((s) => s.trim().toLowerCase())
+      .filter((s) => s.includes("@") && !EXCLUDED_ALERT_EMAILS.has(s));
+    if (list.length) return list;
+  }
+  if (Array.isArray(own)) {
+    const list = own
+      .filter((x): x is string => typeof x === "string" && x.includes("@"))
+      .map((s) => s.trim().toLowerCase())
+      .filter((s) => !EXCLUDED_ALERT_EMAILS.has(s));
+    if (list.length) return list;
+  }
   const roles = await db.from("user_roles").select("user_id").eq("role", "admin");
   const ids = ((roles.data ?? []) as Array<{ user_id: string }>).map((r) => r.user_id);
   if (!ids.length) return [];
   const prof = await db.from("profiles").select("email, active").in("id", ids);
   return ((prof.data ?? []) as Array<{ email: string | null; active: boolean | null }>)
-    .filter((p) => p.active !== false && p.email)
-    .map((p) => p.email!);
+    .filter(
+      (p) =>
+        p.active !== false &&
+        p.email &&
+        !EXCLUDED_ALERT_EMAILS.has(p.email.trim().toLowerCase()),
+    )
+    .map((p) => p.email!.trim().toLowerCase());
 }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
