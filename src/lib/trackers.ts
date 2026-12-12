@@ -157,6 +157,32 @@ export function pageType(pathname: string): string {
   return "other";
 }
 
+const INTERNAL_KEY = "ge_internal";
+
+/**
+ * A browser of the team: someone who signed in to the PMS on it (src/lib/pms/auth.tsx). Its
+ * form submissions are tests and never count as a GA4 conversion. Also "?internal=1" on any
+ * page marks the browser (and "?internal=0" clears it), for a colleague without a PMS account.
+ */
+export function markInternalBrowser(on = true) {
+  try {
+    if (on) localStorage.setItem(INTERNAL_KEY, "1");
+    else localStorage.removeItem(INTERNAL_KEY);
+  } catch {
+    // Private mode: nothing stored.
+  }
+}
+
+export function isInternalBrowser(): boolean {
+  try {
+    const q = new URLSearchParams(window.location.search).get("internal");
+    if (q === "1" || q === "0") markInternalBrowser(q === "1");
+    return localStorage.getItem(INTERNAL_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /**
  * GA4 "generate_lead" after a request the server accepted, through the dataLayer (GTM sends it
  * on to GA4). Only with consent for statistics; never a name, e-mail or phone number.
@@ -165,8 +191,11 @@ export function trackGenerateLead(input: {
   form: string;
   language: string;
   propertyRef?: string | undefined;
+  /** The server's verdict (lead.functions.ts "track"): false for tests, bots and double clicks. */
+  track?: boolean | undefined;
 }) {
   try {
+    if (input.track === false || isInternalBrowser()) return;
     if (!readConsent()?.analytics) return;
     const win = w();
     win.dataLayer = win.dataLayer || [];
