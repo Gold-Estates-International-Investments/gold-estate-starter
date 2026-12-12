@@ -82,6 +82,8 @@ records it under `supabase/migrations/` and regenerates
 | `090_area_texts.sql` | Richer town pages: `area_texts` (editorial blocks per town and language, concept → approved in PMS → Gemeenten) and `area_market()` (live market figures per town: medians per kind of home, sea view, pool, new build/resale) | no |
 | `091_planning.sql` | PMS → Planning: `planning_state` (cached cron-job.org jobs and GitHub results) and `planning_api_calls` with `planning_count_call()` (daily budget for the cron-job.org API); docs/planning.md | no |
 | `093_partner_places.sql` | Partner pages as places: kind of place (hotel, restaurant, attraction, …), region and town (links to our homes there), address, postcode, phone, video or "video soon", photos with placeholders; `partner_pages()` also returns type and town | no |
+| `094_partner_translations.sql` | Partner pages in more languages: `page_translations` ({ "en": { title, intro, body }, … }); `partner_page()` returns them, the page opens at /partners/<slug>, /es/partners/<slug>, … | no |
+| `095_partner_texts_h10_benabola.sql` | Data: longer texts for the H10 Estepona Palace and Hotel Benabola pages, with English and Spanish translations (needs 094) | no |
 
 ## Notes
 
