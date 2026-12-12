@@ -80,6 +80,31 @@ export function mailFor(m) {
   };
 }
 
+const PARKED =
+  /(afternic|sedo\.com|dan\.com|hugedomains|godaddy|parkingcrew|bodis|domainmarket|buydomains|undeveloped|forsale)/i;
+
+/** The place's own site must still answer, and not as a parked domain for sale. */
+async function siteAlive(url) {
+  if (!url) return { ok: false, why: "no website" };
+  try {
+    const r = await fetch(url, {
+      redirect: "follow",
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; GoldEstatesLinkCheck/1.0)" },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (PARKED.test(r.url))
+      return { ok: false, why: `domain for sale (${new URL(r.url).hostname})` };
+    if (r.status >= 500 || r.status === 404 || r.status === 410)
+      return { ok: false, why: `website answers ${r.status}` };
+    const head = (await r.text()).slice(0, 20000);
+    if (PARKED.test(head) && /domain|dominio/i.test(head) && /sale|venta|buy|comprar/i.test(head))
+      return { ok: false, why: "parked domain" };
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, why: `website unreachable (${e.name})` };
+  }
+}
+
 /** Replies and bounces of the last 30 days in Bruno's inbox. */
 async function checkInbox() {
   const { emails } = await api({ action: "outreach_mailed", days: 30 });
@@ -138,6 +163,12 @@ for (const m of due.mails) {
   );
   if (DRY) {
     if (m === due.mails[0]) console.log(`\n--- ${mail.subject} ---\n${mail.text}\n---\n`);
+    continue;
+  }
+  const site = await siteAlive(m.url);
+  if (!site.ok) {
+    console.log(`  skipped: ${site.why}`);
+    if (!TEST_TO) results.push({ id: m.id, step: m.step, ok: false, error: `skip: ${site.why}` });
     continue;
   }
   try {

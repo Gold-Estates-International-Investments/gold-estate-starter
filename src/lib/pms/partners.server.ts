@@ -287,7 +287,7 @@ export async function outreachDue(site: string, max?: number) {
 
   const stop = await stopped(db);
   const cols =
-    "id, name, email, kind, place_type, market, page_region, page_town, page_slug, page_token, outreach_step, mailed_at, status";
+    "id, name, url, email, kind, place_type, market, page_region, page_town, page_slug, page_token, outreach_step, mailed_at, status";
   const remindBefore = new Date(Date.now() - REMINDER_DAYS * 86400e3).toISOString();
   const reminders = await db
     .from("link_prospects")
@@ -318,6 +318,7 @@ export async function outreachDue(site: string, max?: number) {
   type Row = {
     id: number;
     name: string;
+    url: string;
     email: string;
     kind: string;
     place_type: string | null;
@@ -385,7 +386,9 @@ export async function outreachDone(
   const now = new Date().toISOString();
   for (const r of results) {
     const patch = !r.ok
-      ? { outreach_error: (r.error ?? "unknown").slice(0, 400) }
+      ? (r.error ?? "").startsWith("skip:")
+        ? { status: "afgewezen", outreach_error: (r.error ?? "").slice(0, 400) }
+        : { outreach_error: (r.error ?? "unknown").slice(0, 400) }
       : r.step === 1
         ? { status: "gemaild", outreach_step: 1, mailed_at: now, outreach_error: null }
         : { outreach_step: 2, reminded_at: now, outreach_error: null };
