@@ -135,8 +135,14 @@ hoogstens één mail per probleem per dag; een geslaagde run haalt de melding we
 of er binnen 10 dagen een goedgekeurd artikel gepland staat. Meta ads wordt niet gevolgd.
 
 Gemeten kosten (7 dec., eerste runs): nieuw artikel ±$3,2 (7 talen), blogupdate ±$4, gids ±$12.
-Raming: ±$40/maand artikels (13), gidsen ±$45, blogupdates ±$160/maand zolang de top 50 loopt
-(10/week), daarna ±$40.
+**Blogartikels = één taak, oud en nieuw samen (12 dec., Bruno):** eerst de Search Console-top 50
+vernieuwen (10/week, niets anders erbij); daarna alleen vernieuwen met een reden (kliks of
+positie gedaald, een zoekkans waarop het artikel al gevonden wordt, of een jaar niet
+bijgewerkt), max. 4/week, nooit 2× binnen 90 dagen. Nieuwe artikels alleen voor zoekkansen die
+geen bestaand artikel dekt. Eén maandbudget: $180 zolang de top 50 loopt, daarna $60
+(`scripts/pms-import/blog-match.mjs`; BLOG_BUDGET_USD / BLOG_BUDGET_TOP50_USD). In PMS → Kosten
+één regel "Blogartikels (oud en nieuw)". Gemeenteteksten stoppen vanzelf als alle gemeenten
+met ≥3 woningen een tekst hebben; daarna stuurt Top 3 bij.
 
 Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik via
 `scripts/pms-import/usage.mjs`.

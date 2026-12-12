@@ -364,6 +364,11 @@ export const importRequestSchema = z.discriminatedUnion("action", [
       .max(7),
   }),
   z.object({ action: z.literal("blog_refresh_candidates") }),
+  z.object({ action: z.literal("blog_signal_candidates") }),
+  z.object({
+    action: z.literal("usage_month"),
+    tasks: z.array(z.string().max(60)).min(1).max(20),
+  }),
   z.object({ action: z.literal("guides_all") }),
   z.object({ action: z.literal("covers_list") }),
   z.object({ action: z.literal("blog_link_targets"), locale: z.string().max(8) }),
@@ -982,6 +987,24 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       return leadsStats(req.days ?? 60);
     }
 
+    case "usage_month": {
+      // What these tasks cost since the 1st of this month (Brussels), for monthly budgets.
+      const now = new Date();
+      const brussels = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Brussels" }));
+      const from = new Date(Date.UTC(brussels.getFullYear(), brussels.getMonth(), 1) - 2 * 3600e3);
+      const r = await db
+        .from("api_usage")
+        .select("cost_usd")
+        .in("task", req.tasks)
+        .gte("at", from.toISOString());
+      if (r.error) fail(r.error.message);
+      const spent = ((r.data ?? []) as Array<{ cost_usd: number | string }>).reduce(
+        (s, x) => s + Number(x.cost_usd),
+        0,
+      );
+      return { spent: Math.round(spent * 100) / 100, since: from.toISOString() };
+    }
+
     case "usage_save": {
       // What a script run cost (scripts/pms-import/usage.mjs, db/pms/083).
       const r = await db
@@ -1031,6 +1054,12 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "guide_pdf_done": {
       const { guidePdfDone } = await import("@/lib/pms/guide-pdf.server");
       return guidePdfDone(req.post_id, req.locale, req.bytes, req.pages);
+    }
+
+    case "blog_signal_candidates": {
+      // Every online article with its Search Console trend, for refreshing on a signal.
+      const { blogSignalCandidates } = await import("@/lib/pms/blog-refresh.server");
+      return blogSignalCandidates();
     }
 
     case "blog_refresh_candidates": {

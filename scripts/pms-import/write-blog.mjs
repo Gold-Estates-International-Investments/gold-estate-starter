@@ -14,12 +14,17 @@
  *                  (LIVE_NOW > 0) or tomorrow; MARKET=ae / es, or mix (by the setting).
  *   DRY_RUN=1      only plans the topics (one Claude call) and prints the plan for 4 weeks:
  *                  per day the topic and market, with the Spain/Dubai share per week. Saves nothing.
+ * Refresh first (blog-match.mjs): search opportunities an online article is already found with
+ * are left to that article (blog-refresh.mjs refreshes it); only the others can become a new
+ * article. Old and new articles share one monthly budget (BLOG_BUDGET_USD); MODE=batch is not
+ * limited.
  * Env: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY (opt. ANTHROPIC_WORKSPACE_ID).
  */
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
 import { trackUsage } from "./usage.mjs";
+import { budgetLeft, COST_NEW, coveredOpportunities } from "./blog-match.mjs";
 import {
   blogSlots,
   brusselsDay,
@@ -185,7 +190,7 @@ async function plan(brief, markets, need, extra) {
             role: "user",
             content: `${process.env.TOPICS ? `Plan exactly these ${COUNT} articles, with these Dutch titles (keep the titles):\n${process.env.TOPICS}\n\n` : ""}Plan ${COUNT} new blog article(s) for our buyers: ${markets.map((m) => `exactly ${need[m]} about ${MARKET[m].name} (market "${m}")`).join(" and ")}. Today is ${today}.
 Blog articles are shorter and lighter than our guides (900-1400 words): practical "weetjes", one clear question answered well, a neighbourhood or town portrait, a cost example, a comparison, a common mistake, a process step explained, life on the spot. Base the choice on what people really ask (the briefing below) and on what Belgian and Dutch buyers search for.
-Each must be clearly different from every existing blog title and guide (no overlap in main subject) and from each other; mix the kinds of article and the places.
+Each must be clearly different from every existing blog title and guide (no overlap in main subject: when an existing article already answers the question, leave it, that article gets refreshed instead) and from each other; mix the kinds of article and the places.
 key: English lowercase-words-with-hyphens, unique. topic: "dubai" for Dubai, else buying/invest/living/regions. research: the facts to verify. coverQuery: 3-5 English words for a stock photo.
 
 BRIEFING (JSON):
@@ -328,6 +333,30 @@ async function translate(src, lang) {
 // ── when and which market ────────────────────────────────────────────────────────────
 
 const brief = await api({ action: "guide_brief" });
+// Refresh first: searches an online article is already found with are left to that article
+// (blog-refresh.mjs refreshes it for them); only the other searches can become a new article.
+const signal = await api({ action: "blog_signal_candidates" }).catch(() => ({ articles: [] }));
+const covered = await coveredOpportunities(api, brief.opportunities, signal.articles ?? []);
+if (covered.size) {
+  const key = (q) =>
+    String(q ?? "")
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  for (const m of Object.keys(brief.opportunities ?? {}))
+    brief.opportunities[m] = (brief.opportunities[m] ?? []).filter((o) => !covered.has(key(o.q)));
+  console.log(
+    `${covered.size} search opportunit(y/ies) already covered by an article: left to the refresh.`,
+  );
+}
+const coveredNote = covered.size
+  ? `
+
+ALREADY COVERED (an existing article is found with these searches and will be refreshed for them; do NOT plan a new article on these subjects):
+${[...covered.values()].map((c) => `- "${c.q}" → ${c.title}`).join("\n")}`
+  : "";
 // Never two articles on one day: older plans may still have them (moved before planning).
 if (!DRY) {
   const fix = await api({ action: "blog_fix_doubles" }).catch((err) => {
@@ -354,9 +383,27 @@ const fixed = MODE === "batch" && ["ae", "es"].includes(process.env.MARKET);
 const slotMarkets = fixed
   ? slots.map(() => process.env.MARKET)
   : planMarkets(articlesNow, slots, cp.esPct);
+// One monthly budget for old and new articles together (blog-match.mjs); a hand-made batch
+// (MODE=batch) is Bruno's own choice and is not limited.
+const refreshTodo = await api({ action: "blog_refresh_candidates" }).catch(() => ({ list: [] }));
+const top50Left = (refreshTodo.list ?? []).filter((c) => c.rank && c.rank <= 50).length;
+const budget = await budgetLeft(api, top50Left);
+console.log(
+  `Blog budget this month: $${budget.spent.toFixed(2)} of $${budget.cap} used (old and new articles together).`,
+);
+if (MODE !== "batch" && !DRY) {
+  const affordable = Math.floor(budget.left / COST_NEW);
+  if (affordable < slots.length) {
+    console.log(`Budget: ${affordable} of ${slots.length} free day(s) get an article this week.`);
+    slots = slots.slice(0, affordable);
+    slotMarkets.splice(affordable);
+  }
+}
 COUNT = slots.length;
 if (!COUNT) {
-  console.log("The plan is filled 3 weeks ahead: nothing to write.");
+  console.log(
+    "The plan is filled 3 weeks ahead (or the monthly blog budget is used): nothing to write.",
+  );
   process.exit(0);
 }
 const need = { es: 0, ae: 0 };
@@ -382,7 +429,7 @@ SPAIN: spread the Spanish articles over the regions where people search and wher
     : ""
 }`;
 
-const planned = await plan(brief, markets, need, extra);
+const planned = await plan(brief, markets, need, extra + coveredNote);
 // Each slot gets an article of its market (in the order Claude gave them).
 const pool = {
   es: planned.filter((p) => p.market === "es"),

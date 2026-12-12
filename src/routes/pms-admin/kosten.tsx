@@ -25,8 +25,9 @@ interface Row {
 
 const TASKS: Record<string, string> = {
   "property-texts": "Woningteksten (uniek, 7 talen)",
-  "blog-refresh": "Blogartikels vernieuwen",
-  "write-blog": "Nieuwe blogartikels",
+  // Old and new articles are one job with one monthly budget (scripts/pms-import/blog-match.mjs).
+  "blog-refresh": "Blogartikels (oud en nieuw)",
+  "write-blog": "Blogartikels (oud en nieuw)",
   "write-guide": "Nieuwe gidsen",
   "expand-guides": "Gidsen uitbreiden",
   "guides-translate": "Gidsen vertalen",
@@ -68,11 +69,12 @@ function CostsPage() {
   const perTask = useMemo(() => {
     const m = new Map<string, { cost: number; calls: number; models: Set<string> }>();
     for (const r of rows) {
-      const t = m.get(r.task) ?? { cost: 0, calls: 0, models: new Set<string>() };
+      const label = TASKS[r.task] ?? r.task;
+      const t = m.get(label) ?? { cost: 0, calls: 0, models: new Set<string>() };
       t.cost += r.cost_usd;
       t.calls += Number(r.calls);
       t.models.add(MODELS[r.model] ?? r.model);
-      m.set(r.task, t);
+      m.set(label, t);
     }
     return [...m.entries()].sort((a, b) => b[1].cost - a[1].cost);
   }, [rows]);
@@ -142,7 +144,7 @@ function CostsPage() {
               <tbody>
                 {perTask.map(([task, t]) => (
                   <tr key={task} className="border-t border-line">
-                    <td className="px-4 py-2">{TASKS[task] ?? task}</td>
+                    <td className="px-4 py-2">{task}</td>
                     <td className="px-2 py-2 text-muted-foreground">{[...t.models].join(", ")}</td>
                     <td className="num px-2 py-2 text-right">{t.calls.toLocaleString("nl-BE")}</td>
                     <td className="num px-4 py-2 text-right">{usd(t.cost)}</td>
