@@ -12,7 +12,7 @@ export const signatureHtml = `
   <tr>
     <td style="padding:0 22px 0 0;vertical-align:top;">
       <a href="${SITE}" style="text-decoration:none;"><img src="${SITE}/email/signature-board.gif" width="236" height="70" alt="SPAIN · DUBAI" style="display:block;border:0;width:236px;height:70px;background:#0e0f11;color:#ffffff;font-size:16px;font-weight:bold;"></a>
-      <div style="padding-top:8px;font-size:10px;line-height:1.4;letter-spacing:0.12em;text-transform:uppercase;color:#73643a;">Departures from Brussels</div>
+      <div style="padding-top:8px;font-size:10px;line-height:1.4;letter-spacing:0.12em;text-transform:uppercase;color:#73643a;">We don’t sell houses, we change lives</div>
     </td>
     <td style="padding:0 0 0 22px;vertical-align:top;border-left:1px solid #dcd9d1;">
       <div style="font-size:18px;line-height:1.25;font-weight:bold;color:#111214;">Bruno De Troch</div>
