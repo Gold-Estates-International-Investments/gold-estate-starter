@@ -1,7 +1,8 @@
 name: Partner discovery
 
-# Weekly: hotels, restaurants, attractions, notaries and lawyers near our homes, from
-# OpenStreetMap (free), weighted per area (scripts/outreach/discover.mjs).
+# Weekly: hotels, restaurants, attractions, notaries and lawyers near our homes, from the free
+# OpenStreetMap extracts of Geofabrik (Spain, Canary Islands, Gulf states), filtered here with
+# osmium; weighted per area (scripts/outreach/discover.mjs). No public API involved.
 on:
   schedule:
     - cron: "20 4 * * 1"
@@ -36,10 +37,26 @@ jobs:
           if [ "$DEFAULT_TARGET" = "dev" ]; then echo "url=$DEV" >> "$GITHUB_OUTPUT"; else echo "url=$PROD" >> "$GITHUB_OUTPUT"; fi
       - working-directory: scripts/outreach
         run: npm ci --no-audit --no-fund
+      - name: OpenStreetMap extracts (Geofabrik) filtered to places
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          mkdir -p "$RUNNER_TEMP/osm" && cd "$RUNNER_TEMP/osm"
+          for u in europe/spain africa/canary-islands asia/gcc-states; do
+            curl -sSfL --retry 3 -o "$(basename $u).pbf" "https://download.geofabrik.de/$u-latest.osm.pbf"
+          done
+          for f in spain canary-islands gcc-states; do
+            osmium tags-filter -O -o "$f-places.pbf" "$f.pbf" \
+              nwr/tourism=hotel,attraction,museum,theme_park,zoo,aquarium \
+              nwr/amenity=restaurant nwr/office=notary,lawyer nwr/leisure=golf_course
+            osmium export -O -f geojsonseq --add-unique-id=type_id -o "$f.geojsonseq" "$f-places.pbf"
+          done
+          cat spain.geojsonseq canary-islands.geojsonseq gcc-states.geojsonseq > places.geojsonseq
+          ls -la places.geojsonseq
       - working-directory: scripts/outreach
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           TOWNS: ${{ inputs.towns || '20' }}
           DRY: ${{ inputs.dry_run == 'yes' && 'true' || 'false' }}
+          PLACES_FILE: ${{ runner.temp }}/osm/places.geojsonseq
         run: node discover.mjs

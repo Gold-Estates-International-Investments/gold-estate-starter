@@ -2,7 +2,8 @@
 /**
  * Weekly partner discovery (src/lib/pms/partners.server.ts). Picks towns with our homes by
  * Bruno's weighting (Costa Blanca 35 %, Costa del Sol 15 %, Costa Cálida + Almería 15 %,
- * Tenerife 15 %, Dubai 20 %), rotating every week, and asks OpenStreetMap (Overpass, free)
+ * Tenerife 15 %, Dubai 20 %), rotating every week, and looks in OpenStreetMap (free extracts
+ * from Geofabrik, filtered by the workflow with osmium)
  * for hotels, restaurants, attractions, notaries and lawyers with a website around each town.
  * The e-mail address comes from OpenStreetMap or from a mailto link on the place's own site.
  *
@@ -51,35 +52,63 @@ const KINDS = [
   { kind: "advocaat", filters: ['["office"="lawyer"]'], keep: 6 },
 ];
 
-const OVERPASS = [
-  "https://overpass-api.de/api/interpreter",
-  "https://overpass.kumi.systems/api/interpreter",
-  "https://overpass.private.coffee/api/interpreter",
-];
+/**
+ * All candidate places from the OpenStreetMap extracts (downloaded and filtered with osmium by
+ * the workflow into PLACES_FILE, one GeoJSON feature per line). No public server involved.
+ */
+const PLACES_FILE = process.env.PLACES_FILE;
+if (!PLACES_FILE)
+  throw new Error("PLACES_FILE is needed (see .github/workflows/partner-discovery.yml).");
+const { readFileSync } = await import("node:fs");
 
-async function overpass(lat, lng, radius) {
-  const parts = KINDS.flatMap((k) =>
-    k.filters.map((f) => `nwr${f}["name"](around:${radius},${lat},${lng});`),
-  ).join("\n");
-  const q = `[out:json][timeout:90];\n(\n${parts}\n);\nout center tags;`;
-  for (let attempt = 0; attempt < 6; attempt++) {
-    const server = OVERPASS[attempt % OVERPASS.length];
-    try {
-      const r = await fetch(server, {
-        method: "POST",
-        headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded" },
-        body: `data=${encodeURIComponent(q)}`,
-        signal: AbortSignal.timeout(120000),
-      });
-      if (r.ok) return (await r.json()).elements ?? [];
-      console.log(`  Overpass ${r.status} (${new URL(server).hostname}), next try`);
-    } catch (e) {
-      console.log(`  Overpass ${e.name} (${new URL(server).hostname}), next try`);
-    }
-    await sleep(10000 * (attempt + 1));
-  }
-  return [];
+function centre(g) {
+  if (!g) return null;
+  if (g.type === "Point") return { lat: g.coordinates[1], lng: g.coordinates[0] };
+  const ring =
+    g.type === "Polygon"
+      ? g.coordinates[0]
+      : g.type === "MultiPolygon"
+        ? g.coordinates[0][0]
+        : g.type === "LineString"
+          ? g.coordinates
+          : null;
+  if (!ring?.length) return null;
+  const n = ring.length;
+  return {
+    lat: ring.reduce((s, c) => s + c[1], 0) / n,
+    lng: ring.reduce((s, c) => s + c[0], 0) / n,
+  };
 }
+
+const ALL = [];
+const seenIds = new Set();
+for (const line of readFileSync(PLACES_FILE, "utf8").split("\n")) {
+  const t = line.replace(/^\x1e/, "").trim();
+  if (!t) continue;
+  let f;
+  try {
+    f = JSON.parse(t);
+  } catch {
+    continue;
+  }
+  const tags = f.properties ?? {};
+  if (!tags.name) continue;
+  const c = centre(f.geometry);
+  if (!c) continue;
+  const id = String(f.id ?? `${tags.name}/${c.lat.toFixed(4)}`);
+  if (seenIds.has(id)) continue;
+  seenIds.add(id);
+  ALL.push({ id, tags, lat: c.lat, lng: c.lng });
+}
+console.log(`OpenStreetMap places in the extracts: ${ALL.length}`);
+
+const km = (a, b) => {
+  const r = Math.PI / 180;
+  const x =
+    Math.sin(((b.lat - a.lat) * r) / 2) ** 2 +
+    Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lng - a.lng) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(x));
+};
 
 const kindOf = (t) =>
   t.tourism === "hotel"
@@ -107,7 +136,7 @@ const website = (t) => {
   }
 };
 
-const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i;
+const EMAIL = /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i;
 const badMail = (e) =>
   /(example|sentry|wixpress|domain\.com|\.png|\.jpg|\.webp|noreply|no-reply)/i.test(e);
 
@@ -157,8 +186,8 @@ console.log(`Towns with homes: ${towns.length}; this week: ${chosen.length}`);
 
 let total = { added: 0, skipped: 0, found: 0, withMail: 0 };
 for (const t of chosen) {
-  const radius = t.market === "ae" ? 2000 : 6000;
-  const els = await overpass(t.lat, t.lng, radius);
+  const radius = t.market === "ae" ? 2 : 6;
+  const els = ALL.filter((e) => km(t, e) <= radius).sort((a, b) => km(t, a) - km(t, b));
   const byKind = {};
   const places = [];
   for (const e of els) {
@@ -169,15 +198,13 @@ for (const t of chosen) {
     const keep = KINDS.find((k) => k.kind === kind).keep;
     if ((byKind[kind] ?? 0) >= keep) continue;
     byKind[kind] = (byKind[kind] ?? 0) + 1;
-    const lat = e.lat ?? e.center?.lat;
-    const lng = e.lon ?? e.center?.lon;
-    if (lat == null || lng == null) continue;
+    const { lat, lng } = e;
     let email =
       (tags.email || tags["contact:email"] || "").split(/[;,\s]/)[0].toLowerCase() || null;
     if (email && (!EMAIL.test(email) || badMail(email))) email = null;
     const street = [tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
     places.push({
-      osmId: `${e.type}/${e.id}`,
+      osmId: e.id.slice(0, 40),
       kind,
       name: String(tags.name).slice(0, 200),
       url,
@@ -211,7 +238,6 @@ for (const t of chosen) {
     total.added += r.added;
     total.skipped += r.skipped;
   }
-  await sleep(5000); // be polite to the free Overpass server
 }
 console.log(
   `\nFound ${total.found} places (${total.withMail} with e-mail); new ${total.added}, already known ${total.skipped}${DRY ? " (dry run: nothing saved)" : ""}.`,
