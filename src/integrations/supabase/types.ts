@@ -1112,6 +1112,7 @@ export type Database = {
           page_title: string | null
           page_token: string
           page_town: string | null
+          page_translations: NonNullable<Json>
           page_video_soon: boolean
           page_video_url: string | null
           place_type: string | null
@@ -1152,6 +1153,7 @@ export type Database = {
           page_title?: string | null
           page_token?: string
           page_town?: string | null
+          page_translations?: NonNullable<Json>
           page_video_soon?: boolean
           page_video_url?: string | null
           place_type?: string | null
@@ -1191,6 +1193,7 @@ export type Database = {
           page_title?: string | null
           page_token?: string
           page_town?: string | null
+          page_translations?: NonNullable<Json>
           page_video_soon?: boolean
           page_video_url?: string | null
           place_type?: string | null
