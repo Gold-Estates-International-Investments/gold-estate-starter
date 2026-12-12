@@ -9,6 +9,11 @@ on:
         description: "Send the test mail to"
         required: true
         default: "test@example.com"
+      verify_only:
+        description: "Only check the login, send nothing"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
 
 permissions:
   contents: read
@@ -32,4 +37,5 @@ jobs:
         env:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           TEST_TO: ${{ inputs.to }}
+          VERIFY_ONLY: ${{ inputs.verify_only }}
         run: node send-test.mjs
