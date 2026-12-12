@@ -14,6 +14,7 @@ import { PaymentPlan } from "@/components/listings/offer";
 import { Icon } from "@/components/icons";
 import { favoriteActions, useIsFavorite } from "@/lib/favorites";
 import { LocationMap } from "@/components/listings/location-map";
+import { PlacesNear } from "@/components/listings/places-near";
 import { PropertySlider } from "@/components/listings/property-slider";
 import { SimilarHomes } from "@/components/listings/similar-homes";
 import { PropertyVideo } from "@/components/listings/property-video";
@@ -427,6 +428,10 @@ export function PropertyView({
                     place={place}
                   />
                 </section>
+              )}
+
+              {p.lat != null && p.lng != null && (
+                <PlacesNear lat={p.lat} lng={p.lng} locale={locale.code} />
               )}
 
               <dl className="pd-facts">
