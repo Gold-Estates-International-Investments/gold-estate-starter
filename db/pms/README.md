@@ -81,9 +81,10 @@ records it under `supabase/migrations/` and regenerates
 | `089_fixed_urls.sql` | Fixed addresses for homes and projects (reference / keywords, project key / keywords): word list `url_words`, keywords per language in `property_urls` and `project_urls`, made on arrival by a trigger and fixed at first publication; one-off fill of all existing ones; "URL bijwerken" (`property_url_refresh`, `project_url_refresh`); docs/vaste-urls.md | no |
 | `090_area_texts.sql` | Richer town pages: `area_texts` (editorial blocks per town and language, concept → approved in PMS → Gemeenten) and `area_market()` (live market figures per town: medians per kind of home, sea view, pool, new build/resale) | no |
 | `091_planning.sql` | PMS → Planning: `planning_state` (cached cron-job.org jobs and GitHub results) and `planning_api_calls` with `planning_count_call()` (daily budget for the cron-job.org API); docs/planning.md | no |
-| `093_partner_places.sql` | Partner pages as places: kind of place (hotel, restaurant, attraction, …), region and town (links to our homes there), address, postcode, phone, video or "video soon", photos with placeholders; `partner_pages()` also returns type and town | no |
-| `094_partner_translations.sql` | Partner pages in more languages: `page_translations` ({ "en": { title, intro, body }, … }); `partner_page()` returns them, the page opens at /partners/<slug>, /es/partners/<slug>, … | no |
-| `095_partner_texts_h10_benabola.sql` | Data: longer texts for the H10 Estepona Palace and Hotel Benabola pages, with English and Spanish translations (needs 094) | no |
+| `093_partner_places.sql` | Partner pages as places: kind of place (hotel, restaurant, attraction, …), region and town (links to our homes there), address, postcode, phone, video or "video soon", photos with placeholders; `partner_pages()` also returns type and town | yes (2026-12-12) |
+| `094_partner_translations.sql` | Partner pages in more languages: `page_translations` ({ "en": { title, intro, body }, … }); `partner_page()` returns them, the page opens at /partners/<slug>, /es/partners/<slug>, … | yes (2026-12-12) |
+| `095_partner_texts_h10_benabola.sql` | Data: longer texts for the H10 Estepona Palace and Hotel Benabola pages, with English and Spanish translations (needs 094) | yes (2026-12-12) |
+| `096_partner_outreach.sql` | Partner engine: e-mail, coordinates, OpenStreetMap id and outreach status on `link_prospects`, kind `advocaat`, stop list `outreach_stop`, public `guide_places()`, `places_near()`, `guide_towns()` | no |
 
 ## Notes
 

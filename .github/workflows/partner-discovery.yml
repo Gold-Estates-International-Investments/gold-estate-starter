@@ -1,0 +1,45 @@
+name: Partner discovery
+
+# Weekly: hotels, restaurants, attractions, notaries and lawyers near our homes, from
+# OpenStreetMap (free), weighted per area (scripts/outreach/discover.mjs).
+on:
+  schedule:
+    - cron: "20 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      towns:
+        description: "Towns this run"
+        default: "20"
+      dry_run:
+        description: "Dry run (save nothing)"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
+
+concurrency: partner-discovery
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: site
+        env:
+          DEFAULT_TARGET: ${{ vars.IMPORT_TARGET || secrets.IMPORT_TARGET }}
+          DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD || 'https://gold-estates.com' }}
+        run: |
+          if [ "$DEFAULT_TARGET" = "dev" ]; then echo "url=$DEV" >> "$GITHUB_OUTPUT"; else echo "url=$PROD" >> "$GITHUB_OUTPUT"; fi
+      - working-directory: scripts/outreach
+        run: npm ci --no-audit --no-fund
+      - working-directory: scripts/outreach
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          TOWNS: ${{ inputs.towns || '20' }}
+          DRY: ${{ inputs.dry_run == 'yes' && 'true' || 'false' }}
+        run: node discover.mjs
