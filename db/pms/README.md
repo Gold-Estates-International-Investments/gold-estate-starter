@@ -81,6 +81,7 @@ records it under `supabase/migrations/` and regenerates
 | `089_fixed_urls.sql` | Fixed addresses for homes and projects (reference / keywords, project key / keywords): word list `url_words`, keywords per language in `property_urls` and `project_urls`, made on arrival by a trigger and fixed at first publication; one-off fill of all existing ones; "URL bijwerken" (`property_url_refresh`, `project_url_refresh`); docs/vaste-urls.md | no |
 | `090_area_texts.sql` | Richer town pages: `area_texts` (editorial blocks per town and language, concept → approved in PMS → Gemeenten) and `area_market()` (live market figures per town: medians per kind of home, sea view, pool, new build/resale) | no |
 | `091_planning.sql` | PMS → Planning: `planning_state` (cached cron-job.org jobs and GitHub results) and `planning_api_calls` with `planning_count_call()` (daily budget for the cron-job.org API); docs/planning.md | no |
+| `093_partner_places.sql` | Partner pages as places: kind of place (hotel, restaurant, attraction, …), region and town (links to our homes there), address, postcode, phone, video or "video soon", photos with placeholders; `partner_pages()` also returns type and town | no |
 
 ## Notes
 
