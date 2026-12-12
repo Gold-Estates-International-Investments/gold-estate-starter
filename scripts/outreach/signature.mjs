@@ -16,7 +16,7 @@ export const signatureHtml = `
     </td>
     <td style="padding:0 0 0 22px;vertical-align:top;border-left:1px solid #dcd9d1;">
       <div style="font-size:18px;line-height:1.25;font-weight:bold;color:#111214;">Bruno De Troch</div>
-      <div style="font-size:13px;line-height:1.5;color:#4b4e53;padding-bottom:10px;">Partner</div>
+      <div style="font-size:13px;line-height:1.5;color:#4b4e53;padding-bottom:10px;">Founder, CMO</div>
       <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-size:13px;line-height:1.7;">
         <tr><td style="color:#73643a;padding-right:10px;">T</td><td><a href="tel:+32476749454" style="color:#111214;text-decoration:none;">+32 476 74 94 54</a></td></tr>
         <tr><td style="color:#73643a;padding-right:10px;">E</td><td><a href="mailto:bruno@gold-estates.com" style="color:#111214;text-decoration:none;">bruno@gold-estates.com</a></td></tr>
@@ -35,7 +35,7 @@ export const signatureHtml = `
 export const signatureText = `Met zonnige groeten · Con saludos cordiales · Yours sincerely
 
 Bruno De Troch
-Partner, Gold Estates | International Investments
+Founder, CMO, Gold Estates | International Investments
 T +32 476 74 94 54
 E bruno@gold-estates.com
 W gold-estates.com`;
