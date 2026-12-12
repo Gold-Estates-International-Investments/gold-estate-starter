@@ -51,20 +51,32 @@ const KINDS = [
   { kind: "advocaat", filters: ['["office"="lawyer"]'], keep: 6 },
 ];
 
+const OVERPASS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+];
+
 async function overpass(lat, lng, radius) {
   const parts = KINDS.flatMap((k) =>
     k.filters.map((f) => `nwr${f}["name"](around:${radius},${lat},${lng});`),
   ).join("\n");
   const q = `[out:json][timeout:90];\n(\n${parts}\n);\nout center tags;`;
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const r = await fetch("https://overpass-api.de/api/interpreter", {
-      method: "POST",
-      headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded" },
-      body: `data=${encodeURIComponent(q)}`,
-    });
-    if (r.ok) return (await r.json()).elements ?? [];
-    console.log(`  Overpass ${r.status}, retry ${attempt}`);
-    await sleep(20000 * attempt);
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const server = OVERPASS[attempt % OVERPASS.length];
+    try {
+      const r = await fetch(server, {
+        method: "POST",
+        headers: { "User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded" },
+        body: `data=${encodeURIComponent(q)}`,
+        signal: AbortSignal.timeout(120000),
+      });
+      if (r.ok) return (await r.json()).elements ?? [];
+      console.log(`  Overpass ${r.status} (${new URL(server).hostname}), next try`);
+    } catch (e) {
+      console.log(`  Overpass ${e.name} (${new URL(server).hostname}), next try`);
+    }
+    await sleep(10000 * (attempt + 1));
   }
   return [];
 }
@@ -145,7 +157,7 @@ console.log(`Towns with homes: ${towns.length}; this week: ${chosen.length}`);
 
 let total = { added: 0, skipped: 0, found: 0, withMail: 0 };
 for (const t of chosen) {
-  const radius = t.market === "ae" ? 3000 : 6000;
+  const radius = t.market === "ae" ? 2000 : 6000;
   const els = await overpass(t.lat, t.lng, radius);
   const byKind = {};
   const places = [];

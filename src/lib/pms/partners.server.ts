@@ -113,7 +113,14 @@ export async function partnerTowns(min = 5) {
     lng: number | null;
   }>;
   return rows
-    .filter((p) => p.kind === "town" && p.lat != null && p.lng != null && p.available >= min)
+    .filter(
+      (p) =>
+        // Spain: towns; Dubai is one town, so its districts (Dubai Marina, Business Bay, …).
+        (p.country_code.toLowerCase() === "ae" ? p.kind === "area" : p.kind === "town") &&
+        p.lat != null &&
+        p.lng != null &&
+        p.available >= min,
+    )
     .sort((a, b) => b.available - a.available)
     .map((p) => ({
       area: areaOf(p.country_code, p.region),
