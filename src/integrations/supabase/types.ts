@@ -1089,15 +1089,23 @@ export type Database = {
           created_at: string
           created_by: string | null
           domain: string | null
+          email: string | null
+          found_by: string | null
           id: number
           kind: string
           language: string | null
+          lat: number | null
           link_checked_at: string | null
           link_ok: boolean | null
           link_url: string | null
+          lng: number | null
+          mailed_at: string | null
           market: string
           name: string
           notes: string | null
+          osm_id: string | null
+          outreach_error: string | null
+          outreach_step: number
           page_address: string | null
           page_body: string | null
           page_intro: string | null
@@ -1116,6 +1124,8 @@ export type Database = {
           page_video_soon: boolean
           page_video_url: string | null
           place_type: string | null
+          reminded_at: string | null
+          replied_at: string | null
           status: string
           target_url: string | null
           their_text: string | null
@@ -1130,15 +1140,23 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           domain?: never
+          email?: string | null
+          found_by?: string | null
           id?: number
           kind?: string
           language?: string | null
+          lat?: number | null
           link_checked_at?: string | null
           link_ok?: boolean | null
           link_url?: string | null
+          lng?: number | null
+          mailed_at?: string | null
           market?: string
           name: string
           notes?: string | null
+          osm_id?: string | null
+          outreach_error?: string | null
+          outreach_step?: number
           page_address?: string | null
           page_body?: string | null
           page_intro?: string | null
@@ -1157,6 +1175,8 @@ export type Database = {
           page_video_soon?: boolean
           page_video_url?: string | null
           place_type?: string | null
+          reminded_at?: string | null
+          replied_at?: string | null
           status?: string
           target_url?: string | null
           their_text?: string | null
@@ -1170,15 +1190,23 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           domain?: never
+          email?: string | null
+          found_by?: string | null
           id?: number
           kind?: string
           language?: string | null
+          lat?: number | null
           link_checked_at?: string | null
           link_ok?: boolean | null
           link_url?: string | null
+          lng?: number | null
+          mailed_at?: string | null
           market?: string
           name?: string
           notes?: string | null
+          osm_id?: string | null
+          outreach_error?: string | null
+          outreach_step?: number
           page_address?: string | null
           page_body?: string | null
           page_intro?: string | null
@@ -1197,6 +1225,8 @@ export type Database = {
           page_video_soon?: boolean
           page_video_url?: string | null
           place_type?: string | null
+          reminded_at?: string | null
+          replied_at?: string | null
           status?: string
           target_url?: string | null
           their_text?: string | null
@@ -1668,6 +1698,25 @@ export type Database = {
           last_seen?: string
           path?: string
           referrer?: string | null
+        }
+        Relationships: []
+      }
+      outreach_stop: {
+        Row: {
+          created_at: string
+          reason: string | null
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          reason?: string | null
+          value: string
+        }
+        Update: {
+          created_at?: string
+          reason?: string | null
+          value?: string
         }
         Relationships: []
       }
@@ -3130,6 +3179,29 @@ export type Database = {
           show_on_site: boolean
         }[]
       }
+      guide_places: {
+        Args: { _town: string; _type: string }
+        Returns: {
+          address: string
+          lat: number
+          lng: number
+          name: string
+          partner: boolean
+          phone: string
+          postcode: string
+          slug: string
+          url: string
+        }[]
+      }
+      guide_towns: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          place_type: string
+          places: number
+          region: string
+          town: string
+        }[]
+      }
       is_valid_locale: { Args: { _locale: string }; Returns: boolean }
       lead_airports: {
         Args: { _from: string; _to: string }
@@ -3205,6 +3277,18 @@ export type Database = {
           property_id: number
           source_url: string
           storage_path: string
+        }[]
+      }
+      places_near: {
+        Args: { _km?: number; _lat: number; _limit?: number; _lng: number }
+        Returns: {
+          kind: string
+          km: number
+          name: string
+          place_type: string
+          slug: string
+          town: string
+          url: string
         }[]
       }
       planning_count_call: { Args: { _max: number }; Returns: number }
