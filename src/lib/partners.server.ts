@@ -17,13 +17,48 @@ export interface PartnerPage {
   intro: string | null;
   body: string | null;
   logo: string | null;
+  /** db/pms/093 (absent before): a place our clients visit, such as a hotel. */
+  placeType?: PlaceType | null;
+  /** Region key (src/lib/areas.ts) and town name: links to our homes there. */
+  region?: string | null;
+  town?: string | null;
+  address?: string | null;
+  postcode?: string | null;
+  phone?: string | null;
+  /** YouTube link of our interview; videoSoon shows a "coming soon" block until then. */
+  video?: string | null;
+  videoSoon?: boolean | null;
+  /** An entry without url is a placeholder (own photos follow). */
+  photos?: PartnerPhoto[] | null;
   updated: string;
+}
+
+export const PLACE_TYPES = [
+  "hotel",
+  "restaurant",
+  "attractie",
+  "park",
+  "museum",
+  "golf",
+  "strandclub",
+  "overig",
+] as const;
+export type PlaceType = (typeof PLACE_TYPES)[number];
+
+export interface PartnerPhoto {
+  url?: string | null;
+  alt: string;
 }
 
 export type PartnerSummary = Pick<
   PartnerPage,
   "slug" | "locale" | "name" | "kind" | "market" | "title" | "intro" | "logo" | "updated"
->;
+> & {
+  /** db/pms/093 (absent before). */
+  place_type?: string | null;
+  region?: string | null;
+  town?: string | null;
+};
 
 const TOKEN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

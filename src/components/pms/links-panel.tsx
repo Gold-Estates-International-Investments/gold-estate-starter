@@ -8,6 +8,7 @@ import { db } from "@/lib/pms/db";
 import { SchemaHint } from "@/lib/pms/schema-hint";
 import { checkProspectLinks } from "@/lib/pms/security.functions";
 import { defaultPage, partnerUrl, proposal, theirText } from "@/lib/pms/partner-texts";
+import { REGIONS } from "@/lib/areas";
 
 /**
  * PMS → SEO & Content → Links: sites that could link to gold-estates.com, where each one
@@ -41,7 +42,43 @@ interface Prospect {
   page_logo_url: string | null;
   their_text: string | null;
   youtube: boolean;
+  // Places (db/pms/093); absent before 093.
+  place_type?: string | null;
+  page_region?: string | null;
+  page_town?: string | null;
+  page_address?: string | null;
+  page_postcode?: string | null;
+  page_phone?: string | null;
+  page_video_url?: string | null;
+  page_video_soon?: boolean;
+  page_photos?: Array<{ url?: string | null; alt: string }> | null;
 }
+
+const PLACE_TYPES: Record<string, string> = {
+  "": "Geen plek (organisatie)",
+  hotel: "Hotel",
+  restaurant: "Restaurant",
+  attractie: "Bezienswaardigheid",
+  park: "Park",
+  museum: "Museum",
+  golf: "Golfbaan",
+  strandclub: "Strandclub",
+  overig: "Andere plek",
+};
+
+/** Photos as lines "description | url"; a line without url is a placeholder. */
+const photosToText = (ph: Prospect["page_photos"]) =>
+  (ph ?? []).map((x) => (x.url ? `${x.alt} | ${x.url}` : x.alt)).join("\n");
+const textToPhotos = (t: string) =>
+  t
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => {
+      const [alt = "", url = ""] = l.split("|").map((x) => x.trim());
+      return /^https:\/\//.test(url) ? { alt, url } : { alt: url ? l : alt };
+    })
+    .filter((x) => x.alt);
 
 const KINDS: Record<string, string> = {
   partner: "Partner",
@@ -438,11 +475,21 @@ function PageEditor({
     page_logo_url: p.page_logo_url ?? "",
     their_text: p.their_text ?? "",
     youtube: p.youtube,
+    place_type: p.place_type ?? "",
+    page_region: p.page_region ?? "",
+    page_town: p.page_town ?? "",
+    page_address: p.page_address ?? "",
+    page_postcode: p.page_postcode ?? "",
+    page_phone: p.page_phone ?? "",
+    page_video_url: p.page_video_url ?? "",
+    page_video_soon: p.page_video_soon ?? false,
+    page_photos: photosToText(p.page_photos),
   });
+  const has093 = "place_type" in p;
   const [f, setF] = useState(start);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) =>
     setF((x) => ({ ...x, [k]: e.target.value }));
-  const draft = { ...p, ...f } as Prospect;
+  const draft = { ...p, ...f, page_photos: textToPhotos(f.page_photos) } as Prospect;
   const fill = () => {
     const d = defaultPage(draft);
     setF((x) => ({
@@ -466,6 +513,19 @@ function PageEditor({
       page_logo_url: f.page_logo_url.trim() || null,
       their_text: f.their_text.trim() || null,
       youtube: f.youtube,
+      ...(has093
+        ? {
+            place_type: f.place_type || null,
+            page_region: f.page_region || null,
+            page_town: f.page_town.trim() || null,
+            page_address: f.page_address.trim() || null,
+            page_postcode: f.page_postcode.trim() || null,
+            page_phone: f.page_phone.trim() || null,
+            page_video_url: f.page_video_url.trim() || null,
+            page_video_soon: f.page_video_soon,
+            page_photos: textToPhotos(f.page_photos),
+          }
+        : {}),
     });
   const url = partnerUrl(draft);
   const field = "w-full border border-line bg-white px-2 py-1.5 text-sm";
@@ -551,6 +611,110 @@ function PageEditor({
           disabled={!editor}
           aria-label="Logo"
         />
+        {has093 ? (
+          <div className="space-y-2 border-t border-line pt-2">
+            <strong className="text-sm">Plek (hotel, restaurant, …)</strong>
+            <div className="grid gap-2 sm:grid-cols-3">
+              <select
+                className={field}
+                value={f.place_type}
+                onChange={set("place_type")}
+                disabled={!editor}
+                aria-label="Soort plek"
+              >
+                {Object.entries(PLACE_TYPES).map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
+              </select>
+              <select
+                className={field}
+                value={f.page_region}
+                onChange={set("page_region")}
+                disabled={!editor}
+                aria-label="Regio"
+              >
+                <option value="">Geen regio</option>
+                {REGIONS.map((r) => (
+                  <option key={r.key} value={r.key}>
+                    {r.name.nl}
+                  </option>
+                ))}
+              </select>
+              <input
+                className={field}
+                placeholder="Gemeente (bv. Estepona)"
+                value={f.page_town}
+                onChange={set("page_town")}
+                disabled={!editor}
+                aria-label="Gemeente"
+              />
+            </div>
+            <div className="grid gap-2 sm:grid-cols-3">
+              <input
+                className={field}
+                placeholder="Straat en nummer"
+                value={f.page_address}
+                onChange={set("page_address")}
+                disabled={!editor}
+                aria-label="Straat en nummer"
+              />
+              <input
+                className={field}
+                placeholder="Postcode"
+                value={f.page_postcode}
+                onChange={set("page_postcode")}
+                disabled={!editor}
+                aria-label="Postcode"
+              />
+              <input
+                className={field}
+                placeholder="Telefoon (+34 …)"
+                value={f.page_phone}
+                onChange={set("page_phone")}
+                disabled={!editor}
+                aria-label="Telefoon"
+              />
+            </div>
+            <input
+              className={field}
+              placeholder="YouTube-link van ons interview (als het gefilmd is)"
+              value={f.page_video_url}
+              onChange={set("page_video_url")}
+              disabled={!editor}
+              aria-label="Video"
+            />
+            <label className="flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={f.page_video_soon}
+                disabled={!editor}
+                onChange={(e) => setF((x) => ({ ...x, page_video_soon: e.target.checked }))}
+              />
+              Toon &quot;Video-interview: binnenkort&quot; zolang er geen video is
+            </label>
+            <textarea
+              className={field}
+              rows={3}
+              placeholder={
+                "Foto's, één per regel: beschrijving | https://… (zonder link = plaatshouder)"
+              }
+              value={f.page_photos}
+              onChange={set("page_photos")}
+              disabled={!editor}
+              aria-label="Foto's"
+            />
+            <p className="text-xs text-muted-foreground">
+              Met regio en gemeente toont de pagina links naar ons aanbod daar. Gebruik alleen eigen
+              foto&apos;s of foto&apos;s met toestemming.
+            </p>
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            Voer db/pms/093_partner_places.sql uit voor hotels en andere plekken.
+          </p>
+        )}
         <p className="text-xs text-muted-foreground">
           Pas de standaardtekst aan met wat deze partner echt doet. Een concept is alleen te zien
           met de voorbeeldlink en Google indexeert het niet.
