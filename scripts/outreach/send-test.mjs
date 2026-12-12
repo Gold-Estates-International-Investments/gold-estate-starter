@@ -2,6 +2,12 @@
 /** Test mail for partner outreach: one mail with the signature to TEST_TO. */
 import { compose, transport } from "./mailer.mjs";
 
+if (process.env.VERIFY_ONLY === "yes") {
+  await transport().verify();
+  console.log("Login OK: the app password works (no mail sent).");
+  process.exit(0);
+}
+
 const to = process.env.TEST_TO ?? "";
 if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) throw new Error("TEST_TO is not an e-mail address.");
 
