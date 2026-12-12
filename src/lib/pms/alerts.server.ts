@@ -84,9 +84,7 @@ async function adminEmails(): Promise<string[]> {
   return ((prof.data ?? []) as Array<{ email: string | null; active: boolean | null }>)
     .filter(
       (p) =>
-        p.active !== false &&
-        p.email &&
-        !EXCLUDED_ALERT_EMAILS.has(p.email.trim().toLowerCase()),
+        p.active !== false && p.email && !EXCLUDED_ALERT_EMAILS.has(p.email.trim().toLowerCase()),
     )
     .map((p) => p.email!.trim().toLowerCase());
 }
