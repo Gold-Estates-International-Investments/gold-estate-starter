@@ -1098,14 +1098,23 @@ export type Database = {
           market: string
           name: string
           notes: string | null
+          page_address: string | null
           page_body: string | null
           page_intro: string | null
           page_locale: string | null
           page_logo_url: string | null
+          page_phone: string | null
+          page_photos: NonNullable<Json>
+          page_postcode: string | null
+          page_region: string | null
           page_slug: string | null
           page_status: string
           page_title: string | null
           page_token: string
+          page_town: string | null
+          page_video_soon: boolean
+          page_video_url: string | null
+          place_type: string | null
           status: string
           target_url: string | null
           their_text: string | null
@@ -1129,14 +1138,23 @@ export type Database = {
           market?: string
           name: string
           notes?: string | null
+          page_address?: string | null
           page_body?: string | null
           page_intro?: string | null
           page_locale?: string | null
           page_logo_url?: string | null
+          page_phone?: string | null
+          page_photos?: NonNullable<Json>
+          page_postcode?: string | null
+          page_region?: string | null
           page_slug?: string | null
           page_status?: string
           page_title?: string | null
           page_token?: string
+          page_town?: string | null
+          page_video_soon?: boolean
+          page_video_url?: string | null
+          place_type?: string | null
           status?: string
           target_url?: string | null
           their_text?: string | null
@@ -1159,14 +1177,23 @@ export type Database = {
           market?: string
           name?: string
           notes?: string | null
+          page_address?: string | null
           page_body?: string | null
           page_intro?: string | null
           page_locale?: string | null
           page_logo_url?: string | null
+          page_phone?: string | null
+          page_photos?: NonNullable<Json>
+          page_postcode?: string | null
+          page_region?: string | null
           page_slug?: string | null
           page_status?: string
           page_title?: string | null
           page_token?: string
+          page_town?: string | null
+          page_video_soon?: boolean
+          page_video_url?: string | null
+          place_type?: string | null
           status?: string
           target_url?: string | null
           their_text?: string | null
@@ -3161,8 +3188,11 @@ export type Database = {
           logo: string
           market: string
           name: string
+          place_type: string
+          region: string
           slug: string
           title: string
+          town: string
           updated: string
         }[]
       }
