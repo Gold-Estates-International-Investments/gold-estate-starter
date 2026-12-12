@@ -69,6 +69,75 @@ export async function blogRefreshCandidates() {
   return { pending, list: withGsc, ranked: ranking.length };
 }
 
+/**
+ * Blog articles after the top 50 (scripts/pms-import/blog-refresh.mjs): every online article,
+ * also the ones refreshed before, with Search Console for the last 28 days and the 28 days
+ * before (from blog_gsc_ranking over 28 and 56 days), so the script can see which ones lost
+ * ground. `waiting`: a new version is already waiting for approval.
+ */
+export async function blogSignalCandidates() {
+  const db = await admin();
+  const [busy, posts, r28, r56] = await Promise.all([
+    db.from("blog_refresh").select("post_id").eq("status", "te_keuren"),
+    db
+      .from("blog_posts")
+      .select("id, topic, published_at, refreshed_at, blog_post_translations(locale, title)")
+      .eq("status", "published")
+      .neq("kind", "guide")
+      .limit(2000),
+    db.rpc("blog_gsc_ranking", { _days: 28 }),
+    db.rpc("blog_gsc_ranking", { _days: 56 }),
+  ]);
+  for (const r of [busy, posts, r28, r56]) if (r.error) throw new Error(r.error.message);
+  const waiting = new Set(((busy.data ?? []) as Array<{ post_id: number }>).map((r) => r.post_id));
+  type G = { post_id: number; clicks: number; impressions: number; avg_position: number | null };
+  const now = new Map(((r28.data ?? []) as G[]).map((g) => [g.post_id, g]));
+  const both = new Map(((r56.data ?? []) as G[]).map((g) => [g.post_id, g]));
+  type P = {
+    id: number;
+    topic: string;
+    published_at: string | null;
+    refreshed_at: string | null;
+    blog_post_translations: Array<{ locale: string; title: string }>;
+  };
+  const round = (n: number | null) => (n == null ? null : Math.round(n * 10) / 10);
+  const articles = ((posts.data ?? []) as P[])
+    .filter((p) => p.blog_post_translations.length)
+    .map((p) => {
+      const tr = p.blog_post_translations;
+      const t = tr.find((x) => x.locale === "nl") ?? tr.find((x) => x.locale === "en") ?? tr[0]!;
+      const a = now.get(p.id);
+      const b = both.get(p.id);
+      const clicks = Number(a?.clicks ?? 0);
+      const impressions = Number(a?.impressions ?? 0);
+      const prevClicks = Math.max(0, Number(b?.clicks ?? 0) - clicks);
+      const prevImpr = Math.max(0, Number(b?.impressions ?? 0) - impressions);
+      // Position of the 28 days before: the impression-weighted average of 56 days minus the last 28.
+      const prevPos =
+        prevImpr > 0 && b?.avg_position != null
+          ? (Number(b.avg_position) * Number(b.impressions) -
+              Number(a?.avg_position ?? 0) * impressions) /
+            prevImpr
+          : null;
+      return {
+        id: p.id,
+        topic: p.topic,
+        title: t.title,
+        locales: tr.map((x) => x.locale),
+        published_at: (p.published_at ?? "").slice(0, 10),
+        refreshed_at: p.refreshed_at,
+        waiting: waiting.has(p.id),
+        clicks,
+        impressions,
+        position: round(a?.avg_position ?? null),
+        prevClicks,
+        prevImpressions: prevImpr,
+        prevPosition: round(prevPos),
+      };
+    });
+  return { pending: waiting.size, articles };
+}
+
 export async function blogRefreshSource(postId: number) {
   const db = await admin();
   const r = await db
