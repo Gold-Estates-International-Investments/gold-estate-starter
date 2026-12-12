@@ -1,0 +1,9 @@
+{
+  "name": "gold-estates-outreach",
+  "private": true,
+  "type": "module",
+  "description": "Partner outreach mails from bruno@gold-estates.com over Gmail SMTP.",
+  "dependencies": {
+    "nodemailer": "6.9.16"
+  }
+}

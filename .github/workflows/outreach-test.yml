@@ -1,0 +1,35 @@
+# Partner outreach: send one test mail from bruno@gold-estates.com (Gmail SMTP, secret
+# GMAIL_APP_PASSWORD) with Bruno's signature, to check delivery, DKIM and the signature.
+name: Outreach test mail
+
+on:
+  workflow_dispatch:
+    inputs:
+      to:
+        description: "Send the test mail to"
+        required: true
+        default: "brosj72@gmail.com"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/outreach/package-lock.json
+      - name: Install
+        working-directory: scripts/outreach
+        run: npm ci --no-audit --no-fund
+      - name: Send the test mail
+        working-directory: scripts/outreach
+        env:
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          TEST_TO: ${{ inputs.to }}
+        run: node send-test.mjs
