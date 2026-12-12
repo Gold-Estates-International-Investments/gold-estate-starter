@@ -12,7 +12,11 @@ export const Route = createFileRoute("/partners_/$slug")({
   loader: async ({ params, location }) => {
     const token = (location.search as { voorbeeld?: unknown }).voorbeeld;
     const p = await getPartner({
-      data: { slug: params.slug, token: typeof token === "string" ? token : undefined },
+      data: {
+        slug: params.slug,
+        token: typeof token === "string" ? token : undefined,
+        locale: "en",
+      },
     });
     if (!p) throw notFound();
     const code = partnerLocale(p);
