@@ -24,7 +24,7 @@ async function admin() {
 }
 
 const BANNED =
-  /hipestates|azull|hihomes|spaansvastgoed|uniqestates|idealista|fotocasa|kyero|thinkspain|rightmove|bayut|property ?finder|lorem ipsum|\bTODO\b|NA TE KIJKEN|\[(naam|name|link|bron|source|e-mail|nummer)\]|commissie(percentage)? van|commission rate/i;
+  /hipestates|azull|hihomes|spaansvastgoed|uniqestates|idealista|fotocasa|kyero|thinkspain|rightmove|bayut|property ?finder|lorem ipsum|NA TE KIJKEN|\[(naam|name|link|bron|source|e-mail|nummer)\]|commissie(percentage)? van|commission rate/i;
 const OTHER_REGIONS =
   /mallorca|majorca|ibiza|menorca|costa brava|costa daurada|costa dorada|algarve|gran canaria|lanzarote|fuerteventura|la palma\b|abu dhabi|ras al khaimah|sharjah/i;
 
