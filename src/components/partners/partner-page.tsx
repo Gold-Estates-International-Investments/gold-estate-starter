@@ -4,9 +4,10 @@
  * preview link (?voorbeeld=…), shows a banner and is never indexed.
  */
 import { Icon } from "@/components/icons";
-import { dictionaries, getLocale, localeHome, useI18n, type Locale } from "@/i18n";
+import { getLocale, localeHome, useI18n, type Locale } from "@/i18n";
 import { abs, breadcrumbLd, jsonLd, shareMeta } from "@/lib/seo";
-import { usePhone } from "@/lib/phone";
+import { ListingGrid } from "@/components/home/results";
+import { Talk } from "@/components/home/sections";
 import { REGIONS, regionPath, townPath } from "@/lib/areas";
 import { PropertyVideo } from "@/components/listings/property-video";
 import type { PartnerPage, PartnerSummary, PlaceType } from "@/lib/partners.server";
@@ -91,7 +92,7 @@ const NL: Words = {
     "We filmen binnenkort ter plaatse een interview. Het verschijnt hier en op ons YouTube-kanaal.",
   stayTitle: "Combineer je verblijf met een vastgoedbezichtiging",
   stayText: (name, area) =>
-    `Kom je woningen bezichtigen in ${area}? Vanuit ${name} plan je je bezichtigingen in alle rust. Een adviseur van Gold Estates stelt je programma samen, begeleidt je ter plaatse en spreekt je taal.`,
+    `Kom je woningen bezichtigen in ${area}? Vanuit ${name} plan je je bezichtigingen in alle rust. Een adviseur van Gold Estates stelt je programma samen, begeleidt je ter plaatse, in het Nederlands of het Engels.`,
   nearTitle: "Woningen in de buurt",
   nearText: (name, area) =>
     `Ben je in de buurt van ${name}? Bekijk ons aanbod in ${area} of plan een bezichtiging met een adviseur van Gold Estates.`,
@@ -147,7 +148,7 @@ const FR: Words = {
     "Nous tournerons bientôt une interview sur place. Elle paraîtra ici et sur notre chaîne YouTube.",
   stayTitle: "Combinez votre séjour avec une visite immobilière",
   stayText: (name, area) =>
-    `Vous venez visiter des biens à ${area} ? Depuis ${name}, vous planifiez vos visites en toute sérénité. Un conseiller Gold Estates organise votre programme, vous accompagne sur place et parle votre langue.`,
+    `Vous venez visiter des biens à ${area} ? Depuis ${name}, vous planifiez vos visites en toute sérénité. Un conseiller Gold Estates organise votre programme, vous accompagne sur place, en néerlandais ou en anglais.`,
   nearTitle: "Des biens à proximité",
   nearText: (name, area) =>
     `Vous êtes près de ${name} ? Découvrez notre offre à ${area} ou planifiez une visite avec un conseiller Gold Estates.`,
@@ -203,7 +204,7 @@ const EN: Words = {
     "We will film an interview on location soon. It will appear here and on our YouTube channel.",
   stayTitle: "Combine your stay with a property viewing",
   stayText: (name, area) =>
-    `Coming to view homes in ${area}? From ${name} you can plan your viewings at ease. A Gold Estates adviser puts your programme together, goes with you on location and speaks your language.`,
+    `Coming to view homes in ${area}? From ${name} you can plan your viewings at ease. A Gold Estates adviser puts your programme together, goes with you on location, in English or Dutch.`,
   nearTitle: "Homes nearby",
   nearText: (name, area) =>
     `Near ${name}? See our homes in ${area} or plan a viewing with a Gold Estates adviser.`,
@@ -259,7 +260,7 @@ const ES: Words = {
     "Pronto grabaremos una entrevista en el lugar. Se publicará aquí y en nuestro canal de YouTube.",
   stayTitle: "Combina tu estancia con una visita a viviendas",
   stayText: (name, area) =>
-    `¿Vienes a ver viviendas en ${area}? Desde ${name} planificas tus visitas con tranquilidad. Un asesor de Gold Estates prepara tu programa, te acompaña y habla tu idioma.`,
+    `¿Vienes a ver viviendas en ${area}? Desde ${name} planificas tus visitas con tranquilidad. Un asesor de Gold Estates prepara tu programa, te acompaña sobre el terreno, en inglés o neerlandés.`,
   nearTitle: "Viviendas cerca",
   nearText: (name, area) =>
     `¿Estás cerca de ${name}? Mira nuestra oferta en ${area} o planifica una visita con un asesor de Gold Estates.`,
@@ -315,7 +316,7 @@ const DE: Words = {
     "Wir drehen demnächst ein Interview vor Ort. Es erscheint hier und auf unserem YouTube-Kanal.",
   stayTitle: "Verbinden Sie Ihren Aufenthalt mit einer Besichtigung",
   stayText: (name, area) =>
-    `Sie besichtigen Immobilien in ${area}? Vom ${name} aus planen Sie Ihre Besichtigungen in Ruhe. Ein Berater von Gold Estates stellt Ihr Programm zusammen, begleitet Sie vor Ort und spricht Ihre Sprache.`,
+    `Sie besichtigen Immobilien in ${area}? Vom ${name} aus planen Sie Ihre Besichtigungen in Ruhe. Ein Berater von Gold Estates stellt Ihr Programm zusammen, begleitet Sie vor Ort, auf Englisch oder Niederländisch.`,
   nearTitle: "Immobilien in der Nähe",
   nearText: (name, area) =>
     `Sie sind in der Nähe von ${name}? Sehen Sie unser Angebot in ${area} oder planen Sie eine Besichtigung mit einem Berater von Gold Estates.`,
@@ -360,7 +361,7 @@ const PL: Words = {
   videoSoonText: "Wkrótce nagramy wywiad na miejscu. Pojawi się tutaj i na naszym kanale YouTube.",
   stayTitle: "Połącz pobyt z oglądaniem nieruchomości",
   stayText: (name, area) =>
-    `Przyjeżdżasz oglądać nieruchomości w ${area}? Z ${name} spokojnie zaplanujesz oglądanie. Doradca Gold Estates przygotuje program, będzie Ci towarzyszył na miejscu i mówi Twoim językiem.`,
+    `Przyjeżdżasz oglądać nieruchomości w ${area}? Z ${name} spokojnie zaplanujesz oglądanie. Doradca Gold Estates przygotuje program, będzie Ci towarzyszył na miejscu, po angielsku lub niderlandzku.`,
   nearTitle: "Nieruchomości w pobliżu",
   nearText: (name, area) =>
     `Jesteś w pobliżu ${name}? Zobacz naszą ofertę w ${area} lub zaplanuj oglądanie z doradcą Gold Estates.`,
@@ -521,65 +522,119 @@ export function PartnersView({ partners }: { partners: PartnerSummary[] }) {
 
 export function PartnerView({ p }: { p: PartnerPage | null }) {
   const { t, locale } = useI18n();
-  const phone = usePhone();
   const w = partnerWords(locale.code);
   if (!p) {
     return (
-      <main id="top" className="article-page wrap">
-        <h1>{w.title}</h1>
-        <p>
-          <a href={partnersPath(locale.code)}>{w.all}</a>
-        </p>
+      <main id="top" className="area-page partner-page">
+        <section className="area-head wrap">
+          <h1>{w.title}</h1>
+          <p className="area-actions">
+            <a className="btn btn-line" href={partnersPath(locale.code)}>
+              {w.all}
+            </a>
+          </p>
+        </section>
       </main>
     );
   }
-  const home = localeHome(locale.code);
+  const code = locale.code;
+  const home = localeHome(code);
   const region = regionOf(p);
   const photos = Array.isArray(p.photos) ? p.photos.filter((ph) => ph && ph.alt) : [];
+  const shots = photos.filter((ph) => ph.url);
+  const soon = photos.filter((ph) => !ph.url);
+  const homes = p.homes ?? [];
+  const kind = p.placeType ? w.places[p.placeType] : (w.kinds[p.kind] ?? w.kinds["overig"]);
+  const where = [p.town, region?.name[code]].filter(Boolean).join(", ");
+  const street = [p.address, [p.postcode, p.town].filter(Boolean).join(" ")]
+    .filter(Boolean)
+    .join(", ");
+  const site = p.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+  const isStay = p.placeType === "hotel";
   return (
-    <main id="top" className="article-page partner-page">
-      {p.status !== "live" && (
-        <p className="partner-draft" role="status">
-          {w.draft}
-        </p>
-      )}
-      <article>
-        <header className="article-head wrap">
-          <a className="article-back" href={partnersPath(locale.code)}>
-            <Icon name="left" /> {w.all}
-          </a>
-          <p className="post-meta">
-            <span className="label">
-              {p.placeType ? w.places[p.placeType] : (w.kinds[p.kind] ?? w.kinds["overig"])}
-            </span>
+    <>
+      <main id="top" className="area-page partner-page">
+        {p.status !== "live" && (
+          <p className="partner-draft" role="status">
+            {w.draft}
           </p>
+        )}
+        <section className="area-head wrap">
+          <nav className="area-crumbs" aria-label="Breadcrumb">
+            <a href={home}>{t.areas.home}</a>
+            <span aria-hidden="true"> / </span>
+            <a href={partnersPath(code)}>{w.title}</a>
+            <span aria-hidden="true"> / </span>
+            <span>{p.name}</span>
+          </nav>
           {p.logo && <img className="partner-logo" src={p.logo} alt={p.name} />}
           <h1>{p.title}</h1>
-          {p.intro && <p className="partners-lead">{p.intro}</p>}
-        </header>
-        <div className="article-body">
-          {paragraphs(p.body).map((para, i) => (
-            <p key={i}>{para}</p>
-          ))}
-          {(p.address || p.phone) && (
-            <section className="partner-facts" aria-label={w.practical}>
+          <p className="area-figures partner-figures">
+            <strong>{kind}</strong>
+            {where && <span>{where}</span>}
+            {p.phone && (
+              <a href={telHref(p.phone)} className="num">
+                {p.phone}
+              </a>
+            )}
+          </p>
+          {p.intro && <p className="partner-lead">{p.intro}</p>}
+          <p className="area-actions">
+            <a className="btn btn-gold" href={p.url} target="_blank" rel="noopener">
+              {w.visit}: {p.name} <Icon name="arrow" />
+            </a>
+            <a className="btn btn-line" href="#talk">
+              {w.plan}
+            </a>
+          </p>
+        </section>
+
+        {(shots.length > 0 || soon.length > 0) && (
+          <section className="wrap partner-media" aria-label={w.photosLabel}>
+            <div className={`partner-mosaic is-${Math.min(photos.length, 3)}`}>
+              {photos.slice(0, 3).map((ph, i) =>
+                ph.url ? (
+                  <img key={i} src={ph.url} alt={ph.alt} loading={i === 0 ? "eager" : "lazy"} />
+                ) : (
+                  <figure key={i} className="partner-photo-soon" role="img" aria-label={ph.alt}>
+                    <figcaption>{ph.alt}</figcaption>
+                  </figure>
+                ),
+              )}
+            </div>
+            {soon.length > 0 && <p className="partner-note">{w.photosSoon}</p>}
+          </section>
+        )}
+
+        <section className="wrap partner-main">
+          <div className="partner-text">
+            {paragraphs(p.body).map((para, i) =>
+              para.startsWith("## ") ? <h2 key={i}>{para.slice(3)}</h2> : <p key={i}>{para}</p>,
+            )}
+            {p.video && (
+              <div className="partner-video">
+                <h2>{w.video}</h2>
+                <PropertyVideo url={p.video} title={`${w.video}: ${p.name}`} poster={undefined} />
+              </div>
+            )}
+          </div>
+          <aside className="partner-side">
+            <div className="partner-facts">
               <h2>{w.practical}</h2>
               <dl>
-                {(p.address || p.postcode || p.town) && (
+                {street && (
                   <div>
                     <dt>{w.address}</dt>
-                    <dd>
-                      {[p.address, [p.postcode, p.town].filter(Boolean).join(" ")]
-                        .filter(Boolean)
-                        .join(", ")}
-                    </dd>
+                    <dd>{street}</dd>
                   </div>
                 )}
                 {p.phone && (
                   <div>
                     <dt>{w.phone}</dt>
                     <dd>
-                      <a href={telHref(p.phone)}>{p.phone}</a>
+                      <a href={telHref(p.phone)} className="num">
+                        {p.phone}
+                      </a>
                     </dd>
                   </div>
                 )}
@@ -587,97 +642,76 @@ export function PartnerView({ p }: { p: PartnerPage | null }) {
                   <dt>{w.website}</dt>
                   <dd>
                     <a href={p.url} target="_blank" rel="noopener">
-                      {p.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                      {site}
                     </a>
                   </dd>
                 </div>
               </dl>
-            </section>
-          )}
-          <p>
-            <a className="btn btn-gold partner-visit" href={p.url} target="_blank" rel="noopener">
-              {w.visit}: {p.name} <Icon name="arrow" />
-            </a>
-          </p>
-          {photos.length > 0 && (
-            <section className="partner-photos" aria-label={w.photosLabel}>
-              <div className="partner-photo-grid">
-                {photos.map((ph, i) =>
-                  ph.url ? (
-                    <img key={i} src={ph.url} alt={ph.alt} loading="lazy" />
-                  ) : (
-                    <div key={i} className="partner-photo-soon" role="img" aria-label={ph.alt}>
-                      <span>{ph.alt}</span>
-                    </div>
-                  ),
-                )}
-              </div>
-              {photos.some((ph) => !ph.url) && <p className="partner-note">{w.photosSoon}</p>}
-            </section>
-          )}
-          {p.video ? (
-            <section className="partner-video" aria-label={w.video}>
-              <h2>{w.video}</h2>
-              <PropertyVideo url={p.video} title={`${w.video}: ${p.name}`} poster={undefined} />
-            </section>
-          ) : (
-            p.videoSoon && (
-              <section className="partner-video-soon" aria-label={w.videoSoon}>
+              <a className="btn btn-gold partner-visit" href={p.url} target="_blank" rel="noopener">
+                {w.visit} <Icon name="arrow" />
+              </a>
+            </div>
+            {!p.video && p.videoSoon && (
+              <div className="partner-video-soon">
                 <h2>{w.videoSoon}</h2>
                 <p>{w.videoSoonText}</p>
-              </section>
-            )
-          )}
-          {region && (
-            <section className="partner-homes">
-              <h2>{p.placeType === "hotel" ? w.stayTitle : w.nearTitle}</h2>
-              <p>
-                {(p.placeType === "hotel" ? w.stayText : w.nearText)(
-                  p.name,
-                  p.town ?? region.name[locale.code],
-                )}
-              </p>
+              </div>
+            )}
+          </aside>
+        </section>
+
+        {region && (
+          <section className="partner-stay">
+            <div className="wrap partner-stay-inner">
+              <div>
+                <h2>{isStay ? w.stayTitle : w.nearTitle}</h2>
+                <p>{(isStay ? w.stayText : w.nearText)(p.name, p.town ?? region.name[code])}</p>
+              </div>
               <ul className="partner-homes-links">
                 {p.town && (
                   <li>
-                    <a href={townPath(locale.code, region, p.town)}>
+                    <a href={townPath(code, region, p.town)}>
                       {w.homesIn(p.town)} <Icon name="arrow" />
                     </a>
                   </li>
                 )}
                 <li>
-                  <a href={regionPath(locale.code, region)}>
-                    {w.homesRegion(region.name[locale.code])} <Icon name="arrow" />
+                  <a href={regionPath(code, region)}>
+                    {w.homesRegion(region.name[code])} <Icon name="arrow" />
                   </a>
                 </li>
                 <li>
-                  <a href={`${home}#talk`}>
+                  <a href="#talk">
                     {w.plan} <Icon name="arrow" />
                   </a>
                 </li>
               </ul>
-            </section>
-          )}
+            </div>
+          </section>
+        )}
+
+        {homes.length > 0 && region && p.town && (
+          <section className="results wrap" aria-labelledby="partner-homes-title">
+            <div className="results-bar">
+              <h2 id="partner-homes-title">{t.areas.latest(p.town)}</h2>
+            </div>
+            <ListingGrid list={homes} filters={null} query="" searchId={0} />
+            {(p.homesTotal ?? 0) > homes.length && (
+              <p className="area-more">
+                <a className="btn btn-ink" href={townPath(code, region, p.town)}>
+                  {t.areas.seeAll(p.homesTotal ?? homes.length, p.town)} <Icon name="arrow" />
+                </a>
+              </p>
+            )}
+          </section>
+        )}
+
+        <section className="wrap partner-why">
           <h2>{w.why}</h2>
           <p>{w.whyText}</p>
-        </div>
-      </article>
-      <aside className="article-cta">
-        <div className="wrap article-cta-inner">
-          <div>
-            <h2>{dictionaries[locale.code].journal.ctaTitle}</h2>
-            <p>{t.journal.ctaText}</p>
-          </div>
-          <div className="article-cta-actions">
-            <a className="btn btn-gold" href={`${home}#talk`}>
-              {t.nav.letsTalk} <Icon name="arrow" />
-            </a>
-            <a className="num" href={phone.href}>
-              {phone.display}
-            </a>
-          </div>
-        </div>
-      </aside>
-    </main>
+        </section>
+      </main>
+      <Talk />
+    </>
   );
 }

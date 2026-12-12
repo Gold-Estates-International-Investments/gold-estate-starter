@@ -33,7 +33,7 @@ export const Route = createFileRoute("/$lang/$listings_/$slug")({
       // A concept opens only with its preview token (?voorbeeld=…, from the proposal mail).
       const raw = (location.search as { voorbeeld?: unknown }).voorbeeld;
       const token = typeof raw === "string" ? raw : undefined;
-      const partner = await getPartner({ data: { slug: params.slug, token } });
+      const partner = await getPartner({ data: { slug: params.slug, token, locale: partnerSite } });
       if (!partner) throw notFound();
       const code = partnerLocale(partner);
       const canonical = partnerPath(code, partner.slug);

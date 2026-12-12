@@ -2,6 +2,7 @@
  * Partner pages (db/pms/067): organisations we work with, presented on gold-estates.com.
  * A concept page opens only with its secret preview token (for the proposal mail).
  */
+import type { Listing } from "@/data/gold-estates";
 import { rpc } from "./listings.server";
 import { memo } from "./memo.server";
 
@@ -30,6 +31,14 @@ export interface PartnerPage {
   videoSoon?: boolean | null;
   /** An entry without url is a placeholder (own photos follow). */
   photos?: PartnerPhoto[] | null;
+  /** Other languages of this page (db/pms/094), keyed by site language ("en", "es", …). */
+  translations?: Record<
+    string,
+    { title?: string; intro?: string | null; body?: string; photos?: PartnerPhoto[] }
+  > | null;
+  /** Added by getPartner: our homes for sale in the town, and how many there are. */
+  homes?: Listing[];
+  homesTotal?: number;
   updated: string;
 }
 
