@@ -88,7 +88,12 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
         return;
       }
       trackLeadSubmission(withStoredPhone(lead, result), "viewing");
-      trackGenerateLead({ form: "viewing", language: locale.code, propertyRef: reference });
+      trackGenerateLead({
+        form: "viewing",
+        language: locale.code,
+        propertyRef: reference,
+        track: result.track,
+      });
       setStatus("");
       form.reset();
       setDone(true);

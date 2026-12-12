@@ -166,7 +166,7 @@ function SendForm({
         return;
       }
       trackLeadSubmission(withStoredPhone(lead, result), "favorites");
-      trackGenerateLead({ form: "favorites", language: locale.code });
+      trackGenerateLead({ form: "favorites", language: locale.code, track: result.track });
       setStatus("");
       setDone(true);
     } catch {
