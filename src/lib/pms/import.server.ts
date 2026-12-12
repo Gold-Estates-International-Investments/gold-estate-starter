@@ -365,6 +365,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   }),
   z.object({ action: z.literal("blog_refresh_candidates") }),
   z.object({ action: z.literal("blog_signal_candidates") }),
+  z.object({ action: z.literal("auto_publish"), dryRun: z.boolean().optional() }),
   z.object({
     action: z.literal("usage_month"),
     tasks: z.array(z.string().max(60)).min(1).max(20),
@@ -1054,6 +1055,12 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "guide_pdf_done": {
       const { guidePdfDone } = await import("@/lib/pms/guide-pdf.server");
       return guidePdfDone(req.post_id, req.locale, req.bytes, req.pages);
+    }
+
+    case "auto_publish": {
+      // Everything automatic that passes the quality gate goes online (src/lib/pms/auto-publish.server.ts).
+      const { autoPublish } = await import("@/lib/pms/auto-publish.server");
+      return autoPublish(req.dryRun ?? false);
     }
 
     case "blog_signal_candidates": {
