@@ -28,8 +28,14 @@ snelheid).
   automatisch gemaakte teksten (blogs, gidsen, vernieuwingen, Top 3, gemeenteteksten, FAQ)
   gaan zonder menselijke goedkeuring en zonder vetovenster online, mits ze de automatische
   kwaliteitscontrole halen (feiten met bron, regel Meerwaarde, toegelaten regio's, geen
-  overlap). Wat de controle niet haalt, blijft concept. Nog niet ingebouwd: tot de
-  kringloop in het groeigesprek klaar is, werkt de huidige goedkeuring in de PMS gewoon.
+  overlap). Wat de controle niet haalt, blijft concept. **Ingebouwd 12 dec.** (Bruno: "ik wil
+  zelf niets meer goedkeuren"): GitHub Action "Auto publish" (elke ochtend 05:47 UTC en met de
+  hand), import-actie `auto_publish`, `src/lib/pms/auto-publish.server.ts`. Zet online:
+  blogvernieuwingen, nieuwe artikels en gidsen van Claude (op hun geplande datum, op naam van
+  Bruno De Troch), gemeenteteksten en Top 3. Controle: genoeg tekst, bronnen bij vernieuwingen,
+  geen concurrenten/portalen, geen plaatshouders of redactienotities, alleen onze regio's in een
+  nieuwe titel, volledig (alle talen, coverfoto). Wat niet slaagt, blijft concept met de reden
+  in de samenvatting van de run. Partnerpagina's vallen er (nog) buiten.
   Uitzonderingen: advertenties met budget (blijven gepauzeerde concepten). Open: akkoord van
   Vanessa, Nicolas en Bruno VDD om automatisch onder hun naam te verschijnen (regel §3);
   zolang dat er niet is, staan automatisch gepubliceerde teksten op naam van Bruno De Troch.
