@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { PlacesNear } from "@/components/listings/places-near";
 import { ListingGrid } from "@/components/home/results";
 import { Talk } from "@/components/home/sections";
 import { Icon } from "@/components/icons";
@@ -593,6 +594,11 @@ export function TownView({ r, data }: { r: Region; data: TownPageData }) {
         )}
         <Editorial name={data.name} b={data.blocks} />
         <TownFaq name={data.name} b={data.blocks} />
+        {data.geo && (
+          <div className="wrap">
+            <PlacesNear lat={data.geo.lat} lng={data.geo.lng} locale={code} />
+          </div>
+        )}
         {data.nearby.length > 0 && (
           <section className="wrap area-towns" aria-labelledby="area-near-title">
             <h2 id="area-near-title" className="label">

@@ -3142,6 +3142,43 @@
     color: var(--ink-2);
     font-size: 15px;
   }
+  /* Nearby places (db/pms/096): a quiet list, type · name · distance */
+  .pd-near ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+  .pd-near li {
+    display: grid;
+    grid-template-columns: minmax(110px, 160px) 1fr auto;
+    gap: 16px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+  }
+  .pd-near-type {
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+  .pd-near a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .pd-near a:hover {
+    color: var(--gold-ink);
+    text-decoration: underline;
+  }
+  .pd-near-km {
+    color: var(--ink-2);
+    font-size: 13px;
+  }
+  .pd-near-src {
+    margin: 8px 0 0;
+    color: var(--ink-3);
+    font-size: 11px;
+  }
   /* Location map: vector map in our own colours, gold pin, our own caption bar */
   .pd-map {
     container: pd-map / inline-size;
