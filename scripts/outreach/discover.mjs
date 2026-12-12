@@ -175,7 +175,6 @@ for (const t of chosen) {
     let email =
       (tags.email || tags["contact:email"] || "").split(/[;,\s]/)[0].toLowerCase() || null;
     if (email && (!EMAIL.test(email) || badMail(email))) email = null;
-    if (!email) email = await emailFromSite(url);
     const street = [tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
     places.push({
       osmId: `${e.type}/${e.id}`,
@@ -192,6 +191,15 @@ for (const t of chosen) {
       region: t.region,
       market: t.market,
     });
+  }
+  // Look up the missing e-mail addresses on the places' own sites, 8 at a time.
+  const todo = places.filter((p) => !p.email);
+  for (let i = 0; i < todo.length; i += 8) {
+    await Promise.all(
+      todo.slice(i, i + 8).map(async (p) => {
+        p.email = await emailFromSite(p.url);
+      }),
+    );
   }
   total.found += places.length;
   total.withMail += places.filter((p) => p.email).length;
