@@ -83,7 +83,8 @@ const textToPhotos = (t: string) =>
 const KINDS: Record<string, string> = {
   partner: "Partner",
   ontwikkelaar: "Projectontwikkelaar",
-  notaris: "Notaris / advocaat",
+  notaris: "Notaris",
+  advocaat: "Advocaat",
   pers: "Pers / media",
   expat: "Expat-site",
   vereniging: "Vereniging / zakenclub",

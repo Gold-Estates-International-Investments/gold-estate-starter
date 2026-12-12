@@ -366,6 +366,53 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("blog_refresh_candidates") }),
   z.object({ action: z.literal("blog_signal_candidates") }),
   z.object({ action: z.literal("auto_publish"), dryRun: z.boolean().optional() }),
+  z.object({ action: z.literal("partner_towns"), min: z.number().int().optional() }),
+  z.object({
+    action: z.literal("partner_save"),
+    places: z
+      .array(
+        z.object({
+          osmId: z.string().max(40),
+          kind: z.enum(["hotel", "restaurant", "attractie", "notaris", "advocaat"]),
+          name: z.string().min(2).max(200),
+          url: z.string().url().max(500),
+          email: z.string().email().max(200).nullish(),
+          phone: z.string().max(60).nullish(),
+          address: z.string().max(200).nullish(),
+          postcode: z.string().max(20).nullish(),
+          lat: z.number(),
+          lng: z.number(),
+          town: z.string().max(100),
+          region: z.string().max(100).nullish(),
+          market: z.enum(["es", "ae"]),
+        }),
+      )
+      .max(500),
+  }),
+  z.object({
+    action: z.literal("outreach_due"),
+    site: z.string().url().max(100),
+    max: z.number().int().min(0).max(100).optional(),
+  }),
+  z.object({
+    action: z.literal("outreach_done"),
+    results: z
+      .array(
+        z.object({
+          id: z.number().int(),
+          step: z.union([z.literal(1), z.literal(2)]),
+          ok: z.boolean(),
+          error: z.string().max(400).optional(),
+        }),
+      )
+      .max(100),
+  }),
+  z.object({
+    action: z.literal("outreach_replied"),
+    emails: z.array(z.string().max(200)).max(500),
+    bounced: z.array(z.string().max(200)).max(500).optional(),
+  }),
+  z.object({ action: z.literal("outreach_mailed"), days: z.number().int().max(90).optional() }),
   z.object({
     action: z.literal("usage_month"),
     tasks: z.array(z.string().max(60)).min(1).max(20),
@@ -1061,6 +1108,31 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       // Everything automatic that passes the quality gate goes online (src/lib/pms/auto-publish.server.ts).
       const { autoPublish } = await import("@/lib/pms/auto-publish.server");
       return autoPublish(req.dryRun ?? false);
+    }
+
+    case "partner_towns": {
+      const { partnerTowns } = await import("@/lib/pms/partners.server");
+      return { towns: await partnerTowns(req.min ?? 5) };
+    }
+    case "partner_save": {
+      const { savePlaces } = await import("@/lib/pms/partners.server");
+      return savePlaces(req.places);
+    }
+    case "outreach_due": {
+      const { outreachDue } = await import("@/lib/pms/partners.server");
+      return outreachDue(req.site, req.max);
+    }
+    case "outreach_done": {
+      const { outreachDone } = await import("@/lib/pms/partners.server");
+      return outreachDone(req.results);
+    }
+    case "outreach_replied": {
+      const { outreachReplied } = await import("@/lib/pms/partners.server");
+      return outreachReplied(req.emails, req.bounced ?? []);
+    }
+    case "outreach_mailed": {
+      const { outreachMailed } = await import("@/lib/pms/partners.server");
+      return outreachMailed(req.days ?? 30);
     }
 
     case "blog_signal_candidates": {

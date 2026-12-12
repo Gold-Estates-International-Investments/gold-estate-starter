@@ -1,0 +1,50 @@
+name: Partner outreach
+
+# Workdays 09:40 Brussels: replies/bounces from the inbox, then today's partner mails from
+# bruno@gold-estates.com (300 a month, weighted per area, one reminder after 7 days).
+on:
+  schedule:
+    - cron: "40 8 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      max:
+        description: "Max mails this run (empty: today's share)"
+        default: ""
+      dry_run:
+        description: "Dry run (show, send nothing)"
+        type: choice
+        options: ["no", "yes"]
+        default: "no"
+      test_to:
+        description: "Send all mails to this address instead (test, nothing saved)"
+        default: ""
+
+concurrency: partner-outreach
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: site
+        env:
+          DEFAULT_TARGET: ${{ vars.IMPORT_TARGET || secrets.IMPORT_TARGET }}
+          DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD || 'https://gold-estates.com' }}
+        run: |
+          if [ "$DEFAULT_TARGET" = "dev" ]; then echo "url=$DEV" >> "$GITHUB_OUTPUT"; else echo "url=$PROD" >> "$GITHUB_OUTPUT"; fi
+      - working-directory: scripts/outreach
+        run: npm ci --no-audit --no-fund
+      - working-directory: scripts/outreach
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          MAX: ${{ inputs.max }}
+          DRY: ${{ inputs.dry_run == 'yes' && 'true' || 'false' }}
+          TEST_TO: ${{ inputs.test_to }}
+        run: node outreach.mjs

@@ -1,0 +1,160 @@
+#!/usr/bin/env node
+/**
+ * Daily partner outreach (src/lib/pms/partners.server.ts): first checks Bruno's inbox for
+ * replies and bounces, then sends today's mails (within 300 a month, weighted per area) from
+ * bruno@gold-estates.com with the fixed template, one reminder after 7 days.
+ *
+ * Env: SITE_URL, IMPORT_TOKEN, GMAIL_APP_PASSWORD, MAX (mails this run, optional),
+ *      DRY ("true": show the mails, send nothing), TEST_TO (send every mail to this address
+ *      instead, nothing saved).
+ */
+import { ImapFlow } from "imapflow";
+import { compose, transport } from "./mailer.mjs";
+
+const SITE = process.env.SITE_URL;
+const TOKEN = process.env.IMPORT_TOKEN;
+const DRY = process.env.DRY === "true";
+const TEST_TO = process.env.TEST_TO || "";
+const MAX = process.env.MAX ? Number(process.env.MAX) : undefined;
+const PUBLIC = "https://gold-estates.com";
+if (!SITE || !TOKEN) throw new Error("SITE_URL and IMPORT_TOKEN are needed.");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function api(body) {
+  const r = await fetch(`${SITE}/api/pms/import`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const t = await r.text();
+  if (!r.ok) throw new Error(`${body.action}: ${r.status} ${t.slice(0, 300)}`);
+  return JSON.parse(t);
+}
+
+const esc = (s) =>
+  String(s).replace(
+    /[&<>"]/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+  );
+
+const WHAT = {
+  hotel: "hotel",
+  restaurant: "restaurant",
+  attractie: "place to visit",
+  notaris: "notary",
+  advocaat: "law firm",
+};
+
+/** The fixed template, after Bruno's mail to H10 Estepona Palace (12 Dec 2026). */
+export function mailFor(m) {
+  const kind = m.place_type ?? m.kind;
+  const what = WHAT[kind] ?? "business";
+  const town = m.page_town ?? "your town";
+  const en = m.preview.en.replace(SITE, PUBLIC);
+  const es = m.preview.es.replace(SITE, PUBLIC);
+  const spanish = m.market !== "ae";
+  const pro = kind === "notaris" || kind === "advocaat";
+  const why = pro
+    ? `Many of our clients buy a home in ${town} and ask us for a trusted local ${what}.`
+    : `Our clients often spend a few days in ${town} to view homes, and they ask us where to stay, eat and what to see.`;
+  if (m.step === 2) {
+    return {
+      subject: `Re: ${m.name} on gold-estates.com`,
+      html: `<p style="margin:0 0 12px;">Dear ${esc(m.name)} team,</p>
+<p style="margin:0 0 12px;">A short follow-up on my mail of last week. The preview page we prepared for ${esc(m.name)} is still waiting for you: <a href="${en}" style="color:#73643a;">${esc(en)}</a>${spanish ? ` (en español: <a href="${es}" style="color:#73643a;">${esc(es)}</a>)` : ""}.</p>
+<p style="margin:0 0 12px;">If you like the idea of linking to each other, a short reply is enough and we put the page online. If not, no problem: you will not hear from us again about this.</p>
+<p style="margin:0 0 4px;">Thank you very much in advance.</p>`,
+      text: `Dear ${m.name} team,\n\nA short follow-up on my mail of last week. The preview page we prepared for ${m.name} is still waiting for you: ${en}${spanish ? ` (en español: ${es})` : ""}.\n\nIf you like the idea of linking to each other, a short reply is enough and we put the page online. If not, no problem: you will not hear from us again about this.\n\nThank you very much in advance.`,
+    };
+  }
+  return {
+    subject: `${m.name} on gold-estates.com`,
+    html: `<p style="margin:0 0 12px;">Dear ${esc(m.name)} team,</p>
+<p style="margin:0 0 12px;">My name is Bruno De Troch, founder of Gold Estates | International Investments, a Belgian real estate agency with a team in Belgium, Spain and Dubai. ${esc(why)}</p>
+<p style="margin:0 0 12px;">That is why we would like to recommend ${esc(m.name)} on our website. We have already prepared a preview of how we could feature you: <a href="${en}" style="color:#73643a;">${esc(en)}</a>${spanish ? `, or in Spanish: <a href="${es}" style="color:#73643a;">${esc(es)}</a>` : ""}. The page links to your own website.</p>
+<p style="margin:0 0 12px;">In return, we would be grateful if you could refer to Gold Estates | International Investments on your website, for example on a page with recommendations or partners. Linking to each other is very valuable today for SEO, AIO and GEO: search engines and AI assistants see both of us as trusted local addresses.</p>
+<p style="margin:0 0 12px;">Would you like changes to the text, or your own photos or video on the page? Just reply to this mail.</p>
+<p style="margin:0 0 4px;">Thank you very much in advance.</p>
+<p style="margin:16px 0 0;font-size:11px;color:#6a6d72;">Not interested? Reply "stop" and we will not contact you again.</p>`,
+    text: `Dear ${m.name} team,\n\nMy name is Bruno De Troch, founder of Gold Estates | International Investments, a Belgian real estate agency with a team in Belgium, Spain and Dubai. ${why}\n\nThat is why we would like to recommend ${m.name} on our website. We have already prepared a preview of how we could feature you: ${en}${spanish ? `, or in Spanish: ${es}` : ""}. The page links to your own website.\n\nIn return, we would be grateful if you could refer to Gold Estates | International Investments on your website, for example on a page with recommendations or partners. Linking to each other is very valuable today for SEO, AIO and GEO: search engines and AI assistants see both of us as trusted local addresses.\n\nWould you like changes to the text, or your own photos or video on the page? Just reply to this mail.\n\nThank you very much in advance.\n\nNot interested? Reply "stop" and we will not contact you again.`,
+  };
+}
+
+/** Replies and bounces of the last 30 days in Bruno's inbox. */
+async function checkInbox() {
+  const { emails } = await api({ action: "outreach_mailed", days: 30 });
+  if (!emails.length) return;
+  const mailed = new Set(emails.map((e) => e.toLowerCase()));
+  const client = new ImapFlow({
+    host: "imap.gmail.com",
+    port: 993,
+    secure: true,
+    auth: {
+      user: process.env.GMAIL_USER || "bruno@gold-estates.be",
+      pass: (process.env.GMAIL_APP_PASSWORD ?? "").replace(/\s+/g, ""),
+    },
+    logger: false,
+  });
+  await client.connect();
+  const replied = new Set();
+  const bounced = new Set();
+  const lock = await client.getMailboxLock("INBOX");
+  try {
+    const since = new Date(Date.now() - 30 * 86400e3);
+    for await (const msg of client.fetch({ since }, { envelope: true })) {
+      const from = msg.envelope?.from?.[0]?.address?.toLowerCase() ?? "";
+      if (mailed.has(from)) replied.add(from);
+    }
+    const daemons = await client.search({ since, from: "mailer-daemon" });
+    if (daemons?.length) {
+      for await (const msg of client.fetch(daemons, { source: true })) {
+        const src = msg.source.toString("utf8").toLowerCase();
+        for (const e of mailed) if (src.includes(e)) bounced.add(e);
+      }
+    }
+  } finally {
+    lock.release();
+    await client.logout();
+  }
+  console.log(`Inbox: ${replied.size} replies, ${bounced.size} bounces`);
+  if (!DRY && !TEST_TO && (replied.size || bounced.size))
+    await api({ action: "outreach_replied", emails: [...replied], bounced: [...bounced] });
+}
+
+if (!DRY && !TEST_TO) await checkInbox();
+
+const due = await api({ action: "outreach_due", site: SITE, ...(MAX != null ? { max: MAX } : {}) });
+console.log(
+  `This month: ${due.sentThisMonth} sent, ${due.left} left; today: ${due.mails.length}; per area this month: ${JSON.stringify(due.perArea ?? {})}`,
+);
+
+const smtp = DRY ? null : transport();
+const results = [];
+for (const m of due.mails) {
+  const mail = mailFor(m);
+  const to = TEST_TO || m.email;
+  console.log(
+    `${m.step === 2 ? "reminder" : "first   "} ${m.page_region ?? m.market} · ${m.page_town} · ${m.name} → ${DRY ? m.email : to}`,
+  );
+  if (DRY) {
+    if (m === due.mails[0]) console.log(`\n--- ${mail.subject} ---\n${mail.text}\n---\n`);
+    continue;
+  }
+  try {
+    await smtp.sendMail(compose({ to, subject: mail.subject, html: mail.html, text: mail.text }));
+    results.push({ id: m.id, step: m.step, ok: true });
+  } catch (e) {
+    results.push({
+      id: m.id,
+      step: m.step,
+      ok: false,
+      error: String(e.message ?? e).slice(0, 300),
+    });
+    console.log(`  failed: ${e.message}`);
+  }
+  await sleep(20000 + Math.random() * 40000); // spread like a person, not a blast
+}
+if (!TEST_TO && results.length) await api({ action: "outreach_done", results });
+console.log(
+  `Sent ${results.filter((r) => r.ok).length}, failed ${results.filter((r) => !r.ok).length}${TEST_TO ? ` (test: all to ${TEST_TO}, nothing saved)` : ""}.`,
+);
