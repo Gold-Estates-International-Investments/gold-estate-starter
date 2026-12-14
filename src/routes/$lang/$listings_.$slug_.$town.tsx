@@ -5,6 +5,7 @@ import { projectHead, ProjectView } from "@/components/projects/project-page";
 import { localeForListings, localeForProjects, type Locale } from "@/i18n";
 import { localeForAreas, regionBySlug } from "@/lib/areas";
 import { getTownPage } from "@/lib/areas.functions";
+import { getTownRubrics } from "@/lib/rubrics.functions";
 import { missingTown } from "@/lib/area-redirect";
 import { loadProjectPage, loadPropertyPage } from "@/lib/detail-routes";
 
@@ -26,11 +27,15 @@ export const Route = createFileRoute("/$lang/$listings_/$slug_/$town")({
     const code = localeForAreas(params.lang, params.listings);
     const r = code ? regionBySlug(code, params.slug) : undefined;
     if (!code || !r) throw notFound();
-    const town = /^[a-z0-9-]{2,60}$/.test(params.town)
-      ? await getTownPage({ data: { code, key: r.key, slug: params.town } })
-      : null;
+    const ok = /^[a-z0-9-]{2,60}$/.test(params.town);
+    const [town, rubrics] = ok
+      ? await Promise.all([
+          getTownPage({ data: { code, key: r.key, slug: params.town } }),
+          getTownRubrics({ data: { slug: params.town } }).catch(() => []),
+        ])
+      : [null, []];
     if (!town) return missingTown(code, r, params.town);
-    return { kind: "town" as const, code, r, town };
+    return { kind: "town" as const, code, r, town, rubrics };
   },
   head: ({ loaderData, params }) => {
     if (loaderData?.kind === "town")
@@ -53,5 +58,5 @@ function Page() {
   const data = Route.useLoaderData();
   if (data.kind === "property") return <PropertyView p={data.p} projectHref={data.projectHref} />;
   if (data.kind === "project") return <ProjectView p={data.project} />;
-  return <TownView r={data.r} data={data.town} />;
+  return <TownView r={data.r} data={data.town} rubrics={data.rubrics} />;
 }

@@ -96,6 +96,10 @@ export interface FoundPlace {
   town: string;
   region?: string | null | undefined;
   market: "es" | "ae";
+  /** Free Wikimedia Commons photo (db/pms/097), with maker and licence. */
+  imageUrl?: string | null | undefined;
+  imageCredit?: string | null | undefined;
+  imagePage?: string | null | undefined;
 }
 
 /** Towns with homes for sale, biggest first, with their centre (site_places, db/pms/057). */
@@ -221,6 +225,9 @@ export async function savePlaces(places: FoundPlace[]) {
       page_intro: page.en.intro,
       page_body: page.en.body,
       page_translations: page.translations,
+      image_url: p.imageUrl ?? null,
+      image_credit: p.imageUrl ? (p.imageCredit ?? null) : null,
+      image_page: p.imageUrl ? (p.imagePage ?? null) : null,
     };
     let r = await db.from("link_prospects").insert(row);
     if (r.error && /page_slug/.test(r.error.message)) {
@@ -229,8 +236,19 @@ export async function savePlaces(places: FoundPlace[]) {
         .insert({ ...row, page_slug: `${base.slice(0, 62)}-${slugify(p.osmId).slice(-6)}` });
     }
     if (r.error) {
-      if (/duplicate key|unique/i.test(r.error.message)) skipped++;
-      else fail(`${p.name}: ${r.error.message}`);
+      if (!/duplicate key|unique/i.test(r.error.message)) fail(`${p.name}: ${r.error.message}`);
+      skipped++;
+      // Known place: only add a photo it did not have yet.
+      if (p.imageUrl)
+        await db
+          .from("link_prospects")
+          .update({
+            image_url: p.imageUrl,
+            image_credit: p.imageCredit ?? null,
+            image_page: p.imagePage ?? null,
+          })
+          .eq("osm_id", p.osmId)
+          .is("image_url", null);
     } else added++;
   }
   return { added, skipped };

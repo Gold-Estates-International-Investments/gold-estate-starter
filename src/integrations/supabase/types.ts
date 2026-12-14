@@ -1092,6 +1092,9 @@ export type Database = {
           email: string | null
           found_by: string | null
           id: number
+          image_credit: string | null
+          image_page: string | null
+          image_url: string | null
           kind: string
           language: string | null
           lat: number | null
@@ -1143,6 +1146,9 @@ export type Database = {
           email?: string | null
           found_by?: string | null
           id?: number
+          image_credit?: string | null
+          image_page?: string | null
+          image_url?: string | null
           kind?: string
           language?: string | null
           lat?: number | null
@@ -1193,6 +1199,9 @@ export type Database = {
           email?: string | null
           found_by?: string | null
           id?: number
+          image_credit?: string | null
+          image_page?: string | null
+          image_url?: string | null
           kind?: string
           language?: string | null
           lat?: number | null
@@ -3183,6 +3192,9 @@ export type Database = {
         Args: { _town: string; _type: string }
         Returns: {
           address: string
+          image_credit: string
+          image_page: string
+          image_url: string
           lat: number
           lng: number
           name: string

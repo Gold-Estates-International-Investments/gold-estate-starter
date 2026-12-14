@@ -84,7 +84,8 @@ records it under `supabase/migrations/` and regenerates
 | `093_partner_places.sql` | Partner pages as places: kind of place (hotel, restaurant, attraction, …), region and town (links to our homes there), address, postcode, phone, video or "video soon", photos with placeholders; `partner_pages()` also returns type and town | yes (2026-12-12) |
 | `094_partner_translations.sql` | Partner pages in more languages: `page_translations` ({ "en": { title, intro, body }, … }); `partner_page()` returns them, the page opens at /partners/<slug>, /es/partners/<slug>, … | yes (2026-12-12) |
 | `095_partner_texts_h10_benabola.sql` | Data: longer texts for the H10 Estepona Palace and Hotel Benabola pages, with English and Spanish translations (needs 094) | yes (2026-12-12) |
-| `096_partner_outreach.sql` | Partner engine: e-mail, coordinates, OpenStreetMap id and outreach status on `link_prospects`, kind `advocaat`, stop list `outreach_stop`, public `guide_places()`, `places_near()`, `guide_towns()` | no |
+| `096_partner_outreach.sql` | Partner engine: e-mail, coordinates, OpenStreetMap id and outreach status on `link_prospects`, kind `advocaat`, stop list `outreach_stop`, public `guide_places()`, `places_near()`, `guide_towns()` | yes (2026-12-12) |
+| `097_guide_photos.sql` | Guide pages ("Hotels in Calpe"): Wikimedia Commons photo, maker and licence on `link_prospects`; `guide_places()` returns them (needs 096) | no |
 
 ## Notes
 

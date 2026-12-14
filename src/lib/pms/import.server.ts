@@ -385,6 +385,14 @@ export const importRequestSchema = z.discriminatedUnion("action", [
           town: z.string().max(100),
           region: z.string().max(100).nullish(),
           market: z.enum(["es", "ae"]),
+          imageUrl: z
+            .string()
+            .url()
+            .max(500)
+            .regex(/^https:\/\/(upload|thumb)\.wikimedia\.org\//)
+            .nullish(),
+          imageCredit: z.string().max(200).nullish(),
+          imagePage: z.string().url().max(500).nullish(),
         }),
       )
       .max(500),
