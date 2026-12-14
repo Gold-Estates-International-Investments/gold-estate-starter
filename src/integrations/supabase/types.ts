@@ -2992,6 +2992,182 @@ export type Database = {
         }
         Relationships: []
       }
+      short_link_clicks: {
+        Row: {
+          app: string | null
+          browser: string | null
+          city: string | null
+          clicked_at: string
+          country: string | null
+          device: string | null
+          id: number
+          is_bot: boolean
+          language: string | null
+          link_id: number
+          os: string | null
+          referrer_host: string | null
+          region: string | null
+          repeat_click: boolean
+          via_qr: boolean
+          visitor: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          app?: string | null
+          browser?: string | null
+          city?: string | null
+          clicked_at?: string
+          country?: string | null
+          device?: string | null
+          id?: never
+          is_bot?: boolean
+          language?: string | null
+          link_id: number
+          os?: string | null
+          referrer_host?: string | null
+          region?: string | null
+          repeat_click?: boolean
+          via_qr?: boolean
+          visitor?: string | null
+        }
+        Update: {
+          app?: string | null
+          browser?: string | null
+          city?: string | null
+          clicked_at?: string
+          country?: string | null
+          device?: string | null
+          id?: never
+          is_bot?: boolean
+          language?: string | null
+          link_id?: number
+          os?: string | null
+          referrer_host?: string | null
+          region?: string | null
+          repeat_click?: boolean
+          via_qr?: boolean
+          visitor?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "short_link_clicks_link_id_fkey"
+            columns: ["link_id"]
+            isOneToOne: false
+            referencedRelation: "short_links"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      short_link_history: {
+        Row: {
+          clicks: number
+          code: string
+          dimension: string
+          key: string
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          clicks: number
+          code: string
+          dimension: string
+          key: string
+          source?: string
+        }
+        Update: {
+          clicks?: number
+          code?: string
+          dimension?: string
+          key?: string
+          source?: string
+        }
+        Relationships: []
+      }
+      short_links: {
+        Row: {
+          active: boolean
+          add_utm: boolean
+          channel: string | null
+          click_count: number
+          code: string
+          created_at: string
+          created_by: string | null
+          expired_url: string | null
+          expires_at: string | null
+          favorite: boolean
+          id: number
+          imported_clicks: number
+          last_click_at: string | null
+          notes: string | null
+          owner_name: string | null
+          source: string
+          tags: string[]
+          target_url: string
+          title: string | null
+          updated_at: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          add_utm?: boolean
+          channel?: string | null
+          click_count?: number
+          code: string
+          created_at?: string
+          created_by?: string | null
+          expired_url?: string | null
+          expires_at?: string | null
+          favorite?: boolean
+          id?: never
+          imported_clicks?: number
+          last_click_at?: string | null
+          notes?: string | null
+          owner_name?: string | null
+          source?: string
+          tags?: string[]
+          target_url: string
+          title?: string | null
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Update: {
+          active?: boolean
+          add_utm?: boolean
+          channel?: string | null
+          click_count?: number
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          expired_url?: string | null
+          expires_at?: string | null
+          favorite?: boolean
+          id?: never
+          imported_clicks?: number
+          last_click_at?: string | null
+          notes?: string | null
+          owner_name?: string | null
+          source?: string
+          tags?: string[]
+          target_url?: string
+          title?: string | null
+          updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: []
+      }
       site_traffic: {
         Row: {
           bucket: string
@@ -3731,6 +3907,16 @@ export type Database = {
           impressions: number
           page: string
           query: string
+        }[]
+      }
+      short_link_daily: {
+        Args: { _days?: number; _link_id?: number }
+        Returns: {
+          bots: number
+          clicks: number
+          day: string
+          link_id: number
+          qr: number
         }[]
       }
       site_places: {
