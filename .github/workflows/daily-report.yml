@@ -1,0 +1,50 @@
+# Daily report (14 Dec 2026): every day at 18:00 Brussels a WhatsApp to Bruno through XMS Messenger
+# with today's partner mails, partner replies, website requests and open problems
+# (src/lib/pms/notify.server.ts). Started on the minute by the cron-job.org clock (PMS → Planning,
+# docs/planning.md), never by GitHub's own schedule.
+name: Daily report
+
+on:
+  workflow_dispatch:
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Choose site
+        id: site
+        env:
+          DEFAULT_TARGET: ${{ vars.IMPORT_TARGET || secrets.IMPORT_TARGET }}
+          DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD || 'https://gold-estates.com' }}
+        run: |
+          target="$DEFAULT_TARGET"
+          if [ "$target" = "dev" ]; then url="$DEV"; else target=prod; url="$PROD"; fi
+          echo "Site ($target): ${url%/}"
+          echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+      - name: Send the report
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const env = process.env;
+          for (let i = 0; i < 3; i++) {
+            const res = await fetch(`${env.SITE_URL}/api/pms/import`, {
+              method: "POST",
+              headers: { Authorization: `Bearer ${env.IMPORT_TOKEN}`, "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "daily_report" }),
+            }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
+            const text = await res.text();
+            if (res.ok) {
+              const r = JSON.parse(text);
+              console.log(r.sent ? "Sent to XMS Messenger." : "XMS Messenger did not take it (see the PMS dashboard).");
+              console.log(JSON.stringify(r.digest?.partners ?? {}, null, 1));
+              process.exit(r.sent ? 0 : 1);
+            }
+            console.log(`attempt ${i + 1}: ${res.status} ${text.slice(0, 200)}`);
+            await new Promise((r) => setTimeout(r, 20000));
+          }
+          process.exit(1);
+          JS

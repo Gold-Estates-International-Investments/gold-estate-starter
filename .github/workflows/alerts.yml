@@ -21,6 +21,11 @@ on:
       - SEO data
       - Site health
       - Weekly property mails
+      - Meta ads
+      - Auto publish
+      - Partner discovery
+      - Partner outreach
+      - Daily report
     types: [completed]
   workflow_dispatch:
 
@@ -79,11 +84,21 @@ jobs:
           }
           // A planned run: GitHub's schedule, or a dispatch started at night (22:00–06:59 Brussels),
           // as PMS → Planning does through cron-job.org. A run by hand during the day never alerts.
+          // Daytime tasks on the clock (daytime: true in src/lib/pms/planning.server.ts): a dispatch
+          // within 10 minutes after their time counts as planned too.
+          const DAYTIME = { "weekly-mail": "09:13", "partner-outreach": "09:40", "daily-report": "18:00" };
           function planned() {
             if (env.RUN_EVENT === "schedule") return true;
             if (env.RUN_EVENT !== "workflow_dispatch" || !env.RUN_AT) return false;
-            const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Brussels", hour: "2-digit", hourCycle: "h23" }).format(new Date(env.RUN_AT)));
-            return h >= 22 || h < 7;
+            const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Brussels", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+              .format(new Date(env.RUN_AT)).split(":").map(Number);
+            if (h >= 22 || h < 7) return true;
+            const file = (env.RUN_FILE || "").split("/").pop().replace(/@.*$/, "").replace(/\.ya?ml$/, "");
+            const at = DAYTIME[file];
+            if (!at) return false;
+            const [th, tm] = at.split(":").map(Number);
+            const diff = h * 60 + m - (th * 60 + tm);
+            return diff >= 0 && diff <= 10;
           }
           let failed = false;
           if (env.RUN_NAME) {

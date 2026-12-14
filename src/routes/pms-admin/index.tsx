@@ -6,6 +6,7 @@ import { usePmsAuth } from "@/lib/pms/auth";
 import { db, formatDate } from "@/lib/pms/db";
 import { costSpike, usePulse, type Pulse } from "@/lib/pms/pulse";
 import { SchemaHint } from "@/lib/pms/schema-hint";
+import { getToday } from "@/lib/pms/notify.functions";
 
 export const Route = createFileRoute("/pms-admin/")({
   component: Overview,
@@ -267,6 +268,8 @@ function Overview() {
         )}
       </section>
 
+      {auth.isAdmin ? <Today /> : null}
+
       <div className="ap-grid">
         <section className="ap-tile ap-span6" aria-labelledby="ch-h">
           <div className="ap-tile-h" id="ch-h">
@@ -381,5 +384,107 @@ function Tile({
       <div className="ap-v">{value}</div>
       {sub ? <div className={`ap-s${tone ? ` is-${tone}` : ""}`}>{sub}</div> : null}
     </Link>
+  );
+}
+
+const hhmm = (iso: string) =>
+  new Date(iso).toLocaleTimeString("nl-BE", { hour: "2-digit", minute: "2-digit" });
+
+/** Today: partner mails and replies, requests, problems and the WhatsApp notices sent. */
+function Today() {
+  const q = useQuery({
+    queryKey: ["pms", "today"],
+    queryFn: () => getToday(),
+    refetchInterval: 5 * 60_000,
+  });
+  const d = q.data?.digest;
+  const p = d?.partners;
+  return (
+    <>
+      <div className="ap-sect">
+        <h2 id="today-h">Vandaag</h2>
+        <span>{q.isLoading ? "laden…" : "WhatsApp-dagrapport om 18:00"}</span>
+      </div>
+      {q.error ? <p className="ap-empty">Kon de cijfers van vandaag niet laden.</p> : null}
+      <div className="ap-grid" aria-labelledby="today-h">
+        <Link to="/pms-admin/seo" className="ap-tile ap-span4">
+          <div className="ap-tile-h">Partner-mails vandaag</div>
+          <div className="ap-v">{p ? nf(p.mailedToday) : "…"}</div>
+          <div className="ap-s">
+            {p
+              ? `deze maand ${p.mailedMonth}/${p.monthTarget} · ${p.queue} in de wachtrij${p.bouncesToday ? ` · ${p.bouncesToday} onbestelbaar` : ""}`
+              : null}
+          </div>
+        </Link>
+        <Link to="/pms-admin/aanvragen" className="ap-tile ap-span4">
+          <div className="ap-tile-h">Websiteaanvragen vandaag</div>
+          <div className="ap-v">{d ? nf(d.requestsToday.length) : "…"}</div>
+          <div className="ap-s">
+            {d?.requestsToday.length
+              ? d.requestsToday.map((r) => r.name.split(" ")[0]).join(", ")
+              : "nog geen"}
+          </div>
+        </Link>
+        <Link to="/pms-admin/planning" className="ap-tile ap-span4">
+          <div className="ap-tile-h">Taken</div>
+          <div className="ap-v">{d ? (d.problems.length ? d.problems.length : "OK") : "…"}</div>
+          <div className={`ap-s${d?.problems.length ? " is-red" : " is-grn"}`}>
+            {d ? (d.problems.length ? d.problems[0]!.title : "Alles liep goed") : null}
+          </div>
+        </Link>
+      </div>
+
+      <section className="ap-list mt-5" aria-label="Antwoorden van partners">
+        <div className="ap-row is-plain">
+          <span className="ap-t">Antwoorden van partners (op te volgen)</span>
+          <span className="ap-s">{p ? p.openReplies.length : "…"}</span>
+        </div>
+        {p && p.openReplies.length === 0 ? (
+          <p className="ap-empty">
+            Nog geen antwoorden. Een antwoord komt in je mailbox én meteen op WhatsApp.
+          </p>
+        ) : null}
+        {(p?.openReplies ?? []).map((r) => (
+          <a key={`${r.email}-${r.replied_at}`} href={`mailto:${r.email ?? ""}`} className="ap-row">
+            <div className="min-w-0">
+              <div className="ap-t">
+                {r.name}
+                {r.town ? ` · ${r.town}` : ""}
+              </div>
+              <div className="ap-d">
+                {r.email} · antwoordde {formatDate(r.replied_at)}
+              </div>
+            </div>
+            <span className="ap-pill is-soft">Mail terug</span>
+          </a>
+        ))}
+      </section>
+
+      <details className="ap-list mt-5">
+        <summary className="ap-row is-plain cursor-pointer">
+          <span className="ap-t">WhatsApp-meldingen</span>
+          <span className="ap-s">
+            {q.data?.notices.length
+              ? `laatste ${formatDate(q.data.notices[0]!.at)}${q.data.notices[0]!.ok ? "" : " · niet verstuurd"}`
+              : "nog geen"}
+          </span>
+          <span className="ap-chev">›</span>
+        </summary>
+        {(q.data?.notices ?? []).map((n) => (
+          <div key={n.at} className="ap-row">
+            <div className="min-w-0">
+              <div className="ap-t">
+                {hhmm(n.at)} · {n.title}
+                {n.ok ? "" : " (niet verstuurd)"}
+              </div>
+              <div className="ap-d" style={{ whiteSpace: "pre-line" }}>
+                {n.text}
+                {n.error ? `\nFout: ${n.error}` : ""}
+              </div>
+            </div>
+          </div>
+        ))}
+      </details>
+    </>
   );
 }

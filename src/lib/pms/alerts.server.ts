@@ -145,6 +145,9 @@ export async function raiseAlert(input: {
   let mailed = 0;
   if (a.mailed_day !== today) {
     mailed = await mail(a);
+    // Also on WhatsApp (14 Dec 2026), with the same once-per-problem-per-day rule.
+    const { notify } = await import("./notify.server");
+    await notify(`probleem: ${a.title}`, a.detail);
     // Counted as mailed even when no mail could go out (no admin address): the banner shows it.
     a.mailed_day = today;
   }

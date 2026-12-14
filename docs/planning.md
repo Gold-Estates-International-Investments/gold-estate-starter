@@ -30,7 +30,8 @@ tests `src/lib/bun-tests/planning.test.ts` (`npm run test:links`).
   Eén uitzondering (14 december 2026): **Partner-mails** (werkdagen 09:40) is licht werk en hoort
   overdag te lopen, zodat antwoorden binnenkomen terwijl mensen werken. De taak heeft
   `daytime: true` in `TASKS`. **Partners zoeken** loopt maandag 05:20, wel 's nachts.
-  Ook **Woningmails aan klanten** (elke dag 09:13) heeft `daytime: true`.
+  Ook **Woningmails aan klanten** (elke dag 09:13) en **Dagrapport (WhatsApp)** (elke dag 18:00,
+  `src/lib/pms/notify.server.ts`) hebben `daytime: true`.
 - **Geen GitHub-planning meer voor deze 6 taken** (14 december 2026, beslist door Bruno: "we laten
   taken niet meer starten door GitHub"). Hun workflow heeft geen `schedule:` meer; alleen de klok
   start ze. Alleen **Site health** (elk uur, controle) staat nog op GitHub: een late start daar
@@ -82,7 +83,7 @@ klik **Publish**.
      write) en de geheimen.
 
    Daarna **Proeftaak verwijderen** (ze vervalt ook vanzelf na 10 minuten).
-2. **Ontbrekende taken aanmaken** (15 taken; op 14 december 2026 kwamen erbij: woningimport, Meta Ads-cijfers, automatisch publiceren, woningmails, partners zoeken en partner-mails). cron-job.org laat 5 nieuwe taken per minuut toe:
+2. **Ontbrekende taken aanmaken** (17 taken; op 14 december 2026 kwamen erbij: woningimport, Meta Ads-cijfers, automatisch publiceren, woningmails, dagrapport, partners zoeken en partner-mails). cron-job.org laat 5 nieuwe taken per minuut toe:
    klik, wacht een minuut, klik opnieuw tot alles aangemaakt is.
 3. cron-job.org mailt je als een start mislukt.
 

@@ -193,6 +193,18 @@ export const TASKS: PlannedTask[] = [
     when: "elke dag 09:13",
   },
   {
+    // WhatsApp to Bruno (src/lib/pms/notify.server.ts): light, at the end of the working day.
+    key: "daily-report",
+    label: "Dagrapport (WhatsApp)",
+    workflow: "daily-report.yml",
+    daytime: true,
+    hour: 18,
+    minute: 0,
+    wdays: [-1],
+    mdays: [-1],
+    when: "elke dag 18:00",
+  },
+  {
     key: "partner-discovery",
     label: "Partners zoeken",
     workflow: "partner-discovery.yml",
