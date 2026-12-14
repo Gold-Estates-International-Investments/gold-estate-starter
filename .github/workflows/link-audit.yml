@@ -1,16 +1,25 @@
-# Nightly link check (14 Dec 2026, src/lib/pms/link-audit.server.ts): every internal link in the
-# published articles and guides, as visitors see them, opened on the live site. Broken ones
-# raise a PMS alert (mail + WhatsApp) and show on the dashboard. Started by the cron-job.org
-# clock (PMS → Planning, docs/planning.md), never by GitHub's own schedule.
+# Nightly link check (14 Dec 2026, src/lib/pms/link-audit.server.ts), the whole site:
+# - every internal link in the published articles and guides, as visitors see them;
+# - every address in the sitemaps (homes: a seventh each night, so all of them every week);
+# - the links on a sample of rendered pages (menus, footers, blocks), rotating per night.
+# Broken ones raise a PMS alert (mail + WhatsApp) and show on the dashboard. With fix=dry or
+# fix=apply it also repairs the links in the article texts (src/lib/pms/link-fix.server.ts).
+# Started by the cron-job.org clock (PMS → Planning, docs/planning.md), never by GitHub's own
+# schedule.
 name: Link audit
 
 on:
   workflow_dispatch:
+    inputs:
+      fix:
+        description: "Repair article links: none, dry (show only) or apply"
+        required: false
+        default: none
 
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 120
     steps:
       - name: Choose site
         id: site
@@ -27,6 +36,7 @@ jobs:
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          FIX: ${{ inputs.fix || 'none' }}
         run: |
           node --input-type=module <<'JS'
           const env = process.env;
@@ -54,30 +64,109 @@ jobs:
             if (r.done || !r.scanned) break;
           }
           console.log(`Texts: ${scanned}; internal links: ${paths.size}; added by autolinks: ${autolinks} in ${pagesWithLinks} texts`);
+          const site = new URL(env.SITE_URL);
+          const UA = { "User-Agent": "GoldEstatesLinkCheck/1.0" };
           async function status(path) {
             for (let i = 0; i < 2; i++) {
               const res = await fetch(`${env.SITE_URL}${path}`, {
                 redirect: "manual",
-                headers: { "User-Agent": "GoldEstatesLinkCheck/1.0" },
+                headers: UA,
                 signal: AbortSignal.timeout(20000),
               }).catch(() => null);
-              if (res && res.status < 500) return res.status;
+              if (res && res.status < 500) return { s: res.status, loc: res.headers.get("location") };
               await new Promise((r) => setTimeout(r, 3000));
             }
-            return 0;
+            return { s: 0, loc: null };
           }
+          /** Where a redirect ends: the final path on this site when it opens, else null. */
+          async function finalPath(path) {
+            let cur = path;
+            for (let hop = 0; hop < 5; hop++) {
+              const r = await status(cur);
+              if (r.s === 200) return cur === path ? null : cur;
+              if (r.s < 300 || r.s >= 400 || !r.loc) return null;
+              const u = new URL(r.loc, site);
+              if (u.host.replace(/^www\./, "") !== site.host.replace(/^www\./, "")) return null;
+              cur = u.pathname + u.search + u.hash;
+            }
+            return null;
+          }
+          async function pool(items, n, fn) {
+            let i = 0;
+            await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) await fn(items[i++]); }));
+          }
+
+          // 1. The links in the article and guide texts.
           const list = [...paths.entries()];
           const broken = [];
-          let redirects = 0, i = 0;
-          await Promise.all(Array.from({ length: 6 }, async () => {
-            while (i < list.length) {
-              const [path, from] = list[i++];
-              const s = await status(path);
-              if (s >= 300 && s < 400) redirects++;
-              else if (s !== 200) broken.push({ path, status: s, from });
+          const redirects = [];
+          await pool(list, 6, async ([path, from]) => {
+            const r = await status(path);
+            if (r.s >= 300 && r.s < 400) {
+              const to = await finalPath(path);
+              if (to) redirects.push({ path, to });
+              else broken.push({ path, status: r.s, from });
+            } else if (r.s !== 200) broken.push({ path, status: r.s, from });
+          });
+          console.log(`Article links ${list.length}: ${broken.length} broken, ${redirects.length} redirects`);
+
+          // 2. Repair the article texts (only when asked), then check those links again.
+          if (env.FIX === "dry" || env.FIX === "apply") {
+            const r = await api({ action: "link_fix", apply: env.FIX === "apply", broken: broken.map((b) => b.path), redirects });
+            console.log(`\nREPAIR (${r.applied ? "applied" : "dry run"}): ${r.textsChanged} texts, ${r.redirectsFixed} redirects straight, ${r.brokenMapped} broken links to the right page, ${r.brokenUnlinked} links removed (text kept)`);
+            for (const x of r.list) console.log(`  [${x.kind}] ${x.from} → ${x.to ?? "(link removed, text kept)"}  ×${x.times}`);
+            if (r.applied) { broken.length = 0; redirects.length = 0; }
+          }
+
+          // 3. The whole site: every sitemap address (homes a seventh each night).
+          const day = new Date().getUTCDay();
+          const index = await (await fetch(`${env.SITE_URL}/sitemap.xml`, { headers: UA })).text();
+          const maps = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+          const urls = [];
+          for (const m of maps) {
+            const xml = await (await fetch(m, { headers: UA })).text();
+            let locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((x) => new URL(x[1]).pathname);
+            if (/homes-/.test(m)) locs = locs.filter((_, k) => k % 7 === day);
+            for (const p of locs) urls.push({ path: p, from: `sitemap ${m.split("/").pop()}` });
+          }
+          const sitemapBroken = [];
+          await pool(urls, 8, async ({ path, from }) => {
+            const r = await status(path);
+            if (r.s !== 200) sitemapBroken.push({ path, status: r.s, from });
+          });
+          console.log(`Sitemap addresses ${urls.length}: ${sitemapBroken.length} do not open with 200`);
+
+          // 4. The links on a sample of rendered pages (menus, footers, blocks), rotating per night.
+          const sample = urls.filter((_, k) => k % 25 === day % 25).slice(0, 400);
+          const seen = new Set([...paths.keys(), ...urls.map((u) => u.path)]);
+          const extra = new Map();
+          await pool(sample, 6, async ({ path }) => {
+            const res = await fetch(`${env.SITE_URL}${path}`, { headers: UA, signal: AbortSignal.timeout(20000) }).catch(() => null);
+            if (!res || !res.ok) return;
+            const html = await res.text();
+            for (const m of html.matchAll(/href="(\/[^"#?]*)/g)) {
+              const p = m[1].replace(/\/+$/, "") || "/";
+              if (/^\/(api|assets|_|pms-admin|sitemaps?|feeds)\b|\.(xml|txt|pdf|jpg|png|webp|css|js|ico|svg)$/i.test(p)) continue;
+              if (!seen.has(p) && !extra.has(p)) extra.set(p, `pagina ${path}`);
             }
-          }));
-          console.log(`Checked ${list.length}: ${broken.length} broken, ${redirects} redirects`);
-          for (const b of broken.slice(0, 30)) console.log(`  ${b.status} ${b.path}  (${b.from})`);
-          await api({ action: "link_audit_save", checked: list.length, redirects, autolinks, pagesWithLinks, scanned, broken });
+          });
+          const pageBroken = [];
+          let pageRedirects = 0;
+          await pool([...extra.entries()].slice(0, 3000), 8, async ([path, from]) => {
+            const r = await status(path);
+            if (r.s >= 300 && r.s < 400) pageRedirects++;
+            else if (r.s !== 200) pageBroken.push({ path, status: r.s, from });
+          });
+          console.log(`Links on ${sample.length} pages: ${extra.size} other addresses, ${pageBroken.length} broken, ${pageRedirects} redirects`);
+
+          const all = [...broken, ...sitemapBroken, ...pageBroken];
+          console.log(`\nTOTAL broken: ${all.length}`);
+          for (const b of all.slice(0, 60)) console.log(`  ${b.status} ${b.path}  (${b.from})`);
+          await api({
+            action: "link_audit_save",
+            checked: list.length + urls.length + extra.size,
+            redirects: redirects.length + pageRedirects,
+            autolinks, pagesWithLinks, scanned,
+            broken: all,
+          });
           JS
