@@ -35,7 +35,7 @@ export interface FixInput {
 
 export async function linkFix(input: FixInput) {
   const db = await admin();
-  const [{ blogIndex }, { postPath }, i18n] = await Promise.all([
+  const [{ blogIndex, withCurrentLinks }, { postPath }, i18n] = await Promise.all([
     import("../blog-db.server"),
     import("@/data/blog"),
     import("@/i18n"),
@@ -62,6 +62,39 @@ export async function linkFix(input: FixInput) {
       if (x.title) slugs.push({ post_id: x.post_id, words: words(x.title) });
     }
     if (rows.length < 1000) break;
+  }
+
+  /** The best two articles for an old address, for the dry-run report. */
+  function candidates(slug: string) {
+    const want = [...new Set(words(slug))];
+    const best = new Map<number, number>();
+    for (const s of slugs) {
+      const shared = want.filter((w) => s.words.includes(w)).length;
+      const score = want.length ? shared / want.length : 0;
+      if (score > (best.get(s.post_id) ?? 0)) best.set(s.post_id, score);
+    }
+    return [...best.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 2)
+      .map(([id, score]) => {
+        const post = byId.get(id);
+        return `${id} ${Math.round(score * 100)}% ${post ? postPath("nl", post) : "(not published)"}`;
+      })
+      .join(" | ");
+  }
+
+  /** A redirect's end in the article's own language (the redirect knows only one language). */
+  function localized(to: string, code: Locale): string {
+    const [path, query] = to.split("?") as [string, string | undefined];
+    const blog = path.match(/\/blog\/(\d{1,6})(?:-|$)/);
+    const post = blog ? byId.get(Number(blog[1])) : undefined;
+    if (post) return postPath(code, post);
+    for (const c of CODES)
+      if (path === i18n.listingsPath(c)) {
+        const q = (query ?? "").replace(/(^|&)gone=gone/, "").replace(/^&/, "");
+        return `${i18n.listingsPath(code)}${q ? `?${q}` : ""}`;
+      }
+    return to;
   }
 
   /** The article an old address means: most shared words, at least 2 and 60 % of its words. */
@@ -103,7 +136,10 @@ export async function linkFix(input: FixInput) {
 
   const broken = new Set(input.broken.map((p) => p.replace(/\/+$/, "") || "/"));
   const redirect = new Map(input.redirects.map((r) => [r.path.replace(/\/+$/, "") || "/", r.to]));
-  const plan = new Map<string, { to: string | null; kind: "redirect" | "broken"; times: number }>();
+  const plan = new Map<
+    string,
+    { to: string | null; kind: "redirect" | "broken"; times: number; best?: string }
+  >();
   let rowsChanged = 0;
   const re =
     /<a\b([^>]*?)\bhref="(?:https?:\/\/(?:www\.)?gold-?estates\.(?:com|be))?(\/[^"#?]*)([?#][^"]*)?"([^>]*)>([\s\S]*?)<\/a>/gi;
@@ -121,13 +157,15 @@ export async function linkFix(input: FixInput) {
     for (const row of rows) {
       if (!row.html || !(CODES as readonly string[]).includes(row.locale)) continue;
       const code = row.locale as Locale;
-      let changed = false;
-      const html = row.html.replace(
+      // First what visitors already see: old addresses as current ones, in this language.
+      const current = await withCurrentLinks(row.html, code).catch(() => row.html!);
+      let changed = current !== row.html;
+      const html = current.replace(
         re,
         (tag, pre: string, raw: string, rest: string | undefined, post: string, text: string) => {
           const path = raw.replace(/\/+$/, "") || "/";
           if (redirect.has(path)) {
-            const to = redirect.get(path)!;
+            const to = localized(redirect.get(path)!, code);
             const k = `${path} → ${to}`;
             plan.set(k, { to, kind: "redirect", times: (plan.get(k)?.times ?? 0) + 1 });
             changed = true;
@@ -136,7 +174,12 @@ export async function linkFix(input: FixInput) {
           if (!broken.has(path)) return tag;
           const to = target(path, code);
           const k = `${path} (${code})`;
-          plan.set(k, { to, kind: "broken", times: (plan.get(k)?.times ?? 0) + 1 });
+          plan.set(k, {
+            to,
+            kind: "broken",
+            times: (plan.get(k)?.times ?? 0) + 1,
+            ...(to ? {} : { best: candidates(path.split("/").filter(Boolean).pop() ?? "") }),
+          });
           changed = true;
           return to ? `<a${pre}href="${to}"${post}>${text}</a>` : text;
         },

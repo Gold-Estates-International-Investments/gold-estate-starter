@@ -114,7 +114,7 @@ jobs:
           if (env.FIX === "dry" || env.FIX === "apply") {
             const r = await api({ action: "link_fix", apply: env.FIX === "apply", broken: broken.map((b) => b.path), redirects });
             console.log(`\nREPAIR (${r.applied ? "applied" : "dry run"}): ${r.textsChanged} texts, ${r.redirectsFixed} redirects straight, ${r.brokenMapped} broken links to the right page, ${r.brokenUnlinked} links removed (text kept)`);
-            for (const x of r.list) console.log(`  [${x.kind}] ${x.from} → ${x.to ?? "(link removed, text kept)"}  ×${x.times}`);
+            for (const x of r.list) console.log(`  [${x.kind}] ${x.from} → ${x.to ?? "(link removed, text kept)"}  ×${x.times}${x.best ? `  best: ${x.best}` : ""}`);
             if (r.applied) { broken.length = 0; redirects.length = 0; }
           }
 

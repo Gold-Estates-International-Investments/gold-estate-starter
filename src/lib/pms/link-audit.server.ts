@@ -28,13 +28,16 @@ export async function linkAuditPaths(offset: number, limit = 100) {
   const rows = (r.data ?? []) as Array<{ post_id: number; locale: string; html: string | null }>;
   const { linkTargets } = await import("../autolinks.server");
   const { addLinks, linkedPaths } = await import("../autolinks");
+  const { withCurrentLinks } = await import("../blog-db.server");
   const paths = new Map<string, string>();
   let autolinks = 0;
   let pagesWithLinks = 0;
   for (const row of rows) {
     if (!row.html || !CODES.has(row.locale)) continue;
     const code = row.locale as Locale;
-    const out = addLinks(row.html, await linkTargets(code), { max: 4 });
+    // As visitors see it: old addresses already turned into current ones (blog-db.server).
+    const shown = await withCurrentLinks(row.html, code).catch(() => row.html!);
+    const out = addLinks(shown, await linkTargets(code), { max: 4 });
     autolinks += out.added.length;
     if (out.added.length) pagesWithLinks++;
     for (const p of linkedPaths(out.html))
