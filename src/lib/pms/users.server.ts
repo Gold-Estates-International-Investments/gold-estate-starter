@@ -129,3 +129,68 @@ export async function teamInviteLink(
   await db.from("profiles").upsert({ id: data.user.id, email, full_name: fullName });
   return { link: data.properties.action_link, email, existing: false };
 }
+
+export interface TeamInviteStatus {
+  /** Local part of the team member's address (before the @). */
+  localPart: string;
+  /** When the last invitation or new-password link was made. */
+  linkAt: string | null;
+  /** Last time this person logged in (opening the link logs them in). */
+  lastSignInAt: string | null;
+  /** When this person last saved their own signature themselves. */
+  signatureAt: string | null;
+}
+
+/**
+ * Follow-up of the WhatsApp invitations: per team address when the link was made, when the
+ * person last logged in and when they saved their own signature. Reads auth users with the
+ * service-role client, so callers must check rights first.
+ */
+export async function teamInviteStatus(): Promise<TeamInviteStatus[]> {
+  const db = await admin();
+  const users: {
+    id: string;
+    email?: string;
+    invited_at?: string;
+    recovery_sent_at?: string;
+    last_sign_in_at?: string;
+  }[] = [];
+  for (let page = 1; page <= 10; page++) {
+    const { data, error } = await db.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) throw new Error(translate(error.message));
+    users.push(...data.users);
+    if (data.users.length < 1000) break;
+  }
+  const { data: sigs, error } = await db
+    .from("email_signatures")
+    .select("local_part, updated_at, updated_by");
+  if (error) throw new Error(error.message);
+  const latest = (a?: string | null, b?: string | null) =>
+    !a ? (b ?? null) : !b ? a : a > b ? a : b;
+
+  const byLocal = new Map<string, TeamInviteStatus>();
+  const ids = new Map<string, string[]>();
+  for (const u of users) {
+    const [local, domain] = (u.email ?? "").toLowerCase().split("@");
+    if (!local || !domain || !TEAM_DOMAINS.includes(domain)) continue;
+    const prev = byLocal.get(local);
+    byLocal.set(local, {
+      localPart: local,
+      linkAt: latest(prev?.linkAt, latest(u.invited_at, u.recovery_sent_at)),
+      lastSignInAt: latest(prev?.lastSignInAt, u.last_sign_in_at),
+      signatureAt: null,
+    });
+    ids.set(local, [...(ids.get(local) ?? []), u.id]);
+  }
+  for (const s of (sigs ?? []) as {
+    local_part: string;
+    updated_at: string;
+    updated_by: string | null;
+  }[]) {
+    const row = byLocal.get(s.local_part);
+    if (row && s.updated_by && ids.get(s.local_part)?.includes(s.updated_by)) {
+      row.signatureAt = s.updated_at;
+    }
+  }
+  return [...byLocal.values()];
+}
