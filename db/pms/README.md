@@ -91,6 +91,7 @@ records it under `supabase/migrations/` and regenerates
 | `100_email_signatures.sql` | E-mail signatures (PMS → E-mailhandtekening): table `email_signatures`, every team member edits their own job title and phone, admins everything; the 16 Workspace users seeded without phone numbers | no |
 | `101_lead_test_wider.sql` | Wider test rule for leads: "test" with a number anywhere (test6, paginatest5), goldestates.* and own test domains, made-up phone numbers; existing leads checked again | no |
 | `103_team_invites.sql` | Short invitation links gold-estates.com/uitnodiging/<code>: table `team_invites` (service role only), 7 days valid, newest code per person counts, opened date for the Team table | no |
+| `104_short_links.sql` | Shortlinks on goldestat.es (PMS → Shortlinks): `short_links` (code, target, UTM, tags, expiry), `short_link_clicks` (country, device, referrer, language, QR, bot; no IP), right `shortlinks`, `short_link_daily()`, the goldestat.es links from Rebrandly | no |
 
 ## Notes
 
