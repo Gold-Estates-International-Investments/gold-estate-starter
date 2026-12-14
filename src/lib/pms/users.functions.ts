@@ -10,7 +10,8 @@ import { assertAdmin, createUser, deleteUser } from "./users.server";
 const createSchema = z.object({
   email: z.string().email(),
   fullName: z.string().min(1).max(200),
-  role: z.enum(["admin", "employee", "agent"]),
+  // "" = no PMS role: the user only fills in their own e-mail signature.
+  role: z.enum(["admin", "employee", "agent", ""]),
   password: z.string().min(10).max(200).optional().or(z.literal("")),
   redirectTo: z.string().url(),
 });
