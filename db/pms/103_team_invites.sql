@@ -22,3 +22,4 @@ create index if not exists team_invites_local_part_idx
 
 alter table public.team_invites enable row level security;
 revoke all on public.team_invites from anon, authenticated;
+grant all on public.team_invites to service_role;
