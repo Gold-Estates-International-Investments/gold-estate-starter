@@ -89,6 +89,7 @@ records it under `supabase/migrations/` and regenerates
 | `098_place_pages.sql` | A guide page per place (hotel, restaurant, …): `guide_slug`, `guide_status`, `guide_page` on `link_prospects`; `guide_place()`, `guide_pages_live()`, `guide_places()` with the page (needs 097) | no |
 | `099_place_photos_google.sql` | Google Places photos on the guide pages: `google_place_id`, `image_source`, `image_fetched_at` on `link_prospects` (refreshed every 25 days; needs 098) | no |
 | `100_email_signatures.sql` | E-mail signatures (PMS → E-mailhandtekening): table `email_signatures`, every team member edits their own job title and phone, admins everything; the 16 Workspace users seeded without phone numbers | no |
+| `101_lead_test_wider.sql` | Wider test rule for leads: "test" with a number anywhere (test6, paginatest5), goldestates.* and own test domains, made-up phone numbers; existing leads checked again | no |
 
 ## Notes
 
