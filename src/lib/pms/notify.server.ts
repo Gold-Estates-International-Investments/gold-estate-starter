@@ -147,6 +147,8 @@ export interface Digest {
     broken: number;
     redirects: number;
     autolinks: number;
+    /** The first 50 broken addresses: where and in which page or text. */
+    list?: Array<{ path: string; status: number; from: string }>;
   } | null;
   problems: Array<{ title: string; detail: string }>;
 }

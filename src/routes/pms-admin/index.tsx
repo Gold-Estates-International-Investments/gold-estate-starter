@@ -459,6 +459,32 @@ function Today() {
         </Link>
       </div>
 
+      {d?.links?.list?.length ? (
+        <details className="ap-list mt-5">
+          <summary className="ap-row is-plain cursor-pointer">
+            <span className="ap-t">Kapotte links (laatste nachtcontrole)</span>
+            <span className="ap-s">{d.links.broken}</span>
+            <span className="ap-chev">›</span>
+          </summary>
+          {d.links.list.map((b) => (
+            <a
+              key={`${b.path}-${b.from}`}
+              href={b.path}
+              target="_blank"
+              rel="noreferrer"
+              className="ap-row"
+            >
+              <div className="min-w-0">
+                <div className="ap-t">{b.path}</div>
+                <div className="ap-d">
+                  {b.status || "geen antwoord"} · in {b.from}
+                </div>
+              </div>
+            </a>
+          ))}
+        </details>
+      ) : null}
+
       <section className="ap-list mt-5" aria-label="Antwoorden van partners">
         <div className="ap-row is-plain">
           <span className="ap-t">Antwoorden van partners (op te volgen)</span>

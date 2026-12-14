@@ -427,6 +427,22 @@ export const importRequestSchema = z.discriminatedUnion("action", [
     offset: z.number().int().min(0).max(1000000),
   }),
   z.object({
+    action: z.literal("link_fix"),
+    apply: z.boolean(),
+    broken: z.array(z.string().max(500)).max(5000),
+    redirects: z
+      .array(
+        z.object({
+          path: z.string().max(500),
+          to: z
+            .string()
+            .regex(/^\/[^"<>\s]*$/)
+            .max(500),
+        }),
+      )
+      .max(5000),
+  }),
+  z.object({
     action: z.literal("link_audit_save"),
     checked: z.number().int().min(0),
     redirects: z.number().int().min(0),
@@ -1163,6 +1179,10 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "link_audit_paths": {
       const { linkAuditPaths } = await import("@/lib/pms/link-audit.server");
       return linkAuditPaths(req.offset);
+    }
+    case "link_fix": {
+      const { linkFix } = await import("@/lib/pms/link-fix.server");
+      return linkFix({ apply: req.apply, broken: req.broken, redirects: req.redirects });
     }
     case "link_audit_save": {
       const { saveLinkAudit } = await import("@/lib/pms/link-audit.server");
