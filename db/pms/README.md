@@ -88,6 +88,7 @@ records it under `supabase/migrations/` and regenerates
 | `097_guide_photos.sql` | Guide pages ("Hotels in Calpe"): Wikimedia Commons photo, maker and licence on `link_prospects`; `guide_places()` returns them (needs 096) | no |
 | `098_place_pages.sql` | A guide page per place (hotel, restaurant, …): `guide_slug`, `guide_status`, `guide_page` on `link_prospects`; `guide_place()`, `guide_pages_live()`, `guide_places()` with the page (needs 097) | no |
 | `099_place_photos_google.sql` | Google Places photos on the guide pages: `google_place_id`, `image_source`, `image_fetched_at` on `link_prospects` (refreshed every 25 days; needs 098) | no |
+| `100_email_signatures.sql` | E-mail signatures (PMS → E-mailhandtekening): table `email_signatures`, every team member edits their own job title and phone, admins everything; the 16 Workspace users seeded without phone numbers | no |
 
 ## Notes
 

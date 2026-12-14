@@ -21,7 +21,8 @@ export async function assertAdmin(userId: string): Promise<void> {
 export interface CreateUserInput {
   email: string;
   fullName: string;
-  role: AppRole;
+  /** "" = no PMS role (only the own e-mail signature page). */
+  role: AppRole | "";
   /** Empty: Cloud e-mails an invitation and the user chooses a password. */
   password?: string | undefined;
   redirectTo: string;
@@ -56,10 +57,12 @@ export async function createUser(
 
   // The on_auth_user_created trigger creates the profile; make sure the name is set.
   await db.from("profiles").upsert({ id: userId, email, full_name: input.fullName });
-  const { error: roleError } = await db
-    .from("user_roles")
-    .upsert({ user_id: userId, role: input.role }, { onConflict: "user_id,role" });
-  if (roleError) throw new Error(roleError.message);
+  if (input.role) {
+    const { error: roleError } = await db
+      .from("user_roles")
+      .upsert({ user_id: userId, role: input.role }, { onConflict: "user_id,role" });
+    if (roleError) throw new Error(roleError.message);
+  }
 
   return { id: userId, invited };
 }
