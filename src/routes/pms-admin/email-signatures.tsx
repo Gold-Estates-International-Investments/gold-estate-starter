@@ -471,7 +471,13 @@ function InviteState({
   state,
 }: {
   state:
-    { linkAt: string | null; lastSignInAt: string | null; signatureAt: string | null } | undefined;
+    | {
+        linkAt: string | null;
+        lastSignInAt: string | null;
+        signatureAt: string | null;
+        openedAt: string | null;
+      }
+    | undefined;
 }) {
   let text = "nog geen link";
   let title = "Er is nog geen uitnodigingslink gemaakt.";
@@ -480,8 +486,12 @@ function InviteState({
     text = `handtekening ingevuld ${when(state.signatureAt)}`;
     title = "Heeft zelf functie of telefoon opgeslagen.";
     tone = "text-[#2e7d4f]";
+  } else if (state?.openedAt) {
+    text = `link geopend ${when(state.openedAt)}`;
+    title = "Heeft de uitnodiging geopend, maar de handtekening nog niet zelf opgeslagen.";
+    tone = "text-foreground";
   } else if (state?.lastSignInAt && (!state.linkAt || state.lastSignInAt >= state.linkAt)) {
-    text = `link geopend ${when(state.lastSignInAt)}`;
+    text = `ingelogd ${when(state.lastSignInAt)}`;
     title = "Is ingelogd, maar heeft de handtekening nog niet zelf opgeslagen.";
     tone = "text-foreground";
   } else if (state?.linkAt) {
@@ -527,7 +537,7 @@ function InvitePanel({
     `1. Open deze persoonlijke link en kies een wachtwoord voor ons PMS: ${link}`,
     "2. Klik daarna op Naar mijn e-mailhandtekening. Daar kies je je mailprogramma (Gmail, Apple Mail of Outlook) en volg je de 4 stappen: versturen vanaf je .com-adres, functie en gsm-nummer invullen, handtekening kopiëren en controleren.",
     "",
-    "De link werkt maar een beperkte tijd. Is hij verlopen, laat het me weten, dan stuur ik een nieuwe.",
+    "De link werkt 7 dagen. Is hij verlopen, laat het me weten, dan stuur ik een nieuwe.",
   ].join("\n");
   const digits = toWhatsAppDigits(row.phone);
   const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
