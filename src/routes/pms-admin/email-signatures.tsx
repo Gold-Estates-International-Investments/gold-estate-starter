@@ -38,6 +38,8 @@ interface SignatureRow {
 }
 
 const OWN_DOMAINS = ["gold-estates.be", "gold-estates.com"];
+/** Only Bruno De Troch sees (and can pick) the five-country board. */
+const WORLD_BOARD_OWNER = "bruno";
 
 function ownLocalPart(email: string | undefined): string | null {
   const [local, domain] = (email ?? "").toLowerCase().split("@");
@@ -111,12 +113,18 @@ function SignaturesPage() {
           row={current}
           isOwn={current.local_part === mine}
           isAdmin={auth.isAdmin}
+          showBoard={mine === WORLD_BOARD_OWNER}
           onSaved={refresh}
         />
       )}
 
       {auth.isAdmin && list.length > 0 && (
-        <TeamTable rows={list} currentId={current?.id ?? null} onPick={setSelected} />
+        <TeamTable
+          rows={list}
+          currentId={current?.id ?? null}
+          onPick={setSelected}
+          showBoard={mine === WORLD_BOARD_OWNER}
+        />
       )}
     </div>
   );
@@ -126,11 +134,13 @@ function SignatureEditor({
   row,
   isOwn,
   isAdmin,
+  showBoard,
   onSaved,
 }: {
   row: SignatureRow;
   isOwn: boolean;
   isAdmin: boolean;
+  showBoard: boolean;
   onSaved: () => void;
 }) {
   const [fullName, setFullName] = useState(row.full_name);
@@ -150,7 +160,8 @@ function SignatureEditor({
   const save = useMutation({
     mutationFn: async () => {
       const patch: Record<string, unknown> = { job_title: jobTitle, phone };
-      if (isAdmin) Object.assign(patch, { full_name: fullName.trim() || row.full_name, board });
+      if (isAdmin) Object.assign(patch, { full_name: fullName.trim() || row.full_name });
+      if (isAdmin && showBoard) Object.assign(patch, { board });
       const res = await db.from("email_signatures").update(patch).eq("id", row.id);
       if (res.error) throw res.error;
     },
@@ -229,7 +240,7 @@ function SignatureEditor({
             Met landcode, zo getoond als je het typt. Leeg laten: geen telefoonregel.
           </p>
         </div>
-        {isAdmin && (
+        {isAdmin && showBoard && (
           <div className="space-y-1.5">
             <Label htmlFor="sig-board">Vertrekbord</Label>
             <select
@@ -317,10 +328,12 @@ function TeamTable({
   rows,
   currentId,
   onPick,
+  showBoard,
 }: {
   rows: SignatureRow[];
   currentId: string | null;
   onPick: (id: string) => void;
+  showBoard: boolean;
 }) {
   const missing = rows.filter((r) => r.active && (!r.job_title || !r.phone)).length;
   return (
@@ -340,7 +353,7 @@ function TeamTable({
               <th className="px-4 py-2 font-medium">E-mail</th>
               <th className="px-4 py-2 font-medium">Functie</th>
               <th className="px-4 py-2 font-medium">Telefoon</th>
-              <th className="px-4 py-2 font-medium">Bord</th>
+              {showBoard && <th className="px-4 py-2 font-medium">Bord</th>}
             </tr>
           </thead>
           <tbody>
@@ -364,7 +377,9 @@ function TeamTable({
                 <td className="px-4 py-2 text-muted-foreground">{signatureEmail(r.local_part)}</td>
                 <td className="px-4 py-2">{r.job_title || <Missing />}</td>
                 <td className="px-4 py-2">{r.phone || <Missing />}</td>
-                <td className="px-4 py-2 text-muted-foreground">{BOARD_LABELS[r.board]}</td>
+                {showBoard && (
+                  <td className="px-4 py-2 text-muted-foreground">{BOARD_LABELS[r.board]}</td>
+                )}
               </tr>
             ))}
           </tbody>
