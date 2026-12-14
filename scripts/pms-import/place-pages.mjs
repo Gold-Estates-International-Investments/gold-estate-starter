@@ -103,7 +103,16 @@ function airport(p) {
 /** The nearest beach in a straight line (OpenStreetMap natural=beach), or null. */
 async function beach(p) {
   const q = `[out:json][timeout:25];nwr(around:15000,${p.lat},${p.lng})[natural=beach];out center 60;`;
-  for (const host of ["https://overpass-api.de", "https://overpass.kumi.systems"]) {
+  // The public servers are often busy: three hosts, each tried again after a pause.
+  const hosts = [
+    "https://overpass-api.de",
+    "https://overpass.private.coffee",
+    "https://overpass.kumi.systems",
+  ];
+  const tries = [...hosts, ...hosts];
+  for (let i = 0; i < tries.length; i++) {
+    const host = tries[i];
+    if (i === hosts.length) await new Promise((r) => setTimeout(r, 8000));
     try {
       const r = await fetch(`${host}/api/interpreter`, {
         method: "POST",
