@@ -163,7 +163,7 @@ function UsersPage() {
                           }
                           className="h-8 border border-input bg-white px-2 text-sm"
                         >
-                          <option value="">Geen toegang</option>
+                          <option value="">Alleen e-mailhandtekening</option>
                           {ROLES.map((r) => (
                             <option key={r} value={r}>
                               {ROLE_LABELS[r]}
