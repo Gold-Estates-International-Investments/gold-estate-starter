@@ -36,10 +36,7 @@ export const Route = createFileRoute("/uitnodiging/$code")({
           return page("Uitnodiging Gold Estates", "Open deze link om je account te activeren.");
         }
         try {
-          const target = await openTeamInvite(
-            params.code.toLowerCase(),
-            new URL(request.url).origin,
-          );
+          const target = await openTeamInvite(params.code.toLowerCase());
           if (!target) {
             return page(
               "Deze link werkt niet meer",

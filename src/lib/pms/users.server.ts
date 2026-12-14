@@ -90,6 +90,7 @@ function translate(message: string): string {
 }
 
 const TEAM_DOMAINS = ["gold-estates.be", "gold-estates.com"];
+const PUBLIC_ORIGIN = "https://gold-estates.com";
 
 /**
  * A personal link for one team member (by the part of their e-mail before "@"), for Bruno to
@@ -115,7 +116,7 @@ export async function teamInviteLink(
     const { data, error: linkError } = await db.auth.admin.generateLink({
       type: "invite",
       email,
-      options: { data: { full_name: fullName }, redirectTo },
+      options: { data: { full_name: fullName }, redirectTo: `${PUBLIC_ORIGIN}/pms-admin/account` },
     });
     if (linkError) throw new Error(translate(linkError.message));
     // The on_auth_user_created trigger creates the profile; make sure the name is set.
@@ -138,7 +139,8 @@ export async function teamInviteLink(
   if (error) throw new Error(error.message);
 
   return {
-    link: `${new URL(redirectTo).origin}/uitnodiging/${code}`,
+    // Always the live site, also when the link is made from the AI Studio preview.
+    link: `${PUBLIC_ORIGIN}/uitnodiging/${code}`,
     email: found.email,
     existing,
   };
@@ -169,7 +171,7 @@ function inviteCode(): string {
  * one-time login link (new-password flow) that lands on /pms-admin/account. Null when the code
  * is unknown, replaced by a newer one or older than 7 days.
  */
-export async function openTeamInvite(code: string, origin: string): Promise<string | null> {
+export async function openTeamInvite(code: string): Promise<string | null> {
   if (!/^[a-z0-9]{8,32}$/.test(code)) return null;
   const db = await admin();
   const { data, error } = await (
@@ -194,7 +196,7 @@ export async function openTeamInvite(code: string, origin: string): Promise<stri
   const { data: link, error: linkError } = await db.auth.admin.generateLink({
     type: "recovery",
     email: profile.email,
-    options: { redirectTo: `${origin}/pms-admin/account` },
+    options: { redirectTo: `${PUBLIC_ORIGIN}/pms-admin/account` },
   });
   if (linkError) throw new Error(translate(linkError.message));
 

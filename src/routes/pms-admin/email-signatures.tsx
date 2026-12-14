@@ -532,10 +532,10 @@ function InvitePanel({
     panelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [link]);
   const message = [
-    `Hoi ${firstName(row.full_name)}, vanaf nu gebruikt iedereen bij Gold Estates dezelfde e-mailhandtekening.`,
+    `Hoi ${firstName(row.full_name)}, we stappen over naar ons .com-adres: vanaf nu mail je als ${signatureEmail(row.local_part)}. Je .be-adres blijft werken, alles komt in dezelfde inbox.`,
     "",
     `1. Open deze persoonlijke link en kies een wachtwoord voor ons PMS: ${link}`,
-    "2. Klik daarna op Naar mijn e-mailhandtekening. Daar kies je je mailprogramma (Gmail, Apple Mail of Outlook) en volg je de 4 stappen: versturen vanaf je .com-adres, functie en gsm-nummer invullen, handtekening kopiëren en controleren.",
+    "2. Kies daar je mailprogramma (Gmail, Apple Mail of Outlook) en volg de 4 stappen: je .com-adres als standaard instellen om te versturen, je functie en gsm-nummer invullen, de nieuwe e-mailhandtekening kopiëren en controleren of alles werkt.",
     "",
     "De link werkt 7 dagen. Is hij verlopen, laat het me weten, dan stuur ik een nieuwe.",
   ].join("\n");
