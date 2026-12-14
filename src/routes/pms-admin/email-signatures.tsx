@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,9 +40,6 @@ interface SignatureRow {
 }
 
 const OWN_DOMAINS = ["gold-estates.be", "gold-estates.com"];
-/** The team guide (Google Doc in Drive) that the WhatsApp invitation points to. */
-const GUIDE_URL =
-  "https://docs.google.com/document/d/1TpPLsECHyE8PbrbZ87hSyMi4hEhRE6uw2-9cdDkp8Ww/edit";
 /** Only Bruno De Troch sees (and can pick) the five-country board. */
 const WORLD_BOARD_OWNER = "bruno";
 
@@ -389,50 +386,59 @@ function TeamTable({
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr
-                key={r.id}
-                className={`border-b border-line last:border-0 ${r.id === currentId ? "bg-paper" : ""}`}
-              >
-                <td className="px-4 py-2">
-                  <button
-                    type="button"
-                    className="text-left underline-offset-4 hover:underline"
-                    onClick={() => {
-                      onPick(r.id);
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
-                  >
-                    {r.full_name}
-                  </button>
-                </td>
-                <td className="px-4 py-2 text-muted-foreground">{signatureEmail(r.local_part)}</td>
-                <td className="px-4 py-2">{r.job_title || <Missing />}</td>
-                <td className="px-4 py-2">{r.phone || <Missing />}</td>
-                {showBoard && (
-                  <td className="px-4 py-2 text-muted-foreground">{BOARD_LABELS[r.board]}</td>
+              <Fragment key={r.id}>
+                <tr
+                  className={`border-b border-line last:border-0 ${r.id === currentId ? "bg-paper" : ""}`}
+                >
+                  <td className="px-4 py-2">
+                    <button
+                      type="button"
+                      className="text-left underline-offset-4 hover:underline"
+                      onClick={() => {
+                        onPick(r.id);
+                        window.scrollTo({ top: 0, behavior: "smooth" });
+                      }}
+                    >
+                      {r.full_name}
+                    </button>
+                  </td>
+                  <td className="px-4 py-2 text-muted-foreground">
+                    {signatureEmail(r.local_part)}
+                  </td>
+                  <td className="px-4 py-2">{r.job_title || <Missing />}</td>
+                  <td className="px-4 py-2">{r.phone || <Missing />}</td>
+                  {showBoard && (
+                    <td className="px-4 py-2 text-muted-foreground">{BOARD_LABELS[r.board]}</td>
+                  )}
+                  <td className="px-4 py-2 whitespace-nowrap">
+                    <span className="mr-3 text-xs text-muted-foreground">
+                      {logins.data?.has(r.local_part) ? "heeft login" : "nog geen login"}
+                    </span>
+                    <button
+                      type="button"
+                      className="text-xs underline underline-offset-4 disabled:opacity-50"
+                      disabled={makeLink.isPending}
+                      onClick={() => makeLink.mutate(r)}
+                    >
+                      {makeLink.isPending && makeLink.variables?.id === r.id
+                        ? "Bezig…"
+                        : "Uitnodigingslink"}
+                    </button>
+                  </td>
+                </tr>
+                {invite?.row.id === r.id && (
+                  <tr className="border-b border-line bg-paper">
+                    <td colSpan={showBoard ? 6 : 5} className="px-4 py-2 whitespace-normal">
+                      <InvitePanel {...invite} onClose={() => setInvite(null)} />
+                    </td>
+                  </tr>
                 )}
-                <td className="px-4 py-2 whitespace-nowrap">
-                  <span className="mr-3 text-xs text-muted-foreground">
-                    {logins.data?.has(r.local_part) ? "heeft login" : "nog geen login"}
-                  </span>
-                  <button
-                    type="button"
-                    className="text-xs underline underline-offset-4 disabled:opacity-50"
-                    disabled={makeLink.isPending}
-                    onClick={() => makeLink.mutate(r)}
-                  >
-                    {makeLink.isPending && makeLink.variables?.id === r.id
-                      ? "Bezig…"
-                      : "Uitnodigingslink"}
-                  </button>
-                </td>
-              </tr>
+              </Fragment>
             ))}
           </tbody>
         </table>
       </div>
       {makeLink.error && <ErrorLine error={makeLink.error} />}
-      {invite && <InvitePanel {...invite} onClose={() => setInvite(null)} />}
     </div>
   );
 }
@@ -454,13 +460,15 @@ function InvitePanel({
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState<string | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    panelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [link]);
   const message = [
     `Hoi ${firstName(row.full_name)}, vanaf nu gebruikt iedereen bij Gold Estates dezelfde e-mailhandtekening.`,
     "",
     `1. Open deze persoonlijke link en kies een wachtwoord voor ons PMS: ${link}`,
-    "2. Klik daarna op Naar mijn e-mailhandtekening, vul je functie en gsm-nummer in en klik op Opslaan.",
-    "3. Kopieer je handtekening naar Gmail of Apple Mail. Hoe dat gaat, staat in de handleiding:",
-    GUIDE_URL,
+    "2. Klik daarna op Naar mijn e-mailhandtekening. Daar kies je je mailprogramma (Gmail, Apple Mail of Outlook) en volg je de 4 stappen: versturen vanaf je .com-adres, functie en gsm-nummer invullen, handtekening kopiëren en controleren.",
     "",
     "De link werkt maar een beperkte tijd. Is hij verlopen, laat het me weten, dan stuur ik een nieuwe.",
   ].join("\n");
@@ -477,7 +485,7 @@ function InvitePanel({
   }
 
   return (
-    <div className="mt-6 max-w-2xl space-y-3 bg-white p-5 text-sm">
+    <div ref={panelRef} className="my-2 max-w-2xl space-y-3 bg-white p-5 text-sm">
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="font-medium">Uitnodiging voor {row.full_name}</p>
