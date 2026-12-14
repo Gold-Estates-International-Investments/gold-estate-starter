@@ -6,8 +6,8 @@
 name: Meta ads
 
 on:
-  schedule:
-    - cron: "43 3 * * *"
+  # Started on the minute by the cron-job.org clock (04:43 Brussels; PMS → Planning, docs/planning.md),
+  # never by GitHub's own schedule, which starts runs hours late.
   workflow_dispatch:
     inputs:
       days:
