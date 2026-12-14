@@ -7913,9 +7913,9 @@
     align-items: start;
     margin-top: 8px;
   }
+  /* No photo: the facts alone, left under the heading (the wrap keeps its own width). */
   .place-top:not(:has(.place-photo)) {
-    grid-template-columns: minmax(0, 1fr);
-    max-width: 62ch;
+    grid-template-columns: minmax(0, 62ch);
   }
   .place-photo {
     margin: 0;
@@ -7957,8 +7957,10 @@
     margin-top: 6px;
   }
   .place-text {
-    max-width: 68ch;
     margin-top: 40px;
+  }
+  .place-text > * {
+    max-width: 68ch;
   }
   .place-text h2 {
     margin: 32px 0 10px;
