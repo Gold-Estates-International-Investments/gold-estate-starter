@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { db } from "@/lib/pms/db";
+import { createTeamInviteLink } from "@/lib/pms/users.functions";
 import {
   BOARD_LABELS,
   signatureEmail,
@@ -38,6 +39,9 @@ interface SignatureRow {
 }
 
 const OWN_DOMAINS = ["gold-estates.be", "gold-estates.com"];
+/** The team guide (Google Doc in Drive) that the WhatsApp invitation points to. */
+const GUIDE_URL =
+  "https://docs.google.com/document/d/1TpPLsECHyE8PbrbZ87hSyMi4hEhRE6uw2-9cdDkp8Ww/edit";
 /** Only Bruno De Troch sees (and can pick) the five-country board. */
 const WORLD_BOARD_OWNER = "bruno";
 
@@ -336,6 +340,43 @@ function TeamTable({
   showBoard: boolean;
 }) {
   const missing = rows.filter((r) => r.active && (!r.job_title || !r.phone)).length;
+  const [invite, setInvite] = useState<{
+    row: SignatureRow;
+    link: string;
+    existing: boolean;
+  } | null>(null);
+
+  // Which team members already have a login (staff can read all profiles).
+  const logins = useQuery({
+    queryKey: ["pms", "email-signatures", "logins"],
+    queryFn: async () => {
+      const res = await db.from("profiles").select("email");
+      if (res.error) throw res.error;
+      return new Set(
+        ((res.data ?? []) as { email: string }[])
+          .map((p) => ownLocalPart(p.email))
+          .filter((l): l is string => Boolean(l)),
+      );
+    },
+  });
+
+  const makeLink = useMutation({
+    mutationFn: async (row: SignatureRow) => {
+      const res = await createTeamInviteLink({
+        data: {
+          localPart: row.local_part,
+          fullName: row.full_name,
+          redirectTo: `${window.location.origin}/pms-admin/account`,
+        },
+      });
+      return { row, link: res.link, existing: res.existing };
+    },
+    onSuccess: (res) => {
+      setInvite(res);
+      void logins.refetch();
+    },
+  });
+
   return (
     <div className="mt-10">
       <h2 className="text-2xl font-light tracking-[-0.02em]">Team</h2>
@@ -354,6 +395,7 @@ function TeamTable({
               <th className="px-4 py-2 font-medium">Functie</th>
               <th className="px-4 py-2 font-medium">Telefoon</th>
               {showBoard && <th className="px-4 py-2 font-medium">Bord</th>}
+              <th className="px-4 py-2 font-medium">Login</th>
             </tr>
           </thead>
           <tbody>
@@ -380,13 +422,125 @@ function TeamTable({
                 {showBoard && (
                   <td className="px-4 py-2 text-muted-foreground">{BOARD_LABELS[r.board]}</td>
                 )}
+                <td className="px-4 py-2 whitespace-nowrap">
+                  <span className="mr-3 text-xs text-muted-foreground">
+                    {logins.data?.has(r.local_part) ? "heeft login" : "nog geen login"}
+                  </span>
+                  <button
+                    type="button"
+                    className="text-xs underline underline-offset-4 disabled:opacity-50"
+                    disabled={makeLink.isPending}
+                    onClick={() => makeLink.mutate(r)}
+                  >
+                    {makeLink.isPending && makeLink.variables?.id === r.id
+                      ? "Bezig…"
+                      : "Uitnodigingslink"}
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      {makeLink.error && <ErrorLine error={makeLink.error} />}
+      {invite && <InvitePanel {...invite} onClose={() => setInvite(null)} />}
     </div>
   );
+}
+
+function firstName(fullName: string): string {
+  return fullName.trim().split(/\s+/)[0] ?? fullName;
+}
+
+/** The personal link plus a ready WhatsApp message; nothing is sent from the PMS. */
+function InvitePanel({
+  row,
+  link,
+  existing,
+  onClose,
+}: {
+  row: SignatureRow;
+  link: string;
+  existing: boolean;
+  onClose: () => void;
+}) {
+  const [copied, setCopied] = useState<string | null>(null);
+  const message = [
+    `Hoi ${firstName(row.full_name)}, vanaf nu gebruikt iedereen bij Gold Estates dezelfde e-mailhandtekening.`,
+    "",
+    `1. Open deze persoonlijke link en kies een wachtwoord voor ons PMS: ${link}`,
+    "2. Klik daarna op Naar mijn e-mailhandtekening, vul je functie en gsm-nummer in en klik op Opslaan.",
+    "3. Kopieer je handtekening naar Gmail of Apple Mail. Hoe dat gaat, staat in de handleiding:",
+    GUIDE_URL,
+    "",
+    "De link werkt maar een beperkte tijd. Is hij verlopen, laat het me weten, dan stuur ik een nieuwe.",
+  ].join("\n");
+  const digits = toWhatsAppDigits(row.phone);
+  const waUrl = `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+
+  async function copy(text: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(label);
+    } catch {
+      setCopied("Kopiëren lukte niet: selecteer de tekst en kopieer met de hand.");
+    }
+  }
+
+  return (
+    <div className="mt-6 max-w-2xl space-y-3 bg-white p-5 text-sm">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="font-medium">Uitnodiging voor {row.full_name}</p>
+          <p className="text-xs text-muted-foreground">
+            {existing
+              ? "Heeft al een login: deze link laat een nieuw wachtwoord kiezen."
+              : "Login aangemaakt zonder toegang tot de rest van het PMS. Er is geen mail verstuurd."}{" "}
+            Een nieuwe link maakt de vorige ongeldig.
+          </p>
+        </div>
+        <button type="button" className="text-xs underline underline-offset-4" onClick={onClose}>
+          Sluiten
+        </button>
+      </div>
+      <textarea
+        readOnly
+        value={message}
+        rows={10}
+        className="w-full border border-input bg-paper p-3 text-xs leading-relaxed"
+      />
+      <div className="flex flex-wrap gap-3">
+        <Button type="button" onClick={() => void copy(message, "WhatsApp-bericht gekopieerd.")}>
+          Kopieer bericht
+        </Button>
+        <Button type="button" variant="outline" asChild>
+          <a href={waUrl} target="_blank" rel="noreferrer">
+            Open in WhatsApp
+          </a>
+        </Button>
+        <Button type="button" variant="outline" onClick={() => void copy(link, "Link gekopieerd.")}>
+          Kopieer alleen de link
+        </Button>
+      </div>
+      {!digits && (
+        <p className="text-xs text-muted-foreground">
+          Geen telefoonnummer bekend: WhatsApp vraagt zelf naar wie je het stuurt.
+        </p>
+      )}
+      {copied && <p className="text-gold-ink">{copied}</p>}
+    </div>
+  );
+}
+
+/** wa.me wants the number with country code, digits only; empty = choose in WhatsApp. */
+function toWhatsAppDigits(phone: string | null): string {
+  const raw = (phone ?? "").trim();
+  if (!raw) return "";
+  const digits = raw.replace(/\D/g, "");
+  if (raw.startsWith("+")) return digits;
+  if (digits.startsWith("00")) return digits.slice(2);
+  if (digits.startsWith("0")) return `32${digits.slice(1)}`;
+  return digits;
 }
 
 function Missing() {
