@@ -40,9 +40,6 @@ interface SignatureRow {
 }
 
 const OWN_DOMAINS = ["gold-estates.be", "gold-estates.com"];
-/** The team guide (Google Doc in Drive) that the WhatsApp invitation points to. */
-const GUIDE_URL =
-  "https://docs.google.com/document/d/1TpPLsECHyE8PbrbZ87hSyMi4hEhRE6uw2-9cdDkp8Ww/edit";
 /** Only Bruno De Troch sees (and can pick) the five-country board. */
 const WORLD_BOARD_OWNER = "bruno";
 
@@ -458,9 +455,7 @@ function InvitePanel({
     `Hoi ${firstName(row.full_name)}, vanaf nu gebruikt iedereen bij Gold Estates dezelfde e-mailhandtekening.`,
     "",
     `1. Open deze persoonlijke link en kies een wachtwoord voor ons PMS: ${link}`,
-    "2. Klik daarna op Naar mijn e-mailhandtekening, vul je functie en gsm-nummer in en klik op Opslaan.",
-    "3. Kopieer je handtekening naar Gmail of Apple Mail. Hoe dat gaat, staat in de handleiding:",
-    GUIDE_URL,
+    "2. Klik daarna op Naar mijn e-mailhandtekening. Daar kies je je mailprogramma (Gmail, Apple Mail of Outlook) en volg je de 4 stappen: versturen vanaf je .com-adres, functie en gsm-nummer invullen, handtekening kopiëren en controleren.",
     "",
     "De link werkt maar een beperkte tijd. Is hij verlopen, laat het me weten, dan stuur ik een nieuwe.",
   ].join("\n");
