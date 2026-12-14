@@ -1516,3 +1516,216 @@ a.ap-row:hover {
   padding-left: 0;
   padding-right: 0;
 }
+
+/* E-mail guide (signature page, 14 Dec 2026): four steps with a mail-program switch. */
+.mg {
+  margin-top: 24px;
+}
+.mg-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.mg-bar-t {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b4e53;
+}
+.mg-progress {
+  font-size: 14px;
+  color: #6a6d72;
+  font-variant-numeric: tabular-nums;
+}
+.mg-progress strong {
+  color: #111214;
+}
+.mg-steps {
+  margin-top: 16px;
+  display: grid;
+  gap: 12px;
+  counter-reset: none;
+}
+.mg-step {
+  background: #fff;
+  border-radius: 18px;
+  padding: 20px 22px 22px;
+}
+.mg-step-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mg-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: #f3efe3;
+  color: #73643a;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s;
+}
+.mg-step.is-done .mg-num {
+  background: #2e7d4f;
+  color: #fff;
+}
+.mg-step-t {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: #111214;
+}
+.mg-tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #4b4e53;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mg-tick input {
+  width: 18px;
+  height: 18px;
+  accent-color: #2e7d4f;
+}
+.mg-auto {
+  font-size: 12px;
+  color: #6a6d72;
+  text-align: right;
+}
+.mg-step.is-done .mg-auto {
+  color: #2e7d4f;
+  font-weight: 600;
+}
+.mg-step-body {
+  margin-top: 14px;
+  padding-left: 42px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #2b2d31;
+}
+@media (max-width: 640px) {
+  .mg-step {
+    padding: 18px 16px 20px;
+  }
+  .mg-step-body {
+    padding-left: 0;
+  }
+  .mg-auto {
+    display: none;
+  }
+}
+.mg-p {
+  max-width: 68ch;
+}
+.mg-p + .mg-p,
+.mg-p + .mg-list,
+.mg-list + .mg-p {
+  margin-top: 10px;
+}
+.mg-sub {
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111214;
+}
+.mg-list {
+  max-width: 68ch;
+  margin-top: 10px;
+  padding-left: 1.25em;
+  list-style: disc;
+}
+.mg-ol {
+  list-style: decimal;
+}
+.mg-list li + li {
+  margin-top: 6px;
+}
+.mg-list li::marker {
+  color: #73643a;
+  font-weight: 600;
+}
+.mg-note {
+  max-width: 68ch;
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #6a6d72;
+}
+.mg-shot {
+  margin-top: 16px;
+  max-width: 720px;
+}
+.mg-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid #e7e4dd;
+  background: #fff;
+}
+.mg-shot a {
+  display: block;
+  border-radius: 12px;
+  cursor: zoom-in;
+}
+.mg-shot a:focus-visible {
+  outline: 2px solid #73643a;
+  outline-offset: 3px;
+}
+.mg-shot figcaption {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #6a6d72;
+}
+.mg-shots {
+  display: grid;
+  gap: 4px 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  max-width: 900px;
+}
+.mg-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.mg-btn {
+  border-radius: 980px;
+  background: #111214;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 18px;
+  transition: background-color 0.2s;
+}
+.mg-btn:hover {
+  background: #2b2d31;
+}
+.mg-btn:focus-visible {
+  outline: 2px solid #73643a;
+  outline-offset: 2px;
+}
+.mg-hint {
+  font-size: 13px;
+  color: #6a6d72;
+}
+.mg-ok {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #2e7d4f;
+}
+.mg-copy + .mg-ok + .mg-list,
+.mg-copy + .mg-list {
+  margin-top: 16px;
+}
