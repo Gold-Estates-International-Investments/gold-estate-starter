@@ -7822,8 +7822,10 @@
   .rubric-tile {
     display: grid;
     place-items: center;
+    width: 56px;
+    aspect-ratio: 1;
     color: var(--gold);
-    font-size: 48px;
+    font-size: 26px;
     font-weight: 700;
     letter-spacing: 0.04em;
   }
