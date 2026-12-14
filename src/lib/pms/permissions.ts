@@ -24,6 +24,11 @@ export const PERMISSIONS = [
       "De e-mailhandtekening van iedereen invullen en aanpassen, en uitnodigingen sturen.",
   },
   {
+    key: "shortlinks",
+    label: "Shortlinks beheren",
+    description: "PMS → Shortlinks: links op goldestat.es maken, wijzigen en de klikken bekijken.",
+  },
+  {
     key: "team_create",
     label: "Teamleden aanmaken",
     description:

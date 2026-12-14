@@ -13,6 +13,7 @@ import { projectPath } from "./i18n";
 import { PRODUCTION_HOSTS } from "./lib/seo";
 import { countRequest, flushTraffic } from "./lib/traffic.server";
 import { withRequestContext } from "./lib/background.server";
+import { shortLinkForNotFound, shortLinkResponse } from "./lib/shortlinks.server";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -385,6 +386,12 @@ async function handle(
   inner = false,
 ): Promise<Response> {
   try {
+    // goldestat.es/<code> and gold-estates.com/s/<code> (db/pms/104): before everything else,
+    // so the short domain never shows a copy of the site.
+    if (!inner) {
+      const short = await shortLinkResponse(request);
+      if (short) return withSecurityHeaders(request, short);
+    }
     const canonical = canonicalHostRedirect(request);
     if (canonical) return canonical;
     const nullSlug = nullSlugRedirect(request);
@@ -409,6 +416,15 @@ async function handle(
     const response = await withEdgeCache(request, ctx, async () =>
       withHtmlOrder(await normalizeCatastrophicSsrResponse(await handler.fetch(request, env, ctx))),
     );
+    // AI Studio sends goldestat.es/<code> on to gold-estates.com/<code> (301, extra domains go
+    // to the primary one): an address without a page is tried as a shortlink before the 404.
+    if (!inner && response.status === 404) {
+      const short = await shortLinkForNotFound(request);
+      if (short) {
+        await response.body?.cancel().catch(() => {});
+        return withSecurityHeaders(request, short);
+      }
+    }
     if (!inner) logNotFound(request, response, ctx);
     return withSecurityHeaders(request, withCdnCache(request, response));
   } catch (error) {
