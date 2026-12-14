@@ -5,8 +5,8 @@
 name: Auto publish
 
 on:
-  schedule:
-    - cron: "47 5 * * *"
+  # Started on the minute by the cron-job.org clock (06:47 Brussels; PMS → Planning, docs/planning.md),
+  # never by GitHub's own schedule, which starts runs hours late.
   workflow_dispatch:
     inputs:
       dry_run:

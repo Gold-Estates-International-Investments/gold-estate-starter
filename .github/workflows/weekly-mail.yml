@@ -7,9 +7,8 @@
 name: Weekly property mails
 
 on:
-  schedule:
-    # 08:13 UTC = 09:13 Brussels (winter), 10:13 (summer).
-    - cron: "13 8 * * *"
+  # Started on the minute by the cron-job.org clock (09:13 Brussels; PMS → Planning, docs/planning.md),
+  # never by GitHub's own schedule, which starts runs hours late.
   workflow_dispatch:
     inputs:
       dry_run:

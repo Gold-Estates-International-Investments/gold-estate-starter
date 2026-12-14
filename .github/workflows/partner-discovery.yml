@@ -4,8 +4,8 @@ name: Partner discovery
 # OpenStreetMap extracts of Geofabrik (Spain, Canary Islands, Gulf states), filtered here with
 # osmium; weighted per area (scripts/outreach/discover.mjs). No public API involved.
 on:
-  schedule:
-    - cron: "20 4 * * 1"
+  # Started on the minute by the cron-job.org clock (Mondays 05:20 Brussels; PMS → Planning, docs/planning.md),
+  # never by GitHub's own schedule, which starts runs hours late.
   workflow_dispatch:
     inputs:
       towns:

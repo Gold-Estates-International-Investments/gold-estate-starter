@@ -13,14 +13,8 @@
 name: PMS import
 
 on:
-  schedule:
-    # GitHub often starts scheduled runs hours late (they ran around noon Brussels time).
-    # So: several tries in the night; the "night" job below lets only the first one inside
-    # the night window (22:00-06:59 Brussels) run, and stops any later one.
-    - cron: "17 21 * * *"
-    - cron: "17 23 * * *"
-    - cron: "17 1 * * *"
-    - cron: "17 3 * * *"
+  # Started on the minute by the cron-job.org clock (22:17 Brussels; PMS → Planning, docs/planning.md),
+  # never by GitHub's own schedule, which starts runs hours late.
   workflow_dispatch:
     inputs:
       mode:

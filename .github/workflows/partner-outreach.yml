@@ -3,8 +3,8 @@ name: Partner outreach
 # Workdays 09:40 Brussels: replies/bounces from the inbox, then today's partner mails from
 # bruno@gold-estates.com (300 a month, weighted per area, one reminder after 7 days).
 on:
-  schedule:
-    - cron: "40 8 * * 1-5"
+  # Started on the minute by the cron-job.org clock (workdays 09:40 Brussels; PMS → Planning, docs/planning.md),
+  # never by GitHub's own schedule, which starts runs hours late.
   workflow_dispatch:
     inputs:
       max:

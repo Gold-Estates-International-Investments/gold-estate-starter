@@ -105,9 +105,12 @@ describe("planning", () => {
     expect(sent.some((s) => s.url.includes("/history"))).toBe(false);
   });
 
-  test("only tasks marked daytime (partner mails) run outside the night", () => {
+  test("only tasks marked daytime (mails) run outside the night", () => {
     for (const t of p.TASKS) expect(t.daytime === true || p.isNightHour(t.hour)).toBe(true);
-    expect(p.TASKS.filter((t) => t.daytime).map((t) => t.key)).toEqual(["partner-outreach"]);
+    expect(p.TASKS.filter((t) => t.daytime).map((t) => t.key)).toEqual([
+      "weekly-mail",
+      "partner-outreach",
+    ]);
   });
 
   test("creates at most 4 jobs per click, each POSTing to GitHub with the token header", async () => {
