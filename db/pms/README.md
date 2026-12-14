@@ -90,7 +90,7 @@ records it under `supabase/migrations/` and regenerates
 | `099_place_photos_google.sql` | Google Places photos on the guide pages: `google_place_id`, `image_source`, `image_fetched_at` on `link_prospects` (refreshed every 25 days; needs 098) | no |
 | `100_email_signatures.sql` | E-mail signatures (PMS → E-mailhandtekening): table `email_signatures`, every team member edits their own job title and phone, admins everything; the 16 Workspace users seeded without phone numbers | no |
 | `101_lead_test_wider.sql` | Wider test rule for leads: "test" with a number anywhere (test6, paginatest5), goldestates.* and own test domains, made-up phone numbers; existing leads checked again | no |
-| `103_team_invites.sql` | Short invitation links gold-estates.com/uitnodiging/<code>: table `team_invites` (service role only), 7 days valid, newest code per person counts, opened date for the Team table | no |
+| `103_team_invites.sql` | Short invitation links gold-estates.com/uitnodiging/<code>: table `team_invites` (service role only), 7 days valid, newest code per person counts, opened date for the Team table | yes (2026-12-14) |
 
 ## Notes
 
