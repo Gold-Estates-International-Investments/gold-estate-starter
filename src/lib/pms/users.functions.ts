@@ -55,7 +55,7 @@ export const createTeamInviteLink = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertPermission(context.userId, "signatures", "Alleen beheerders kunnen uitnodigen.");
-    return teamInviteLink(data.localPart, data.fullName, data.redirectTo);
+    return teamInviteLink(data.localPart, data.fullName, data.redirectTo, context.userId);
   });
 
 /** Admin or "signatures" right: who opened their invitation and saved their signature. */

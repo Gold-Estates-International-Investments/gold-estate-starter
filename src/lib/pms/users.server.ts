@@ -11,6 +11,12 @@ async function admin() {
   return supabaseAdmin;
 }
 
+/** team_invites is newer than the generated types (db/pms/103_team_invites.sql). */
+async function invites() {
+  const db = (await admin()) as unknown as import("@supabase/supabase-js").SupabaseClient;
+  return db.from("team_invites");
+}
+
 export async function assertAdmin(userId: string): Promise<void> {
   const { roles, active } = await userAccess(userId);
   if (!roles.includes("admin") || !active) {
@@ -95,9 +101,51 @@ export async function teamInviteLink(
   localPart: string,
   fullName: string,
   redirectTo: string,
+  createdBy: string,
 ): Promise<{ link: string; email: string; existing: boolean }> {
   const db = await admin();
   const local = localPart.trim().toLowerCase();
+  let found = await findTeamProfile(local);
+  const existing = Boolean(found);
+
+  if (!found) {
+    // New team member: create the login now (no e-mail is sent; the generated link is not
+    // used). The short link below makes a fresh login link each time it is opened.
+    const email = `${local}@gold-estates.com`;
+    const { data, error: linkError } = await db.auth.admin.generateLink({
+      type: "invite",
+      email,
+      options: { data: { full_name: fullName }, redirectTo },
+    });
+    if (linkError) throw new Error(translate(linkError.message));
+    // The on_auth_user_created trigger creates the profile; make sure the name is set.
+    await db.from("profiles").upsert({ id: data.user.id, email, full_name: fullName });
+    found = { id: data.user.id, email };
+  }
+
+  // One valid short code per person: older ones stop working.
+  const now = new Date().toISOString();
+  await (
+    await invites()
+  )
+    .update({ revoked_at: now })
+    .eq("local_part", local)
+    .is("revoked_at", null);
+  const code = inviteCode();
+  const { error } = await (
+    await invites()
+  ).insert({ code, local_part: local, created_by: createdBy });
+  if (error) throw new Error(error.message);
+
+  return {
+    link: `${new URL(redirectTo).origin}/uitnodiging/${code}`,
+    email: found.email,
+    existing,
+  };
+}
+
+async function findTeamProfile(local: string): Promise<{ id: string; email: string } | undefined> {
+  const db = await admin();
   const { data: rows, error } = await db
     .from("profiles")
     .select("id, email")
@@ -106,28 +154,61 @@ export async function teamInviteLink(
       TEAM_DOMAINS.map((d) => `${local}@${d}`),
     );
   if (error) throw new Error(error.message);
-  const found = (rows ?? [])[0] as { id: string; email: string } | undefined;
+  return (rows ?? [])[0] as { id: string; email: string } | undefined;
+}
 
-  if (found) {
-    const { data, error: linkError } = await db.auth.admin.generateLink({
-      type: "recovery",
-      email: found.email,
-      options: { redirectTo },
-    });
-    if (linkError) throw new Error(translate(linkError.message));
-    return { link: data.properties.action_link, email: found.email, existing: true };
-  }
+/** 10 characters from a-z and 2-9 (no 0/1 to avoid o/l mix-ups): about 50 bits. */
+function inviteCode(): string {
+  const alphabet = "abcdefghijkmnpqrstuvwxyz23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(10));
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("");
+}
 
-  const email = `${local}@gold-estates.com`;
-  const { data, error: linkError } = await db.auth.admin.generateLink({
-    type: "invite",
-    email,
-    options: { data: { full_name: fullName }, redirectTo },
+/**
+ * Opening a short invitation link: checks the code, records the visit and returns a fresh
+ * one-time login link (new-password flow) that lands on /pms-admin/account. Null when the code
+ * is unknown, replaced by a newer one or older than 7 days.
+ */
+export async function openTeamInvite(code: string, origin: string): Promise<string | null> {
+  if (!/^[a-z0-9]{8,32}$/.test(code)) return null;
+  const db = await admin();
+  const { data, error } = await (
+    await invites()
+  )
+    .select("code, local_part, expires_at, revoked_at, first_opened_at, open_count")
+    .eq("code", code)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  const invite = data as {
+    code: string;
+    local_part: string;
+    expires_at: string;
+    revoked_at: string | null;
+    first_opened_at: string | null;
+    open_count: number;
+  } | null;
+  if (!invite || invite.revoked_at || new Date(invite.expires_at) < new Date()) return null;
+
+  const profile = await findTeamProfile(invite.local_part);
+  if (!profile) return null;
+  const { data: link, error: linkError } = await db.auth.admin.generateLink({
+    type: "recovery",
+    email: profile.email,
+    options: { redirectTo: `${origin}/pms-admin/account` },
   });
   if (linkError) throw new Error(translate(linkError.message));
-  // The on_auth_user_created trigger creates the profile; make sure the name is set.
-  await db.from("profiles").upsert({ id: data.user.id, email, full_name: fullName });
-  return { link: data.properties.action_link, email, existing: false };
+
+  const now = new Date().toISOString();
+  await (
+    await invites()
+  )
+    .update({
+      first_opened_at: invite.first_opened_at ?? now,
+      last_opened_at: now,
+      open_count: invite.open_count + 1,
+    })
+    .eq("code", code);
+  return link.properties.action_link;
 }
 
 export interface TeamInviteStatus {
@@ -139,6 +220,8 @@ export interface TeamInviteStatus {
   lastSignInAt: string | null;
   /** When this person last saved their own signature themselves. */
   signatureAt: string | null;
+  /** When the newest short invitation link was first opened. */
+  openedAt: string | null;
 }
 
 /**
@@ -179,6 +262,7 @@ export async function teamInviteStatus(): Promise<TeamInviteStatus[]> {
       linkAt: latest(prev?.linkAt, latest(u.invited_at, u.recovery_sent_at)),
       lastSignInAt: latest(prev?.lastSignInAt, u.last_sign_in_at),
       signatureAt: null,
+      openedAt: null,
     });
     ids.set(local, [...(ids.get(local) ?? []), u.id]);
   }
@@ -191,6 +275,22 @@ export async function teamInviteStatus(): Promise<TeamInviteStatus[]> {
     if (row && s.updated_by && ids.get(s.local_part)?.includes(s.updated_by)) {
       row.signatureAt = s.updated_at;
     }
+  }
+  const { data: inviteRows, error: inviteError } = await (
+    await invites()
+  )
+    .select("local_part, created_at, first_opened_at")
+    .is("revoked_at", null);
+  if (inviteError) throw new Error(inviteError.message);
+  for (const i of (inviteRows ?? []) as {
+    local_part: string;
+    created_at: string;
+    first_opened_at: string | null;
+  }[]) {
+    const row = byLocal.get(i.local_part);
+    if (!row) continue;
+    row.linkAt = i.created_at;
+    row.openedAt = i.first_opened_at;
   }
   return [...byLocal.values()];
 }
