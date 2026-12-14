@@ -5,7 +5,7 @@ export const nl: Dict = {
   meta: {
     title: "Gold Estates — Vastgoed in Spanje & Dubai",
     description:
-      "Nieuwbouw en bestaande woningen aan de Spaanse kusten en off-plan projecten in Dubai. Belgisch, erkend makelaarskantoor met persoonlijke begeleiding tot aan de sleutels.",
+      "Nieuwbouw aan de Spaanse kusten en off-plan projecten in Dubai: we zijn gespecialiseerd in enkel nieuwbouw. Belgisch, erkend makelaarskantoor met persoonlijke begeleiding tot aan de sleutels.",
   },
   countries: { es: "Spanje", ae: "Dubai", both: "Spanje & Dubai", belgium: "België" },
   nav: {
@@ -227,7 +227,7 @@ export const nl: Dict = {
     page: (p: number, n: number) => `Pagina ${p} van ${n}`,
     metaTitle: "Woningen te koop in Spanje en Dubai | Gold Estates",
     metaDescription:
-      "Nieuwbouw en bestaande woningen aan de Costa Blanca, Costa Calida, Costa del Sol en op Tenerife, plus een selectie in Dubai. Zoek in je eigen woorden.",
+      "Nieuwbouwwoningen aan de Costa Blanca, Costa Calida, Costa del Sol en op Tenerife, plus off-plan projecten in Dubai. Zoek in je eigen woorden.",
     loading: "Laden…",
   },
   consent: {
@@ -562,7 +562,7 @@ export const nl: Dict = {
       before: "Om te",
       verb: "wonen",
       after: ".",
-      text: "Een tweede verblijf in de zon, een langer verblijf of een plek om met pensioen te gaan. We verkopen nieuwbouw en herverkoop, ontwikkelen eigen projecten en bouwen villa’s à la carte.",
+      text: "Een tweede verblijf in de zon, een langer verblijf of een plek om met pensioen te gaan. We zijn gespecialiseerd in enkel nieuwbouw: we verkopen nieuwbouwwoningen, ontwikkelen eigen projecten en bouwen villa’s à la carte.",
       season: "Het hele jaar",
       cta: "Woningen in Spanje",
     },
@@ -583,7 +583,7 @@ export const nl: Dict = {
     roles: [
       { title: "Projectontwikkeling", text: "Onze eigen woonprojecten" },
       { title: "Bouwexpertise", text: "25 jaar ervaring, van fundering tot dak" },
-      { title: "Vastgoed", text: "Nieuwbouw en herverkoop, Spanje en Dubai" },
+      { title: "Vastgoed", text: "Enkel nieuwbouw, Spanje en Dubai" },
     ],
   },
   voice: {

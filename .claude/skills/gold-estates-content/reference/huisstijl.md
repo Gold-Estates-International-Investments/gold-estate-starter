@@ -10,6 +10,11 @@ Dubai (RERA licensed). It helps buyers from Belgium and the Netherlands buy home
 (Costa Blanca, Costa Cálida, Costa de Almería, Costa del Sol, Tenerife) and Dubai, from the first
 question to the keys, in their own language. Motto: "We don't sell properties. We change lives."
 
+Gold Estates specialises in new build only: new-build homes, off-plan projects, its own
+developments and villas built to order. It does not sell existing homes (resale). Never write
+that we sell resale or existing homes, and never present resale as part of our offer. (A few own
+projects have units sold on as resale; those are listed as homes, not as a service.)
+
 ## Tone
 
 - Commercial, professional and positive: confident about the opportunities, warm, practical.

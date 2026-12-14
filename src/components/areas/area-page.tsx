@@ -263,7 +263,6 @@ function MarketBlock({ data }: { data: TownPageData }) {
   if (m.beach_1km > 0 && m.beach_known >= Math.max(5, 0.8 * m.homes))
     shares.push([pct(m.beach_1km, m.beach_known), l.beach]);
   if (m.pool > 0) shares.push([pct(m.pool, m.homes), l.pool]);
-  const split = m.new_build + m.resale;
   return (
     <section className="wrap area-market" aria-labelledby="area-market-title">
       <h2 id="area-market-title">{l.marketTitle(data.name)}</h2>
@@ -318,7 +317,7 @@ function MarketBlock({ data }: { data: TownPageData }) {
             )}
           </table>
         </div>
-        {(shares.length > 0 || split > 0) && (
+        {shares.length > 0 && (
           <dl className="area-market-shares">
             {shares.map(([n, label]) => (
               <div key={label}>
@@ -326,23 +325,6 @@ function MarketBlock({ data }: { data: TownPageData }) {
                 <dd>{label}</dd>
               </div>
             ))}
-            {split > 0 && (
-              <div className="area-market-split">
-                <dt className="num">{pct(m.new_build, split)}%</dt>
-                <dd>
-                  {l.newBuild}
-                  {m.resale > 0 && (
-                    <>
-                      {" · "}
-                      <span className="num">{pct(m.resale, split)}%</span> {l.resale}
-                    </>
-                  )}
-                </dd>
-                <span className="area-market-bar" aria-hidden="true">
-                  <span style={{ width: `${pct(m.new_build, split)}%` }} />
-                </span>
-              </div>
-            )}
           </dl>
         )}
       </div>

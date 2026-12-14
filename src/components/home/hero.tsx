@@ -326,17 +326,6 @@ function FilterPanel({ counts, onDone }: { counts: RegionCounts; onDone: () => v
           ))}
         </select>
       </label>
-      <label>
-        <span>{m.condition}</span>
-        <select
-          value={f.status ?? ""}
-          onChange={(e) => patch({ status: (e.target.value || undefined) as Filters["status"] })}
-        >
-          <option value="">{m.anyCondition}</option>
-          <option value="new">{t.search.chips.newBuild}</option>
-          <option value="resale">{t.search.chips.resale}</option>
-        </select>
-      </label>
       <fieldset>
         <legend>{m.extras}</legend>
         {(
