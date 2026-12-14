@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -77,6 +77,11 @@ function AccountPage() {
           {busy ? "Bezig…" : "Opslaan"}
         </Button>
       </form>
+      <p className="mt-4 max-w-md text-sm">
+        <Link to="/pms-admin/email-signatures" className="underline underline-offset-4">
+          Naar mijn e-mailhandtekening
+        </Link>
+      </p>
     </div>
   );
 }

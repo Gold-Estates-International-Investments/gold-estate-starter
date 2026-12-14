@@ -5,7 +5,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertAdmin, createUser, deleteUser } from "./users.server";
+import { assertAdmin, createUser, deleteUser, teamInviteLink } from "./users.server";
 
 const createSchema = z.object({
   email: z.string().email(),
@@ -32,4 +32,21 @@ export const deletePmsUser = createServerFn({ method: "POST" })
     if (data.userId === context.userId) throw new Error("Je kunt jezelf niet verwijderen.");
     await deleteUser(data.userId);
     return { ok: true };
+  });
+
+/** Admin: a personal login link for one team member, to send by WhatsApp (no e-mail sent). */
+export const createTeamInviteLink = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data) =>
+    z
+      .object({
+        localPart: z.string().regex(/^[a-z0-9._-]+$/),
+        fullName: z.string().min(1).max(200),
+        redirectTo: z.string().url(),
+      })
+      .parse(data),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.userId);
+    return teamInviteLink(data.localPart, data.fullName, data.redirectTo);
   });
