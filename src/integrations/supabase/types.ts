@@ -1091,6 +1091,11 @@ export type Database = {
           domain: string | null
           email: string | null
           found_by: string | null
+          guide_note: string | null
+          guide_page: Json | null
+          guide_slug: string | null
+          guide_status: string
+          guide_written_at: string | null
           id: number
           image_credit: string | null
           image_page: string | null
@@ -1145,6 +1150,11 @@ export type Database = {
           domain?: never
           email?: string | null
           found_by?: string | null
+          guide_note?: string | null
+          guide_page?: Json | null
+          guide_slug?: string | null
+          guide_status?: string
+          guide_written_at?: string | null
           id?: number
           image_credit?: string | null
           image_page?: string | null
@@ -1198,6 +1208,11 @@ export type Database = {
           domain?: never
           email?: string | null
           found_by?: string | null
+          guide_note?: string | null
+          guide_page?: Json | null
+          guide_slug?: string | null
+          guide_status?: string
+          guide_written_at?: string | null
           id?: number
           image_credit?: string | null
           image_page?: string | null
@@ -3188,13 +3203,44 @@ export type Database = {
           show_on_site: boolean
         }[]
       }
-      guide_places: {
-        Args: { _town: string; _type: string }
+      guide_pages_live: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          locales: string[]
+          rubric: string
+          slug: string
+          town: string
+          written_at: string
+        }[]
+      }
+      guide_place: {
+        Args: { _slug: string; _town: string; _type: string }
         Returns: {
           address: string
           image_credit: string
           image_page: string
           image_url: string
+          lat: number
+          lng: number
+          name: string
+          page: Json
+          partner: boolean
+          partner_slug: string
+          phone: string
+          postcode: string
+          url: string
+          written_at: string
+        }[]
+      }
+      guide_places: {
+        Args: { _town: string; _type: string }
+        Returns: {
+          address: string
+          guide_slug: string
+          image_credit: string
+          image_page: string
+          image_url: string
+          intro: string
           lat: number
           lng: number
           name: string
