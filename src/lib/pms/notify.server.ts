@@ -1,0 +1,236 @@
+/**
+ * WhatsApp notices for the owner (14 Dec 2026, Bruno: "ik lees weinig mails"). Sent through XMS
+ * Messenger (postbus kind "notice", template xms_melding_nl) to the staff named in pms_settings
+ * "notify_staff" (default Bruno), and kept in pms_settings "notices" (last 50) for the PMS
+ * dashboard. Three kinds:
+ *  - right away: a partner answered a partner mail (outreachReplied);
+ *  - right away: a scheduled task failed (alerts.server, once per problem per day);
+ *  - the daily report at 18:00 (workflow daily-report.yml on the clock): partner mails, replies,
+ *    website requests and open problems of today.
+ * A notice never breaks the caller: errors are logged and kept with the notice.
+ */
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient;
+}
+
+export interface NoticeLog {
+  at: string;
+  title: string;
+  text: string;
+  ok: boolean;
+  error: string | null;
+}
+
+const LOG_KEY = "notices";
+const KEEP = 50;
+
+async function setting<T>(key: string): Promise<T | null> {
+  const db = await admin();
+  const r = await db.from("pms_settings").select("value").eq("key", key).maybeSingle();
+  return ((r.data as { value?: T } | null)?.value ?? null) as T | null;
+}
+
+async function staffNames(): Promise<string[]> {
+  const v = await setting<string[] | string>("notify_staff");
+  const list = Array.isArray(v) ? v : typeof v === "string" ? v.split(",") : [];
+  const clean = list.map((x) => String(x).trim()).filter((x) => x.length >= 2);
+  return clean.length ? clean.slice(0, 5) : ["Bruno"];
+}
+
+export async function recentNotices(): Promise<NoticeLog[]> {
+  return (await setting<NoticeLog[]>(LOG_KEY)) ?? [];
+}
+
+/** Sends one notice; returns whether XMS Messenger accepted it. Never throws. */
+export async function notify(title: string, text: string): Promise<boolean> {
+  let ok = false;
+  let error: string | null = null;
+  try {
+    const { xms } = await import("@/server/xms-messenger");
+    await xms.notice({
+      staff: await staffNames(),
+      title: title.slice(0, 120),
+      text: text.slice(0, 900),
+    });
+    ok = true;
+  } catch (e) {
+    error = e instanceof Error ? e.message : String(e);
+    console.error("[notify]", error);
+  }
+  try {
+    const db = await admin();
+    const log = [
+      { at: new Date().toISOString(), title, text, ok, error },
+      ...(await recentNotices()),
+    ];
+    await db.from("pms_settings").upsert({ key: LOG_KEY, value: log.slice(0, KEEP) });
+  } catch (e) {
+    console.error("[notify] log", e);
+  }
+  return ok;
+}
+
+const TZ = "Europe/Brussels";
+
+/** How far Brussels is ahead of UTC at this moment, in ms. */
+function offsetMs(at: Date): number {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: TZ,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    })
+      .formatToParts(at)
+      .map((x) => [x.type, x.value]),
+  );
+  const local = Date.UTC(
+    +p["year"]!,
+    +p["month"]! - 1,
+    +p["day"]!,
+    +p["hour"]!,
+    +p["minute"]!,
+    +p["second"]!,
+  );
+  return local - Math.floor(at.getTime() / 1000) * 1000;
+}
+
+/** Midnight in Brussels of the day (or, with month, the first of the month) of `now`, as ISO. */
+export function brusselsMidnight(now = new Date(), month = false): string {
+  const day = now.toLocaleDateString("en-CA", { timeZone: TZ });
+  const guess = Date.parse(`${month ? `${day.slice(0, 8)}01` : day}T00:00:00Z`);
+  return new Date(guess - offsetMs(new Date(guess))).toISOString();
+}
+
+export interface PartnerReply {
+  name: string;
+  town: string | null;
+  email: string | null;
+  replied_at: string;
+}
+
+export interface Digest {
+  since: string;
+  partners: {
+    mailedToday: number;
+    remindedToday: number;
+    mailedMonth: number;
+    monthTarget: number;
+    repliesToday: PartnerReply[];
+    /** Answers not followed up yet (status still "geantwoord"), newest first. */
+    openReplies: PartnerReply[];
+    bouncesToday: number;
+    queue: number;
+  };
+  requestsToday: Array<{ name: string; interest: string | null }>;
+  problems: Array<{ title: string; detail: string }>;
+}
+
+/** What happened today: the daily report and the PMS dashboard use the same figures. */
+export async function digest(now = new Date()): Promise<Digest> {
+  const db = await admin();
+  const since = brusselsMidnight(now);
+  const month = brusselsMidnight(now, true);
+  const { MONTHLY_MAILS } = await import("./partners.server");
+  const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
+  const lp = () => db.from("link_prospects").select("id", { count: "exact", head: true });
+  const replyRows = (rows: unknown) =>
+    (
+      (rows ?? []) as Array<{
+        name: string;
+        page_town: string | null;
+        email: string | null;
+        replied_at: string;
+      }>
+    ).map((r) => ({ name: r.name, town: r.page_town, email: r.email, replied_at: r.replied_at }));
+  const [mailedToday, remindedToday, mailedMonth, bouncesToday, queue, today, open, reqs, alerts] =
+    await Promise.all([
+      count(lp().gte("mailed_at", since)),
+      count(lp().gte("reminded_at", since)),
+      count(lp().gte("mailed_at", month)),
+      count(
+        db
+          .from("outreach_stop")
+          .select("value", { count: "exact", head: true })
+          .eq("reason", "bounce")
+          .gte("created_at", since),
+      ),
+      count(lp().eq("status", "idee").eq("outreach_step", 0).not("email", "is", null)),
+      db
+        .from("link_prospects")
+        .select("name, page_town, email, replied_at")
+        .gte("replied_at", since)
+        .order("replied_at", { ascending: false })
+        .limit(20),
+      db
+        .from("link_prospects")
+        .select("name, page_town, email, replied_at")
+        .eq("status", "geantwoord")
+        .order("replied_at", { ascending: false })
+        .limit(20),
+      db
+        .from("leads")
+        .select("name, interest")
+        .gte("created_at", since)
+        .eq("is_test", false)
+        .order("created_at", { ascending: false })
+        .limit(20),
+      import("./alerts.server").then((m) => m.openAlerts()).catch(() => []),
+    ]);
+  return {
+    since,
+    partners: {
+      mailedToday,
+      remindedToday,
+      mailedMonth,
+      monthTarget: MONTHLY_MAILS,
+      repliesToday: replyRows(today.data),
+      openReplies: replyRows(open.data),
+      bouncesToday,
+      queue,
+    },
+    requestsToday: ((reqs.data ?? []) as Array<{ name: string; interest: string | null }>).map(
+      (r) => ({
+        name: r.name,
+        interest: r.interest,
+      }),
+    ),
+    problems: (alerts as Array<{ title: string; detail: string; resolved_at: string | null }>)
+      .filter((a) => !a.resolved_at)
+      .map((a) => ({ title: a.title, detail: a.detail })),
+  };
+}
+
+const firstName = (n: string) => n.trim().split(/\s+/)[0] ?? n;
+
+/** The daily report as one WhatsApp text (one line per subject; the hub joins lines with " · "). */
+export function reportText(d: Digest): string {
+  const p = d.partners;
+  const lines = [
+    `Partner-mails: ${p.mailedToday} verstuurd${p.remindedToday ? `, ${p.remindedToday} herinneringen` : ""} (deze maand ${p.mailedMonth}/${p.monthTarget})`,
+    p.repliesToday.length
+      ? `Antwoorden: ${p.repliesToday.map((r) => `${r.name}${r.town ? ` (${r.town})` : ""}`).join(", ")}`
+      : "Antwoorden: geen nieuwe",
+    p.openReplies.length ? `Nog op te volgen: ${p.openReplies.length}` : "",
+    p.bouncesToday ? `Onbestelbaar: ${p.bouncesToday}` : "",
+    d.requestsToday.length
+      ? `Websiteaanvragen: ${d.requestsToday.length} (${d.requestsToday.map((r) => firstName(r.name)).join(", ")})`
+      : "Websiteaanvragen: geen",
+    d.problems.length
+      ? `Problemen: ${d.problems.map((x) => x.title).join("; ")}`
+      : "Taken: alles in orde",
+  ];
+  return lines.filter(Boolean).join("\n");
+}
+
+export async function dailyReport(now = new Date()) {
+  const d = await digest(now);
+  const day = now.toLocaleDateString("nl-BE", { timeZone: TZ, day: "numeric", month: "long" });
+  const sent = await notify(`Gold Estates dagrapport ${day}`, reportText(d));
+  return { sent, digest: d };
+}

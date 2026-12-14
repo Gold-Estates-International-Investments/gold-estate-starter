@@ -109,6 +109,7 @@ describe("planning", () => {
     for (const t of p.TASKS) expect(t.daytime === true || p.isNightHour(t.hour)).toBe(true);
     expect(p.TASKS.filter((t) => t.daytime).map((t) => t.key)).toEqual([
       "weekly-mail",
+      "daily-report",
       "partner-outreach",
     ]);
   });

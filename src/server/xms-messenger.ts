@@ -46,7 +46,7 @@ async function postbusToken(): Promise<string | null> {
 }
 
 /** Drops an item in the hub's postbus. The hub picks it up within seconds. */
-async function postbus(kind: "lead", payload: unknown): Promise<number> {
+async function postbus(kind: "lead" | "notice", payload: unknown): Promise<number> {
   const token = await postbusToken();
   if (!token)
     throw new XmsError("Deze site is nog niet gekoppeld aan XMS Messenger.", 500, "not_configured");
@@ -188,6 +188,20 @@ async function inboxLink(): Promise<string> {
 export const xms = {
   /** Link for the WhatsApp inbox iframe (postbus installs). */
   inboxLink,
+
+  /**
+   * A short report on WhatsApp to named staff of this project (postbus installs only): the hub
+   * sends it with the template xms_melding_nl, only to active staff whose name matches.
+   */
+  notice: async (n: { staff: string[]; title: string; text: string }) => {
+    if (!(await postbusToken()))
+      throw new XmsError(
+        "Deze site is nog niet gekoppeld aan XMS Messenger.",
+        500,
+        "not_configured",
+      );
+    return { queued: true as const, postbusId: await postbus("notice", n) };
+  },
 
   /** Connection test: which project this key belongs to. */
   project: () =>

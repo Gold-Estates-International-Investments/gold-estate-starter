@@ -413,6 +413,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
     bounced: z.array(z.string().max(200)).max(500).optional(),
   }),
   z.object({ action: z.literal("outreach_mailed"), days: z.number().int().max(90).optional() }),
+  z.object({ action: z.literal("daily_report") }),
   z.object({
     action: z.literal("usage_month"),
     tasks: z.array(z.string().max(60)).min(1).max(20),
@@ -1129,6 +1130,10 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "outreach_replied": {
       const { outreachReplied } = await import("@/lib/pms/partners.server");
       return outreachReplied(req.emails, req.bounced ?? []);
+    }
+    case "daily_report": {
+      const { dailyReport } = await import("@/lib/pms/notify.server");
+      return dailyReport();
     }
     case "outreach_mailed": {
       const { outreachMailed } = await import("@/lib/pms/partners.server");

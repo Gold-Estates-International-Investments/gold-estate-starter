@@ -421,6 +421,24 @@ export async function outreachReplied(emails: string[], bounced: string[] = []) 
       .update({ outreach_error: "bounce", status: "afgewezen" })
       .eq("email", e);
   }
+  if (replied > 0) {
+    // Right away on WhatsApp (src/lib/pms/notify.server.ts): who answered.
+    const r = await db
+      .from("link_prospects")
+      .select("name, page_town, email")
+      .in("email", [...new Set(emails.map((x) => x.toLowerCase()))])
+      .gte("replied_at", now);
+    const who = ((r.data ?? []) as Array<{ name: string; page_town: string | null; email: string }>)
+      .map((x) => `${x.name}${x.page_town ? ` (${x.page_town})` : ""} – ${x.email}`)
+      .join("\n");
+    const { notify } = await import("./notify.server");
+    await notify(
+      replied === 1
+        ? "een partner antwoordde op je mail"
+        : `${replied} partners antwoordden op je mail`,
+      `${who}\nHun antwoord staat in je mailbox bruno@gold-estates.be.`,
+    );
+  }
   return { replied, bounced: bounced.length };
 }
 
