@@ -1,3 +1,4 @@
+import type { PermissionKey } from "@/lib/pms/permissions";
 import {
   Building2,
   CalendarClock,
@@ -44,6 +45,8 @@ export interface PmsNavItem {
   pinned?: boolean;
   soon?: boolean;
   adminOnly?: boolean;
+  /** With adminOnly: also shown to someone with this right (PMS → Gebruikers → Rechten). */
+  permission?: PermissionKey;
   /** Sub-pages, shown in a small drop-down in the bar and indented in the side panel. */
   children?: Array<{ to: string; label: string; icon: LucideIcon; exact?: boolean }>;
 }
@@ -158,6 +161,7 @@ export const PMS_NAV: PmsNavItem[] = [
     icon: Coins,
     motion: "pulse",
     adminOnly: true,
+    permission: "costs",
   },
   {
     key: "planning",
@@ -167,6 +171,7 @@ export const PMS_NAV: PmsNavItem[] = [
     icon: CalendarClock,
     motion: "spin",
     adminOnly: true,
+    permission: "planning",
   },
   {
     key: "users",
@@ -244,4 +249,12 @@ export function pushRecent(key: string): string[] {
     // Private mode or blocked storage: recent items just are not remembered.
   }
   return next;
+}
+
+/** Nav items this user may see. */
+export function navAllowed(
+  auth: { isAdmin: boolean; can: (p: PermissionKey) => boolean },
+  item: PmsNavItem,
+): boolean {
+  return !item.adminOnly || auth.isAdmin || (item.permission ? auth.can(item.permission) : false);
 }

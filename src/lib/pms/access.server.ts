@@ -11,6 +11,8 @@ const TTL = 60_000;
 export interface Access {
   roles: AppRole[];
   active: boolean;
+  /** Extra rights (db/pms/102_permissions.sql); empty before that file runs. */
+  permissions: string[];
 }
 
 export function userAccess(userId: string): Promise<Access> {
@@ -18,15 +20,20 @@ export function userAccess(userId: string): Promise<Access> {
   if (hit && Date.now() - hit.at < TTL) return hit.value;
   const value = (async () => {
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
-    const [roles, profile] = await Promise.all([
+    const [roles, profile, perms] = await Promise.all([
       db.from("user_roles").select("role").eq("user_id", userId),
       db.from("profiles").select("active").eq("id", userId).maybeSingle(),
+      db
+        .from("user_permissions" as never)
+        .select("permission")
+        .eq("user_id" as never, userId as never),
     ]);
     if (roles.error) throw new Error(roles.error.message);
     if (profile.error) throw new Error(profile.error.message);
     return {
       roles: ((roles.data ?? []) as Array<{ role: AppRole }>).map((r) => r.role),
       active: Boolean((profile.data as { active?: boolean } | null)?.active),
+      permissions: ((perms.data ?? []) as Array<{ permission: string }>).map((p) => p.permission),
     };
   })();
   cache.set(userId, { at: Date.now(), value });
@@ -38,4 +45,16 @@ export function userAccess(userId: string): Promise<Access> {
 /** After a change to a user's roles or profile (PMS → Gebruikers). */
 export function forgetAccess(userId: string) {
   cache.delete(userId);
+}
+
+/** Throws unless the user is an active admin or has this right (PMS → Gebruikers → Rechten). */
+export async function assertPermission(
+  userId: string,
+  permission: string,
+  message = "Je hebt hier geen rechten voor.",
+): Promise<void> {
+  const { roles, active, permissions } = await userAccess(userId);
+  if (!active || !(roles.includes("admin") || permissions.includes(permission))) {
+    throw new Error(message);
+  }
 }

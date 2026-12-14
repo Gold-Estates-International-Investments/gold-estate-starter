@@ -75,6 +75,7 @@ export async function deleteUser(userId: string): Promise<void> {
 }
 
 function translate(message: string): string {
+  if (/eigenaar/i.test(message)) return "Het account van de eigenaar kan niet verwijderd worden.";
   if (/already (been )?registered|already exists/i.test(message)) {
     return "Er bestaat al een gebruiker met dit e-mailadres.";
   }

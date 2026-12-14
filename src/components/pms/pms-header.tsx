@@ -4,7 +4,15 @@ import { useEffect, useState } from "react";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { ROLE_LABELS } from "@/lib/pms/db";
 import { PmsAvatar } from "./avatar";
-import { DEFAULT_RECENT, PMS_NAV, matchNav, pushRecent, readRecent, type PmsNavItem } from "./nav";
+import {
+  DEFAULT_RECENT,
+  PMS_NAV,
+  matchNav,
+  navAllowed,
+  pushRecent,
+  readRecent,
+  type PmsNavItem,
+} from "./nav";
 import { navBadges, usePulse } from "@/lib/pms/pulse";
 import { GroupedNav } from "./grouped-nav";
 import { RewriteIndicator } from "./rewrite-progress";
@@ -23,7 +31,7 @@ export function PmsHeader() {
   const pulse = usePulse(auth.isAdmin);
   const alert = Object.values(navBadges(pulse.data)).some((b) => b.alert);
 
-  const allowed = PMS_NAV.filter((n) => !n.adminOnly || auth.isAdmin);
+  const allowed = PMS_NAV.filter((n) => navAllowed(auth, n));
 
   // Remember the section that was opened; close the panel on navigation.
   useEffect(() => {

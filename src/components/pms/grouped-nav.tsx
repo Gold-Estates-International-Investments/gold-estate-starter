@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { navBadges, usePulse } from "@/lib/pms/pulse";
-import { PMS_GROUPS, PMS_NAV, navGroup } from "./nav";
+import { PMS_GROUPS, PMS_NAV, navAllowed, navGroup } from "./nav";
 
 /**
  * Every PMS section in five groups (Overzicht, Leads & aanvragen, Aanbod, Groei, Beheer),
@@ -12,7 +12,7 @@ export function GroupedNav({ variant }: { variant: "panel" }) {
   const auth = usePmsAuth();
   const pulse = usePulse(auth.isAdmin);
   const badges = navBadges(pulse.data);
-  const allowed = PMS_NAV.filter((n) => (!n.adminOnly || auth.isAdmin) && !n.soon);
+  const allowed = PMS_NAV.filter((n) => navAllowed(auth, n) && !n.soon);
 
   return (
     <nav className={`pms-gnav is-${variant}`} aria-label="Onderdelen">
