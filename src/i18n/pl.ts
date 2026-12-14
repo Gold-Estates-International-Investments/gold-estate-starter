@@ -5,7 +5,7 @@ export const pl: Dict = {
   meta: {
     title: "Gold Estates — Nieruchomości w Hiszpanii i Dubaju",
     description:
-      "Nowe i używane nieruchomości na wybrzeżach Hiszpanii oraz projekty off-plan w Dubaju. Licencjonowana belgijska firma z osobistą opieką aż do odbioru kluczy.",
+      "Nowe nieruchomości na wybrzeżach Hiszpanii oraz projekty off-plan w Dubaju: specjalizujemy się wyłącznie w rynku pierwotnym. Licencjonowana belgijska firma z osobistą opieką aż do odbioru kluczy.",
   },
   countries: { es: "Hiszpania", ae: "Dubaj", both: "Hiszpania i Dubaj", belgium: "Belgia" },
   nav: {
@@ -227,7 +227,7 @@ export const pl: Dict = {
     page: (p: number, n: number) => `Strona ${p} z ${n}`,
     metaTitle: "Nieruchomości na sprzedaż w Hiszpanii i Dubaju | Gold Estates",
     metaDescription:
-      "Nowe i używane domy na Costa Blanca, Costa Calida, Costa del Sol i Teneryfie oraz wybór w Dubaju. Szukaj własnymi słowami.",
+      "Nowe domy na Costa Blanca, Costa Calida, Costa del Sol i Teneryfie oraz projekty off-plan w Dubaju. Szukaj własnymi słowami.",
     loading: "Ładowanie…",
   },
   consent: {
@@ -561,7 +561,7 @@ export const pl: Dict = {
       before: "Aby",
       verb: "mieszkać",
       after: ".",
-      text: "Drugi dom w słońcu, dłuższy pobyt albo miejsce na emeryturę. Sprzedajemy nieruchomości z rynku pierwotnego i wtórnego, realizujemy własne projekty i budujemy wille na zamówienie.",
+      text: "Drugi dom w słońcu, dłuższy pobyt albo miejsce na emeryturę. Specjalizujemy się wyłącznie w nowych nieruchomościach: sprzedajemy nieruchomości z rynku pierwotnego, realizujemy własne projekty i budujemy wille na zamówienie.",
       season: "Cały rok",
       cta: "Nieruchomości w Hiszpanii",
     },
@@ -582,7 +582,7 @@ export const pl: Dict = {
     roles: [
       { title: "Deweloperka", text: "Nasze własne projekty mieszkaniowe" },
       { title: "Doświadczenie budowlane", text: "25 lat doświadczenia, od fundamentów po dach" },
-      { title: "Nieruchomości", text: "Rynek pierwotny i wtórny, Hiszpania i Dubaj" },
+      { title: "Nieruchomości", text: "Wyłącznie rynek pierwotny, Hiszpania i Dubaj" },
     ],
   },
   voice: {

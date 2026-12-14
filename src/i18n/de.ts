@@ -5,7 +5,7 @@ export const de: Dict = {
   meta: {
     title: "Gold Estates — Immobilien in Spanien & Dubai",
     description:
-      "Neubau- und Bestandsimmobilien an Spaniens Küsten und Off-Plan-Projekte in Dubai. Belgisches, lizenziertes Unternehmen mit persönlicher Begleitung bis zur Schlüsselübergabe.",
+      "Neubauimmobilien an Spaniens Küsten und Off-Plan-Projekte in Dubai: Wir sind ausschließlich auf Neubau spezialisiert. Belgisches, lizenziertes Unternehmen mit persönlicher Begleitung bis zur Schlüsselübergabe.",
   },
   countries: { es: "Spanien", ae: "Dubai", both: "Spanien & Dubai", belgium: "Belgien" },
   nav: {
@@ -229,7 +229,7 @@ export const de: Dict = {
     page: (p: number, n: number) => `Seite ${p} von ${n}`,
     metaTitle: "Immobilien zu verkaufen in Spanien und Dubai | Gold Estates",
     metaDescription:
-      "Neubau und Bestand an der Costa Blanca, Costa Calida, Costa del Sol und auf Teneriffa sowie eine Auswahl in Dubai. Suchen Sie in Ihren eigenen Worten.",
+      "Neubauimmobilien an der Costa Blanca, Costa Calida, Costa del Sol und auf Teneriffa sowie Off-Plan-Projekte in Dubai. Suchen Sie in Ihren eigenen Worten.",
     loading: "Wird geladen…",
   },
   consent: {
@@ -566,7 +566,7 @@ export const de: Dict = {
       before: "Zum",
       verb: "Leben",
       after: ".",
-      text: "Ein Zweitwohnsitz in der Sonne, ein längerer Aufenthalt oder ein Ort für den Ruhestand. Wir verkaufen Neubau und Bestand, entwickeln eigene Projekte und bauen Villen nach Maß.",
+      text: "Ein Zweitwohnsitz in der Sonne, ein längerer Aufenthalt oder ein Ort für den Ruhestand. Wir sind ausschließlich auf Neubau spezialisiert: Wir verkaufen Neubauimmobilien, entwickeln eigene Projekte und bauen Villen nach Maß.",
       season: "Das ganze Jahr",
       cta: "Immobilien in Spanien",
     },
@@ -587,7 +587,7 @@ export const de: Dict = {
     roles: [
       { title: "Projektentwicklung", text: "Unsere eigenen Wohnprojekte" },
       { title: "Bau-Expertise", text: "25 Jahre Erfahrung, vom Fundament bis zum Dach" },
-      { title: "Immobilien", text: "Neubau und Bestand, Spanien und Dubai" },
+      { title: "Immobilien", text: "Ausschließlich Neubau, Spanien und Dubai" },
     ],
   },
   voice: {

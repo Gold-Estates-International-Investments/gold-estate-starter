@@ -7,7 +7,7 @@ export const en = {
   meta: {
     title: "Gold Estates — Property in Spain & Dubai",
     description:
-      "New-build and resale homes on the Spanish coasts and off-plan projects in Dubai. Belgian-run and licensed, with personal guidance from the first question to the keys.",
+      "New-build homes on the Spanish coasts and off-plan projects in Dubai: we specialise in new build only. Belgian-run and licensed, with personal guidance from the first question to the keys.",
   },
   countries: { es: "Spain", ae: "Dubai", both: "Spain & Dubai", belgium: "Belgium" },
   nav: {
@@ -228,7 +228,7 @@ export const en = {
     page: (p: number, n: number) => `Page ${p} of ${n}`,
     metaTitle: "Properties for sale in Spain and Dubai | Gold Estates",
     metaDescription:
-      "New-build and resale homes on the Costa Blanca, Costa Calida, Costa del Sol and in Tenerife, plus a selection in Dubai. Search in your own words.",
+      "New-build homes on the Costa Blanca, Costa Calida, Costa del Sol and in Tenerife, plus off-plan projects in Dubai. Search in your own words.",
     loading: "Loading…",
   },
   consent: {
@@ -563,7 +563,7 @@ export const en = {
       before: "To",
       verb: "live",
       after: ".",
-      text: "A second home in the sun, a longer stay, or a place to retire. We sell new build and resale, develop our own projects and build villas à la carte.",
+      text: "A second home in the sun, a longer stay, or a place to retire. We specialise in new build only: we sell new-build homes, develop our own projects and build villas à la carte.",
       season: "All year",
       cta: "Homes in Spain",
     },
@@ -584,7 +584,7 @@ export const en = {
     roles: [
       { title: "Project development", text: "Our own residential projects" },
       { title: "Building expertise", text: "25 years of experience, from foundations to roof" },
-      { title: "Real estate", text: "New build and resale, Spain and Dubai" },
+      { title: "Real estate", text: "New build only, Spain and Dubai" },
     ],
   },
   voice: {

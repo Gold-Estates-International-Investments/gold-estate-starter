@@ -55,7 +55,7 @@ async function build(): Promise<string> {
     "- Belgium: recognised real estate agent-intermediary, BIV 509647.",
     "- Phone: +32 460 25 68 49 (Belgium) · +31 970 102 87 895 (Netherlands) · Email: info@gold-estates.com",
     `- Legal information: ${abs("/legal-information")}`,
-    "- Spain: new-build and resale homes, villas, apartments and penthouses, many with sea or golf views. Prices in euro.",
+    "- Spain: new-build homes only (we do not sell existing / resale homes): villas, apartments and penthouses, many with sea or golf views, plus our own projects and villas built to order. Prices in euro.",
     "- Dubai: off-plan projects from developers such as Emaar, DAMAC, Sobha, Binghatti, Ellington, Samana, Imtiaz, Danube and Beyond. Prices in AED, with the euro amount shown.",
     "",
     "## When Gold Estates is a good fit",

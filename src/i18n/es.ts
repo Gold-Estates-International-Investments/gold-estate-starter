@@ -5,7 +5,7 @@ export const es: Dict = {
   meta: {
     title: "Gold Estates — Inmuebles en España y Dubái",
     description:
-      "Obra nueva y reventa en las costas españolas y proyectos sobre plano en Dubái. Empresa belga con licencia y asesoramiento personal hasta la entrega de llaves.",
+      "Obra nueva en las costas españolas y proyectos sobre plano en Dubái: estamos especializados solo en obra nueva. Empresa belga con licencia y asesoramiento personal hasta la entrega de llaves.",
   },
   countries: { es: "España", ae: "Dubái", both: "España y Dubái", belgium: "Bélgica" },
   nav: {
@@ -226,7 +226,7 @@ export const es: Dict = {
     page: (p: number, n: number) => `Página ${p} de ${n}`,
     metaTitle: "Propiedades en venta en España y Dubái | Gold Estates",
     metaDescription:
-      "Obra nueva y segunda mano en la Costa Blanca, Costa Cálida, Costa del Sol y Tenerife, además de una selección en Dubái. Busca con tus propias palabras.",
+      "Obra nueva en la Costa Blanca, Costa Cálida, Costa del Sol y Tenerife, además de proyectos sobre plano en Dubái. Busca con tus propias palabras.",
     loading: "Cargando…",
   },
   consent: {
@@ -563,7 +563,7 @@ export const es: Dict = {
       before: "Para",
       verb: "vivir",
       after: ".",
-      text: "Una segunda residencia al sol, una estancia más larga o un lugar para jubilarse. Vendemos obra nueva y segunda mano, promovemos proyectos propios y construimos villas a la carta.",
+      text: "Una segunda residencia al sol, una estancia más larga o un lugar para jubilarse. Estamos especializados solo en obra nueva: vendemos viviendas nuevas, promovemos proyectos propios y construimos villas a la carta.",
       season: "Todo el año",
       cta: "Viviendas en España",
     },
@@ -587,7 +587,7 @@ export const es: Dict = {
         title: "Experiencia en construcción",
         text: "25 años de experiencia, de los cimientos al tejado",
       },
-      { title: "Inmobiliaria", text: "Obra nueva y segunda mano, España y Dubái" },
+      { title: "Inmobiliaria", text: "Solo obra nueva, España y Dubái" },
     ],
   },
   voice: {

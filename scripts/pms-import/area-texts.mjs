@@ -159,9 +159,6 @@ function facts(t) {
     nearest_airports_straight_line_km: airports(t),
     nearby_places_with_homes: t.nearby,
     kinds_of_homes_for_sale: (t.market?.types ?? []).map((x) => `${x.type}: ${x.homes}`),
-    new_build_vs_resale: t.market
-      ? `${t.market.new_build} new build, ${t.market.resale} resale`
-      : null,
     our_current_introduction: t.currentIntro,
   };
 }
@@ -175,7 +172,7 @@ FACTS YOU MAY USE (checked):
 ${JSON.stringify(f, null, 2)}
 
 Write in Belgian Dutch (Flemish, but reading well in the Netherlands too), addressing the reader with "je". JSON fields:
-- intro: exactly 2 paragraphs (50–80 words each). Paragraph 1: the hook — what makes ${t.name} attractive and for whom. Paragraph 2: what kind of homes you find here (from the facts, without numbers) and a soft invitation to browse the homes below or ask an advisor.
+- intro: exactly 2 paragraphs (50–80 words each). Paragraph 1: the hook — what makes ${t.name} attractive and for whom. Paragraph 2: what kind of homes you find here (from the facts, without numbers; Gold Estates offers new build only, so speak only of new-build homes and projects) and a soft invitation to browse the homes below or ask an advisor.
 - meta_description: max 150 characters, with "${t.name}" and "nieuwbouw" or "woning kopen", inviting a click.
 - location: 2–3 paragraphs (60–100 words each) on location and atmosphere: where it lies (coast, hills, city), what daily life feels like, beaches/marina/old centre/golf/nature where you are certain, the character in the seasons.
 - access: 1–2 paragraphs on getting there: the nearest airports with the distance from the facts written as "ongeveer X km in vogelvlucht" (never driving times or flight times), the nearby cities and the main road or metro line ONLY if you are certain (e.g. AP-7/A-7, E 11 / Sheikh Zayed Road, Dubai Metro Red Line).

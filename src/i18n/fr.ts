@@ -5,7 +5,7 @@ export const fr: Dict = {
   meta: {
     title: "Gold Estates — Immobilier en Espagne & à Dubaï",
     description:
-      "Biens neufs et de revente sur les côtes espagnoles et projets sur plan à Dubaï. Société belge agréée, avec un accompagnement personnel jusqu’à la remise des clés.",
+      "Biens neufs sur les côtes espagnoles et projets sur plan à Dubaï : nous sommes spécialisés uniquement dans le neuf. Société belge agréée, avec un accompagnement personnel jusqu’à la remise des clés.",
   },
   countries: { es: "Espagne", ae: "Dubaï", both: "Espagne & Dubaï", belgium: "Belgique" },
   nav: {
@@ -227,7 +227,7 @@ export const fr: Dict = {
     page: (p: number, n: number) => `Page ${p} sur ${n}`,
     metaTitle: "Biens à vendre en Espagne et à Dubaï | Gold Estates",
     metaDescription:
-      "Neuf et revente sur la Costa Blanca, la Costa Calida, la Costa del Sol et à Tenerife, ainsi qu'une sélection à Dubaï. Cherchez avec vos propres mots.",
+      "Biens neufs sur la Costa Blanca, la Costa Calida, la Costa del Sol et à Tenerife, ainsi que des projets sur plan à Dubaï. Cherchez avec vos propres mots.",
     loading: "Chargement…",
   },
   consent: {
@@ -562,7 +562,7 @@ export const fr: Dict = {
       before: "Pour",
       verb: "vivre",
       after: ".",
-      text: "Une résidence secondaire au soleil, un séjour prolongé ou un lieu pour la retraite. Nous vendons du neuf et de la revente, développons nos propres projets et construisons des villas à la carte.",
+      text: "Une résidence secondaire au soleil, un séjour prolongé ou un lieu pour la retraite. Nous sommes spécialisés uniquement dans le neuf : nous vendons des biens neufs, développons nos propres projets et construisons des villas à la carte.",
       season: "Toute l’année",
       cta: "Biens en Espagne",
     },
@@ -583,7 +583,7 @@ export const fr: Dict = {
     roles: [
       { title: "Promotion immobilière", text: "Nos propres projets résidentiels" },
       { title: "Expertise en construction", text: "25 ans d’expérience, des fondations au toit" },
-      { title: "Immobilier", text: "Neuf et revente, Espagne et Dubaï" },
+      { title: "Immobilier", text: "Uniquement du neuf, Espagne et Dubaï" },
     ],
   },
   voice: {
