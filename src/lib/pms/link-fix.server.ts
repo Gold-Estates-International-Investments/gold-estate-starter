@@ -108,26 +108,35 @@ export async function linkFix(input: FixInput) {
     if (want.length < 2) return null;
     let best: { id: number; score: number } | null = null;
     let second = 0;
+    // Every word of the old address in the title or address: a full match. Several articles
+    // can match fully (an old and a rewritten version of the same article, both live): then
+    // the newest one, which is the same subject.
+    const full = new Set<number>();
     for (const s of slugs) {
       const shared = want.filter((w) => s.words.includes(w)).length;
       const score = shared / want.length;
       if (shared < 2 || score < 0.6) continue;
+      if (score === 1) full.add(s.post_id);
       if (!best || score > best.score) {
         if (best && best.id !== s.post_id) second = best.score;
         best = { id: s.post_id, score };
       } else if (s.post_id !== best.id && score > second) second = score;
     }
-    // Two different articles equally good: not clear, no guess.
+    if (full.size > 1)
+      return [...full].sort((a, b) =>
+        String(byId.get(b)?.date ?? "").localeCompare(String(byId.get(a)?.date ?? "")),
+      )[0]!;
+    // Two different articles equally good (not fully): not clear, no guess.
     return best && best.score > second ? best.id : null;
   }
 
   const LISTINGS =
-    /^(listings?|listados?|property|properties|propiedades|woningen|aanbod|immobilien|nieruchomosci|biens)$/;
+    /^(listings?|listados?|property|properties|propiedades|woningen|aanbod|immobilien|nieruchomosci|biens|listes)$/;
   const CONTACT = /^(contact|contacto|kontakt|contactez-nous)$/;
   function target(path: string, code: Locale): string | null {
     const parts = path.split("/").filter(Boolean);
     if (parts[0] && (CODES as readonly string[]).includes(parts[0])) parts.shift();
-    else if (/^[a-z]{2}$/.test(parts[0] ?? "")) parts.shift();
+    else if (/^[a-z]{2}(-[a-z]{2})?$/.test(parts[0] ?? "")) parts.shift();
     if (!parts.length) return i18n.localeHome(code);
     if (CONTACT.test(parts[0]!))
       return `${i18n.localeHome(code) === "/" ? "" : i18n.localeHome(code)}/#talk`;
