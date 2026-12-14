@@ -438,14 +438,43 @@ export const importRequestSchema = z.discriminatedUnion("action", [
           page: z.record(z.string(), z.unknown()).optional(),
           imageUrl: z
             .string()
-            .regex(/^https:\/\/(upload|thumb)\.wikimedia\.org\//)
-            .max(600)
+            .regex(
+              /^https:\/\/((upload|thumb)\.wikimedia\.org|[a-z0-9-]+\.googleusercontent\.com)\//,
+            )
+            .max(1500)
             .optional(),
           imageCredit: z.string().max(300).optional(),
-          imagePage: z.string().url().max(600).optional(),
+          imagePage: z.string().url().max(1500).optional(),
+          imageSource: z.enum(["google", "wikimedia"]).optional(),
+          googlePlaceId: z
+            .string()
+            .regex(/^[A-Za-z0-9_-]{10,300}$/)
+            .optional(),
         }),
       )
       .max(40),
+  }),
+  z.object({ action: z.literal("place_photos_due"), max: z.number().int().min(1).max(200) }),
+  z.object({
+    action: z.literal("place_photos_save"),
+    items: z
+      .array(
+        z.object({
+          id: z.number().int(),
+          googlePlaceId: z
+            .string()
+            .regex(/^[A-Za-z0-9_-]{10,300}$/)
+            .optional(),
+          imageUrl: z
+            .string()
+            .regex(/^https:\/\/[a-z0-9-]+\.googleusercontent\.com\//)
+            .max(1500)
+            .nullable(),
+          imageCredit: z.string().max(300).optional(),
+          imagePage: z.string().url().max(1500).optional(),
+        }),
+      )
+      .max(200),
   }),
   z.object({
     action: z.literal("link_fix"),
@@ -1204,6 +1233,14 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "place_candidates": {
       const { placeCandidates } = await import("@/lib/pms/place-pages.server");
       return placeCandidates(req.count);
+    }
+    case "place_photos_due": {
+      const { placePhotosDue } = await import("@/lib/pms/place-pages.server");
+      return placePhotosDue(req.max);
+    }
+    case "place_photos_save": {
+      const { placePhotosSave } = await import("@/lib/pms/place-pages.server");
+      return placePhotosSave(req.items);
     }
     case "place_save": {
       const { placeSave } = await import("@/lib/pms/place-pages.server");

@@ -299,6 +299,91 @@ async function photo(p) {
   return null;
 }
 
+// Google Places (API "Places API (New)" on the Google Cloud project of the key). The key stays
+// in GitHub: we keep only the photo address, its author and the place id; Google allows the
+// photo address and author up to 30 days, so they are refreshed every 25 days (photosRefresh).
+const GKEY = process.env.GOOGLE_PLACES_API_KEY || process.env.PAGESPEED_API_KEY || "";
+let googleState = GKEY ? "unknown" : "no key";
+async function gfetch(url, init = {}) {
+  const r = await fetch(url, {
+    ...init,
+    headers: { "X-Goog-Api-Key": GKEY, ...(init.headers ?? {}) },
+    signal: AbortSignal.timeout(20000),
+  });
+  if (r.status === 403 || r.status === 400) {
+    const body = await r.text();
+    googleState = `refused (${r.status}): ${body.replace(/\s+/g, " ").slice(0, 220)}`;
+    return null;
+  }
+  if (!r.ok) return null;
+  googleState = "ok";
+  return r.json();
+}
+/** The photo of a Google place (first photo) with its author, or null. */
+async function googleMedia(place) {
+  const ph = place?.photos?.[0];
+  if (!ph?.name) return null;
+  const media = await gfetch(
+    `https://places.googleapis.com/v1/${ph.name}/media?maxWidthPx=1280&skipHttpRedirect=true`,
+  );
+  if (!media?.photoUri) return null;
+  const a = ph.authorAttributions?.[0];
+  return {
+    googlePlaceId: place.id,
+    imageUrl: media.photoUri,
+    imageCredit: `${(a?.displayName ?? "Google").slice(0, 120)} via Google Maps`,
+    imagePage: a?.uri ?? place.googleMapsUri ?? undefined,
+  };
+}
+/** Finds the place on Google (name + town, within 300 m of our point) and its photo. */
+async function googlePhoto(p) {
+  if (!GKEY || googleState.startsWith("refused")) return null;
+  try {
+    let place = null;
+    if (p.google_place_id) {
+      place = await gfetch(`https://places.googleapis.com/v1/places/${p.google_place_id}`, {
+        headers: { "X-Goog-FieldMask": "id,photos,googleMapsUri" },
+      });
+    } else {
+      const found = await gfetch("https://places.googleapis.com/v1/places:searchText", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Goog-FieldMask": "places.id,places.location,places.photos,places.googleMapsUri",
+        },
+        body: JSON.stringify({
+          textQuery: `${p.name}, ${p.page_town}`,
+          maxResultCount: 3,
+          locationBias: {
+            circle: { center: { latitude: p.lat, longitude: p.lng }, radius: 300 },
+          },
+        }),
+      });
+      place = (found?.places ?? []).find(
+        (x) => x.location && km(p.lat, p.lng, x.location.latitude, x.location.longitude) <= 0.3,
+      );
+    }
+    return place ? await googleMedia(place) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Live pages without a photo get one; Google photos older than 25 days are fetched again. */
+async function photosRefresh() {
+  const { places: due } = await api({ action: "place_photos_due", max: 60 });
+  if (!due.length || !GKEY) return { due: due.length, saved: 0 };
+  const items = [];
+  for (const p of due) {
+    const g = await googlePhoto(p);
+    if (googleState.startsWith("refused")) break;
+    if (g) items.push({ id: p.id, ...g });
+    else if (p.image_source === "google") items.push({ id: p.id, imageUrl: null });
+  }
+  const r = items.length ? await api({ action: "place_photos_save", items }) : { saved: 0 };
+  return { due: due.length, saved: items.filter((x) => x.imageUrl).length, ...r };
+}
+
 const KIND = {
   hotel: "a hotel",
   restaurant: "a restaurant",
@@ -457,6 +542,12 @@ const sameShape = (a, b) =>
   b?.title && b.intro && b.sections?.length === a.sections.length && b.faq?.length === a.faq.length;
 
 const t0 = Date.now();
+if (process.env.PHOTOS_ONLY === "true") {
+  const r = await photosRefresh();
+  console.log(`Photos: ${r.due} due, ${r.saved} from Google. Google Places: ${googleState}`);
+  if (googleState.startsWith("refused")) process.exit(1);
+  process.exit(0);
+}
 const { places, waiting } = await api({ action: "place_candidates", count: COUNT });
 console.log(`${places.length} place(s) tonight; ${waiting} waiting in all.`);
 const results = [];
@@ -506,7 +597,11 @@ for (const p of places) {
     );
     for (const [lang, t] of tr)
       if (sameShape(w.page, t) && !BANNED.test(JSON.stringify(t))) page[lang] = t;
-    const img = p.image_url ? null : await photo(p);
+    // Photo: a free Wikimedia Commons photo first, else the place's photo on Google Maps.
+    const img = p.image_url
+      ? null
+      : ((await photo(p).then((x) => (x ? { ...x, imageSource: "wikimedia" } : null))) ??
+        (await googlePhoto(p).then((x) => (x ? { ...x, imageSource: "google" } : null))));
     results.push({ id: p.id, status: "live", page, ...(img ?? {}) });
     console.log(
       `  live: ${w.page.title} (${Object.keys(page).length - 1} languages${img ? ", photo" : p.image_url ? ", own photo" : ", no photo"})`,
@@ -524,6 +619,8 @@ if (results.length) {
   const saved = await api({ action: "place_save", items: results });
   console.log(`\nSaved: ${saved.live} live, ${saved.refused} refused.`);
 }
+const ph = await photosRefresh().catch((e) => ({ error: e.message }));
+console.log(`Photos: ${JSON.stringify(ph)}. Google Places: ${googleState}`);
 console.log(`Done in ${Math.round((Date.now() - t0) / 60000)} min.`);
 await saveUsage();
 if (process.env.GITHUB_STEP_SUMMARY)
