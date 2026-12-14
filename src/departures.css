@@ -7789,3 +7789,96 @@
     line-height: 1.7;
   }
 }
+
+/* Guide pages per town ("Hotels in Calpe", rubric-page.tsx): photo or neutral tile, name,
+   address, phone, website; photo credits under each photo (Wikimedia Commons licence). */
+@layer components {
+  .rubric-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 28px 24px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rubric-place {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+  .rubric-photo {
+    margin: 0 0 14px;
+  }
+  .rubric-photo img,
+  .rubric-tile {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background: var(--board);
+  }
+  /* No free photo: one letter on a board tile, like the flight board on the home page. */
+  .rubric-tile {
+    display: grid;
+    place-items: center;
+    color: var(--gold);
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .rubric-photo figcaption {
+    margin-top: 6px;
+    color: var(--ink-3);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .rubric-photo figcaption a {
+    color: inherit;
+  }
+  .rubric-body h3 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .rubric-body h3 a {
+    color: inherit;
+    text-decoration-color: var(--gold);
+    text-underline-offset: 4px;
+  }
+  .rubric-addr {
+    margin: 0 0 8px;
+    color: var(--ink-2);
+    font-size: 15px;
+  }
+  .rubric-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0;
+    font-size: 14px;
+  }
+  .rubric-links a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 3px;
+  }
+  .rubric-links a:hover {
+    color: var(--gold-ink);
+    text-decoration-color: var(--gold);
+  }
+  .rubric-own {
+    font-weight: 600;
+  }
+  .rubric-own .icon {
+    width: 12px;
+    height: 12px;
+    vertical-align: -1px;
+  }
+  .rubric-source {
+    margin: 36px 0 0;
+    color: var(--ink-3);
+    font-size: 13px;
+  }
+}

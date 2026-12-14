@@ -23,6 +23,8 @@ import type {
 import { breadcrumbLd, jsonLd, languageLinks, shareMeta, SITE_ORIGIN } from "@/lib/seo";
 import type { AreaBlocks } from "@/lib/area-blocks";
 import { AREA_LABELS } from "./area-labels";
+import { TownRubrics } from "./rubric-page";
+import type { Rubric } from "@/lib/rubrics";
 
 /**
  * Region and town pages: /nl-be/regios, /nl-be/regios/costa-blanca-noord,
@@ -537,7 +539,16 @@ export function RegionView({ r, data }: { r: Region; data: RegionPageData }) {
   );
 }
 
-export function TownView({ r, data }: { r: Region; data: TownPageData }) {
+export function TownView({
+  r,
+  data,
+  rubrics = [],
+}: {
+  r: Region;
+  data: TownPageData;
+  /** Guide pages of the town ("Hotels in Calpe", src/lib/rubrics.ts). */
+  rubrics?: Array<{ rubric: Rubric; places: number }>;
+}) {
   const { t, locale } = useI18n();
   const code = locale.code;
   return (
@@ -575,6 +586,7 @@ export function TownView({ r, data }: { r: Region; data: TownPageData }) {
               ))}
             </nav>
           )}
+          <TownRubrics r={r} town={data.name} list={rubrics} />
         </section>
         <MarketBlock data={data} />
         {data.homes.length > 0 && (

@@ -141,6 +141,79 @@ const badMail = (e) =>
   /(example|sentry|wixpress|domain\.com|\.png|\.jpg|\.webp|noreply|no-reply)/i.test(e);
 
 /** mailto on the home page or a contact page of the place's own site, same domain preferred. */
+/**
+ * A free photo for the guide pages (db/pms/097): only when OpenStreetMap links one on Wikimedia
+ * Commons (tags wikimedia_commons, image or wikidata → P18), only with a free licence, and
+ * always with maker and licence. Never a photo from the place's own site (copyright).
+ */
+const FREE = /^(cc0|cc[ -]by|public domain|pd\b|pdm)/i;
+const plain = (html) =>
+  String(html ?? "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/\s+/g, " ")
+    .trim();
+function commonsFile(tags) {
+  const c = String(tags.wikimedia_commons ?? "");
+  if (/^File:/i.test(c)) return c.replace(/^file:/i, "");
+  const img = String(tags.image ?? "");
+  const m =
+    img.match(/commons\.wikimedia\.org\/wiki\/File:([^?#]+)/i) ??
+    img.match(
+      /upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/i,
+    );
+  if (m) return decodeURIComponent(m[1]).replace(/_/g, " ");
+  if (/^File:/i.test(img)) return img.replace(/^file:/i, "");
+  return null;
+}
+async function wikidataFile(q) {
+  if (!/^Q\d+$/.test(q ?? "")) return null;
+  try {
+    const r = await fetch(`https://www.wikidata.org/wiki/Special:EntityData/${q}.json`, {
+      headers: { "User-Agent": UA },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    return j.entities?.[q]?.claims?.P18?.[0]?.mainsnak?.datavalue?.value ?? null;
+  } catch {
+    return null;
+  }
+}
+async function photoOf(tags) {
+  const file = commonsFile(tags) ?? (await wikidataFile(tags.wikidata));
+  if (!file) return null;
+  try {
+    const u = new URL("https://commons.wikimedia.org/w/api.php");
+    for (const [k, v] of Object.entries({
+      action: "query",
+      format: "json",
+      titles: `File:${file}`,
+      prop: "imageinfo",
+      iiprop: "url|extmetadata",
+      iiurlwidth: "960",
+    }))
+      u.searchParams.set(k, v);
+    const r = await fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10000) });
+    if (!r.ok) return null;
+    const page = Object.values((await r.json()).query?.pages ?? {})[0];
+    const info = page?.imageinfo?.[0];
+    const meta = info?.extmetadata ?? {};
+    const licence = plain(meta.LicenseShortName?.value);
+    if (!info?.thumburl || !FREE.test(licence)) return null;
+    const artist = plain(meta.Artist?.value).slice(0, 120) || "Wikimedia Commons";
+    return {
+      imageUrl: info.thumburl.split("?")[0],
+      imageCredit: `${artist}, ${licence}`.slice(0, 200),
+      imagePage: info.descriptionurl ?? null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 async function emailFromSite(url) {
   const host = new URL(url).hostname.replace(/^www\./, "");
   const pages = [url, new URL("/contact", url).toString(), new URL("/contacto", url).toString()];
@@ -217,7 +290,14 @@ for (const t of chosen) {
       town: t.town,
       region: t.region,
       market: t.market,
+      tags,
     });
+  }
+  // A free Wikimedia Commons photo where OpenStreetMap links one.
+  for (const p of places) {
+    const photo = await photoOf(p.tags);
+    delete p.tags;
+    if (photo) Object.assign(p, photo);
   }
   // Look up the missing e-mail addresses on the places' own sites, 8 at a time.
   const todo = places.filter((p) => !p.email);
@@ -231,7 +311,7 @@ for (const t of chosen) {
   total.found += places.length;
   total.withMail += places.filter((p) => p.email).length;
   console.log(
-    `${t.area.padEnd(21)} ${t.town.padEnd(28)} ${places.length} places, ${places.filter((p) => p.email).length} with e-mail`,
+    `${t.area.padEnd(21)} ${t.town.padEnd(28)} ${places.length} places, ${places.filter((p) => p.email).length} with e-mail, ${places.filter((p) => p.imageUrl).length} with a photo`,
   );
   if (!DRY && places.length) {
     const r = await api({ action: "partner_save", places });
