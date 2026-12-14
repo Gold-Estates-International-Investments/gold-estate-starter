@@ -1091,6 +1091,7 @@ export type Database = {
           domain: string | null
           email: string | null
           found_by: string | null
+          google_place_id: string | null
           guide_note: string | null
           guide_page: Json | null
           guide_slug: string | null
@@ -1098,7 +1099,9 @@ export type Database = {
           guide_written_at: string | null
           id: number
           image_credit: string | null
+          image_fetched_at: string | null
           image_page: string | null
+          image_source: string | null
           image_url: string | null
           kind: string
           language: string | null
@@ -1150,6 +1153,7 @@ export type Database = {
           domain?: never
           email?: string | null
           found_by?: string | null
+          google_place_id?: string | null
           guide_note?: string | null
           guide_page?: Json | null
           guide_slug?: string | null
@@ -1157,7 +1161,9 @@ export type Database = {
           guide_written_at?: string | null
           id?: number
           image_credit?: string | null
+          image_fetched_at?: string | null
           image_page?: string | null
+          image_source?: string | null
           image_url?: string | null
           kind?: string
           language?: string | null
@@ -1208,6 +1214,7 @@ export type Database = {
           domain?: never
           email?: string | null
           found_by?: string | null
+          google_place_id?: string | null
           guide_note?: string | null
           guide_page?: Json | null
           guide_slug?: string | null
@@ -1215,7 +1222,9 @@ export type Database = {
           guide_written_at?: string | null
           id?: number
           image_credit?: string | null
+          image_fetched_at?: string | null
           image_page?: string | null
+          image_source?: string | null
           image_url?: string | null
           kind?: string
           language?: string | null
