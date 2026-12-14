@@ -81,3 +81,50 @@ function translate(message: string): string {
   if (/password/i.test(message)) return `Wachtwoord niet geldig: ${message}`;
   return message;
 }
+
+const TEAM_DOMAINS = ["gold-estates.be", "gold-estates.com"];
+
+/**
+ * A personal link for one team member (by the part of their e-mail before "@"), for Bruno to
+ * send by WhatsApp. New people get a login without a PMS role (invite link, no e-mail is
+ * sent); people who already have a login get a link to set a new password. Both land on
+ * /pms-admin/account, where they choose a password, then go on to their e-mail signature.
+ */
+export async function teamInviteLink(
+  localPart: string,
+  fullName: string,
+  redirectTo: string,
+): Promise<{ link: string; email: string; existing: boolean }> {
+  const db = await admin();
+  const local = localPart.trim().toLowerCase();
+  const { data: rows, error } = await db
+    .from("profiles")
+    .select("id, email")
+    .in(
+      "email",
+      TEAM_DOMAINS.map((d) => `${local}@${d}`),
+    );
+  if (error) throw new Error(error.message);
+  const found = (rows ?? [])[0] as { id: string; email: string } | undefined;
+
+  if (found) {
+    const { data, error: linkError } = await db.auth.admin.generateLink({
+      type: "recovery",
+      email: found.email,
+      options: { redirectTo },
+    });
+    if (linkError) throw new Error(translate(linkError.message));
+    return { link: data.properties.action_link, email: found.email, existing: true };
+  }
+
+  const email = `${local}@gold-estates.com`;
+  const { data, error: linkError } = await db.auth.admin.generateLink({
+    type: "invite",
+    email,
+    options: { data: { full_name: fullName }, redirectTo },
+  });
+  if (linkError) throw new Error(translate(linkError.message));
+  // The on_auth_user_created trigger creates the profile; make sure the name is set.
+  await db.from("profiles").upsert({ id: data.user.id, email, full_name: fullName });
+  return { link: data.properties.action_link, email, existing: false };
+}
