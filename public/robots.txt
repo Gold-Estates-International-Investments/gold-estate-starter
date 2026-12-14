@@ -4,6 +4,7 @@
 User-agent: *
 Allow: /
 Disallow: /pms-admin
+Disallow: /uitnodiging/
 Disallow: /api/
 
 # AI assistants and AI search (named explicitly so no default blocks them).
@@ -32,6 +33,7 @@ User-agent: Bingbot
 User-agent: Googlebot
 Allow: /
 Disallow: /pms-admin
+Disallow: /uitnodiging/
 Disallow: /api/
 
 Sitemap: https://gold-estates.com/sitemap.xml
