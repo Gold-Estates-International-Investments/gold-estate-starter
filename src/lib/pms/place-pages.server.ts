@@ -34,9 +34,11 @@ export async function placeCandidates(count: number) {
   const r = await db
     .from("link_prospects")
     .select(
-      "id, name, url, kind, place_type, page_town, page_region, page_address, page_postcode, page_phone, lat, lng, image_url",
+      "id, name, url, kind, place_type, page_town, page_region, page_address, page_postcode, page_phone, lat, lng, image_url, guide_written_at",
     )
-    .eq("guide_status", "nieuw")
+    // New places, and places refused only because their site did not answer (the first test,
+    // before "later" existed).
+    .or("guide_status.eq.nieuw,and(guide_status.eq.afgekeurd,guide_note.like.website*)")
     .neq("status", "afgewezen")
     .not("url", "is", null)
     .not("lat", "is", null)
@@ -57,7 +59,10 @@ export async function placeCandidates(count: number) {
     lat: number;
     lng: number;
     image_url: string | null;
+    guide_written_at: string | null;
   };
+  // A place whose site did not answer is tried again after two weeks.
+  const retry = Date.now() - 14 * 86400e3;
   const rubricOf = (p: Row) =>
     p.kind === "notaris" || p.kind === "advocaat"
       ? p.kind
@@ -65,6 +70,7 @@ export async function placeCandidates(count: number) {
   const list = ((r.data ?? []) as Row[])
     .map((p) => ({ ...p, rubric: rubricOf(p) }))
     .filter((p) => p.rubric && rank.has(p.page_town.toLowerCase()))
+    .filter((p) => !p.guide_written_at || Date.parse(p.guide_written_at) < retry)
     // Spread over the towns: at most two per town per night, biggest towns first.
     .sort(
       (a, b) =>
@@ -85,7 +91,8 @@ export async function placeCandidates(count: number) {
 
 export interface PlaceSave {
   id: number;
-  status: "live" | "afgekeurd";
+  /** later: the site did not answer or said too little; tried again in two weeks. */
+  status: "live" | "afgekeurd" | "later";
   note?: string | undefined;
   page?: Record<string, unknown> | undefined;
   imageUrl?: string | undefined;
@@ -113,6 +120,18 @@ export async function placeSave(items: PlaceSave[]) {
       guide_slug: string | null;
       image_url: string | null;
     };
+    if (it.status === "later") {
+      const u = await db
+        .from("link_prospects")
+        .update({
+          guide_status: "nieuw",
+          guide_note: (it.note ?? "").slice(0, 500),
+          guide_written_at: new Date().toISOString(),
+        } as never)
+        .eq("id", it.id);
+      if (u.error) fail(u.error.message);
+      continue;
+    }
     if (it.status === "afgekeurd") {
       const u = await db
         .from("link_prospects")

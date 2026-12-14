@@ -433,7 +433,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
       .array(
         z.object({
           id: z.number().int(),
-          status: z.enum(["live", "afgekeurd"]),
+          status: z.enum(["live", "afgekeurd", "later"]),
           note: z.string().max(500).optional(),
           page: z.record(z.string(), z.unknown()).optional(),
           imageUrl: z

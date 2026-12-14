@@ -138,19 +138,53 @@ const plain = (html) =>
     .replace(/\s+/g, " ")
     .trim();
 
+// A normal browser header set: many small sites refuse unknown clients.
+const BROWSER = {
+  "User-Agent":
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 GoldEstatesGuide/1.0",
+  Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "es,en;q=0.8,nl;q=0.6",
+};
+let lastError = "";
 async function get(url) {
-  const r = await fetch(url, {
-    headers: { "User-Agent": UA, Accept: "text/html", "Accept-Language": "es,en;q=0.8,nl;q=0.6" },
-    redirect: "follow",
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!r.ok || !/html/i.test(r.headers.get("content-type") ?? "")) return null;
-  return { url: r.url, html: (await r.text()).slice(0, 800000) };
+  const tries = [url];
+  try {
+    const u = new URL(url);
+    const alt = new URL(url);
+    alt.hostname = u.hostname.startsWith("www.") ? u.hostname.slice(4) : `www.${u.hostname}`;
+    tries.push(alt.toString());
+    if (u.protocol === "https:") tries.push(url.replace(/^https:/, "http:"));
+  } catch {
+    lastError = "ongeldig adres";
+    return null;
+  }
+  for (const t of tries) {
+    try {
+      const r = await fetch(t, {
+        headers: BROWSER,
+        redirect: "follow",
+        signal: AbortSignal.timeout(20000),
+      });
+      const type = r.headers.get("content-type") ?? "";
+      if (!r.ok) {
+        lastError = `HTTP ${r.status}`;
+        continue;
+      }
+      if (type && !/html|xml|text/i.test(type)) {
+        lastError = `geen webpagina (${type.slice(0, 40)})`;
+        continue;
+      }
+      return { url: r.url, html: (await r.text()).slice(0, 800000) };
+    } catch (e) {
+      lastError = String(e.cause?.code ?? e.name ?? e.message).slice(0, 60);
+    }
+  }
+  return null;
 }
 
 /** What the place says about itself: home page + up to 2 pages about it (rooms, menu, about). */
 async function source(p) {
-  const home = await get(p.url).catch(() => null);
+  const home = await get(p.url);
   if (!home) return null;
   const meta = (name) =>
     home.html.match(
@@ -192,7 +226,7 @@ async function source(p) {
     ),
   ].slice(0, 2);
   for (const l of links) {
-    const page = await get(l).catch(() => null);
+    const page = await get(l);
     if (page) parts.push(`PAGE ${new URL(page.url).pathname}: ${plain(page.html).slice(0, 4000)}`);
   }
   return parts.filter(Boolean).join("\n\n");
@@ -423,14 +457,16 @@ for (const p of places) {
   const label = `${p.name} (${p.rubric}, ${p.page_town})`;
   try {
     console.log(`\n${label}`);
+    lastError = "";
     const src = await source(p);
     if (!src || src.length < 600) {
-      results.push({
-        id: p.id,
-        status: "afgekeurd",
-        note: src ? "te weinig info op de eigen website" : "website niet bereikbaar",
-      });
-      summary.push(`- ${label}: afgekeurd (${src ? "te weinig info" : "site niet bereikbaar"})`);
+      // Not a verdict on the place: try again in two weeks.
+      const note = src
+        ? `te weinig tekst op de eigen website (${src.length} tekens)`
+        : `website niet bereikbaar: ${p.url} (${lastError || "onbekend"})`;
+      console.log(`  later: ${note}`);
+      results.push({ id: p.id, status: "later", note });
+      summary.push(`- ${label}: later opnieuw (${note.slice(0, 100)})`);
       continue;
     }
     const facts = {
