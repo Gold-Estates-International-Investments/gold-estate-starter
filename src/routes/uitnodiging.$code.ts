@@ -8,7 +8,7 @@ const PREVIEW_BOT =
 function page(title: string, body: string, status = 200): Response {
   const html = `<!doctype html><html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, nofollow">
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="Persoonlijke uitnodiging voor het PMS van Gold Estates | International Investments.">
 <title>${title}</title>
@@ -19,7 +19,7 @@ function page(title: string, body: string, status = 200): Response {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "no-store, max-age=0",
-      "x-robots-tag": "noindex",
+      "x-robots-tag": "noindex, nofollow",
     },
   });
 }
@@ -27,6 +27,9 @@ function page(title: string, body: string, status = 200): Response {
 /**
  * /uitnodiging/<code> — the short invitation link from the Team table. Makes a fresh one-time
  * login link and redirects there; the person then chooses a password on /pms-admin/account.
+ * Kept out of search engines: every answer is noindex, robots.txt disallows /uitnodiging/, and
+ * the sitemap never lists it. The 10-character code is the only key; an unknown, expired or
+ * replaced code answers 410 without saying which.
  */
 export const Route = createFileRoute("/uitnodiging/$code")({
   server: {
@@ -50,6 +53,7 @@ export const Route = createFileRoute("/uitnodiging/$code")({
               location: target,
               "cache-control": "no-store",
               "referrer-policy": "no-referrer",
+              "x-robots-tag": "noindex, nofollow",
             },
           });
         } catch (err) {
