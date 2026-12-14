@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { db } from "@/lib/pms/db";
 import { createTeamInviteLink } from "@/lib/pms/users.functions";
+import { MailGuide } from "@/components/pms/mail-guide";
 import {
   BOARD_LABELS,
   signatureEmail,
@@ -22,7 +23,7 @@ import {
  * change (db/pms/100_email_signatures.sql).
  */
 export const Route = createFileRoute("/pms-admin/email-signatures")({
-  head: () => ({ meta: [{ title: "E-mailhandtekeningen — Gold Estates" }] }),
+  head: () => ({ meta: [{ title: "E-mail instellen — Gold Estates" }] }),
   component: SignaturesPage,
 });
 
@@ -84,10 +85,10 @@ function SignaturesPage() {
 
   return (
     <div className="wrap py-8 md:py-12">
-      <h1 className="text-4xl font-light tracking-[-0.03em] md:text-5xl">E-mailhandtekening</h1>
-      <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-        Vul je functie en telefoonnummer in, kijk je handtekening na en kopieer ze naar Gmail of
-        Apple Mail. Je e-mailadres is altijd je adres op gold-estates.com.
+      <h1 className="text-4xl font-light tracking-[-0.03em] md:text-5xl">E-mail instellen</h1>
+      <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+        In vier stappen mail je vanaf je .com-adres met de handtekening van Gold Estates. Kies je
+        mailprogramma, dan zie je alleen de stappen die voor jou gelden.
       </p>
 
       {rows.error && <MissingTable error={rows.error} />}
@@ -112,13 +113,30 @@ function SignaturesPage() {
       )}
 
       {current && (
-        <SignatureEditor
-          key={current.id}
-          row={current}
-          isOwn={current.local_part === mine}
-          isAdmin={auth.isAdmin}
-          showBoard={mine === WORLD_BOARD_OWNER}
-          onSaved={refresh}
+        <MailGuide
+          who={current.local_part}
+          email={signatureEmail(current.local_part)}
+          signatureReady={Boolean(current.job_title && current.phone)}
+          onCopySignature={() => {
+            const saved = {
+              localPart: current.local_part,
+              fullName: current.full_name,
+              jobTitle: current.job_title,
+              phone: current.phone,
+              board: current.board,
+            };
+            return copyRich(signatureHtml(saved), signatureText(saved));
+          }}
+          signatureStep={
+            <SignatureEditor
+              key={current.id}
+              row={current}
+              isOwn={current.local_part === mine}
+              isAdmin={auth.isAdmin}
+              showBoard={mine === WORLD_BOARD_OWNER}
+              onSaved={refresh}
+            />
+          }
         />
       )}
 
@@ -187,7 +205,7 @@ function SignatureEditor({
     const ok = await copyRich(html, signatureText(input));
     setCopied(
       ok
-        ? "Handtekening gekopieerd. Plak ze nu in Gmail of Apple Mail."
+        ? "Handtekening gekopieerd. Plak ze nu in je mailprogramma (stap 3)."
         : "Kopiëren lukte niet: selecteer het voorbeeld en kopieer met de hand.",
     );
   }
@@ -202,13 +220,15 @@ function SignatureEditor({
   }
 
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)]">
-      <form onSubmit={onSubmit} className="space-y-4 bg-white p-5">
+    <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
+      <form onSubmit={onSubmit} className="space-y-4 rounded-2xl bg-paper p-5">
         <div>
-          <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
-            {isOwn ? "Jouw gegevens" : "Gegevens van"}
+          <p className="text-lg font-semibold">
+            {row.full_name}
+            {!isOwn && (
+              <span className="ml-2 text-xs font-normal text-muted-foreground">(niet jij)</span>
+            )}
           </p>
-          <p className="mt-1 text-lg">{row.full_name}</p>
           <p className="text-sm text-muted-foreground">{signatureEmail(row.local_part)}</p>
         </div>
         {isAdmin && (
@@ -268,12 +288,12 @@ function SignatureEditor({
         </Button>
       </form>
 
-      <div className="space-y-4">
-        <div className="bg-white p-5">
-          <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">Voorbeeld</p>
+      <div>
+        <div className="rounded-2xl bg-paper p-5">
+          <p className="text-sm font-semibold">Voorbeeld</p>
           <iframe
             title="Voorbeeld van de handtekening"
-            className="mt-2 h-[300px] w-full border-0"
+            className="mt-2 h-[300px] w-full rounded-xl border-0 bg-white"
             sandbox=""
             srcDoc={`<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap"></head><body style="margin:0;padding:0 4px">${html}</body></html>`}
           />
@@ -292,37 +312,6 @@ function SignatureEditor({
             </p>
           )}
         </div>
-        <Instructions />
-      </div>
-    </div>
-  );
-}
-
-function Instructions() {
-  return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <div className="bg-white p-5 text-sm">
-        <p className="font-medium">Gmail (computer)</p>
-        <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
-          <li>Klik hierboven op Kopieer handtekening.</li>
-          <li>Gmail: tandwiel → Alle instellingen bekijken → Algemeen → Handtekening.</li>
-          <li>Klik op Nieuwe maken, geef een naam en plak (Ctrl/Cmd + V).</li>
-          <li>Kies ze bij Standaardinstellingen voor nieuwe e-mails en voor antwoorden.</li>
-          <li>Scrol naar onder en klik op Wijzigingen opslaan.</li>
-        </ol>
-      </div>
-      <div className="bg-white p-5 text-sm">
-        <p className="font-medium">Apple Mail (Mac)</p>
-        <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
-          <li>Open deze pagina in Safari en klik op Kopieer handtekening.</li>
-          <li>Mail → Instellingen → Handtekeningen, kies je account en klik op +.</li>
-          <li>Zet het vinkje Gebruik altijd mijn standaardlettertype uit.</li>
-          <li>Plak in het rechtervak (Cmd + V) en sluit het venster.</li>
-        </ol>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Op iPhone en iPad lukt plakken met opmaak niet altijd: stuur jezelf een mail vanuit Gmail
-          of Mac met de handtekening en kopieer ze daaruit.
-        </p>
       </div>
     </div>
   );
