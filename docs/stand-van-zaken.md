@@ -393,6 +393,18 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
 
 ## 6. Lopende zaken
 
+**Shortlinks op goldestat.es** (14 dec., Bruno): eigen shortlinkdienst in PMS → Shortlinks
+(db/pms/104, recht "shortlinks"), ter vervanging van Rebrandly (gratis plan, certificaat van
+goldestat.es al jaren verlopen). Klikken met land, toestel, bron, taal, QR, bots apart; geen IP.
+AI Studio stuurt extra domeinen met 301 naar gold-estates.com, dus goldestat.es/pieter komt aan
+als gold-estates.com/pieter: een adres zonder pagina wordt als shortlink geprobeerd (een echte
+pagina wint altijd). Codes op naam zijn publiek: nooit een inloglink; uitnodigingen via
+goldestat.es/u/<code>. DNS (akkoord Bruno, na publicatie): bij Vimexx de 4 Rebrandly-A-records
+weg, A @ 162.159.140.166 en CNAME www vibe.ludicrous.cloud, daarna in AI Studio → Settings →
+Domains "Verify DNS". De 7 goldestat.es-links uit Rebrandly staan in SQL 104; de 2
+WhatsApp-groepslinks (groep, join) worden in het PMS toegevoegd. Andere Rebrandly-domeinen
+(qrco.be, rebrand.ly) blijven bij Rebrandly.
+
 **SEO/AIO/GEO-actielijst** (7 dec., uit vergelijking met directimo.com; nog niets uitgevoerd,
 Bruno kiest wat eerst). Eerst 1, 3 en 8, daarna 2 en 5:
 
