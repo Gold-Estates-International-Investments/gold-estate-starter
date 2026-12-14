@@ -72,6 +72,19 @@ interface Click {
   language: string | null;
   via_qr: boolean;
   is_bot: boolean;
+  region: string | null;
+  city: string | null;
+  os: string | null;
+  browser: string | null;
+  app: string | null;
+  repeat_click: boolean;
+}
+
+interface History {
+  code: string;
+  dimension: "month" | "country" | "device" | "os" | "language";
+  key: string;
+  clicks: number;
 }
 
 type Draft = Omit<
@@ -813,20 +826,44 @@ function Editor({
 
 const COUNTRY = new Intl.DisplayNames(["nl"], { type: "region" });
 const LANGUAGE = new Intl.DisplayNames(["nl"], { type: "language" });
+const OS: Record<string, string> = {
+  ios: "iOS",
+  android: "Android",
+  windows: "Windows",
+  macos: "macOS",
+  linux: "Linux",
+  chromeos: "ChromeOS",
+};
+
+function histTotals(hist: History[]): Array<[string, number]> {
+  const m = new Map<string, number>();
+  for (const h of hist.filter((x) => x.dimension === "month"))
+    m.set(h.code, (m.get(h.code) ?? 0) + h.clicks);
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+
 const DEVICE: Record<string, string> = {
   mobile: "Smartphone",
   tablet: "Tablet",
   desktop: "Computer",
 };
 
-function Top({ title, rows }: { title: string; rows: Array<[string, number]> }) {
+function Top({
+  title,
+  rows,
+  limit = 8,
+}: {
+  title: string;
+  rows: Array<[string, number]>;
+  limit?: number;
+}) {
   const max = Math.max(1, ...rows.map(([, n]) => n));
   return (
     <section className="border border-line bg-white">
       <h3 className="border-b border-line px-4 py-2 text-sm font-medium">{title}</h3>
       <ul className="px-4 py-2">
         {rows.length === 0 && <li className="py-1 text-sm text-muted-foreground">Nog niets.</li>}
-        {rows.slice(0, 8).map(([label, n]) => (
+        {rows.slice(0, limit).map(([label, n]) => (
           <li
             key={label}
             className="grid grid-cols-[1fr_90px_40px] items-center gap-2 py-1 text-sm"
@@ -868,7 +905,9 @@ function Stats({
       const since = new Date(Date.now() - days * 86_400_000).toISOString();
       let q = db
         .from("short_link_clicks")
-        .select("link_id, clicked_at, country, device, referrer_host, language, via_qr, is_bot")
+        .select(
+          "link_id, clicked_at, country, device, referrer_host, language, via_qr, is_bot, region, city, os, browser, app, repeat_click",
+        )
         .gte("clicked_at", since)
         .order("clicked_at", { ascending: false })
         .limit(10_000);
@@ -878,6 +917,32 @@ function Stats({
       return (data ?? []) as Click[];
     },
   });
+
+  const history = useQuery({
+    queryKey: ["pms", "shortlink-history", link?.code ?? "all"],
+    queryFn: async () => {
+      let q = db.from("short_link_history").select("code, dimension, key, clicks");
+      if (link) q = q.eq("code", link.code);
+      const { data, error } = await q;
+      if (error) return [] as History[];
+      return (data ?? []) as History[];
+    },
+  });
+  const hist = history.data ?? [];
+  const histBy = (dim: History["dimension"], label: (k: string) => string) => {
+    const m = new Map<string, number>();
+    for (const h of hist.filter((x) => x.dimension === dim))
+      m.set(label(h.key), (m.get(label(h.key)) ?? 0) + h.clicks);
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  };
+  const histTotal = hist.filter((h) => h.dimension === "month").reduce((n, h) => n + h.clicks, 0);
+  const lastClick = link
+    ? link.last_click_at
+    : (links
+        .map((l) => l.last_click_at)
+        .filter(Boolean)
+        .sort()
+        .pop() ?? null);
 
   const all = clicks.data ?? [];
   const human = all.filter((c) => !c.is_bot);
@@ -943,16 +1008,14 @@ function Stats({
       </div>
       {link && <p className="mt-1 break-all text-xs text-muted-foreground">→ {link.target_url}</p>}
 
-      <div className="mt-4 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-5">
+      <div className="mt-4 grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-3 lg:grid-cols-6">
         {[
           ["Klikken", human.length],
           ["Via QR-code", human.filter((c) => c.via_qr).length],
           ["Vandaag", human.filter((c) => dayKey(c.clicked_at) === today).length],
+          ["Uniek (geen herhaling)", human.filter((c) => !c.repeat_click).length],
           ["Bots en linkvoorbeelden", all.length - human.length],
-          [
-            "Vroeger (Rebrandly)",
-            link ? link.imported_clicks : links.reduce((n, l) => n + l.imported_clicks, 0),
-          ],
+          ["Vroeger (Rebrandly)", histTotal],
         ].map(([label, value]) => (
           <div key={label} className="bg-white px-4 py-3">
             <div className="label text-muted-foreground">{label}</div>
@@ -962,6 +1025,17 @@ function Stats({
           </div>
         ))}
       </div>
+
+      <p className="mt-2 text-sm text-muted-foreground">
+        Laatste klik:{" "}
+        {lastClick
+          ? new Date(lastClick).toLocaleString("nl-BE", {
+              timeZone: "Europe/Brussels",
+              dateStyle: "medium",
+              timeStyle: "short",
+            })
+          : "nog geen"}
+      </p>
 
       <section className="mt-6 border border-line bg-white p-4">
         <h3 className="text-sm font-medium">Klikken per dag</h3>
@@ -1007,7 +1081,53 @@ function Stats({
         />
         <Top title="Dagen" rows={weekdays} />
         <Top title="Uren" rows={hours} />
+        <Top
+          title="Steden"
+          rows={count(human, (c) =>
+            c.city ? `${c.city}${c.country ? ` (${c.country})` : ""}` : null,
+          )}
+        />
+        <Top
+          title="Regio's"
+          rows={count(human, (c) =>
+            c.region ? `${c.region}${c.country ? ` (${c.country})` : ""}` : null,
+          )}
+        />
+        <Top title="Besturingssysteem" rows={count(human, (c) => OS[c.os ?? ""] ?? c.os)} />
+        <Top title="Browser" rows={count(human, (c) => c.browser)} />
+        <Top title="Social app" rows={count(human, (c) => c.app)} />
+        <Top
+          title="Uniek of herhaald"
+          rows={count(human, (c) =>
+            c.repeat_click ? "Herhaalde klik (zelfde dag)" : "Unieke klik",
+          )}
+        />
       </div>
+
+      {hist.length > 0 && (
+        <section className="mt-8">
+          <h3 className="text-base font-medium">Vroeger in Rebrandly ({nf(histTotal)} klikken)</h3>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Overgenomen uit Rebrandly op 14 december 2026: klikken per maand, en per land, toestel,
+            systeem en taal (Rebrandly gaf die als aandeel; hier omgerekend naar klikken).
+          </p>
+          <div className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <Top
+              title="Per maand"
+              limit={24}
+              rows={histBy("month", (k) => k).sort((a, b) => b[0].localeCompare(a[0]))}
+            />
+            <Top title="Landen" rows={histBy("country", (k) => COUNTRY.of(k) ?? k)} />
+            <Top title="Toestellen" rows={histBy("device", (k) => DEVICE[k] ?? k)} />
+            <Top title="Besturingssysteem" rows={histBy("os", (k) => OS[k] ?? k)} />
+            <Top
+              title="Taal"
+              rows={histBy("language", (k) => (k === "others" ? "Andere" : (LANGUAGE.of(k) ?? k)))}
+            />
+            {!link && <Top title="Per link" rows={histTotals(hist)} />}
+          </div>
+        </section>
+      )}
       {all.length >= 10_000 && (
         <p className="mt-3 text-xs text-muted-foreground">
           Alleen de laatste 10.000 klikken zijn meegeteld; kies een kortere periode.

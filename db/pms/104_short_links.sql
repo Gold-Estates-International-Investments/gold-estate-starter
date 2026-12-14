@@ -50,12 +50,25 @@ create table if not exists public.short_link_clicks (
   language text check (language is null or language ~ '^[a-z]{2}$'),
   -- Opened through the QR code of the link (the QR code carries ?qr=1).
   via_qr boolean not null default false,
+  -- From Cloudflare's own location data (never the IP address itself).
+  region text check (region is null or length(region) <= 100),
+  city text check (city is null or length(city) <= 100),
+  os text check (os is null or length(os) <= 40),
+  browser text check (browser is null or length(browser) <= 40),
+  -- In-app browser or social site the click came from (instagram, facebook, linkedin, …).
+  app text check (app is null or length(app) <= 40),
+  -- First click of this visitor on this link today, or a repeat: a daily salted hash of
+  -- IP + browser, so no visitor can be followed across days and no IP is stored.
+  visitor text check (visitor is null or visitor ~ '^[a-f0-9]{16}$'),
+  repeat_click boolean not null default false,
   -- Link previews (WhatsApp, Facebook, …) and crawlers: kept, but not counted as a click.
   is_bot boolean not null default false
 );
 
 create index if not exists short_link_clicks_link_idx
   on public.short_link_clicks (link_id, clicked_at desc);
+create index if not exists short_link_clicks_visitor_idx
+  on public.short_link_clicks (link_id, visitor, clicked_at desc);
 create index if not exists short_link_clicks_time_idx
   on public.short_link_clicks (clicked_at desc);
 
@@ -104,6 +117,26 @@ drop trigger if exists short_link_clicks_count on public.short_link_clicks;
 create trigger short_link_clicks_count
   after insert on public.short_link_clicks
   for each row execute function public.short_link_clicks_count();
+
+-- Click history from before the move (Rebrandly): clicks per month and the share per country,
+-- device, operating system and language, turned into numbers of clicks. Kept per code, so it also
+-- fits links added later in the PMS (groep, join).
+create table if not exists public.short_link_history (
+  code text not null,
+  dimension text not null check (dimension in ('month', 'country', 'device', 'os', 'language')),
+  key text not null,
+  clicks int not null check (clicks >= 0),
+  source text not null default 'rebrandly',
+  primary key (code, dimension, key)
+);
+alter table public.short_link_history enable row level security;
+revoke all on public.short_link_history from anon;
+grant select on public.short_link_history to authenticated;
+grant all on public.short_link_history to service_role;
+drop policy if exists "Shortlink managers read history" on public.short_link_history;
+create policy "Shortlink managers read history" on public.short_link_history
+  for select to authenticated
+  using ((select private.has_permission((select auth.uid()), 'shortlinks')));
 
 alter table public.short_links enable row level security;
 alter table public.short_link_clicks enable row level security;
@@ -167,3 +200,146 @@ values
   ('daily-tasks', 'https://docs.google.com/forms/d/e/1FAIpQLSfWRtW1kKy66jPgFiknqbdtRk2TKW-AQhGWomewZOup2o9mww/viewform', 'Daily Task-formulier', 'intern', 'rebrandly', 221, '2025-08-21', '{intern}'),
   ('belot', 'https://script.google.com/macros/s/AKfycbxdj4MGBBZpFYve2-RRvrdaQWPwusqwo2FZScZYfieCd-rNgtFMIDgoeAC0gXDcqCWu3w/exec', 'Belot (Google Script)', 'intern', 'rebrandly', 4, '2025-01-12', '{intern}')
 on conflict (code) do nothing;
+
+-- Rebrandly history of the goldestat.es links (read through the Rebrandly API on 14 Dec 2026).
+insert into public.short_link_history (code, dimension, key, clicks)
+values
+  ('groep', 'month', '2025-10', 1),
+  ('groep', 'country', 'BE', 1),
+  ('groep', 'device', 'mobile', 1),
+  ('groep', 'os', 'ios', 1),
+  ('groep', 'language', 'en', 1),
+  ('join', 'month', '2025-09', 1),
+  ('join', 'month', '2025-10', 4),
+  ('join', 'month', '2025-12', 1),
+  ('join', 'month', '2026-02', 1),
+  ('join', 'month', '2026-11', 4),
+  ('join', 'country', 'BE', 1),
+  ('join', 'country', 'BG', 4),
+  ('join', 'country', 'EG', 1),
+  ('join', 'country', 'ES', 4),
+  ('join', 'country', 'GB', 1),
+  ('join', 'device', 'desktop', 5),
+  ('join', 'device', 'mobile', 6),
+  ('join', 'os', 'android', 1),
+  ('join', 'os', 'ios', 5),
+  ('join', 'os', 'macos', 1),
+  ('join', 'os', 'windows', 4),
+  ('join', 'language', 'en', 5),
+  ('join', 'language', 'nl', 1),
+  ('join', 'language', 'pl', 1),
+  ('join', 'language', 'ru', 4),
+  ('ge-links', 'month', '2025-10', 4),
+  ('ge-links', 'month', '2025-11', 2),
+  ('ge-links', 'month', '2025-12', 2),
+  ('ge-links', 'month', '2026-01', 2),
+  ('ge-links', 'month', '2026-02', 1),
+  ('ge-links', 'month', '2026-03', 2),
+  ('ge-links', 'month', '2026-04', 9),
+  ('ge-links', 'month', '2026-05', 6),
+  ('ge-links', 'month', '2026-06', 2),
+  ('ge-links', 'month', '2026-08', 1),
+  ('ge-links', 'month', '2026-10', 1),
+  ('ge-links', 'country', 'BE', 4),
+  ('ge-links', 'country', 'ES', 12),
+  ('ge-links', 'country', 'NL', 16),
+  ('ge-links', 'device', 'desktop', 32),
+  ('ge-links', 'os', 'macos', 20),
+  ('ge-links', 'os', 'windows', 12),
+  ('ge-links', 'language', 'en', 6),
+  ('ge-links', 'language', 'nl', 26),
+  ('drive', 'month', '2025-09', 2),
+  ('drive', 'month', '2025-10', 2),
+  ('drive', 'month', '2025-11', 10),
+  ('drive', 'month', '2025-12', 2),
+  ('drive', 'month', '2026-01', 4),
+  ('drive', 'month', '2026-02', 1),
+  ('drive', 'month', '2026-04', 6),
+  ('drive', 'month', '2026-05', 4),
+  ('drive', 'month', '2026-09', 1),
+  ('drive', 'month', '2026-10', 1),
+  ('drive', 'country', 'BE', 3),
+  ('drive', 'country', 'ES', 7),
+  ('drive', 'country', 'ID', 1),
+  ('drive', 'country', 'NL', 22),
+  ('drive', 'device', 'desktop', 32),
+  ('drive', 'device', 'mobile', 1),
+  ('drive', 'os', 'android', 1),
+  ('drive', 'os', 'macos', 28),
+  ('drive', 'os', 'windows', 4),
+  ('drive', 'language', 'en', 2),
+  ('drive', 'language', 'nl', 31),
+  ('reviews', 'month', '2025-09', 2),
+  ('reviews', 'month', '2025-11', 2),
+  ('reviews', 'month', '2026-02', 2),
+  ('reviews', 'month', '2026-04', 1),
+  ('reviews', 'country', 'BE', 3),
+  ('reviews', 'country', 'NL', 4),
+  ('reviews', 'device', 'desktop', 7),
+  ('reviews', 'os', 'macos', 7),
+  ('reviews', 'language', 'en', 1),
+  ('reviews', 'language', 'nl', 6),
+  ('social-media-styler', 'month', '2025-09', 1),
+  ('social-media-styler', 'month', '2025-10', 5),
+  ('social-media-styler', 'month', '2025-11', 2),
+  ('social-media-styler', 'month', '2025-12', 2),
+  ('social-media-styler', 'month', '2026-01', 1),
+  ('social-media-styler', 'month', '2026-02', 12),
+  ('social-media-styler', 'month', '2026-03', 3),
+  ('social-media-styler', 'month', '2026-04', 4),
+  ('social-media-styler', 'month', '2026-05', 10),
+  ('social-media-styler', 'month', '2026-06', 2),
+  ('social-media-styler', 'country', 'BE', 3),
+  ('social-media-styler', 'country', 'ES', 13),
+  ('social-media-styler', 'country', 'NL', 26),
+  ('social-media-styler', 'device', 'desktop', 42),
+  ('social-media-styler', 'os', 'macos', 25),
+  ('social-media-styler', 'os', 'windows', 17),
+  ('social-media-styler', 'language', 'en', 6),
+  ('social-media-styler', 'language', 'nl', 36),
+  ('onboarding', 'month', '2025-08', 2),
+  ('onboarding', 'month', '2025-09', 1),
+  ('onboarding', 'month', '2025-12', 1),
+  ('onboarding', 'month', '2026-04', 1),
+  ('onboarding', 'month', '2026-06', 3),
+  ('onboarding', 'month', '2026-12', 3),
+  ('onboarding', 'country', 'BE', 3),
+  ('onboarding', 'country', 'ES', 2),
+  ('onboarding', 'country', 'NL', 3),
+  ('onboarding', 'country', 'PL', 3),
+  ('onboarding', 'device', 'desktop', 11),
+  ('onboarding', 'os', 'macos', 5),
+  ('onboarding', 'os', 'windows', 6),
+  ('onboarding', 'language', 'nl', 8),
+  ('onboarding', 'language', 'others', 3),
+  ('daily-tasks', 'month', '2025-08', 76),
+  ('daily-tasks', 'month', '2025-09', 70),
+  ('daily-tasks', 'month', '2025-11', 20),
+  ('daily-tasks', 'month', '2025-12', 4),
+  ('daily-tasks', 'month', '2026-01', 7),
+  ('daily-tasks', 'month', '2026-02', 8),
+  ('daily-tasks', 'month', '2026-03', 4),
+  ('daily-tasks', 'month', '2026-04', 20),
+  ('daily-tasks', 'month', '2026-05', 4),
+  ('daily-tasks', 'month', '2026-06', 5),
+  ('daily-tasks', 'month', '2026-08', 2),
+  ('daily-tasks', 'month', '2026-11', 1),
+  ('daily-tasks', 'country', 'BE', 73),
+  ('daily-tasks', 'country', 'ES', 36),
+  ('daily-tasks', 'country', 'NL', 112),
+  ('daily-tasks', 'device', 'desktop', 126),
+  ('daily-tasks', 'device', 'mobile', 95),
+  ('daily-tasks', 'os', 'android', 7),
+  ('daily-tasks', 'os', 'ios', 88),
+  ('daily-tasks', 'os', 'macos', 72),
+  ('daily-tasks', 'os', 'windows', 54),
+  ('daily-tasks', 'language', 'en', 19),
+  ('daily-tasks', 'language', 'nl', 202),
+  ('belot', 'month', '2025-01', 4),
+  ('belot', 'country', 'BE', 4),
+  ('belot', 'device', 'desktop', 1),
+  ('belot', 'device', 'mobile', 3),
+  ('belot', 'os', 'ios', 3),
+  ('belot', 'os', 'macos', 1),
+  ('belot', 'language', 'nl', 4)
+on conflict (code, dimension, key) do update set clicks = excluded.clicks;

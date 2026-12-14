@@ -91,6 +91,63 @@ function language(request: Request): string | null {
   return m?.[1] ? m[1].toLowerCase() : null;
 }
 
+function os(ua: string): string | null {
+  if (/iphone|ipad|ipod/i.test(ua)) return "ios";
+  if (/android/i.test(ua)) return "android";
+  if (/windows/i.test(ua)) return "windows";
+  if (/mac os x|macintosh/i.test(ua)) return "macos";
+  if (/cros/i.test(ua)) return "chromeos";
+  if (/linux/i.test(ua)) return "linux";
+  return null;
+}
+
+function browser(ua: string): string | null {
+  if (/edg\//i.test(ua)) return "edge";
+  if (/opr\/|opera/i.test(ua)) return "opera";
+  if (/samsungbrowser/i.test(ua)) return "samsung";
+  if (/firefox|fxios/i.test(ua)) return "firefox";
+  if (/chrome|crios/i.test(ua)) return "chrome";
+  if (/safari/i.test(ua)) return "safari";
+  return null;
+}
+
+/** In-app browsers and link previews of social apps, else the referring social site. */
+function app(ua: string, ref: string | null): string | null {
+  if (/instagram/i.test(ua)) return "instagram";
+  if (/fban|fbav|fb_iab|facebookexternalhit/i.test(ua)) return "facebook";
+  if (/linkedinapp|linkedinbot/i.test(ua)) return "linkedin";
+  if (/whatsapp/i.test(ua)) return "whatsapp";
+  if (/tiktok|musical_ly|bytedance/i.test(ua)) return "tiktok";
+  if (/twitter/i.test(ua)) return "x";
+  if (/telegram/i.test(ua)) return "telegram";
+  if (/snapchat/i.test(ua)) return "snapchat";
+  if (!ref) return null;
+  const m = ref.match(
+    /(facebook|instagram|linkedin|tiktok|youtube|whatsapp|t\.co|x\.com|twitter|pinterest|reddit)/,
+  );
+  return m
+    ? m[1] === "t.co" || m[1] === "x.com" || m[1] === "twitter"
+      ? "x"
+      : (m[1] as string)
+    : null;
+}
+
+/**
+ * Same visitor on the same link today → a repeat click. Daily salted hash of IP + browser;
+ * neither is stored, and the hash changes every day.
+ */
+async function visitorHash(request: Request, ua: string): Promise<string | null> {
+  const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-real-ip");
+  if (!ip) return null;
+  const today = new Date().toISOString().slice(0, 10);
+  const salt = process.env["SUPABASE_SERVICE_ROLE_KEY"]?.slice(-16) ?? "goldestat.es";
+  const data = new TextEncoder().encode(`${salt}|${today}|${ip}|${ua}`);
+  const digest = await crypto.subtle.digest("SHA-256", data);
+  return [...new Uint8Array(digest).slice(0, 8)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 function device(ua: string): "mobile" | "tablet" | "desktop" {
   if (/ipad|tablet|kindle|silk|(android(?!.*mobile))/i.test(ua)) return "tablet";
   if (/mobi|iphone|ipod|android|blackberry|opera mini|iemobile/i.test(ua)) return "mobile";
@@ -182,18 +239,41 @@ async function followLink(request: Request, code: string): Promise<Response | nu
 
   const ua = request.headers.get("user-agent") ?? "";
   const country = (request.headers.get("cf-ipcountry") ?? "").toUpperCase();
+  // Cloudflare's location data for this request (no IP address is kept).
+  const cf = (request as unknown as { cf?: Record<string, unknown> }).cf ?? {};
+  const text = (v: unknown, max: number) =>
+    typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
+  const ref = referrerHost(request);
+  const visitor = await visitorHash(request, ua).catch(() => null);
   const row = {
     link_id: link.id,
     country: /^[A-Z]{2}$/.test(country) && country !== "XX" && country !== "T1" ? country : null,
+    region: text(cf["region"], 100),
+    city: text(cf["city"], 100),
+    os: os(ua),
+    browser: browser(ua),
+    app: app(ua, ref),
+    visitor,
     device: device(ua),
-    referrer_host: referrerHost(request),
+    referrer_host: ref,
     language: language(request),
     via_qr: new URL(request.url).searchParams.get("qr") === "1",
     is_bot: !ua || BOT.test(ua) || request.method === "HEAD",
   };
   runInBackground("shortlink click", async () => {
     const db = await admin();
-    const { error } = await db.from("short_link_clicks").insert(row);
+    let repeat_click = false;
+    if (visitor) {
+      const since = new Date(Date.now() - 86_400_000).toISOString();
+      const { count } = await db
+        .from("short_link_clicks")
+        .select("id", { count: "exact", head: true })
+        .eq("link_id", row.link_id)
+        .eq("visitor", visitor)
+        .gte("clicked_at", since);
+      repeat_click = (count ?? 0) > 0;
+    }
+    const { error } = await db.from("short_link_clicks").insert({ ...row, repeat_click });
     if (error) throw new Error(error.message);
   });
 
