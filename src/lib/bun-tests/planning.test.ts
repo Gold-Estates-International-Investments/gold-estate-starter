@@ -105,6 +105,11 @@ describe("planning", () => {
     expect(sent.some((s) => s.url.includes("/history"))).toBe(false);
   });
 
+  test("only tasks marked daytime (partner mails) run outside the night", () => {
+    for (const t of p.TASKS) expect(t.daytime === true || p.isNightHour(t.hour)).toBe(true);
+    expect(p.TASKS.filter((t) => t.daytime).map((t) => t.key)).toEqual(["partner-outreach"]);
+  });
+
   test("creates at most 4 jobs per click, each POSTing to GitHub with the token header", async () => {
     const r = await p.createMissing();
     expect(r.created.length).toBe(4);

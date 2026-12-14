@@ -43,6 +43,8 @@ export interface PlannedTask {
    * Only inputs that exist in the workflow: GitHub refuses unknown ones (422).
    */
   inputs?: Record<string, string>;
+  /** Light task that must run during the day (e.g. mails in office hours): no night rule. */
+  daytime?: boolean | undefined;
 }
 
 /** The heavy nightly tasks and their default times (Brussels), as GitHub's schedule had them. */
@@ -147,6 +149,28 @@ export const TASKS: PlannedTask[] = [
     wdays: [-1],
     mdays: [1, 15],
     when: "1e en 15e van de maand",
+  },
+  {
+    key: "partner-discovery",
+    label: "Partners zoeken",
+    workflow: "partner-discovery.yml",
+    hour: 5,
+    minute: 20,
+    wdays: [1],
+    mdays: [-1],
+    when: "maandag",
+  },
+  {
+    // Light: a few mails with pauses, in office hours so replies come in while people work.
+    key: "partner-outreach",
+    label: "Partner-mails",
+    workflow: "partner-outreach.yml",
+    daytime: true,
+    hour: 9,
+    minute: 40,
+    wdays: [1, 2, 3, 4, 5],
+    mdays: [-1],
+    when: "werkdagen 09:40",
   },
 ];
 export const TEST_WORKFLOW = "clock-test.yml";
@@ -400,7 +424,9 @@ export async function updateJob(
   change: { enabled?: boolean | undefined; hour?: number | undefined; minute?: number | undefined },
 ) {
   if (change.hour !== undefined && !isNightHour(change.hour)) {
-    throw new Error("Zware taken alleen 's nachts: kies een uur tussen 22:00 en 06:59.");
+    const jobs = (await cronJobs()).jobs;
+    const day = TASKS.some((t) => t.daytime && jobForTask(jobs, t)?.jobId === jobId);
+    if (!day) throw new Error("Zware taken alleen 's nachts: kies een uur tussen 22:00 en 06:59.");
   }
   const job: { enabled?: boolean; schedule?: Record<string, unknown> } = {};
   if (change.enabled !== undefined) job.enabled = change.enabled;

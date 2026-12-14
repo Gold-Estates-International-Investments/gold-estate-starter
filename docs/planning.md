@@ -27,6 +27,9 @@ tests `src/lib/bun-tests/planning.test.ts` (`npm run test:links`).
   Bruno). Heeft een latere sleutel wel een vervaldatum, dan toont het scherm die (GitHub stuurt ze
   mee) en staat er vanaf een maand vooraf een rode waarschuwing bovenaan.
 - **Uren kiezen:** alleen 's nachts (22:00–06:59). Een uur overdag wordt geweigerd.
+  Eén uitzondering (14 december 2026): **Partner-mails** (werkdagen 09:40) is licht werk en hoort
+  overdag te lopen, zodat antwoorden binnenkomen terwijl mensen werken. De taak heeft
+  `daytime: true` in `TASKS`. **Partners zoeken** loopt maandag 05:20, wel 's nachts.
 
 ## Eenmalig instellen (Bruno)
 
@@ -74,7 +77,7 @@ klik **Publish**.
      write) en de geheimen.
 
    Daarna **Proeftaak verwijderen** (ze vervalt ook vanzelf na 10 minuten).
-2. **Ontbrekende taken aanmaken** (9 taken). cron-job.org laat 5 nieuwe taken per minuut toe:
+2. **Ontbrekende taken aanmaken** (11 taken; de 2 partnertaken kwamen er op 14 december 2026 bij). cron-job.org laat 5 nieuwe taken per minuut toe:
    klik, wacht een minuut, klik opnieuw tot alles aangemaakt is.
 3. cron-job.org mailt je als een start mislukt.
 
