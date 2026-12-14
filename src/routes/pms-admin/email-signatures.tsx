@@ -129,7 +129,7 @@ function SignaturesPage() {
               key={current.id}
               row={current}
               isOwn={current.local_part === mine}
-              isAdmin={auth.isAdmin}
+              isAdmin={auth.can("signatures")}
               showBoard={mine === WORLD_BOARD_OWNER}
               onSaved={refresh}
             />
@@ -137,7 +137,7 @@ function SignaturesPage() {
         />
       )}
 
-      {auth.isAdmin && list.length > 0 && (
+      {auth.can("signatures") && list.length > 0 && (
         <TeamTable
           rows={list}
           currentId={current?.id ?? null}
