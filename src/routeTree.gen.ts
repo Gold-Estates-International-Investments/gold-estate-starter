@@ -60,6 +60,8 @@ import { Route as ApiMailResendRouteImport } from './routes/api/mail/resend'
 import { Route as ApiMailTrackRouteImport } from './routes/api/mail/track'
 import { Route as ApiMailUnsubscribeRouteImport } from './routes/api/mail/unsubscribe'
 import { Route as ApiPmsImportRouteImport } from './routes/api/pms/import'
+import { Route as ApiPmsTeamAccountRouteImport } from './routes/api/pms/team-account'
+import { Route as ApiPmsTeamCreateAccessRouteImport } from './routes/api/pms/team-create-access'
 import { Route as PmsAdminBlogIndexRouteImport } from './routes/pms-admin/blog/index'
 import { Route as PmsAdminBlogPostIdRouteImport } from './routes/pms-admin/blog/$postId'
 import { Route as PmsAdminBlogNieuwRouteImport } from './routes/pms-admin/blog/nieuw'
@@ -334,6 +336,16 @@ const ApiPmsImportRoute = ApiPmsImportRouteImport.update({
   path: '/api/pms/import',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPmsTeamAccountRoute = ApiPmsTeamAccountRouteImport.update({
+  id: '/api/pms/team-account',
+  path: '/api/pms/team-account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPmsTeamCreateAccessRoute = ApiPmsTeamCreateAccessRouteImport.update({
+  id: '/api/pms/team-create-access',
+  path: '/api/pms/team-create-access',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PmsAdminBlogIndexRoute = PmsAdminBlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -482,6 +494,8 @@ export interface FileRoutesByFullPath {
   '/api/mail/track': typeof ApiMailTrackRoute
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
   '/api/pms/import': typeof ApiPmsImportRoute
+  '/api/pms/team-account': typeof ApiPmsTeamAccountRoute
+  '/api/pms/team-create-access': typeof ApiPmsTeamCreateAccessRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
@@ -552,6 +566,8 @@ export interface FileRoutesByTo {
   '/api/mail/track': typeof ApiMailTrackRoute
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
   '/api/pms/import': typeof ApiPmsImportRoute
+  '/api/pms/team-account': typeof ApiPmsTeamAccountRoute
+  '/api/pms/team-create-access': typeof ApiPmsTeamCreateAccessRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
@@ -624,6 +640,8 @@ export interface FileRoutesById {
   '/api/mail/track': typeof ApiMailTrackRoute
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
   '/api/pms/import': typeof ApiPmsImportRoute
+  '/api/pms/team-account': typeof ApiPmsTeamAccountRoute
+  '/api/pms/team-create-access': typeof ApiPmsTeamCreateAccessRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
@@ -697,6 +715,8 @@ export interface FileRouteTypes {
     | '/api/mail/track'
     | '/api/mail/unsubscribe'
     | '/api/pms/import'
+    | '/api/pms/team-account'
+    | '/api/pms/team-create-access'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
     | '/pms-admin/panden/$propertyId'
@@ -767,6 +787,8 @@ export interface FileRouteTypes {
     | '/api/mail/track'
     | '/api/mail/unsubscribe'
     | '/api/pms/import'
+    | '/api/pms/team-account'
+    | '/api/pms/team-create-access'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
     | '/pms-admin/panden/$propertyId'
@@ -838,6 +860,8 @@ export interface FileRouteTypes {
     | '/api/mail/track'
     | '/api/mail/unsubscribe'
     | '/api/pms/import'
+    | '/api/pms/team-account'
+    | '/api/pms/team-create-access'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
     | '/pms-admin/panden/$propertyId'
@@ -896,6 +920,8 @@ export interface RootRouteChildren {
   ApiMailTrackRoute: typeof ApiMailTrackRoute
   ApiMailUnsubscribeRoute: typeof ApiMailUnsubscribeRoute
   ApiPmsImportRoute: typeof ApiPmsImportRoute
+  ApiPmsTeamAccountRoute: typeof ApiPmsTeamAccountRoute
+  ApiPmsTeamCreateAccessRoute: typeof ApiPmsTeamCreateAccessRoute
   ProjectsSlugWordsRoute: typeof ProjectsSlugWordsRoute
   PropertiesSlugWordsRoute: typeof PropertiesSlugWordsRoute
   RegionsSlugTownRoute: typeof RegionsSlugTownRoute
@@ -1266,6 +1292,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPmsImportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/pms/team-account': {
+      id: '/api/pms/team-account'
+      path: '/api/pms/team-account'
+      fullPath: '/api/pms/team-account'
+      preLoaderRoute: typeof ApiPmsTeamAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pms/team-create-access': {
+      id: '/api/pms/team-create-access'
+      path: '/api/pms/team-create-access'
+      fullPath: '/api/pms/team-create-access'
+      preLoaderRoute: typeof ApiPmsTeamCreateAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pms-admin/blog/': {
       id: '/pms-admin/blog/'
       path: '/blog'
@@ -1489,6 +1529,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMailTrackRoute: ApiMailTrackRoute,
   ApiMailUnsubscribeRoute: ApiMailUnsubscribeRoute,
   ApiPmsImportRoute: ApiPmsImportRoute,
+  ApiPmsTeamAccountRoute: ApiPmsTeamAccountRoute,
+  ApiPmsTeamCreateAccessRoute: ApiPmsTeamCreateAccessRoute,
   ProjectsSlugWordsRoute: ProjectsSlugWordsRoute,
   PropertiesSlugWordsRoute: PropertiesSlugWordsRoute,
   RegionsSlugTownRoute: RegionsSlugTownRoute,

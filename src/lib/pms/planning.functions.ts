@@ -1,5 +1,5 @@
 /**
- * Server functions for PMS → Planning (docs/planning.md). Admins only. The logic and the
+ * Server functions for PMS → Planning (docs/planning.md). Admins and the "planning" right. The logic and the
  * secrets stay in ./planning.server.ts; this file only declares the RPCs.
  */
 import { createServerFn } from "@tanstack/react-start";
@@ -7,9 +7,8 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 async function assertPlanningAdmin(userId: string) {
-  const { userAccess } = await import("./access.server");
-  const { roles, active } = await userAccess(userId);
-  if (!roles.includes("admin") || !active) throw new Error("Alleen beheerders zien de planning.");
+  const { assertPermission } = await import("./access.server");
+  await assertPermission(userId, "planning", "Je hebt geen rechten op de planning.");
 }
 
 export interface PlanningRow {

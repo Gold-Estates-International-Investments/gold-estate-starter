@@ -312,6 +312,16 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   e-mailhandtekening"). Bruno De Troch: vijflandenbord, de rest SPAIN · DUBAI
   (`public/email/signature-board-spain-dubai.gif`). Functies in de seed zijn voorstellen;
   telefoonnummers staan nooit in de repo, alleen in de database.
+- **Rollen en rechten** (14 dec., Bruno; db/pms/102): rollen blijven (Beheerder, Medewerker,
+  Agent, geen rol = alleen e-mailhandtekening). Daarbovenop geeft een beheerder in PMS →
+  Gebruikers → "Rechten" losse rechten per persoon: Kosten, Planning, Handtekeningen van het
+  team, Teamleden aanmaken (met toegestane GOAT-rollen, nooit super_admin). Een beheerder mag
+  alles. Nieuw recht = één regel in `src/lib/pms/permissions.ts` + de controle waar het geldt
+  (`assertPermission`, `private.has_permission`). Eigenaar (pms_bootstrap_admins, Bruno) kan
+  nooit zijn beheerdersrol, actief-status of account verliezen (database weigert). XMS
+  Messenger leest wie teamleden mag aanmaken via `GET /api/pms/team-create-access` en maakt
+  een PMS-login zonder rol via `POST /api/pms/team-account` (sleutel TEAM_ACCESS_TOKEN in
+  beide projecten).
 - **Grootte serverbundel** (7 dec.): 3,8 MB, gecomprimeerd 1,1 MB (Cloudflare-limiet 3 MB gratis,
   10 MB betaald). Grootste delen zijn de gemeenteteksten in src/data/areas (dubai 240 KB,
   costa-blanca-south 186 KB …); die verhuizen later naar de database (area_texts).

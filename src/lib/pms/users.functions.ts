@@ -5,6 +5,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertPermission } from "./access.server";
 import { assertAdmin, createUser, deleteUser, teamInviteLink } from "./users.server";
 
 const createSchema = z.object({
@@ -34,7 +35,7 @@ export const deletePmsUser = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Admin: a personal login link for one team member, to send by WhatsApp (no e-mail sent). */
+/** Admin or "signatures" right: a personal login link for one team member, to send by WhatsApp (no e-mail sent). */
 export const createTeamInviteLink = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data) =>
@@ -47,6 +48,6 @@ export const createTeamInviteLink = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(async ({ data, context }) => {
-    await assertAdmin(context.userId);
+    await assertPermission(context.userId, "signatures", "Alleen beheerders kunnen uitnodigen.");
     return teamInviteLink(data.localPart, data.fullName, data.redirectTo);
   });

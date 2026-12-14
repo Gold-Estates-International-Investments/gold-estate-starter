@@ -2,6 +2,7 @@ import type { Session } from "@supabase/supabase-js";
 import { markInternalBrowser } from "@/lib/trackers";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { db, type AppRole, type Profile } from "./db";
+import type { PermissionKey } from "./permissions";
 
 export interface PmsAuth {
   /** False until the browser has restored the session. */
@@ -14,6 +15,10 @@ export interface PmsAuth {
   isAdmin: boolean;
   /** Admin or employee. */
   isEditor: boolean;
+  /** Extra rights given to this user (PMS → Gebruikers → Rechten). */
+  permissions: PermissionKey[];
+  /** Admin, or active staff with this right. */
+  can: (permission: PermissionKey) => boolean;
   refresh: () => Promise<void>;
   signOut: () => Promise<void>;
 }
@@ -22,8 +27,13 @@ const PmsAuthContext = createContext<PmsAuth | null>(null);
 
 // Profile and roles, kept for this browser tab after the first load (fetched once per login,
 // not on every page or token refresh). The database still checks every request (RLS).
-const CACHE = "pms.auth.v1";
-type Cached = { userId: string; profile: Profile | null; roles: AppRole[] };
+const CACHE = "pms.auth.v2";
+type Cached = {
+  userId: string;
+  profile: Profile | null;
+  roles: AppRole[];
+  permissions: PermissionKey[];
+};
 function readCache(userId: string): Cached | null {
   try {
     const c = JSON.parse(sessionStorage.getItem(CACHE) ?? "null") as Cached | null;
@@ -46,6 +56,7 @@ export function PmsAuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [roles, setRoles] = useState<AppRole[]>([]);
+  const [permissions, setPermissions] = useState<PermissionKey[]>([]);
   // The user whose profile and roles are loaded (or being loaded).
   const loadedFor = useRef<string | null>(null);
 
@@ -56,6 +67,7 @@ export function PmsAuthProvider({ children }: { children: ReactNode }) {
       writeCache(null);
       setProfile(null);
       setRoles([]);
+      setPermissions([]);
       setReady(true);
       return;
     }
@@ -67,19 +79,29 @@ export function PmsAuthProvider({ children }: { children: ReactNode }) {
     if (cached) {
       setProfile(cached.profile);
       setRoles(cached.roles);
+      setPermissions(cached.permissions ?? []);
       setReady(true);
       return;
     }
-    const [profileRes, rolesRes] = await Promise.all([
+    const [profileRes, rolesRes, permRes] = await Promise.all([
       db.from("profiles").select("*").eq("id", userId).maybeSingle(),
       db.from("user_roles").select("role").eq("user_id", userId),
+      // Before db/pms/102 runs the table is missing: then simply no extra rights.
+      db
+        .from("user_permissions" as never)
+        .select("permission")
+        .eq("user_id" as never, userId as never),
     ]);
     const nextProfile = (profileRes.data as Profile | null) ?? null;
     const nextRoles = ((rolesRes.data as { role: AppRole }[] | null) ?? []).map((r) => r.role);
+    const nextPermissions = ((permRes.data as { permission: PermissionKey }[] | null) ?? []).map(
+      (p) => p.permission,
+    );
     if (!profileRes.error && !rolesRes.error)
-      writeCache({ userId, profile: nextProfile, roles: nextRoles });
+      writeCache({ userId, profile: nextProfile, roles: nextRoles, permissions: nextPermissions });
     setProfile(nextProfile);
     setRoles(nextRoles);
+    setPermissions(nextPermissions);
     setReady(true);
   }
 
@@ -99,14 +121,18 @@ export function PmsAuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const activeProfile = profile?.active ?? false;
+  const isStaff = activeProfile && roles.length > 0;
+  const isAdmin = activeProfile && roles.includes("admin");
   const value: PmsAuth = {
     ready,
     session,
     profile,
     roles,
-    isStaff: activeProfile && roles.length > 0,
-    isAdmin: activeProfile && roles.includes("admin"),
+    isStaff,
+    isAdmin,
     isEditor: activeProfile && (roles.includes("admin") || roles.includes("employee")),
+    permissions,
+    can: (permission) => isAdmin || (activeProfile && permissions.includes(permission)),
     refresh: async () => {
       const { data } = await db.auth.getSession();
       await load(data.session, true);
