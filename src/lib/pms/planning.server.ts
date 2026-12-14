@@ -193,6 +193,17 @@ export const TASKS: PlannedTask[] = [
     when: "elke dag 09:13",
   },
   {
+    // Opens every internal link of the articles and guides; broken ones raise an alert.
+    key: "link-audit",
+    label: "Linkcontrole",
+    workflow: "link-audit.yml",
+    hour: 2,
+    minute: 37,
+    wdays: [-1],
+    mdays: [-1],
+    when: "elke nacht 02:37",
+  },
+  {
     // WhatsApp to Bruno (src/lib/pms/notify.server.ts): light, at the end of the working day.
     key: "daily-report",
     label: "Dagrapport (WhatsApp)",

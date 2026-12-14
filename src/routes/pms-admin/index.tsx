@@ -434,6 +434,31 @@ function Today() {
         </Link>
       </div>
 
+      <div className="ap-grid mt-5">
+        <section className="ap-tile ap-span6" aria-label="Doel websiteleads">
+          <div className="ap-tile-h">Doel: {d?.goal.target ?? 60} websiteleads per maand</div>
+          <div className="ap-v">{d ? `${nf(d.goal.month)} / ${d.goal.target}` : "…"}</div>
+          <div
+            className={`ap-s${d ? (d.goal.projected >= d.goal.target ? " is-grn" : " is-red") : ""}`}
+          >
+            {d
+              ? `op koers voor ${d.goal.projected} deze maand · vorige maand ${d.goal.lastMonth} · tegen ${formatDate(d.goal.deadline)}`
+              : null}
+          </div>
+        </section>
+        <Link to="/pms-admin/seo" className="ap-tile ap-span6">
+          <div className="ap-tile-h">Interne links (nachtelijke controle)</div>
+          <div className="ap-v">
+            {d?.links ? (d.links.broken ? `${d.links.broken} kapot` : "OK") : "—"}
+          </div>
+          <div className={`ap-s${d?.links?.broken ? " is-red" : ""}`}>
+            {d?.links
+              ? `${nf(d.links.checked)} adressen nagekeken · ${nf(d.links.autolinks)} automatische links · ${formatDate(d.links.at)}`
+              : "nog geen controle gedraaid"}
+          </div>
+        </Link>
+      </div>
+
       <section className="ap-list mt-5" aria-label="Antwoorden van partners">
         <div className="ap-row is-plain">
           <span className="ap-t">Antwoorden van partners (op te volgen)</span>

@@ -127,9 +127,32 @@ export interface Digest {
     bouncesToday: number;
     queue: number;
   };
+  /** Requests through the website's own forms today (lead_source "website"). */
   requestsToday: Array<{ name: string; interest: string | null }>;
+  /** Requests through Meta lead forms today (not part of the website goal). */
+  metaToday: number;
+  /** Bruno's goal (14 Dec 2026): at least 60 website leads a month by mid-March 2027. */
+  goal: {
+    target: number;
+    deadline: string;
+    month: number;
+    lastMonth: number;
+    /** This month's pace over the whole month. */
+    projected: number;
+  };
+  /** The last nightly link check (src/lib/pms/link-audit.server.ts), or null. */
+  links: {
+    at: string;
+    checked: number;
+    broken: number;
+    redirects: number;
+    autolinks: number;
+  } | null;
   problems: Array<{ title: string; detail: string }>;
 }
+
+export const LEAD_GOAL = 60;
+export const LEAD_GOAL_DEADLINE = "2027-03-14";
 
 /** What happened today: the daily report and the PMS dashboard use the same figures. */
 export async function digest(now = new Date()): Promise<Digest> {
@@ -148,40 +171,74 @@ export async function digest(now = new Date()): Promise<Digest> {
         replied_at: string;
       }>
     ).map((r) => ({ name: r.name, town: r.page_town, email: r.email, replied_at: r.replied_at }));
-  const [mailedToday, remindedToday, mailedMonth, bouncesToday, queue, today, open, reqs, alerts] =
-    await Promise.all([
-      count(lp().gte("mailed_at", since)),
-      count(lp().gte("reminded_at", since)),
-      count(lp().gte("mailed_at", month)),
-      count(
-        db
-          .from("outreach_stop")
-          .select("value", { count: "exact", head: true })
-          .eq("reason", "bounce")
-          .gte("created_at", since),
-      ),
-      count(lp().eq("status", "idee").eq("outreach_step", 0).not("email", "is", null)),
+  const prevMonth = brusselsMidnight(new Date(Date.parse(month) - 86400e3), true);
+  const site = () =>
+    db
+      .from("leads")
+      .select("id", { count: "exact", head: true })
+      .eq("is_test", false)
+      .eq("lead_source", "website");
+  const [
+    mailedToday,
+    remindedToday,
+    mailedMonth,
+    bouncesToday,
+    queue,
+    today,
+    open,
+    reqs,
+    alerts,
+    goalMonth,
+    goalLast,
+    metaToday,
+    links,
+  ] = await Promise.all([
+    count(lp().gte("mailed_at", since)),
+    count(lp().gte("reminded_at", since)),
+    count(lp().gte("mailed_at", month)),
+    count(
       db
-        .from("link_prospects")
-        .select("name, page_town, email, replied_at")
-        .gte("replied_at", since)
-        .order("replied_at", { ascending: false })
-        .limit(20),
-      db
-        .from("link_prospects")
-        .select("name, page_town, email, replied_at")
-        .eq("status", "geantwoord")
-        .order("replied_at", { ascending: false })
-        .limit(20),
+        .from("outreach_stop")
+        .select("value", { count: "exact", head: true })
+        .eq("reason", "bounce")
+        .gte("created_at", since),
+    ),
+    count(lp().eq("status", "idee").eq("outreach_step", 0).not("email", "is", null)),
+    db
+      .from("link_prospects")
+      .select("name, page_town, email, replied_at")
+      .gte("replied_at", since)
+      .order("replied_at", { ascending: false })
+      .limit(20),
+    db
+      .from("link_prospects")
+      .select("name, page_town, email, replied_at")
+      .eq("status", "geantwoord")
+      .order("replied_at", { ascending: false })
+      .limit(20),
+    db
+      .from("leads")
+      .select("name, interest")
+      .gte("created_at", since)
+      .eq("is_test", false)
+      .eq("lead_source", "website")
+      .order("created_at", { ascending: false })
+      .limit(20),
+    import("./alerts.server").then((m) => m.openAlerts()).catch(() => []),
+    count(site().gte("created_at", month)),
+    count(site().gte("created_at", prevMonth).lt("created_at", month)),
+    count(
       db
         .from("leads")
-        .select("name, interest")
-        .gte("created_at", since)
+        .select("id", { count: "exact", head: true })
         .eq("is_test", false)
-        .order("created_at", { ascending: false })
-        .limit(20),
-      import("./alerts.server").then((m) => m.openAlerts()).catch(() => []),
-    ]);
+        .eq("lead_source", "meta_form")
+        .gte("created_at", since),
+    ),
+    setting<Digest["links"]>("link_audit").catch(() => null),
+  ]);
+  const elapsed = Math.max(1, (now.getTime() - Date.parse(month)) / 86400e3);
+  const monthDays = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate();
   return {
     since,
     partners: {
@@ -200,6 +257,15 @@ export async function digest(now = new Date()): Promise<Digest> {
         interest: r.interest,
       }),
     ),
+    metaToday,
+    goal: {
+      target: LEAD_GOAL,
+      deadline: LEAD_GOAL_DEADLINE,
+      month: goalMonth,
+      lastMonth: goalLast,
+      projected: Math.round((goalMonth / elapsed) * monthDays),
+    },
+    links: links ?? null,
     problems: (alerts as Array<{ title: string; detail: string; resolved_at: string | null }>)
       .filter((a) => !a.resolved_at)
       .map((a) => ({ title: a.title, detail: a.detail })),
@@ -221,6 +287,13 @@ export function reportText(d: Digest): string {
     d.requestsToday.length
       ? `Websiteaanvragen: ${d.requestsToday.length} (${d.requestsToday.map((r) => firstName(r.name)).join(", ")})`
       : "Websiteaanvragen: geen",
+    d.metaToday ? `Meta-formulieren: ${d.metaToday}` : "",
+    `Doel websiteleads: ${d.goal.month}/${d.goal.target} deze maand, op koers voor ${d.goal.projected}`,
+    d.links
+      ? d.links.broken
+        ? `Links: ${d.links.broken} kapot van ${d.links.checked} (zie PMS)`
+        : `Links: alle ${d.links.checked} in orde`
+      : "",
     d.problems.length
       ? `Problemen: ${d.problems.map((x) => x.title).join("; ")}`
       : "Taken: alles in orde",

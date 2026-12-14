@@ -42,9 +42,18 @@ export const getTownPage = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const { townPage } = await import("./areas.server");
     const r = REGIONS.find((x) => x.key === data.key)!;
-    const out = await townPage(data.code, r, data.slug);
-    if (out) setResponseHeaders(new Headers({ "cache-control": CACHE }));
-    return out;
+    const page = await townPage(data.code, r, data.slug);
+    if (!page) return page;
+    setResponseHeaders(new Headers({ "cache-control": CACHE }));
+    // The introduction names nearby towns: a few links to them (src/lib/autolinks.ts).
+    if (!page.text?.intro) return page;
+    const { withLinks } = await import("./autolinks.server");
+    const { townPath } = await import("./areas");
+    const intro = await withLinks(page.text.intro, data.code, {
+      self: townPath(data.code, r, page.name),
+      max: 3,
+    });
+    return { ...page, text: { ...page.text, intro } };
   });
 
 export const getTownTypePage = createServerFn({ method: "GET" })
