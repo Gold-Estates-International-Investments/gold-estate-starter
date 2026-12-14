@@ -479,6 +479,16 @@ Bij Bruno:
   momenten dubbel sturen. Beslissen: één eigenaar per event (advies: bestaande flow houden, PMS
   stuurt niets). Bruno: in GHL nakijken welke workflow deze events stuurt.
 
+- **Woningimport stilgevallen 7–14 dec.** (vastgesteld 14 dec.): na 7 dec. 04:17 UTC geen enkele
+  geslaagde import (9 dec. mislukt, daarna alleen overdag gestart en door het nachtslot
+  overgeslagen). Sinds 14 dec. start cron-job.org de import (PMS → Planning, 22:17). Nu ook een
+  melding als een actieve feed 30 uur geen geslaagde import had (alerts.server.ts, feedCheck), en
+  de nachtelijke run doet weer Dubai (Alnair) en op maandag de SEO-ideeën.
+- **Testregel leads ruimer** (Bruno, 14 dec., db/pms/101): ook "test" met een cijfer overal in
+  naam of adres (test6, paginatest5), goldestates.*, brosjkie.*, brunointeresse.* en nepnummers
+  (123456789, 7 dezelfde cijfers, 447700900). Uitkomst 9 dec.: sinds de nieuwe site 3 echte
+  websiteleads, alle 3 in GOAT; de rest waren tests.
+
 Bij Claude (voorgesteld of afgesproken, nog te doen):
 
 - **Gemeenteteksten**: na SQL 090 + samenvoegen + Publish de test op Villajoyosa en Business

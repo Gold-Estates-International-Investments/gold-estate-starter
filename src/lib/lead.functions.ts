@@ -188,7 +188,7 @@ export const sendLead = createServerFn({ method: "POST" })
     // The same request again within 2 minutes (double click): thank you, no second lead.
     // "track": whether the browser may count this as a GA4 conversion (generate_lead). Not for
     // bots, blocked or limited requests, double clicks or test leads (PMS → Aanvragen "test").
-    const track = !isTestLead(lead.name, lead.email);
+    const track = !isTestLead(lead.name, lead.email, lead.phone);
     if (duplicate)
       return { ok: true, track: false, ...(guide ? { download: await guideLink() } : {}) };
     const tags = leadTags({

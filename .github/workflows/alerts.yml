@@ -120,7 +120,8 @@ jobs:
               })));
             }
           }
-          // The hourly site check only reports itself; the blog plan is checked on the other runs.
+          // The hourly site check only reports itself; the blog plan and the feed import (inside
+          // content_check) are checked on the other runs.
           if (env.RUN_NAME === "Site health") process.exit(0);
           try {
             console.log(JSON.stringify(await api({ action: "content_check" })));
