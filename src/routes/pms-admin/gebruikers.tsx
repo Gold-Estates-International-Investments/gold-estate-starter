@@ -190,7 +190,7 @@ function UsersPage() {
 function AddUserForm({ onDone }: { onDone: () => void }) {
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
-  const [role, setRole] = useState<AppRole>("employee");
+  const [role, setRole] = useState<AppRole | "">("employee");
   const [password, setPassword] = useState("");
   const [result, setResult] = useState<string | null>(null);
 
@@ -202,7 +202,7 @@ function AddUserForm({ onDone }: { onDone: () => void }) {
           fullName,
           role,
           password,
-          redirectTo: `${window.location.origin}/pms-admin/account`,
+          redirectTo: `${window.location.origin}/pms-admin/${role ? "account" : "email-signatures"}`,
         },
       }),
     onSuccess: (res) => {
@@ -256,7 +256,7 @@ function AddUserForm({ onDone }: { onDone: () => void }) {
         <select
           id="new-role"
           value={role}
-          onChange={(e) => setRole(e.target.value as AppRole)}
+          onChange={(e) => setRole(e.target.value as AppRole | "")}
           className="h-9 w-full border border-input bg-white px-3 text-sm"
         >
           {ROLES.map((r) => (
@@ -264,6 +264,7 @@ function AddUserForm({ onDone }: { onDone: () => void }) {
               {ROLE_LABELS[r]}
             </option>
           ))}
+          <option value="">Alleen e-mailhandtekening</option>
         </select>
       </div>
       <div className="space-y-1.5">

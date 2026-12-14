@@ -305,6 +305,13 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
      werkt de huidige goedkeuring in de PMS. Talen: nu niets op
      noindex; over ±4 weken indexering, klikken en leads per taal meten, dan beslist Bruno over
      nl/nl-be en fr/fr-be.
+- **E-mailhandtekeningen** (14 dec., Bruno): PMS-pagina `/pms-admin/email-signatures`
+  (db/pms/100). Elk teamlid vult zelf functie en telefoon in, ziet het voorbeeld en kopieert
+  de handtekening (exacte kopie van Bruno's Gmail-handtekening, src/lib/email-signature.ts).
+  Wie geen PMS-rol heeft, ziet alleen deze pagina (Gebruikers → rol "Alleen
+  e-mailhandtekening"). Bruno De Troch: vijflandenbord, de rest SPAIN · DUBAI
+  (`public/email/signature-board-spain-dubai.gif`). Functies in de seed zijn voorstellen;
+  telefoonnummers staan nooit in de repo, alleen in de database.
 - **Grootte serverbundel** (7 dec.): 3,8 MB, gecomprimeerd 1,1 MB (Cloudflare-limiet 3 MB gratis,
   10 MB betaald). Grootste delen zijn de gemeenteteksten in src/data/areas (dubai 240 KB,
   costa-blanca-south 186 KB …); die verhuizen later naar de database (area_texts).
