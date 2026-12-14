@@ -499,6 +499,46 @@ export type Database = {
         }
         Relationships: []
       }
+      email_signatures: {
+        Row: {
+          active: boolean
+          board: string
+          full_name: string
+          id: string
+          job_title: string | null
+          local_part: string
+          phone: string | null
+          sort: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          board?: string
+          full_name: string
+          id?: string
+          job_title?: string | null
+          local_part: string
+          phone?: string | null
+          sort?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          active?: boolean
+          board?: string
+          full_name?: string
+          id?: string
+          job_title?: string | null
+          local_part?: string
+          phone?: string | null
+          sort?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       features: {
         Row: {
           category: string
