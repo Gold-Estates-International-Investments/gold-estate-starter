@@ -6,7 +6,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertPermission } from "./access.server";
-import { assertAdmin, createUser, deleteUser, teamInviteLink } from "./users.server";
+import {
+  assertAdmin,
+  createUser,
+  deleteUser,
+  teamInviteLink,
+  teamInviteStatus,
+} from "./users.server";
 
 const createSchema = z.object({
   email: z.string().email(),
@@ -50,4 +56,12 @@ export const createTeamInviteLink = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertPermission(context.userId, "signatures", "Alleen beheerders kunnen uitnodigen.");
     return teamInviteLink(data.localPart, data.fullName, data.redirectTo);
+  });
+
+/** Admin or "signatures" right: who opened their invitation and saved their signature. */
+export const getTeamInviteStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertPermission(context.userId, "signatures", "Alleen beheerders zien dit.");
+    return teamInviteStatus();
   });

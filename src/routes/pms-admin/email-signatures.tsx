@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { db } from "@/lib/pms/db";
-import { createTeamInviteLink } from "@/lib/pms/users.functions";
+import { createTeamInviteLink, getTeamInviteStatus } from "@/lib/pms/users.functions";
 import { MailGuide } from "@/components/pms/mail-guide";
 import {
   BOARD_LABELS,
@@ -332,17 +332,12 @@ function TeamTable({
     existing: boolean;
   } | null>(null);
 
-  // Which team members already have a login (staff can read all profiles).
-  const logins = useQuery({
-    queryKey: ["pms", "email-signatures", "logins"],
+  // Follow-up per person: link made, link opened (= logged in), own signature saved.
+  const status = useQuery({
+    queryKey: ["pms", "email-signatures", "invite-status"],
     queryFn: async () => {
-      const res = await db.from("profiles").select("email");
-      if (res.error) throw res.error;
-      return new Set(
-        ((res.data ?? []) as { email: string }[])
-          .map((p) => ownLocalPart(p.email))
-          .filter((l): l is string => Boolean(l)),
-      );
+      const rows = await getTeamInviteStatus();
+      return new Map(rows.map((r) => [r.localPart, r]));
     },
   });
 
@@ -359,7 +354,7 @@ function TeamTable({
     },
     onSuccess: (res) => {
       setInvite(res);
-      void logins.refetch();
+      void status.refetch();
     },
   });
 
@@ -381,7 +376,7 @@ function TeamTable({
               <th className="px-4 py-2 font-medium">Functie</th>
               <th className="px-4 py-2 font-medium">Telefoon</th>
               {showBoard && <th className="px-4 py-2 font-medium">Bord</th>}
-              <th className="px-4 py-2 font-medium">Login</th>
+              <th className="px-4 py-2 font-medium">Uitnodiging</th>
             </tr>
           </thead>
           <tbody>
@@ -411,9 +406,7 @@ function TeamTable({
                     <td className="px-4 py-2 text-muted-foreground">{BOARD_LABELS[r.board]}</td>
                   )}
                   <td className="px-4 py-2 whitespace-nowrap">
-                    <span className="mr-3 text-xs text-muted-foreground">
-                      {logins.data?.has(r.local_part) ? "heeft login" : "nog geen login"}
-                    </span>
+                    <InviteState state={status.data?.get(r.local_part)} />
                     <button
                       type="button"
                       className="text-xs underline underline-offset-4 disabled:opacity-50"
@@ -440,6 +433,52 @@ function TeamTable({
       </div>
       {makeLink.error && <ErrorLine error={makeLink.error} />}
     </div>
+  );
+}
+
+const SHORT_DATE = new Intl.DateTimeFormat("nl-BE", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Brussels",
+});
+
+function when(iso: string): string {
+  return SHORT_DATE.format(new Date(iso));
+}
+
+/** Where one team member stands: no login yet, link made, link opened, signature saved. */
+function InviteState({
+  state,
+}: {
+  state:
+    { linkAt: string | null; lastSignInAt: string | null; signatureAt: string | null } | undefined;
+}) {
+  let text = "nog geen link";
+  let title = "Er is nog geen uitnodigingslink gemaakt.";
+  let tone = "text-muted-foreground";
+  if (state?.signatureAt) {
+    text = `handtekening ingevuld ${when(state.signatureAt)}`;
+    title = "Heeft zelf functie of telefoon opgeslagen.";
+    tone = "text-[#2e7d4f]";
+  } else if (state?.lastSignInAt && (!state.linkAt || state.lastSignInAt >= state.linkAt)) {
+    text = `link geopend ${when(state.lastSignInAt)}`;
+    title = "Is ingelogd, maar heeft de handtekening nog niet zelf opgeslagen.";
+    tone = "text-foreground";
+  } else if (state?.linkAt) {
+    text = `link gemaakt ${when(state.linkAt)}, nog niet geopend`;
+    title = state.lastSignInAt
+      ? `Laatst ingelogd ${when(state.lastSignInAt)}, vóór de nieuwste link.`
+      : "Heeft nog nooit ingelogd.";
+  } else if (state?.lastSignInAt) {
+    text = `ingelogd ${when(state.lastSignInAt)}`;
+    title = "Heeft al een login.";
+  }
+  return (
+    <span className={`mr-3 text-xs ${tone}`} title={title}>
+      {text}
+    </span>
   );
 }
 
