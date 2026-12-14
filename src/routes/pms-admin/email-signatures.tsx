@@ -53,6 +53,9 @@ function SignaturesPage() {
   const qc = useQueryClient();
   const mine = ownLocalPart(auth.session?.user.email);
   const [selected, setSelected] = useState<string | null>(null);
+  // Admins can look at the page the way a team member without rights sees it.
+  const [preview, setPreview] = useState(false);
+  const manage = auth.can("signatures") && !preview;
 
   const rows = useQuery({
     queryKey: ["pms", "email-signatures"],
@@ -87,6 +90,21 @@ function SignaturesPage() {
         In vier stappen mail je vanaf je .com-adres met de handtekening van Gold Estates. Kies je
         mailprogramma, dan zie je alleen de stappen die voor jou gelden.
       </p>
+
+      {auth.can("signatures") && (
+        <div
+          className={`mt-5 flex max-w-2xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm ${preview ? "bg-[#fff4d6]" : "bg-white"}`}
+        >
+          <span className="flex-1">
+            {preview
+              ? `Voorbeeld: zo ziet ${current ? firstName(current.full_name) : "een teamlid"} deze pagina. De Team-tabel en de beheervelden zijn verborgen.`
+              : "Wil je zien wat een teamlid zonder beheerrechten te zien krijgt?"}
+          </span>
+          <Button size="sm" variant="outline" onClick={() => setPreview((v) => !v)}>
+            {preview ? "Terug naar beheer" : "Bekijk als teamlid"}
+          </Button>
+        </div>
+      )}
 
       {rows.error && <MissingTable error={rows.error} />}
 
@@ -128,16 +146,16 @@ function SignaturesPage() {
             <SignatureEditor
               key={current.id}
               row={current}
-              isOwn={current.local_part === mine}
-              isAdmin={auth.can("signatures")}
-              showBoard={mine === WORLD_BOARD_OWNER}
+              isOwn={preview || current.local_part === mine}
+              isAdmin={manage}
+              showBoard={!preview && mine === WORLD_BOARD_OWNER}
               onSaved={refresh}
             />
           }
         />
       )}
 
-      {auth.can("signatures") && list.length > 0 && (
+      {manage && list.length > 0 && (
         <TeamTable
           rows={list}
           currentId={current?.id ?? null}
