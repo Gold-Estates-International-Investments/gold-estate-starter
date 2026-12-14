@@ -48,6 +48,7 @@ import { Route as ProjectsSlugRouteImport } from './routes/projects_.$slug'
 import { Route as PropertiesSlugRouteImport } from './routes/properties_.$slug'
 import { Route as RegionsSlugRouteImport } from './routes/regions_.$slug'
 import { Route as SitemapsFileRouteImport } from './routes/sitemaps.$file'
+import { Route as UitnodigingCodeRouteImport } from './routes/uitnodiging.$code'
 import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/index'
 import { Route as LangListingsSlugRouteImport } from './routes/$lang/$listings_.$slug'
 import { Route as LangBlogSlugRouteImport } from './routes/$lang/blog_.$slug'
@@ -276,6 +277,11 @@ const SitemapsFileRoute = SitemapsFileRouteImport.update({
   path: '/sitemaps/$file',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UitnodigingCodeRoute = UitnodigingCodeRouteImport.update({
+  id: '/uitnodiging/$code',
+  path: '/uitnodiging/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Char123LangChar125IndexRoute = Char123LangChar125IndexRouteImport.update({
   id: '/{-$lang}/',
   path: '/{-$lang}/',
@@ -481,6 +487,7 @@ export interface FileRoutesByFullPath {
   '/properties/$slug': typeof PropertiesSlugRoute
   '/regions/$slug': typeof RegionsSlugRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
+  '/uitnodiging/$code': typeof UitnodigingCodeRoute
   '/pms-admin/': typeof PmsAdminIndexRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
@@ -553,6 +560,7 @@ export interface FileRoutesByTo {
   '/properties/$slug': typeof PropertiesSlugRoute
   '/regions/$slug': typeof RegionsSlugRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
+  '/uitnodiging/$code': typeof UitnodigingCodeRoute
   '/pms-admin': typeof PmsAdminIndexRoute
   '/{-$lang}': typeof Char123LangChar125IndexRoute
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
@@ -627,6 +635,7 @@ export interface FileRoutesById {
   '/properties_/$slug': typeof PropertiesSlugRoute
   '/regions_/$slug': typeof RegionsSlugRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
+  '/uitnodiging/$code': typeof UitnodigingCodeRoute
   '/pms-admin/': typeof PmsAdminIndexRoute
   '/{-$lang}/': typeof Char123LangChar125IndexRoute
   '/$lang/$listings_/$slug': typeof LangListingsSlugRoute
@@ -702,6 +711,7 @@ export interface FileRouteTypes {
     | '/properties/$slug'
     | '/regions/$slug'
     | '/sitemaps/$file'
+    | '/uitnodiging/$code'
     | '/pms-admin/'
     | '/{-$lang}/'
     | '/$lang/$listings/$slug'
@@ -774,6 +784,7 @@ export interface FileRouteTypes {
     | '/properties/$slug'
     | '/regions/$slug'
     | '/sitemaps/$file'
+    | '/uitnodiging/$code'
     | '/pms-admin'
     | '/{-$lang}'
     | '/$lang/$listings/$slug'
@@ -847,6 +858,7 @@ export interface FileRouteTypes {
     | '/properties_/$slug'
     | '/regions_/$slug'
     | '/sitemaps/$file'
+    | '/uitnodiging/$code'
     | '/pms-admin/'
     | '/{-$lang}/'
     | '/$lang/$listings_/$slug'
@@ -908,6 +920,7 @@ export interface RootRouteChildren {
   PropertiesSlugRoute: typeof PropertiesSlugRoute
   RegionsSlugRoute: typeof RegionsSlugRoute
   SitemapsFileRoute: typeof SitemapsFileRoute
+  UitnodigingCodeRoute: typeof UitnodigingCodeRoute
   Char123LangChar125IndexRoute: typeof Char123LangChar125IndexRoute
   LangListingsSlugRoute: typeof LangListingsSlugRoute
   LangBlogSlugRoute: typeof LangBlogSlugRoute
@@ -1206,6 +1219,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemaps/$file'
       fullPath: '/sitemaps/$file'
       preLoaderRoute: typeof SitemapsFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/uitnodiging/$code': {
+      id: '/uitnodiging/$code'
+      path: '/uitnodiging/$code'
+      fullPath: '/uitnodiging/$code'
+      preLoaderRoute: typeof UitnodigingCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/{-$lang}/': {
@@ -1517,6 +1537,7 @@ const rootRouteChildren: RootRouteChildren = {
   PropertiesSlugRoute: PropertiesSlugRoute,
   RegionsSlugRoute: RegionsSlugRoute,
   SitemapsFileRoute: SitemapsFileRoute,
+  UitnodigingCodeRoute: UitnodigingCodeRoute,
   Char123LangChar125IndexRoute: Char123LangChar125IndexRoute,
   LangListingsSlugRoute: LangListingsSlugRoute,
   LangBlogSlugRoute: LangBlogSlugRoute,
