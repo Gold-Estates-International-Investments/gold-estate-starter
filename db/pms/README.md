@@ -87,6 +87,7 @@ records it under `supabase/migrations/` and regenerates
 | `096_partner_outreach.sql` | Partner engine: e-mail, coordinates, OpenStreetMap id and outreach status on `link_prospects`, kind `advocaat`, stop list `outreach_stop`, public `guide_places()`, `places_near()`, `guide_towns()` | yes (2026-12-12) |
 | `097_guide_photos.sql` | Guide pages ("Hotels in Calpe"): Wikimedia Commons photo, maker and licence on `link_prospects`; `guide_places()` returns them (needs 096) | no |
 | `098_place_pages.sql` | A guide page per place (hotel, restaurant, …): `guide_slug`, `guide_status`, `guide_page` on `link_prospects`; `guide_place()`, `guide_pages_live()`, `guide_places()` with the page (needs 097) | no |
+| `099_place_photos_google.sql` | Google Places photos on the guide pages: `google_place_id`, `image_source`, `image_fetched_at` on `link_prospects` (refreshed every 25 days; needs 098) | no |
 
 ## Notes
 

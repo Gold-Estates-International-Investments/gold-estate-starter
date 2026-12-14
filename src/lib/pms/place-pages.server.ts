@@ -98,6 +98,9 @@ export interface PlaceSave {
   imageUrl?: string | undefined;
   imageCredit?: string | undefined;
   imagePage?: string | undefined;
+  /** "google" (refreshed every 25 days) or "wikimedia". */
+  imageSource?: "google" | "wikimedia" | undefined;
+  googlePlaceId?: string | undefined;
 }
 
 /** Stores a written page (live) or the reason it was refused. */
@@ -163,8 +166,15 @@ export async function placeSave(items: PlaceSave[]) {
         guide_note: null,
         guide_written_at: new Date().toISOString(),
         ...(it.imageUrl && !row.image_url
-          ? { image_url: it.imageUrl, image_credit: it.imageCredit, image_page: it.imagePage }
+          ? {
+              image_url: it.imageUrl,
+              image_credit: it.imageCredit,
+              image_page: it.imagePage,
+              image_source: it.imageSource ?? "wikimedia",
+              image_fetched_at: new Date().toISOString(),
+            }
           : {}),
+        ...(it.googlePlaceId ? { google_place_id: it.googlePlaceId } : {}),
       } as never)
       .eq("id", it.id);
     if (u.error) fail(u.error.message);
@@ -189,4 +199,62 @@ export async function placeCounts() {
     count("nieuw"),
   ]);
   return { live, refused, waiting };
+}
+
+/**
+ * Photos to (re)fetch from Google Places: live pages without a photo, and Google photos older
+ * than 25 days (Google allows keeping the photo address and author at most 30 days).
+ */
+export async function placePhotosDue(max: number) {
+  const db = await admin();
+  const old = new Date(Date.now() - 25 * 86400e3).toISOString();
+  const r = await db
+    .from("link_prospects")
+    .select("id, name, page_town, lat, lng, google_place_id, image_source")
+    .eq("guide_status", "live")
+    .or(`image_url.is.null,and(image_source.eq.google,image_fetched_at.lt.${old})`)
+    .limit(max);
+  if (r.error) fail(r.error.message);
+  return { places: r.data ?? [] };
+}
+
+export interface PhotoSave {
+  id: number;
+  googlePlaceId?: string | undefined;
+  imageUrl: string | null;
+  imageCredit?: string | undefined;
+  imagePage?: string | undefined;
+}
+
+/** Stores fetched Google photos; null removes an expired Google photo that is gone. */
+export async function placePhotosSave(items: PhotoSave[]) {
+  const db = await admin();
+  let saved = 0;
+  for (const it of items) {
+    const u = await db
+      .from("link_prospects")
+      .update(
+        (it.imageUrl
+          ? {
+              image_url: it.imageUrl,
+              image_credit: it.imageCredit ?? null,
+              image_page: it.imagePage ?? null,
+              image_source: "google",
+              image_fetched_at: new Date().toISOString(),
+              ...(it.googlePlaceId ? { google_place_id: it.googlePlaceId } : {}),
+            }
+          : { image_fetched_at: new Date().toISOString() }) as never,
+      )
+      .eq("id", it.id);
+    if (u.error) fail(u.error.message);
+    saved++;
+  }
+  // An expired Google photo without a new one is not kept (30-day rule).
+  const old = new Date(Date.now() - 30 * 86400e3).toISOString();
+  await db
+    .from("link_prospects")
+    .update({ image_url: null, image_credit: null, image_page: null, image_source: null } as never)
+    .eq("image_source", "google")
+    .lt("image_fetched_at", old);
+  return { saved };
 }
