@@ -28,7 +28,7 @@ const BOARDS: Record<SignatureBoard, { src: string; alt: string }> = {
 
 export const BOARD_LABELS: Record<SignatureBoard, string> = {
   "spain-dubai": "Spanje · Dubai",
-  world: "Vijf landen (Bruno)",
+  world: "Vijf landen",
 };
 
 function esc(value: string): string {
