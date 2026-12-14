@@ -29,7 +29,11 @@ function PmsGate() {
   const auth = usePmsAuth();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const onLogin = pathname.replace(/\/$/, "") === "/pms-admin/login";
+  const path = pathname.replace(/\/$/, "");
+  const onLogin = path === "/pms-admin/login";
+  // Every logged-in team member may fill in their own e-mail signature, also without a PMS
+  // role (the database only shows them their own row).
+  const signaturesOnly = path === "/pms-admin/email-signatures" || path === "/pms-admin/account";
 
   useEffect(() => {
     if (auth.ready && !auth.session && !onLogin) {
@@ -43,6 +47,31 @@ function PmsGate() {
     return <Centered>Laden…</Centered>;
   }
 
+  if (!auth.isStaff && signaturesOnly) {
+    return (
+      <div className="pms-root min-h-screen bg-paper text-ink">
+        <div className="wrap flex items-center justify-between py-4 text-sm">
+          <span className="font-medium">Gold Estates | International Investments</span>
+          <span className="flex gap-4">
+            <Link to="/pms-admin/account" className="underline-offset-4 hover:underline">
+              Wachtwoord
+            </Link>
+            <button
+              type="button"
+              onClick={() => void auth.signOut()}
+              className="underline-offset-4 hover:underline"
+            >
+              Uitloggen
+            </button>
+          </span>
+        </div>
+        <main className="pms-apple">
+          <Outlet />
+        </main>
+      </div>
+    );
+  }
+
   if (!auth.isStaff) {
     return (
       <Centered>
@@ -52,6 +81,13 @@ function PmsGate() {
             Je bent ingelogd als {auth.session.user.email}, maar je account heeft nog geen rol.
             Vraag een beheerder om je toegang te geven.
           </p>
+          <Link
+            to="/pms-admin/email-signatures"
+            className="mt-4 inline-block text-sm underline underline-offset-4"
+          >
+            Naar mijn e-mailhandtekening
+          </Link>
+          <br />
           <button
             type="button"
             onClick={() => void auth.signOut()}

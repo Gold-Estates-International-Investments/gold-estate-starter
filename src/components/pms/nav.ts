@@ -6,6 +6,7 @@ import {
   Landmark,
   LayoutDashboard,
   Mail,
+  Signature,
   MapPinned,
   Megaphone,
   Rss,
@@ -126,6 +127,14 @@ export const PMS_NAV: PmsNavItem[] = [
     motion: "pulse",
   },
   {
+    key: "signatures",
+    group: "admin",
+    to: "/pms-admin/email-signatures",
+    label: "E-mailhandtekening",
+    icon: Signature,
+    motion: "wiggle",
+  },
+  {
     key: "developers",
     group: "stock",
     to: "/pms-admin/ontwikkelaars",
@@ -195,6 +204,7 @@ export function navGroup(items: PmsNavItem[], group: PmsGroup): PmsNavItem[] {
     "costs",
     "planning",
     "users",
+    "signatures",
     "account",
   ];
   return items

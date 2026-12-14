@@ -34,6 +34,7 @@ import { Route as PmsAdminIndexRouteImport } from './routes/pms-admin/index'
 import { Route as PmsAdminAanvragenRouteImport } from './routes/pms-admin/aanvragen'
 import { Route as PmsAdminAccountRouteImport } from './routes/pms-admin/account'
 import { Route as PmsAdminEMailRouteImport } from './routes/pms-admin/e-mail'
+import { Route as PmsAdminEmailSignaturesRouteImport } from './routes/pms-admin/email-signatures'
 import { Route as PmsAdminFeedsRouteImport } from './routes/pms-admin/feeds'
 import { Route as PmsAdminGebruikersRouteImport } from './routes/pms-admin/gebruikers'
 import { Route as PmsAdminGemeentenRouteImport } from './routes/pms-admin/gemeenten'
@@ -201,6 +202,11 @@ const PmsAdminAccountRoute = PmsAdminAccountRouteImport.update({
 const PmsAdminEMailRoute = PmsAdminEMailRouteImport.update({
   id: '/e-mail',
   path: '/e-mail',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
+const PmsAdminEmailSignaturesRoute = PmsAdminEmailSignaturesRouteImport.update({
+  id: '/email-signatures',
+  path: '/email-signatures',
   getParentRoute: () => PmsAdminRouteRoute,
 } as any)
 const PmsAdminFeedsRoute = PmsAdminFeedsRouteImport.update({
@@ -449,6 +455,7 @@ export interface FileRoutesByFullPath {
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/e-mail': typeof PmsAdminEMailRoute
+  '/pms-admin/email-signatures': typeof PmsAdminEmailSignaturesRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/gemeenten': typeof PmsAdminGemeentenRoute
@@ -518,6 +525,7 @@ export interface FileRoutesByTo {
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/e-mail': typeof PmsAdminEMailRoute
+  '/pms-admin/email-signatures': typeof PmsAdminEmailSignaturesRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/gemeenten': typeof PmsAdminGemeentenRoute
@@ -589,6 +597,7 @@ export interface FileRoutesById {
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
   '/pms-admin/e-mail': typeof PmsAdminEMailRoute
+  '/pms-admin/email-signatures': typeof PmsAdminEmailSignaturesRoute
   '/pms-admin/feeds': typeof PmsAdminFeedsRoute
   '/pms-admin/gebruikers': typeof PmsAdminGebruikersRoute
   '/pms-admin/gemeenten': typeof PmsAdminGemeentenRoute
@@ -661,6 +670,7 @@ export interface FileRouteTypes {
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
     | '/pms-admin/e-mail'
+    | '/pms-admin/email-signatures'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/gemeenten'
@@ -730,6 +740,7 @@ export interface FileRouteTypes {
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
     | '/pms-admin/e-mail'
+    | '/pms-admin/email-signatures'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/gemeenten'
@@ -800,6 +811,7 @@ export interface FileRouteTypes {
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
     | '/pms-admin/e-mail'
+    | '/pms-admin/email-signatures'
     | '/pms-admin/feeds'
     | '/pms-admin/gebruikers'
     | '/pms-admin/gemeenten'
@@ -1070,6 +1082,13 @@ declare module '@tanstack/react-router' {
       path: '/e-mail'
       fullPath: '/pms-admin/e-mail'
       preLoaderRoute: typeof PmsAdminEMailRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
+    '/pms-admin/email-signatures': {
+      id: '/pms-admin/email-signatures'
+      path: '/email-signatures'
+      fullPath: '/pms-admin/email-signatures'
+      preLoaderRoute: typeof PmsAdminEmailSignaturesRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
     '/pms-admin/feeds': {
@@ -1380,6 +1399,7 @@ interface PmsAdminRouteRouteChildren {
   PmsAdminAanvragenRoute: typeof PmsAdminAanvragenRoute
   PmsAdminAccountRoute: typeof PmsAdminAccountRoute
   PmsAdminEMailRoute: typeof PmsAdminEMailRoute
+  PmsAdminEmailSignaturesRoute: typeof PmsAdminEmailSignaturesRoute
   PmsAdminFeedsRoute: typeof PmsAdminFeedsRoute
   PmsAdminGebruikersRoute: typeof PmsAdminGebruikersRoute
   PmsAdminGemeentenRoute: typeof PmsAdminGemeentenRoute
@@ -1405,6 +1425,7 @@ const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
   PmsAdminAanvragenRoute: PmsAdminAanvragenRoute,
   PmsAdminAccountRoute: PmsAdminAccountRoute,
   PmsAdminEMailRoute: PmsAdminEMailRoute,
+  PmsAdminEmailSignaturesRoute: PmsAdminEmailSignaturesRoute,
   PmsAdminFeedsRoute: PmsAdminFeedsRoute,
   PmsAdminGebruikersRoute: PmsAdminGebruikersRoute,
   PmsAdminGemeentenRoute: PmsAdminGemeentenRoute,
