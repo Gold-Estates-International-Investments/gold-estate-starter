@@ -26,6 +26,7 @@ on:
       - Partner discovery
       - Partner outreach
       - Daily report
+      - Link audit
     types: [completed]
   workflow_dispatch:
 

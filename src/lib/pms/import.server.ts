@@ -423,6 +423,27 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("outreach_mailed"), days: z.number().int().max(90).optional() }),
   z.object({ action: z.literal("daily_report") }),
   z.object({
+    action: z.literal("link_audit_paths"),
+    offset: z.number().int().min(0).max(1000000),
+  }),
+  z.object({
+    action: z.literal("link_audit_save"),
+    checked: z.number().int().min(0),
+    redirects: z.number().int().min(0),
+    autolinks: z.number().int().min(0),
+    pagesWithLinks: z.number().int().min(0),
+    scanned: z.number().int().min(0),
+    broken: z
+      .array(
+        z.object({
+          path: z.string().max(500),
+          status: z.number().int(),
+          from: z.string().max(200),
+        }),
+      )
+      .max(5000),
+  }),
+  z.object({
     action: z.literal("usage_month"),
     tasks: z.array(z.string().max(60)).min(1).max(20),
   }),
@@ -1138,6 +1159,15 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "outreach_replied": {
       const { outreachReplied } = await import("@/lib/pms/partners.server");
       return outreachReplied(req.emails, req.bounced ?? []);
+    }
+    case "link_audit_paths": {
+      const { linkAuditPaths } = await import("@/lib/pms/link-audit.server");
+      return linkAuditPaths(req.offset);
+    }
+    case "link_audit_save": {
+      const { saveLinkAudit } = await import("@/lib/pms/link-audit.server");
+      const { action: _a, ...res } = req;
+      return saveLinkAudit(res);
     }
     case "daily_report": {
       const { dailyReport } = await import("@/lib/pms/notify.server");

@@ -35,6 +35,9 @@ export function rubricHead(code: Locale, r: Region, town: string, d: RubricPageD
     meta: [
       { title: `${title} | Gold Estates` },
       { name: "description", content: description },
+      // Bruno, 14 Dec 2026: a list of names and addresses adds nothing for Google or AI.
+      // Not indexed (and not in the sitemap) until the places have real pages of their own.
+      { name: "robots", content: "noindex, follow" },
       ...shareMeta({ code, title, description, path, image }),
     ],
     links: languageLinks(code, (c) => rubricPath(c, r, town, d.rubric)),

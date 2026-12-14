@@ -52,8 +52,11 @@ export const getArticle = createServerFn({ method: "GET" })
       .parse(data),
   )
   .handler(async ({ data }) => {
-    const html =
+    const raw =
       (await blogArticleHtml(data.id, data.lang)) ?? (await articleHtml(data.id, data.lang));
+    // A few links to the town and region pages it names (src/lib/autolinks.ts).
+    const { withLinks } = await import("./autolinks.server");
+    const html = raw ? await withLinks(raw, data.lang, { max: 4 }) : raw;
     if (html) setResponseHeaders(new Headers({ "cache-control": CACHE }));
     return html;
   });

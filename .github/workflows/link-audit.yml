@@ -1,0 +1,83 @@
+# Nightly link check (14 Dec 2026, src/lib/pms/link-audit.server.ts): every internal link in the
+# published articles and guides, as visitors see them, opened on the live site. Broken ones
+# raise a PMS alert (mail + WhatsApp) and show on the dashboard. Started by the cron-job.org
+# clock (PMS → Planning, docs/planning.md), never by GitHub's own schedule.
+name: Link audit
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Choose site
+        id: site
+        env:
+          DEFAULT_TARGET: ${{ vars.IMPORT_TARGET || secrets.IMPORT_TARGET }}
+          DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD || 'https://gold-estates.com' }}
+        run: |
+          target="$DEFAULT_TARGET"
+          if [ "$target" = "dev" ]; then url="$DEV"; else target=prod; url="$PROD"; fi
+          echo "Site ($target): ${url%/}"
+          echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+      - name: Check the links
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const env = process.env;
+          async function api(body) {
+            for (let i = 0; i < 3; i++) {
+              const res = await fetch(`${env.SITE_URL}/api/pms/import`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${env.IMPORT_TOKEN}`, "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+              }).catch((e) => ({ ok: false, status: 0, text: async () => String(e) }));
+              const text = await res.text();
+              if (res.ok) return JSON.parse(text);
+              console.log(`${body.action} attempt ${i + 1}: ${res.status} ${text.slice(0, 200)}`);
+              await new Promise((r) => setTimeout(r, 15000));
+            }
+            throw new Error(`${body.action} failed`);
+          }
+          const paths = new Map();
+          let offset = 0, autolinks = 0, pagesWithLinks = 0, scanned = 0;
+          for (;;) {
+            const r = await api({ action: "link_audit_paths", offset });
+            for (const p of r.paths) if (!paths.has(p.path)) paths.set(p.path, p.from);
+            autolinks += r.autolinks; pagesWithLinks += r.pagesWithLinks; scanned += r.scanned;
+            offset += r.scanned;
+            if (r.done || !r.scanned) break;
+          }
+          console.log(`Texts: ${scanned}; internal links: ${paths.size}; added by autolinks: ${autolinks} in ${pagesWithLinks} texts`);
+          async function status(path) {
+            for (let i = 0; i < 2; i++) {
+              const res = await fetch(`${env.SITE_URL}${path}`, {
+                redirect: "manual",
+                headers: { "User-Agent": "GoldEstatesLinkCheck/1.0" },
+                signal: AbortSignal.timeout(20000),
+              }).catch(() => null);
+              if (res && res.status < 500) return res.status;
+              await new Promise((r) => setTimeout(r, 3000));
+            }
+            return 0;
+          }
+          const list = [...paths.entries()];
+          const broken = [];
+          let redirects = 0, i = 0;
+          await Promise.all(Array.from({ length: 6 }, async () => {
+            while (i < list.length) {
+              const [path, from] = list[i++];
+              const s = await status(path);
+              if (s >= 300 && s < 400) redirects++;
+              else if (s !== 200) broken.push({ path, status: s, from });
+            }
+          }));
+          console.log(`Checked ${list.length}: ${broken.length} broken, ${redirects} redirects`);
+          for (const b of broken.slice(0, 30)) console.log(`  ${b.status} ${b.path}  (${b.from})`);
+          await api({ action: "link_audit_save", checked: list.length, redirects, autolinks, pagesWithLinks, scanned, broken });
+          JS

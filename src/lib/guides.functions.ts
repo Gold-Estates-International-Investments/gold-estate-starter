@@ -12,8 +12,11 @@ export const getGuide = createServerFn({ method: "GET" })
     z.object({ slug: z.string().min(1).max(200), locale }).parse(data),
   )
   .handler(async ({ data }) => {
-    const g = await guideBySlug(data.slug, data.locale);
-    if (!g) return null;
+    const found = await guideBySlug(data.slug, data.locale);
+    if (!found) return null;
+    // A few links to the town and region pages it names (src/lib/autolinks.ts).
+    const { withLinks } = await import("./autolinks.server");
+    const g = { ...found, html: await withLinks(found.html, data.locale, { max: 4 }) };
     // A market report: the landing data on top of the guide (Dutch, for the campaigns).
     const { REPORT_SLUGS, reportLanding } = await import("./reports.server");
     const market = REPORT_SLUGS[g.text.nl?.slug ?? ""];

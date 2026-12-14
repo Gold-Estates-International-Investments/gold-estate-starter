@@ -147,6 +147,8 @@ async function oldAllHomes(): Promise<HomeRow[]> {
   return out;
 }
 
+const RUBRICS_IN_SITEMAP = false;
+
 /** Builds one sitemap (XML text), or null for an unknown name. */
 async function buildSitemap(name: string): Promise<string | null> {
   if (name === "pages") {
@@ -182,12 +184,15 @@ async function buildSitemap(name: string): Promise<string | null> {
       ...REGIONS.flatMap((r) => group(ALL(), (c) => regionPath(c, r))),
       ...towns.flatMap((x) => group(ALL(), (c) => townPath(c, x.region, x.name))),
       ...types.flatMap((x) => group(ALL(), (c) => typePath(c, x.region, x.name, x.type))),
-      // Guide pages ("Hotels in Calpe", src/lib/rubrics.ts) of towns with a page.
-      ...towns.flatMap((x) =>
-        (guides.get(townSlug(x.name)) ?? []).flatMap((g) =>
-          group(ALL(), (c) => rubricPath(c, x.region, x.name, g.rubric)),
-        ),
-      ),
+      // Guide pages ("Hotels in Calpe", src/lib/rubrics.ts): not listed while they are
+      // noindex (only names and addresses); back once the places have real pages.
+      ...(RUBRICS_IN_SITEMAP
+        ? towns.flatMap((x) =>
+            (guides.get(townSlug(x.name)) ?? []).flatMap((g) =>
+              group(ALL(), (c) => rubricPath(c, x.region, x.name, g.rubric)),
+            ),
+          )
+        : []),
     ]);
   }
   if (name === "guides") {

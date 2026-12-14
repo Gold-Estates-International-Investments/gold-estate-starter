@@ -26,6 +26,9 @@ describe("notify", () => {
         queue: 150,
       },
       requestsToday: [{ name: "Jan Peeters", interest: null }],
+      metaToday: 3,
+      goal: { target: 60, deadline: "2027-03-14", month: 12, lastMonth: 9, projected: 26 },
+      links: { at: "", checked: 1200, broken: 2, redirects: 0, autolinks: 300 },
       problems: [],
     });
     expect(t.split("\n")).toEqual([
@@ -33,6 +36,9 @@ describe("notify", () => {
       "Antwoorden: Hotel Bahía (Mazarrón)",
       "Nog op te volgen: 1",
       "Websiteaanvragen: 1 (Jan)",
+      "Meta-formulieren: 3",
+      "Doel websiteleads: 12/60 deze maand, op koers voor 26",
+      "Links: 2 kapot van 1200 (zie PMS)",
       "Taken: alles in orde",
     ]);
   });
