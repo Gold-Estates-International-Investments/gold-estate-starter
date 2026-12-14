@@ -3122,6 +3122,43 @@ export type Database = {
         }
         Relationships: []
       }
+      team_invites: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          first_opened_at: string | null
+          last_opened_at: string | null
+          local_part: string
+          open_count: number
+          revoked_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          first_opened_at?: string | null
+          last_opened_at?: string | null
+          local_part: string
+          open_count?: number
+          revoked_at?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          first_opened_at?: string | null
+          last_opened_at?: string | null
+          local_part?: string
+          open_count?: number
+          revoked_at?: string | null
+        }
+        Relationships: []
+      }
       url_words: {
         Row: {
           base: string
