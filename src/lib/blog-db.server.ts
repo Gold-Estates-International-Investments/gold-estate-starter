@@ -151,7 +151,7 @@ function withResizedPhotos(html: string) {
  * counts every internal link that redirects). Homes, old-site and this site's own older
  * addresses alike, go to their fixed address (db/pms/089).
  */
-async function withCurrentLinks(html: string, lang: Locale): Promise<string> {
+export async function withCurrentLinks(html: string, lang: Locale): Promise<string> {
   // A link written without https:// ("www.gold-estates.be/corona-deal") opens as a path under
   // the article itself, always a 404: keep its text, drop the link.
   html = html.replace(/<a\b[^>]*\bhref="www\.gold-?estates\.[^"]*"[^>]*>([\s\S]*?)<\/a>/gi, "$1");
