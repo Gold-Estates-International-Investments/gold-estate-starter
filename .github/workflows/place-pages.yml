@@ -1,0 +1,44 @@
+# Guide pages per place (Bruno, 14 Dec 2026; scripts/pms-import/place-pages.mjs, db/pms/098):
+# every night a few hotels, restaurants, sights, notaries and lawyers in our towns get a page of
+# their own, from their own website and checked facts, with a quality check before they go live.
+# Started by the cron-job.org clock (PMS → Planning, docs/planning.md), never by GitHub's own
+# schedule. A manual run by day writes at most 2 places (a test).
+name: Place pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "How many places (night: default 3; by day at most 2)"
+        default: "3"
+
+concurrency:
+  group: place-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/pms-import/package-lock.json
+      - name: Install
+        working-directory: scripts/pms-import
+        run: npm ci
+      - name: Write the place pages
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD || 'https://gold-estates.com' }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
+          COUNT: ${{ inputs.count || '3' }}
+        run: node place-pages.mjs

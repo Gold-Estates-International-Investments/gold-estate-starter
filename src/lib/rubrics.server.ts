@@ -17,6 +17,9 @@ export interface GuidePlace {
   image_url: string | null;
   image_credit: string | null;
   image_page: string | null;
+  /** Our guide page about the place (db/pms/098), else null. */
+  guide_slug?: string | null;
+  intro?: string | null;
 }
 
 type Row = { town: string; region: string | null; place_type: string; places: number };
@@ -71,4 +74,82 @@ export async function rubricPage(slug: string, rubric: Rubric): Promise<RubricPa
       .filter((x) => x.rubric !== rubric)
       .map(({ rubric: r, places: n }) => ({ rubric: r, places: n })),
   };
+}
+
+/** A guide page about one place (db/pms/098, scripts/pms-import/place-pages.mjs). */
+export interface PlaceText {
+  title: string;
+  intro: string;
+  sections: Array<{ h: string; p: string }>;
+  faq: Array<{ q: string; a: string }>;
+}
+export interface PlaceFacts {
+  airport?: { code: string; name: string; km: number } | null;
+  beachKm?: number | null;
+  /** What the facts came from: the place's own site, OpenStreetMap. */
+  sources?: string[];
+}
+export interface PlacePageData {
+  rubric: Rubric;
+  slug: string;
+  name: string;
+  url: string;
+  address: string | null;
+  postcode: string | null;
+  phone: string | null;
+  lat: number | null;
+  lng: number | null;
+  /** The text per language ("nl-be", "en", …); facts apart. */
+  page: Record<string, PlaceText> & { facts?: PlaceFacts };
+  partner: boolean;
+  partner_slug: string | null;
+  image_url: string | null;
+  image_credit: string | null;
+  image_page: string | null;
+  written_at: string | null;
+  /** Other places of the same kind in the town with a page of their own. */
+  others: Array<{ name: string; slug: string }>;
+}
+
+export async function placePage(
+  slug: string,
+  rubric: Rubric,
+  place: string,
+): Promise<PlacePageData | null> {
+  const list = (await index()).get(slug) ?? [];
+  const town = list.find((x) => x.rubric === rubric)?.town;
+  if (!town) return null;
+  const [rows, all] = await Promise.all([
+    rpc<Array<Omit<PlacePageData, "rubric" | "slug" | "others">>>("guide_place", {
+      _town: town,
+      _type: rubric,
+      _slug: place,
+    }).catch(() => []),
+    rpc<GuidePlace[]>("guide_places", { _town: town, _type: rubric }).catch(
+      () => [] as GuidePlace[],
+    ),
+  ]);
+  const row = rows[0];
+  if (!row?.page) return null;
+  return {
+    ...row,
+    rubric,
+    slug: place,
+    others: all
+      .filter((p) => p.guide_slug && p.guide_slug !== place)
+      .slice(0, 8)
+      .map((p) => ({ name: p.name, slug: p.guide_slug! })),
+  };
+}
+
+type LiveRow = { town: string; rubric: string; slug: string; locales: string[] };
+let live: { at: number; rows: Promise<LiveRow[]> } | null = null;
+/** Every live guide page (sitemap; a town list is indexed from 3 pages on). Memo 10 min. */
+export function liveGuides(): Promise<LiveRow[]> {
+  if (!live || Date.now() - live.at > 600_000)
+    live = {
+      at: Date.now(),
+      rows: rpc<LiveRow[]>("guide_pages_live").catch(() => [] as LiveRow[]),
+    };
+  return live.rows;
 }

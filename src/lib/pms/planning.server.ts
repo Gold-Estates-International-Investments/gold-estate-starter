@@ -216,6 +216,17 @@ export const TASKS: PlannedTask[] = [
     when: "elke dag 18:00",
   },
   {
+    // Guide pages per place (db/pms/098): a few per night, from each place's own website.
+    key: "place-pages",
+    label: "Bedrijfspagina's",
+    workflow: "place-pages.yml",
+    hour: 3,
+    minute: 17,
+    wdays: [-1],
+    mdays: [-1],
+    when: "elke nacht 03:17",
+  },
+  {
     key: "partner-discovery",
     label: "Partners zoeken",
     workflow: "partner-discovery.yml",

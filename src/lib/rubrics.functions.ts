@@ -24,3 +24,14 @@ export const getRubricPage = createServerFn({ method: "GET" })
     if (out) setResponseHeaders(new Headers({ "cache-control": CACHE }));
     return out;
   });
+
+export const getPlacePage = createServerFn({ method: "GET" })
+  .validator((d: { slug: string; rubric: Rubric; place: string }) =>
+    z.object({ slug, rubric: z.enum(RUBRICS as [Rubric, ...Rubric[]]), place: slug }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const { placePage } = await import("./rubrics.server");
+    const out = await placePage(data.slug, data.rubric, data.place);
+    if (out) setResponseHeaders(new Headers({ "cache-control": CACHE }));
+    return out;
+  });

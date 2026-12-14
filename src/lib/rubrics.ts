@@ -52,6 +52,13 @@ export const rubricBySlug = (code: Locale, slug: string) =>
 export const rubricPath = (code: Locale, r: Region, town: string, k: Rubric) =>
   `${townPath(code, r, town)}/${RUBRIC_SLUG[k][code]}`;
 
+/** A guide page about one place: …/calpe/hotels/hotel-bahia (db/pms/098). */
+export const placePath = (code: Locale, r: Region, town: string, k: Rubric, slug: string) =>
+  `${rubricPath(code, r, town, k)}/${slug}`;
+
+/** A town list is indexed once this many of its places have a page of their own. */
+export const MIN_GUIDES = 3;
+
 /** "Hotels in Calpe". Polish uses a dash: the town names do not decline. */
 const TITLE: Record<Rubric, PerLocale> = {
   hotel: L("Hotels in", "Hotels in", "Hôtels à", "Hoteles en", "Hotele –", "Hotels in"),

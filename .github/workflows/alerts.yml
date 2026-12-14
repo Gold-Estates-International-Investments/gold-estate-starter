@@ -27,6 +27,7 @@ on:
       - Partner outreach
       - Daily report
       - Link audit
+      - Place pages
     types: [completed]
   workflow_dispatch:
 

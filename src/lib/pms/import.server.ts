@@ -426,6 +426,27 @@ export const importRequestSchema = z.discriminatedUnion("action", [
     action: z.literal("link_audit_paths"),
     offset: z.number().int().min(0).max(1000000),
   }),
+  z.object({ action: z.literal("place_candidates"), count: z.number().int().min(1).max(40) }),
+  z.object({
+    action: z.literal("place_save"),
+    items: z
+      .array(
+        z.object({
+          id: z.number().int(),
+          status: z.enum(["live", "afgekeurd"]),
+          note: z.string().max(500).optional(),
+          page: z.record(z.string(), z.unknown()).optional(),
+          imageUrl: z
+            .string()
+            .regex(/^https:\/\/(upload|thumb)\.wikimedia\.org\//)
+            .max(600)
+            .optional(),
+          imageCredit: z.string().max(300).optional(),
+          imagePage: z.string().url().max(600).optional(),
+        }),
+      )
+      .max(40),
+  }),
   z.object({
     action: z.literal("link_fix"),
     apply: z.boolean(),
@@ -1179,6 +1200,14 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "link_audit_paths": {
       const { linkAuditPaths } = await import("@/lib/pms/link-audit.server");
       return linkAuditPaths(req.offset);
+    }
+    case "place_candidates": {
+      const { placeCandidates } = await import("@/lib/pms/place-pages.server");
+      return placeCandidates(req.count);
+    }
+    case "place_save": {
+      const { placeSave } = await import("@/lib/pms/place-pages.server");
+      return placeSave(req.items);
     }
     case "link_fix": {
       const { linkFix } = await import("@/lib/pms/link-fix.server");

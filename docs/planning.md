@@ -83,7 +83,7 @@ klik **Publish**.
      write) en de geheimen.
 
    Daarna **Proeftaak verwijderen** (ze vervalt ook vanzelf na 10 minuten).
-2. **Ontbrekende taken aanmaken** (18 taken; op 14 december 2026 kwamen erbij: woningimport, Meta Ads-cijfers, automatisch publiceren, woningmails, dagrapport, linkcontrole, partners zoeken en partner-mails). cron-job.org laat 5 nieuwe taken per minuut toe:
+2. **Ontbrekende taken aanmaken** (19 taken; op 14 december 2026 kwamen erbij: woningimport, Meta Ads-cijfers, automatisch publiceren, woningmails, dagrapport, linkcontrole, bedrijfspagina's, partners zoeken en partner-mails). cron-job.org laat 5 nieuwe taken per minuut toe:
    klik, wacht een minuut, klik opnieuw tot alles aangemaakt is.
 3. cron-job.org mailt je als een start mislukt.
 
