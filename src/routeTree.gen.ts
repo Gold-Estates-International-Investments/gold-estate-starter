@@ -75,6 +75,8 @@ import { Route as LangListingsSlugTownRouteImport } from './routes/$lang/$listin
 import { Route as ApiMailOpenKeyRouteImport } from './routes/api/mail/open.$key'
 import { Route as RegionsSlugTownTypeRouteImport } from './routes/regions_.$slug_.$town_.$type'
 import { Route as LangListingsSlugTownTypeRouteImport } from './routes/$lang/$listings_.$slug_.$town_.$type'
+import { Route as RegionsSlugTownTypePlaceRouteImport } from './routes/regions_.$slug_.$town_.$type_.$place'
+import { Route as LangListingsSlugTownTypePlaceRouteImport } from './routes/$lang/$listings_.$slug_.$town_.$type_.$place'
 
 const BlogRoute = BlogRouteImport.update({
   id: '/blog',
@@ -409,6 +411,18 @@ const LangListingsSlugTownTypeRoute =
     path: '/$lang/$listings/$slug/$town/$type',
     getParentRoute: () => rootRouteImport,
   } as any)
+const RegionsSlugTownTypePlaceRoute =
+  RegionsSlugTownTypePlaceRouteImport.update({
+    id: '/regions_/$slug_/$town_/$type_/$place',
+    path: '/regions/$slug/$town/$type/$place',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LangListingsSlugTownTypePlaceRoute =
+  LangListingsSlugTownTypePlaceRouteImport.update({
+    id: '/$lang/$listings_/$slug_/$town_/$type_/$place',
+    path: '/$lang/$listings/$slug/$town/$type/$place',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/pms-admin': typeof PmsAdminRouteRouteWithChildren
@@ -477,6 +491,8 @@ export interface FileRoutesByFullPath {
   '/api/mail/open/$key': typeof ApiMailOpenKeyRoute
   '/regions/$slug/$town/$type': typeof RegionsSlugTownTypeRoute
   '/$lang/$listings/$slug/$town/$type': typeof LangListingsSlugTownTypeRoute
+  '/regions/$slug/$town/$type/$place': typeof RegionsSlugTownTypePlaceRoute
+  '/$lang/$listings/$slug/$town/$type/$place': typeof LangListingsSlugTownTypePlaceRoute
 }
 export interface FileRoutesByTo {
   '/blog': typeof BlogRoute
@@ -544,6 +560,8 @@ export interface FileRoutesByTo {
   '/api/mail/open/$key': typeof ApiMailOpenKeyRoute
   '/regions/$slug/$town/$type': typeof RegionsSlugTownTypeRoute
   '/$lang/$listings/$slug/$town/$type': typeof LangListingsSlugTownTypeRoute
+  '/regions/$slug/$town/$type/$place': typeof RegionsSlugTownTypePlaceRoute
+  '/$lang/$listings/$slug/$town/$type/$place': typeof LangListingsSlugTownTypePlaceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -613,6 +631,8 @@ export interface FileRoutesById {
   '/api/mail/open/$key': typeof ApiMailOpenKeyRoute
   '/regions_/$slug_/$town_/$type': typeof RegionsSlugTownTypeRoute
   '/$lang/$listings_/$slug_/$town_/$type': typeof LangListingsSlugTownTypeRoute
+  '/regions_/$slug_/$town_/$type_/$place': typeof RegionsSlugTownTypePlaceRoute
+  '/$lang/$listings_/$slug_/$town_/$type_/$place': typeof LangListingsSlugTownTypePlaceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -683,6 +703,8 @@ export interface FileRouteTypes {
     | '/api/mail/open/$key'
     | '/regions/$slug/$town/$type'
     | '/$lang/$listings/$slug/$town/$type'
+    | '/regions/$slug/$town/$type/$place'
+    | '/$lang/$listings/$slug/$town/$type/$place'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/blog'
@@ -750,6 +772,8 @@ export interface FileRouteTypes {
     | '/api/mail/open/$key'
     | '/regions/$slug/$town/$type'
     | '/$lang/$listings/$slug/$town/$type'
+    | '/regions/$slug/$town/$type/$place'
+    | '/$lang/$listings/$slug/$town/$type/$place'
   id:
     | '__root__'
     | '/pms-admin'
@@ -818,6 +842,8 @@ export interface FileRouteTypes {
     | '/api/mail/open/$key'
     | '/regions_/$slug_/$town_/$type'
     | '/$lang/$listings_/$slug_/$town_/$type'
+    | '/regions_/$slug_/$town_/$type_/$place'
+    | '/$lang/$listings_/$slug_/$town_/$type_/$place'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -865,6 +891,8 @@ export interface RootRouteChildren {
   ApiMailOpenKeyRoute: typeof ApiMailOpenKeyRoute
   RegionsSlugTownTypeRoute: typeof RegionsSlugTownTypeRoute
   LangListingsSlugTownTypeRoute: typeof LangListingsSlugTownTypeRoute
+  RegionsSlugTownTypePlaceRoute: typeof RegionsSlugTownTypePlaceRoute
+  LangListingsSlugTownTypePlaceRoute: typeof LangListingsSlugTownTypePlaceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1331,6 +1359,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangListingsSlugTownTypeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/regions_/$slug_/$town_/$type_/$place': {
+      id: '/regions_/$slug_/$town_/$type_/$place'
+      path: '/regions/$slug/$town/$type/$place'
+      fullPath: '/regions/$slug/$town/$type/$place'
+      preLoaderRoute: typeof RegionsSlugTownTypePlaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$lang/$listings_/$slug_/$town_/$type_/$place': {
+      id: '/$lang/$listings_/$slug_/$town_/$type_/$place'
+      path: '/$lang/$listings/$slug/$town/$type/$place'
+      fullPath: '/$lang/$listings/$slug/$town/$type/$place'
+      preLoaderRoute: typeof LangListingsSlugTownTypePlaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1433,6 +1475,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMailOpenKeyRoute: ApiMailOpenKeyRoute,
   RegionsSlugTownTypeRoute: RegionsSlugTownTypeRoute,
   LangListingsSlugTownTypeRoute: LangListingsSlugTownTypeRoute,
+  RegionsSlugTownTypePlaceRoute: RegionsSlugTownTypePlaceRoute,
+  LangListingsSlugTownTypePlaceRoute: LangListingsSlugTownTypePlaceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -147,8 +147,6 @@ async function oldAllHomes(): Promise<HomeRow[]> {
   return out;
 }
 
-const RUBRICS_IN_SITEMAP = false;
-
 /** Builds one sitemap (XML text), or null for an unknown name. */
 async function buildSitemap(name: string): Promise<string | null> {
   if (name === "pages") {
@@ -167,8 +165,9 @@ async function buildSitemap(name: string): Promise<string | null> {
   if (name === "areas") {
     // Region and town pages (src/components/areas), in every language.
     const { areaTownsForSitemap, areaTypesForSitemap } = await import("./areas.server");
-    const { rubricTowns } = await import("./rubrics.server");
-    const { rubricPath } = await import("./rubrics");
+    const { liveGuides } = await import("./rubrics.server");
+    const { MIN_GUIDES, RUBRICS, placePath, rubricPath } = await import("./rubrics");
+    type Rubric = (typeof RUBRICS)[number];
     const { townSlug } = await import("./areas");
     const { partnersIndex } = await import("./partners.server");
     const { partnerLocale, partnerPath } = await import("./partner-paths");
@@ -176,23 +175,35 @@ async function buildSitemap(name: string): Promise<string | null> {
       areaTownsForSitemap(),
       areaTypesForSitemap(),
       partnersIndex(),
-      rubricTowns(),
+      liveGuides(),
     ]);
+    // Guide pages per place (db/pms/098), by town slug; a town list ("Hotels in Calpe") only
+    // once enough of its places have a page of their own (rubric-page.tsx, noindex before).
+    const byTown = new Map<string, typeof guides>();
+    for (const g of guides) {
+      if (!(RUBRICS as readonly string[]).includes(g.rubric)) continue;
+      const k = townSlug(g.town);
+      byTown.set(k, [...(byTown.get(k) ?? []), g]);
+    }
     return urlset([
       // Partner pages: each in its own language only.
       ...partners.flatMap((p) => group([partnerLocale(p)], (c) => partnerPath(c, p.slug))),
       ...REGIONS.flatMap((r) => group(ALL(), (c) => regionPath(c, r))),
       ...towns.flatMap((x) => group(ALL(), (c) => townPath(c, x.region, x.name))),
       ...types.flatMap((x) => group(ALL(), (c) => typePath(c, x.region, x.name, x.type))),
-      // Guide pages ("Hotels in Calpe", src/lib/rubrics.ts): not listed while they are
-      // noindex (only names and addresses); back once the places have real pages.
-      ...(RUBRICS_IN_SITEMAP
-        ? towns.flatMap((x) =>
-            (guides.get(townSlug(x.name)) ?? []).flatMap((g) =>
-              group(ALL(), (c) => rubricPath(c, x.region, x.name, g.rubric)),
-            ),
-          )
-        : []),
+      ...towns.flatMap((x) => {
+        const list = byTown.get(townSlug(x.name)) ?? [];
+        const pages = list.flatMap((g) =>
+          group(
+            ALL().filter((c) => g.locales.includes(contentLocale(c))),
+            (c) => placePath(c, x.region, x.name, g.rubric as Rubric, g.slug),
+          ),
+        );
+        const lists = [...new Set(list.map((g) => g.rubric as Rubric))]
+          .filter((k) => list.filter((g) => g.rubric === k).length >= MIN_GUIDES)
+          .flatMap((k) => group(ALL(), (c) => rubricPath(c, x.region, x.name, k)));
+        return [...lists, ...pages];
+      }),
     ]);
   }
   if (name === "guides") {

@@ -4,7 +4,14 @@ import { Icon } from "@/components/icons";
 import { dictionaries, localeHome, useI18n, type Locale } from "@/i18n";
 import { areasPath, regionPath, townPath, type Region } from "@/lib/areas";
 import { partnerPath } from "@/lib/partner-paths";
-import { rubricPath, rubricTitle, rubricWords, type Rubric } from "@/lib/rubrics";
+import {
+  MIN_GUIDES,
+  placePath,
+  rubricPath,
+  rubricTitle,
+  rubricWords,
+  type Rubric,
+} from "@/lib/rubrics";
 import type { GuidePlace, RubricPageData } from "@/lib/rubrics.server";
 import { breadcrumbLd, jsonLd, languageLinks, shareMeta, SITE_ORIGIN } from "@/lib/seo";
 
@@ -36,8 +43,10 @@ export function rubricHead(code: Locale, r: Region, town: string, d: RubricPageD
       { title: `${title} | Gold Estates` },
       { name: "description", content: description },
       // Bruno, 14 Dec 2026: a list of names and addresses adds nothing for Google or AI.
-      // Not indexed (and not in the sitemap) until the places have real pages of their own.
-      { name: "robots", content: "noindex, follow" },
+      // Indexed (and in the sitemap) only once enough places have a real page of their own.
+      ...(d.places.filter((p) => p.guide_slug).length >= MIN_GUIDES
+        ? []
+        : [{ name: "robots", content: "noindex, follow" }]),
       ...shareMeta({ code, title, description, path, image }),
     ],
     links: languageLinks(code, (c) => rubricPath(c, r, town, d.rubric)),
@@ -110,8 +119,19 @@ export function TownRubrics({
   );
 }
 
-function Place({ p, code, w }: { p: GuidePlace; code: Locale; w: ReturnType<typeof rubricWords> }) {
-  const own = p.slug ? partnerPath(code, p.slug) : null;
+function Place({
+  p,
+  code,
+  w,
+  guide,
+}: {
+  p: GuidePlace;
+  code: Locale;
+  w: ReturnType<typeof rubricWords>;
+  /** Our guide page about this place, else null. */
+  guide: string | null;
+}) {
+  const own = guide ?? (p.slug ? partnerPath(code, p.slug) : null);
   const host = (() => {
     try {
       return new URL(p.url).hostname.replace(/^www\./, "");
@@ -146,6 +166,7 @@ function Place({ p, code, w }: { p: GuidePlace; code: Locale; w: ReturnType<type
       </figure>
       <div className="rubric-body">
         <h3>{own ? <a href={own}>{p.name}</a> : p.name}</h3>
+        {p.intro && <p className="rubric-intro">{p.intro}</p>}
         {(p.address || p.postcode) && (
           <p className="rubric-addr">{[p.address, p.postcode].filter(Boolean).join(", ")}</p>
         )}
@@ -211,7 +232,13 @@ export function RubricView({ r, town, data }: { r: Region; town: string; data: R
         <section className="wrap" aria-label={title}>
           <ul className="rubric-list">
             {data.places.map((p) => (
-              <Place key={`${p.name}-${p.lat ?? ""}`} p={p} code={code} w={w} />
+              <Place
+                key={`${p.name}-${p.lat ?? ""}`}
+                p={p}
+                code={code}
+                w={w}
+                guide={p.guide_slug ? placePath(code, r, town, data.rubric, p.guide_slug) : null}
+              />
             ))}
           </ul>
           <p className="rubric-source">{w.source}</p>

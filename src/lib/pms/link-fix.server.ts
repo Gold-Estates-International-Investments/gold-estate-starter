@@ -48,7 +48,7 @@ export async function linkFix(input: FixInput) {
   for (let from = 0; ; from += 1000) {
     const r = await db
       .from("blog_post_translations")
-      .select("post_id, slug, title, blog_posts!inner(status)")
+      .select("post_id, slug, title, blog_posts!inner(status, legacy_id)")
       .eq("blog_posts.status", "published")
       .range(from, from + 999);
     if (r.error) throw new Error(r.error.message);
@@ -56,10 +56,15 @@ export async function linkFix(input: FixInput) {
       post_id: number;
       slug: string | null;
       title: string | null;
+      blog_posts: { legacy_id: number | null } | null;
     }>;
     for (const x of rows) {
-      if (x.slug) slugs.push({ post_id: x.post_id, words: words(x.slug) });
-      if (x.title) slugs.push({ post_id: x.post_id, words: words(x.title) });
+      // The site knows an article by its old number when it has one (blogIndex: legacy_id ?? id);
+      // guides are not in blogIndex and have their own pages.
+      const id = x.blog_posts?.legacy_id ?? x.post_id;
+      if (!byId.has(id)) continue;
+      if (x.slug) slugs.push({ post_id: id, words: words(x.slug) });
+      if (x.title) slugs.push({ post_id: id, words: words(x.title) });
     }
     if (rows.length < 1000) break;
   }

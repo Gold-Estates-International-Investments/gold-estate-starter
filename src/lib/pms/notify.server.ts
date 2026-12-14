@@ -150,6 +150,8 @@ export interface Digest {
     /** The first 50 broken addresses: where and in which page or text. */
     list?: Array<{ path: string; status: number; from: string }>;
   } | null;
+  /** Guide pages per place (db/pms/098): live in all, refused, still to write. */
+  places?: { live: number; refused: number; waiting: number } | null;
   problems: Array<{ title: string; detail: string }>;
 }
 
@@ -194,6 +196,7 @@ export async function digest(now = new Date()): Promise<Digest> {
     goalLast,
     metaToday,
     links,
+    places,
   ] = await Promise.all([
     count(lp().gte("mailed_at", since)),
     count(lp().gte("reminded_at", since)),
@@ -238,6 +241,7 @@ export async function digest(now = new Date()): Promise<Digest> {
         .gte("created_at", since),
     ),
     setting<Digest["links"]>("link_audit").catch(() => null),
+    import("./place-pages.server").then((m) => m.placeCounts()).catch(() => null),
   ]);
   const elapsed = Math.max(1, (now.getTime() - Date.parse(month)) / 86400e3);
   const monthDays = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 0)).getUTCDate();
@@ -268,6 +272,7 @@ export async function digest(now = new Date()): Promise<Digest> {
       projected: Math.round((goalMonth / elapsed) * monthDays),
     },
     links: links ?? null,
+    places,
     problems: (alerts as Array<{ title: string; detail: string; resolved_at: string | null }>)
       .filter((a) => !a.resolved_at)
       .map((a) => ({ title: a.title, detail: a.detail })),
@@ -296,6 +301,7 @@ export function reportText(d: Digest): string {
         ? `Links: ${d.links.broken} kapot van ${d.links.checked} (zie PMS)`
         : `Links: alle ${d.links.checked} in orde`
       : "",
+    d.places ? `Bedrijfspagina's: ${d.places.live} live, ${d.places.waiting} te schrijven` : "",
     d.problems.length
       ? `Problemen: ${d.problems.map((x) => x.title).join("; ")}`
       : "Taken: alles in orde",
