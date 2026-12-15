@@ -175,7 +175,7 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   Referentie) en als `ref` in de XML-feed. De interne codes (GE_APP_…) zijn voor het gewone
   aanbod. In de PMS staat de nummering in het veld legacy_reference, altijd geschreven als
   "GE-ICO_2 - 5.07" (db/pms/085).
-- **Beschikbaarheid ICONIC** (15 dec.): de website is de bron voor beschikbaarheid en prijzen (sales gaat erop af). Stand 15 dec.: 10 van 68 beschikbaar (4.01–4.04, 6.05, 6.06, 7.04, 7.05, 7.06, 7.11), via db/pms/105. iconic-tenerife.eu is een apart AI Studio-project met eigen, vaste cijfers: bij elke wijziging ook daar bijwerken.
+- **Beschikbaarheid ICONIC** (15 dec.): de website is de bron voor beschikbaarheid en prijzen (sales gaat erop af). Stand 15 dec.: 13 van 68 beschikbaar (4.01–4.04, 7.04–7.06, 7.12, 7.15, 7.16, 6.05, 6.06, 7.11), via db/pms/105. iconic-tenerife.eu is een apart AI Studio-project met eigen, vaste cijfers: bij elke wijziging ook daar bijwerken.
 - **Units op projectpagina's**: standaard gesorteerd op onze nummering (oplopend, 4.01, 4.02 …,
   5.01); sorteren op prijs (laag/hoog) en filteren op beschikbaar / in optie / verkocht; de kop
   toont altijd "X van Y beschikbaar", en bij een filter hoeveel units getoond worden.
