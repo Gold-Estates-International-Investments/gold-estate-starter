@@ -92,6 +92,7 @@ records it under `supabase/migrations/` and regenerates
 | `101_lead_test_wider.sql` | Wider test rule for leads: "test" with a number anywhere (test6, paginatest5), goldestates.* and own test domains, made-up phone numbers; existing leads checked again | no |
 | `103_team_invites.sql` | Short invitation links gold-estates.com/uitnodiging/<code>: table `team_invites` (service role only), 7 days valid, newest code per person counts, opened date for the Team table | yes (2026-12-14) |
 | `104_short_links.sql` | Shortlinks on goldestat.es (PMS → Shortlinks): `short_links` (code, target, UTM, tags, expiry), `short_link_clicks` (country, region, city, device, OS, browser, social app, referrer, language, QR, unique or repeat, bot; no IP), `short_link_history` (Rebrandly clicks per month, country, device, OS, language), right `shortlinks`, `short_link_daily()`, the goldestat.es links from Rebrandly | no |
+| `105_iconic_availability_dec_2026.sql` | ICONIC Tenerife availability on 15 Dec 2026: 10 units available (4.01–4.04, 6.05, 6.06, 7.04, 7.05, 7.06, 7.11), all other ICONIC units sold | no |
 
 ## Notes
 
