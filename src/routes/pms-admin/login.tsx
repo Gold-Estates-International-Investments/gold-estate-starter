@@ -12,6 +12,19 @@ export const Route = createFileRoute("/pms-admin/login")({
 
 type Mode = "login" | "reset";
 
+/**
+ * Team members have one login, on either gold-estates.be or gold-estates.com (the other address
+ * is an alias in Google Workspace). Both work here: the typed address first, then the other one.
+ */
+const TEAM_DOMAINS = ["gold-estates.be", "gold-estates.com"];
+
+function loginAddresses(typed: string): string[] {
+  const email = typed.trim().toLowerCase();
+  const [local, domain] = email.split("@");
+  if (!local || !domain || !TEAM_DOMAINS.includes(domain)) return [email];
+  return [email, ...TEAM_DOMAINS.filter((d) => d !== domain).map((d) => `${local}@${d}`)];
+}
+
 function LoginPage() {
   const auth = usePmsAuth();
   const navigate = useNavigate();
@@ -33,13 +46,24 @@ function LoginPage() {
     setMessage(null);
     try {
       if (mode === "login") {
-        const { error } = await db.auth.signInWithPassword({ email, password });
-        if (error) throw error;
+        let lastError: unknown = null;
+        for (const address of loginAddresses(email)) {
+          const { error } = await db.auth.signInWithPassword({ email: address, password });
+          if (!error) {
+            lastError = null;
+            break;
+          }
+          lastError = error;
+        }
+        if (lastError) throw lastError;
       } else {
-        const { error } = await db.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/pms-admin/account`,
-        });
-        if (error) throw error;
+        // Only the address that has a login gets the e-mail.
+        for (const address of loginAddresses(email)) {
+          const { error } = await db.auth.resetPasswordForEmail(address, {
+            redirectTo: `${window.location.origin}/pms-admin/account`,
+          });
+          if (error) throw error;
+        }
         setMessage("Als dit adres bestaat, ontvang je een e-mail om je wachtwoord te herstellen.");
       }
     } catch (err) {
