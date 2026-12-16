@@ -155,6 +155,13 @@ export async function withCurrentLinks(html: string, lang: Locale): Promise<stri
   // A link written without https:// ("www.gold-estates.be/corona-deal") opens as a path under
   // the article itself, always a 404: keep its text, drop the link.
   html = html.replace(/<a\b[^>]*\bhref="www\.gold-?estates\.[^"]*"[^>]*>([\s\S]*?)<\/a>/gi, "$1");
+  // Photo galleries of the old Mediaelx site link each photo to its large version on
+  // /media/images/… (often written as "//media/…"). Those files are gone (410); the photo itself
+  // was moved to our storage. Keep the photo, drop the link.
+  html = html.replace(
+    /<a\b[^>]*\bhref="(?:https?:)?(?:\/\/(?:www\.)?gold-?estates\.(?:com|be))?\/+media\/images\/[^"]*"[^>]*>([\s\S]*?)<\/a>/gi,
+    "$1",
+  );
   if (!/href="(?:https?:\/\/(?:www\.)?gold-?estates\.(?:com|be))?\/[a-z]/i.test(html)) return html;
   const [
     { isOldHomeWord, isOldNewsWord, isOldListingsWord, legacyTarget },
