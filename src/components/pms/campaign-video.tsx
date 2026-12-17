@@ -875,6 +875,41 @@ export function scheduleMusic(ac: BaseAudioContext, out: AudioNode, t0: number, 
   }
 }
 
+/** The music loop as a WAV file (blob URL), rendered offline once per page. */
+let music: Promise<string | null> | null = null;
+function musicUrl(): Promise<string | null> {
+  music ??= (async () => {
+    try {
+      const rate = 22050;
+      const ac = new OfflineAudioContext(1, rate * VIDEO_SECONDS, rate);
+      scheduleMusic(ac, ac.destination, 0, VIDEO_SECONDS);
+      const buf = await ac.startRendering();
+      const data = buf.getChannelData(0);
+      const out = new DataView(new ArrayBuffer(44 + data.length * 2));
+      const str = (o: number, v: string) =>
+        [...v].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+      str(0, "RIFF");
+      out.setUint32(4, 36 + data.length * 2, true);
+      str(8, "WAVEfmt ");
+      out.setUint32(16, 16, true);
+      out.setUint16(20, 1, true);
+      out.setUint16(22, 1, true);
+      out.setUint32(24, rate, true);
+      out.setUint32(28, rate * 2, true);
+      out.setUint16(32, 2, true);
+      out.setUint16(34, 16, true);
+      str(36, "data");
+      out.setUint32(40, data.length * 2, true);
+      for (let i = 0; i < data.length; i++)
+        out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, data[i]!)) * 0x7fff, true);
+      return URL.createObjectURL(new Blob([out], { type: "audio/wav" }));
+    } catch {
+      return null;
+    }
+  })();
+  return music;
+}
+
 /* ------------------------------------------------------------------ player */
 
 export function CampaignVideo({
@@ -895,7 +930,6 @@ export function CampaignVideo({
   const soundOn = useRef(false);
   soundOn.current = sound;
   const [t, setT] = useState(0);
-  const audio = useRef<AudioContext | null>(null);
   const clock = useRef<{ start: number; from: number } | null>(null);
   const key = JSON.stringify([
     input.cards.map((c) => [c.home.id, c.plus, c.note, c.tier]),
@@ -954,26 +988,28 @@ export function CampaignVideo({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing]);
 
+  // The music is rendered once to a WAV file and played by an <audio> element: iPhones play
+  // media elements also with the ring switch on silent, unlike Web Audio.
+  const track = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => {
+    if (!ready || track.current) return;
+    void musicUrl().then((url) => {
+      if (!url) return;
+      const el = new Audio(url);
+      el.preload = "auto";
+      el.setAttribute("playsinline", "");
+      track.current = el;
+    });
+  }, [ready]);
   const stopSound = () => {
-    void audio.current?.close();
-    audio.current = null;
+    track.current?.pause();
   };
   const startSound = (from: number) => {
-    stopSound();
-    // iPhone: Web Audio is silent with the ring switch off unless the page asks for
-    // "playback" (Safari 16.4+). Created and resumed inside the tap itself.
-    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
-    if (session) session.type = "playback";
-    const Ctx =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ac = new Ctx();
-    void ac.resume();
-    audio.current = ac;
-    // Start the loop where the picture is (the music is simple enough to join mid-bar).
-    scheduleMusic(ac, ac.destination, ac.currentTime - from, VIDEO_SECONDS);
+    const el = track.current;
+    if (!el) return;
+    el.currentTime = from;
+    void el.play().catch(() => setSound(false));
   };
-
   useEffect(() => stopSound, []);
 
   const toggleSound = () => {
