@@ -68,6 +68,7 @@ jobs:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MONTH_CAP_USD: ${{ vars.CLAUDE_MONTH_CAP_USD }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
           FORCE: ${{ inputs.force == 'yes' && '1' || '' }}
         run: node blog-targets.mjs

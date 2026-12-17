@@ -117,21 +117,21 @@ snelheid).
 
 | Taak                         | Wanneer                  | Model                   | Wat                                                                                                                         |
 | ---------------------------- | ------------------------ | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| PMS import (+ woningteksten) | elke nacht               | Opus (batch)            | feeds; nieuwe woningen herschrijven, max. 150/nacht                                                                         |
-| Social planner               | elke nacht               | Opus                    | max. per week: FB 4, IG 4, LinkedIn 2, Google 1, Bruno's accounts 2; nooit 2 dagen na elkaar                                |
+| PMS import (+ woningteksten) | elke nacht               | Sonnet (batch)          | feeds; nieuwe woningen herschrijven, max. 150/nacht                                                                         |
+| Social planner               | elke nacht               | Sonnet                  | max. per week: FB 4, IG 4, LinkedIn 2, Google 1, Bruno's accounts 2; nooit 2 dagen na elkaar                                |
 | Blogindeling (blog-targets)  | elke nacht               | Haiku                   | plaatsen/regio/soort per artikel                                                                                            |
 | Blog-CTA's                   | op vraag/nacht           | Haiku                   | één vraag van de adviseur per artikel                                                                                       |
-| Blogvernieuwing              | maandag                  | Opus (vertalen: Sonnet) | top 50 Search Console, 10/week; daarna enkel 1e maandag van de maand                                                        |
+| Blogvernieuwing              | maandag                  | Sonnet                  | top 50 Search Console, 10/week; daarna enkel 1e maandag van de maand                                                        |
 | Nieuwe blogs                 | maandag                  | Opus                    | concepten; plan ma/wo/vr 09:00 steeds 3 weken vooruit (max. 6 per run), Spanje/Dubai volgens PMS → Blog                     |
-| Top 3 (page-boost)           | dinsdag                  | Opus                    | aanvulling onder pagina's op positie 4–20; NL/VL ×1,5, EN ×1,3, FR ×0,8; één pagina per zoekopdracht; nooit nieuwe pagina's |
+| Top 3 (page-boost)           | dinsdag                  | Sonnet                  | aanvulling onder pagina's op positie 4–20; NL/VL ×1,5, EN ×1,3, FR ×0,8; één pagina per zoekopdracht; nooit nieuwe pagina's |
 | Gids-pdf's                   | elke nacht               | Sonnet                  | pdf's van gewijzigde gidsen                                                                                                 |
-| Gidsen                       | 1e en 15e                | Opus                    | nieuwe gidsen                                                                                                               |
+| Gidsen                       | 1e van de maand          | Opus                    | nieuwe gidsen                                                                                                               |
 | SEO (Search Console)         | elke nacht               | Opus (ideeën)           | cijfers + wekelijkse ideeën                                                                                                 |
 | SEO data (dashboard)         | elke nacht 06:13         | –                       | IndexNow, sitemaps, indexcontrole, Bing, GA4, SE Ranking, uptime; maandag ook PageSpeed en top 10 acties                    |
 | Marktbarometer               | met de hand, maandelijks | Opus                    | Dubai en Spanje tegelijk; pdf + advertenties                                                                                |
 | Wekelijkse mail              | dagelijks                | –                       | woningvoorstellen                                                                                                           |
 | Meta ads                     | elke nacht               | –                       | cijfers alle campagnes, Meta-formulierleads, GOAT-fases, Conversions API; maakt of wijzigt nooit campagnes                  |
-| Gemeenteteksten (Town texts) | elke nacht 02:41         | Opus (vertalen: Sonnet) | redactionele blokken gemeente-/wijkpagina's, 8/nacht, meeste woningen eerst; concept in PMS → Gemeenten                     |
+| Gemeenteteksten (Town texts) | elke nacht 02:41         | Sonnet                  | redactionele blokken gemeente-/wijkpagina's, 8/nacht, meeste woningen eerst; concept in PMS → Gemeenten                     |
 
 Doeladres (7 dec.): één regel in elke workflow: gekozen target > variabele IMPORT_TARGET > prod
 (SITE_URL_PROD of https://gold-estates.com). Geen proef-oproep meer; "dev" alleen als je het kiest.
@@ -145,7 +145,7 @@ Gemeten kosten (7 dec., eerste runs): nieuw artikel ±$3,2 (7 talen), blogupdate
 vernieuwen (10/week, niets anders erbij); daarna alleen vernieuwen met een reden (kliks of
 positie gedaald, een zoekkans waarop het artikel al gevonden wordt, of een jaar niet
 bijgewerkt), max. 4/week, nooit 2× binnen 90 dagen. Nieuwe artikels alleen voor zoekkansen die
-geen bestaand artikel dekt. Eén maandbudget: $180 zolang de top 50 loopt, daarna $60
+geen bestaand artikel dekt. Eén maandbudget: $30 (sinds 17 dec.; was $180 tijdens de top 50, daarna $60)
 (`scripts/pms-import/blog-match.mjs`; BLOG_BUDGET_USD / BLOG_BUDGET_TOP50_USD). In PMS → Kosten
 één regel "Blogartikels (oud en nieuw)". Gemeenteteksten stoppen vanzelf als alle gemeenten
 met ≥3 woningen een tekst hebben; daarna stuurt Top 3 bij.
@@ -158,9 +158,15 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
 - **Woningteksten**: alleen herschrijven bij een echt nieuwe of echt gewijzigde tekst van de
   bron. Prijs, units of bouwvoortgang mogen nooit een nieuwe tekst uitlokken (fout in de
   Dubai-import, hersteld met de "v2:"-vingerafdruk en db/pms/084).
-- **Modellen** (beslist door Bruno, 3 dec.): **Opus** voor social posts, Top 3, woningteksten,
-  marktbarometer, gidsen, nieuwe blogs en onderzoek; **Sonnet** voor vertalingen en pdf-teksten;
+- **Modellen** (Bruno, 17 dec., besparingsplan; vervangt de keuze van 3 dec.): **Opus** alleen
+  nog voor nieuwe blogs, gidsen en de marktbarometer; **Sonnet** voor social posts, Top 3,
+  woningteksten, gemeente- en plaatsteksten, blogvernieuwing, vertalingen en pdf-teksten;
   **Haiku** voor blog-CTA's en de blogindeling.
+- **Maandplafond Claude (Bruno, 17 dec.)**: alle automatische Claude-taken samen max. **$120 per
+  maand** (`scripts/pms-import/usage.mjs`, GitHub-variabele `CLAUDE_MONTH_CAP_USD`). Bereikt:
+  taken stoppen netjes tot de 1e van de volgende maand en de PMS toont "Maandplafond Claude
+  bereikt". Blogbudget (oud + nieuw) $30/maand. Grote eenmalige runs (alles vertalen,
+  alles herschrijven) alleen na apart akkoord, met een tijdelijk hoger plafond.
 - **Social posts** worden nooit verwijderd, alleen verschoven (workflow "Social spread out").
 - **Marktbarometer-pdf**: magazinelayout (report-pdf.mjs, magHtml), cover zwart-wit getint in
   de marktkleur, foto's met bewerking ingebakken, geen doorzichtigheid, auteur in een klein
@@ -530,3 +536,15 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
 - Meta-advertenties: eerste live test zodra het token er is (één concept, nakijken in Ads
   Manager); URL-tags op de bestaande campagnes voorstellen; WhatsApp-leads uit XMS in de PMS.
 - Later: video-ecosysteem, WhatsApp-meldingen via XMS.
+
+## Aanmeldflow nieuwe medewerkers (17 dec. 2026)
+
+- Bruno, Nicolas en Thijmen (toegangslijst in XMS Messenger, geen PMS-login nodig) zeggen in
+  Claude "create member" / "new member" (skill create-member + connector XMS Messenger, werkt ook
+  met een gratis Claude-account).
+- Link gold-estates.com/aanmelden/<link>, 7 dagen geldig, autosave, noindex; SQL db/pms/106.
+- Na insturen: GHL-contact (bestaande velden General Info / Recruitment) en mail naar wie de link
+  maakte (+ secret TEAMLID_NOTIFY, optioneel). Geen tags en geen GHL-workflows (Bruno, 17 dec.):
+  Claude regelt alles via XMS Messenger en het PMS.
+- Goedkeuren door eender wie van de drie, met verplicht GOAT-rol en team; daarna Workspace, GOAT,
+  PMS-login (gsm en functie al in de handtekening, wachtwoordlink in de welkomstmail).

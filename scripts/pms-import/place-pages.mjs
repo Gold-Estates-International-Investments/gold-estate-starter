@@ -7,7 +7,7 @@
  *    pages), and
  *  - checked facts: the nearest airport and beach in a straight line (OpenStreetMap),
  * with 4–5 questions and answers and a free photo (Wikimedia Commons, maker and licence).
- * Opus writes in Flemish Dutch, Sonnet translates into nl, en, fr, es, de and pl.
+ * Sonnet writes in Flemish Dutch, Sonnet translates into nl, en, fr, es, de and pl.
  *
  * Quality check before anything goes live (else "afgekeurd" with the reason, in the PMS):
  *  - the website answers and says enough about the place itself (at least 600 characters);
@@ -28,7 +28,7 @@ import { saveUsage, trackUsage } from "./usage.mjs";
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
 if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
-const WRITER = "claude-opus-5-5";
+const WRITER = "claude-sonnet-5-5"; // Sonnet since 17 Dec 2026 (cost plan)
 const TRANSLATOR = "claude-sonnet-5-5";
 const COUNT = Math.max(1, Math.min(10, Number(process.env.COUNT || 3)));
 const UA = "GoldEstatesGuide/1.0 (+https://gold-estates.com)";

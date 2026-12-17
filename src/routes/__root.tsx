@@ -189,7 +189,13 @@ function RootComponent() {
   });
   // Campaign landing pages (/nl/lp/…, /nl-be/vragenlijst/…): no menu and no footer, only the page itself.
   const isLanding = useRouterState({
-    select: (s) => /^\/[a-z-]+\/(lp|vragenlijst)\//.test(s.location.pathname),
+    // Also the personal application page for new team members (/aanmelden/<token>).
+    select: (s) =>
+      /^\/[a-z-]+\/(lp|vragenlijst)\//.test(s.location.pathname) ||
+      s.location.pathname.startsWith("/aanmelden/"),
+  });
+  const isApplication = useRouterState({
+    select: (s) => s.location.pathname.startsWith("/aanmelden/"),
   });
   // Arrived through a mail link: favourites and search profile come back (src/lib/interest.ts).
   useEffect(() => {
@@ -211,8 +217,9 @@ function RootComponent() {
       <Outlet />
       {!isPms && !isLanding && <PageBoostBlock boost={boost} />}
       {!isPms && !isLanding && <SiteFooter />}
-      {!isPms && <ConsentBanner />}
-      {!isPms && <LocaleHint />}
+      {/* The application page for new team members runs no tracking: no banner, no hints. */}
+      {!isPms && !isApplication && <ConsentBanner />}
+      {!isPms && !isApplication && <LocaleHint />}
     </QueryClientProvider>
   );
 }

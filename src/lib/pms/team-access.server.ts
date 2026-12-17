@@ -90,6 +90,11 @@ export async function listTeamCreateAccess(): Promise<TeamCreateAccess[]> {
 export const teamAccountSchema = z.object({
   email: z.string().email().max(200),
   full_name: z.string().trim().min(1).max(200),
+  /** From the application page (db/pms/106): prefilled in the e-mail signature. */
+  phone: z.string().trim().max(40).optional(),
+  job_title: z.string().trim().max(120).optional(),
+  /** true: also return a personal 7-day link to set the PMS password (for the welcome mail). */
+  invite: z.boolean().optional(),
 });
 
 /**
@@ -97,6 +102,38 @@ export const teamAccountSchema = z.object({
  * No e-mail is sent; they log in with the invitation link from the signatures page.
  */
 export async function createTeamAccount(
+  input: z.infer<typeof teamAccountSchema>,
+): Promise<{ status: "created" | "exists"; id: string; invite_link?: string }> {
+  const res = await ensureTeamAccount(input);
+  await prefillSignature(input);
+  if (!input.invite) return res;
+  const [local, domain] = input.email.trim().toLowerCase().split("@");
+  if (!local || !OWN_DOMAINS.includes(domain ?? "")) return res;
+  const { teamInviteLink } = await import("./users.server");
+  const { link } = await teamInviteLink(local, input.full_name, "/pms-admin/account", null);
+  return { ...res, invite_link: link };
+}
+
+/** Phone and job title from the application, only where the signature has none yet. */
+async function prefillSignature(input: z.infer<typeof teamAccountSchema>) {
+  if (!input.phone && !input.job_title) return;
+  const [local, domain] = input.email.trim().toLowerCase().split("@");
+  if (!local || !OWN_DOMAINS.includes(domain ?? "") || !/^[a-z0-9._-]+$/.test(local)) return;
+  const db = (await admin()) as unknown as import("@supabase/supabase-js").SupabaseClient;
+  const { data } = await db
+    .from("email_signatures")
+    .select("phone, job_title")
+    .eq("local_part", local)
+    .maybeSingle();
+  const row = (data ?? {}) as { phone?: string | null; job_title?: string | null };
+  const patch: Record<string, string> = {};
+  if (input.phone && !row.phone) patch["phone"] = input.phone;
+  if (input.job_title && !row.job_title) patch["job_title"] = input.job_title;
+  if (Object.keys(patch).length)
+    await db.from("email_signatures").update(patch).eq("local_part", local);
+}
+
+async function ensureTeamAccount(
   input: z.infer<typeof teamAccountSchema>,
 ): Promise<{ status: "created" | "exists"; id: string }> {
   const db = await admin();

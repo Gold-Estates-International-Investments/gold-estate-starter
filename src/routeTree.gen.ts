@@ -25,6 +25,7 @@ import { Route as TeamRouteImport } from './routes/team'
 import { Route as WhatsappRouteImport } from './routes/whatsapp'
 import { Route as LangListingsRouteImport } from './routes/$lang/$listings'
 import { Route as LangBlogRouteImport } from './routes/$lang/blog'
+import { Route as AanmeldenTokenRouteImport } from './routes/aanmelden.$token'
 import { Route as ApiCountryRouteImport } from './routes/api/country'
 import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
 import { Route as FeedsFileRouteImport } from './routes/feeds.$file'
@@ -64,6 +65,7 @@ import { Route as ApiMailTrackRouteImport } from './routes/api/mail/track'
 import { Route as ApiMailUnsubscribeRouteImport } from './routes/api/mail/unsubscribe'
 import { Route as ApiPmsImportRouteImport } from './routes/api/pms/import'
 import { Route as ApiPmsTeamAccountRouteImport } from './routes/api/pms/team-account'
+import { Route as ApiPmsTeamApplicationsRouteImport } from './routes/api/pms/team-applications'
 import { Route as ApiPmsTeamCreateAccessRouteImport } from './routes/api/pms/team-create-access'
 import { Route as PmsAdminBlogIndexRouteImport } from './routes/pms-admin/blog/index'
 import { Route as PmsAdminBlogPostIdRouteImport } from './routes/pms-admin/blog/$postId'
@@ -79,6 +81,7 @@ import { Route as PropertiesSlugWordsRouteImport } from './routes/properties_.$s
 import { Route as RegionsSlugTownRouteImport } from './routes/regions_.$slug_.$town'
 import { Route as LangListingsSlugTownRouteImport } from './routes/$lang/$listings_.$slug_.$town'
 import { Route as ApiMailOpenKeyRouteImport } from './routes/api/mail/open.$key'
+import { Route as ApiPmsTeamApplicationsIdRouteImport } from './routes/api/pms/team-applications.$id'
 import { Route as RegionsSlugTownTypeRouteImport } from './routes/regions_.$slug_.$town_.$type'
 import { Route as LangListingsSlugTownTypeRouteImport } from './routes/$lang/$listings_.$slug_.$town_.$type'
 import { Route as RegionsSlugTownTypePlaceRouteImport } from './routes/regions_.$slug_.$town_.$type_.$place'
@@ -162,6 +165,11 @@ const LangListingsRoute = LangListingsRouteImport.update({
 const LangBlogRoute = LangBlogRouteImport.update({
   id: '/$lang/blog',
   path: '/$lang/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AanmeldenTokenRoute = AanmeldenTokenRouteImport.update({
+  id: '/aanmelden/$token',
+  path: '/aanmelden/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCountryRoute = ApiCountryRouteImport.update({
@@ -359,6 +367,11 @@ const ApiPmsTeamAccountRoute = ApiPmsTeamAccountRouteImport.update({
   path: '/api/pms/team-account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPmsTeamApplicationsRoute = ApiPmsTeamApplicationsRouteImport.update({
+  id: '/api/pms/team-applications',
+  path: '/api/pms/team-applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPmsTeamCreateAccessRoute = ApiPmsTeamCreateAccessRouteImport.update({
   id: '/api/pms/team-create-access',
   path: '/api/pms/team-create-access',
@@ -436,6 +449,12 @@ const ApiMailOpenKeyRoute = ApiMailOpenKeyRouteImport.update({
   path: '/api/mail/open/$key',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPmsTeamApplicationsIdRoute =
+  ApiPmsTeamApplicationsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => ApiPmsTeamApplicationsRoute,
+  } as any)
 const RegionsSlugTownTypeRoute = RegionsSlugTownTypeRouteImport.update({
   id: '/regions_/$slug_/$town_/$type',
   path: '/regions/$slug/$town/$type',
@@ -477,6 +496,7 @@ export interface FileRoutesByFullPath {
   '/whatsapp': typeof WhatsappRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
+  '/aanmelden/$token': typeof AanmeldenTokenRoute
   '/api/country': typeof ApiCountryRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/feeds/$file': typeof FeedsFileRoute
@@ -516,6 +536,7 @@ export interface FileRoutesByFullPath {
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/api/pms/team-account': typeof ApiPmsTeamAccountRoute
+  '/api/pms/team-applications': typeof ApiPmsTeamApplicationsRouteWithChildren
   '/api/pms/team-create-access': typeof ApiPmsTeamCreateAccessRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
@@ -531,6 +552,7 @@ export interface FileRoutesByFullPath {
   '/pms-admin/projecten/': typeof PmsAdminProjectenIndexRoute
   '/$lang/$listings/$slug/$town': typeof LangListingsSlugTownRoute
   '/api/mail/open/$key': typeof ApiMailOpenKeyRoute
+  '/api/pms/team-applications/$id': typeof ApiPmsTeamApplicationsIdRoute
   '/regions/$slug/$town/$type': typeof RegionsSlugTownTypeRoute
   '/$lang/$listings/$slug/$town/$type': typeof LangListingsSlugTownTypeRoute
   '/regions/$slug/$town/$type/$place': typeof RegionsSlugTownTypePlaceRoute
@@ -552,6 +574,7 @@ export interface FileRoutesByTo {
   '/whatsapp': typeof WhatsappRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
+  '/aanmelden/$token': typeof AanmeldenTokenRoute
   '/api/country': typeof ApiCountryRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/feeds/$file': typeof FeedsFileRoute
@@ -591,6 +614,7 @@ export interface FileRoutesByTo {
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/api/pms/team-account': typeof ApiPmsTeamAccountRoute
+  '/api/pms/team-applications': typeof ApiPmsTeamApplicationsRouteWithChildren
   '/api/pms/team-create-access': typeof ApiPmsTeamCreateAccessRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
@@ -606,6 +630,7 @@ export interface FileRoutesByTo {
   '/pms-admin/projecten': typeof PmsAdminProjectenIndexRoute
   '/$lang/$listings/$slug/$town': typeof LangListingsSlugTownRoute
   '/api/mail/open/$key': typeof ApiMailOpenKeyRoute
+  '/api/pms/team-applications/$id': typeof ApiPmsTeamApplicationsIdRoute
   '/regions/$slug/$town/$type': typeof RegionsSlugTownTypeRoute
   '/$lang/$listings/$slug/$town/$type': typeof LangListingsSlugTownTypeRoute
   '/regions/$slug/$town/$type/$place': typeof RegionsSlugTownTypePlaceRoute
@@ -629,6 +654,7 @@ export interface FileRoutesById {
   '/whatsapp': typeof WhatsappRoute
   '/$lang/$listings': typeof LangListingsRoute
   '/$lang/blog': typeof LangBlogRoute
+  '/aanmelden/$token': typeof AanmeldenTokenRoute
   '/api/country': typeof ApiCountryRoute
   '/blog_/$slug': typeof BlogSlugRoute
   '/feeds/$file': typeof FeedsFileRoute
@@ -668,6 +694,7 @@ export interface FileRoutesById {
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/api/pms/team-account': typeof ApiPmsTeamAccountRoute
+  '/api/pms/team-applications': typeof ApiPmsTeamApplicationsRouteWithChildren
   '/api/pms/team-create-access': typeof ApiPmsTeamCreateAccessRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
@@ -683,6 +710,7 @@ export interface FileRoutesById {
   '/pms-admin/projecten/': typeof PmsAdminProjectenIndexRoute
   '/$lang/$listings_/$slug_/$town': typeof LangListingsSlugTownRoute
   '/api/mail/open/$key': typeof ApiMailOpenKeyRoute
+  '/api/pms/team-applications/$id': typeof ApiPmsTeamApplicationsIdRoute
   '/regions_/$slug_/$town_/$type': typeof RegionsSlugTownTypeRoute
   '/$lang/$listings_/$slug_/$town_/$type': typeof LangListingsSlugTownTypeRoute
   '/regions_/$slug_/$town_/$type_/$place': typeof RegionsSlugTownTypePlaceRoute
@@ -707,6 +735,7 @@ export interface FileRouteTypes {
     | '/whatsapp'
     | '/$lang/$listings'
     | '/$lang/blog'
+    | '/aanmelden/$token'
     | '/api/country'
     | '/blog/$slug'
     | '/feeds/$file'
@@ -746,6 +775,7 @@ export interface FileRouteTypes {
     | '/api/mail/unsubscribe'
     | '/api/pms/import'
     | '/api/pms/team-account'
+    | '/api/pms/team-applications'
     | '/api/pms/team-create-access'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
@@ -761,6 +791,7 @@ export interface FileRouteTypes {
     | '/pms-admin/projecten/'
     | '/$lang/$listings/$slug/$town'
     | '/api/mail/open/$key'
+    | '/api/pms/team-applications/$id'
     | '/regions/$slug/$town/$type'
     | '/$lang/$listings/$slug/$town/$type'
     | '/regions/$slug/$town/$type/$place'
@@ -782,6 +813,7 @@ export interface FileRouteTypes {
     | '/whatsapp'
     | '/$lang/$listings'
     | '/$lang/blog'
+    | '/aanmelden/$token'
     | '/api/country'
     | '/blog/$slug'
     | '/feeds/$file'
@@ -821,6 +853,7 @@ export interface FileRouteTypes {
     | '/api/mail/unsubscribe'
     | '/api/pms/import'
     | '/api/pms/team-account'
+    | '/api/pms/team-applications'
     | '/api/pms/team-create-access'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
@@ -836,6 +869,7 @@ export interface FileRouteTypes {
     | '/pms-admin/projecten'
     | '/$lang/$listings/$slug/$town'
     | '/api/mail/open/$key'
+    | '/api/pms/team-applications/$id'
     | '/regions/$slug/$town/$type'
     | '/$lang/$listings/$slug/$town/$type'
     | '/regions/$slug/$town/$type/$place'
@@ -858,6 +892,7 @@ export interface FileRouteTypes {
     | '/whatsapp'
     | '/$lang/$listings'
     | '/$lang/blog'
+    | '/aanmelden/$token'
     | '/api/country'
     | '/blog_/$slug'
     | '/feeds/$file'
@@ -897,6 +932,7 @@ export interface FileRouteTypes {
     | '/api/mail/unsubscribe'
     | '/api/pms/import'
     | '/api/pms/team-account'
+    | '/api/pms/team-applications'
     | '/api/pms/team-create-access'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
@@ -912,6 +948,7 @@ export interface FileRouteTypes {
     | '/pms-admin/projecten/'
     | '/$lang/$listings_/$slug_/$town'
     | '/api/mail/open/$key'
+    | '/api/pms/team-applications/$id'
     | '/regions_/$slug_/$town_/$type'
     | '/$lang/$listings_/$slug_/$town_/$type'
     | '/regions_/$slug_/$town_/$type_/$place'
@@ -935,6 +972,7 @@ export interface RootRouteChildren {
   WhatsappRoute: typeof WhatsappRoute
   LangListingsRoute: typeof LangListingsRoute
   LangBlogRoute: typeof LangBlogRoute
+  AanmeldenTokenRoute: typeof AanmeldenTokenRoute
   ApiCountryRoute: typeof ApiCountryRoute
   BlogSlugRoute: typeof BlogSlugRoute
   FeedsFileRoute: typeof FeedsFileRoute
@@ -959,6 +997,7 @@ export interface RootRouteChildren {
   ApiMailUnsubscribeRoute: typeof ApiMailUnsubscribeRoute
   ApiPmsImportRoute: typeof ApiPmsImportRoute
   ApiPmsTeamAccountRoute: typeof ApiPmsTeamAccountRoute
+  ApiPmsTeamApplicationsRoute: typeof ApiPmsTeamApplicationsRouteWithChildren
   ApiPmsTeamCreateAccessRoute: typeof ApiPmsTeamCreateAccessRoute
   ProjectsSlugWordsRoute: typeof ProjectsSlugWordsRoute
   PropertiesSlugWordsRoute: typeof PropertiesSlugWordsRoute
@@ -1083,6 +1122,13 @@ declare module '@tanstack/react-router' {
       path: '/$lang/blog'
       fullPath: '/$lang/blog'
       preLoaderRoute: typeof LangBlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aanmelden/$token': {
+      id: '/aanmelden/$token'
+      path: '/aanmelden/$token'
+      fullPath: '/aanmelden/$token'
+      preLoaderRoute: typeof AanmeldenTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/country': {
@@ -1358,6 +1404,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPmsTeamAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/pms/team-applications': {
+      id: '/api/pms/team-applications'
+      path: '/api/pms/team-applications'
+      fullPath: '/api/pms/team-applications'
+      preLoaderRoute: typeof ApiPmsTeamApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/pms/team-create-access': {
       id: '/api/pms/team-create-access'
       path: '/api/pms/team-create-access'
@@ -1463,6 +1516,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMailOpenKeyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/pms/team-applications/$id': {
+      id: '/api/pms/team-applications/$id'
+      path: '/$id'
+      fullPath: '/api/pms/team-applications/$id'
+      preLoaderRoute: typeof ApiPmsTeamApplicationsIdRouteImport
+      parentRoute: typeof ApiPmsTeamApplicationsRoute
+    }
     '/regions_/$slug_/$town_/$type': {
       id: '/regions_/$slug_/$town_/$type'
       path: '/regions/$slug/$town/$type'
@@ -1552,6 +1612,20 @@ const PmsAdminRouteRouteWithChildren = PmsAdminRouteRoute._addFileChildren(
   PmsAdminRouteRouteChildren,
 )
 
+interface ApiPmsTeamApplicationsRouteChildren {
+  ApiPmsTeamApplicationsIdRoute: typeof ApiPmsTeamApplicationsIdRoute
+}
+
+const ApiPmsTeamApplicationsRouteChildren: ApiPmsTeamApplicationsRouteChildren =
+  {
+    ApiPmsTeamApplicationsIdRoute: ApiPmsTeamApplicationsIdRoute,
+  }
+
+const ApiPmsTeamApplicationsRouteWithChildren =
+  ApiPmsTeamApplicationsRoute._addFileChildren(
+    ApiPmsTeamApplicationsRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   PmsAdminRouteRoute: PmsAdminRouteRouteWithChildren,
   BlogRoute: BlogRoute,
@@ -1569,6 +1643,7 @@ const rootRouteChildren: RootRouteChildren = {
   WhatsappRoute: WhatsappRoute,
   LangListingsRoute: LangListingsRoute,
   LangBlogRoute: LangBlogRoute,
+  AanmeldenTokenRoute: AanmeldenTokenRoute,
   ApiCountryRoute: ApiCountryRoute,
   BlogSlugRoute: BlogSlugRoute,
   FeedsFileRoute: FeedsFileRoute,
@@ -1593,6 +1668,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMailUnsubscribeRoute: ApiMailUnsubscribeRoute,
   ApiPmsImportRoute: ApiPmsImportRoute,
   ApiPmsTeamAccountRoute: ApiPmsTeamAccountRoute,
+  ApiPmsTeamApplicationsRoute: ApiPmsTeamApplicationsRouteWithChildren,
   ApiPmsTeamCreateAccessRoute: ApiPmsTeamCreateAccessRoute,
   ProjectsSlugWordsRoute: ProjectsSlugWordsRoute,
   PropertiesSlugWordsRoute: PropertiesSlugWordsRoute,

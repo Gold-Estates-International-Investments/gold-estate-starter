@@ -20,8 +20,8 @@ const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const PUBLIC_URL = (process.env.PUBLIC_URL || SITE_URL).replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
 if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
-// Opus on purpose (owner's choice): the quality of these texts matters most.
-const MODEL = "claude-opus-5-5";
+// Was Opus (owner's choice, 3 Dec); Sonnet since the cost plan Bruno approved on 17 Dec 2026.
+const MODEL = "claude-sonnet-5-5";
 const COUNT = Math.max(1, Math.min(20, Number(process.env.COUNT ?? 8)));
 
 const anthropic = trackUsage(

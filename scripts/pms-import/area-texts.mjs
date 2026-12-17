@@ -2,7 +2,7 @@
 /**
  * Town and community pages (db/pms/089, PMS → Gemeenten): every night a few towns get their
  * editorial blocks: location and atmosphere, getting there, advantages, good to know, suited /
- * not suited for, and 4–5 questions with answers. Opus writes in Flemish Dutch (nl-be), Sonnet
+ * not suited for, and 4–5 questions with answers. Sonnet writes in Flemish Dutch (nl-be), Sonnet
  * translates into nl, en, fr, es, de and pl. Towns with the most homes for sale first; towns
  * that already have a concept or an approved text are skipped. Everything is saved as a
  * CONCEPT: the site shows it only after approval in the PMS.
@@ -25,7 +25,7 @@ import { saveUsage, trackUsage } from "./usage.mjs";
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
 if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
-const WRITER = "claude-opus-5-5";
+const WRITER = "claude-sonnet-5-5"; // Sonnet since 17 Dec 2026 (cost plan)
 const TRANSLATOR = "claude-sonnet-5-5";
 const COUNT = Math.max(1, Math.min(20, Number(process.env.COUNT || 8)));
 const TOWNS = (process.env.TOWNS ?? "")
@@ -270,7 +270,7 @@ async function one(t) {
           }),
       ),
     );
-    const rows = [row("nl-be", nlbe, "Claude Opus", WRITER), ...translated.filter(Boolean)];
+    const rows = [row("nl-be", nlbe, "Claude Sonnet", WRITER), ...translated.filter(Boolean)];
     const { ids } = await api({ action: "area_text_save", rows, facts: f });
     console.log(`  ${t.name}: saved as concept (${ids.length} languages)`);
     summary.push(`- ${t.name} (${t.regionName}): ${ids.length} talen`);
