@@ -1,8 +1,9 @@
 /**
  * Blog articles: one job, old and new together (scripts blog-refresh.mjs and write-blog.mjs).
  *
- *  - Budget: both scripts share one monthly budget (BLOG_BUDGET_USD, default $60; while the
- *    Search Console top 50 is not yet refreshed BLOG_BUDGET_TOP50_USD, default $180). Costs
+ *  - Budget: both scripts share one monthly budget (BLOG_BUDGET_USD, default $30; while the
+ *    Search Console top 50 is not yet refreshed BLOG_BUDGET_TOP50_USD, also $30 since the cost
+ *    plan of 17 Dec 2026, within the $120 cap for all Claude tasks in usage.mjs). Costs
  *    come from PMS → Kosten (api_usage, tasks blog-refresh and write-blog).
  *  - Refresh first: a search opportunity (Google position 8–15) that an existing article is
  *    already found with goes to that article (it gets refreshed with that search in mind);
@@ -10,14 +11,14 @@
  */
 export const BLOG_TASKS = ["blog-refresh", "write-blog"];
 /** Measured list prices (PMS → Kosten, Dec 2026): a refresh in 7 languages, a new article. */
-export const COST_REFRESH = 4.5;
+export const COST_REFRESH = 2.5; // Sonnet since 17 Dec 2026 (was 4.5 on Opus)
 export const COST_NEW = 3.5;
 
 export function budgetFor(top50Left) {
   const n = (v, d) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
   return top50Left > 0
-    ? n(process.env.BLOG_BUDGET_TOP50_USD, 180)
-    : n(process.env.BLOG_BUDGET_USD, 60);
+    ? n(process.env.BLOG_BUDGET_TOP50_USD, 30)
+    : n(process.env.BLOG_BUDGET_USD, 30);
 }
 
 /** Dollars left this month for the blog; never below 0. */

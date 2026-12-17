@@ -26,7 +26,7 @@ import { budgetLeft, COST_REFRESH, coveredOpportunities } from "./blog-match.mjs
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
 if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
-const MODEL = "claude-opus-5-5";
+const MODEL = "claude-sonnet-5-5"; // Sonnet since 17 Dec 2026 (cost plan; was Opus)
 const COUNT = Math.max(1, Math.min(20, Number(process.env.COUNT ?? 10)));
 // After the top 50: at most this many refreshes a week (each needs a reason).
 const SIGNAL_COUNT = Math.max(1, Math.min(10, Number(process.env.SIGNAL_COUNT ?? 4)));
@@ -241,7 +241,7 @@ async function translate(a, from, to) {
   const msg = check(
     await anthropic.messages
       .stream({
-        // Translating: Sonnet (half the price of Opus); the research and writing stay on Opus.
+        // Translating: Sonnet, like the research and writing (since 17 Dec 2026, cost plan).
         model: "claude-sonnet-5-5",
         max_tokens: 32000,
         output_config: { effort: "medium", format: { type: "json_schema", schema: trSchema } },

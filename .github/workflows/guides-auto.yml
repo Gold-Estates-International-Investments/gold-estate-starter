@@ -1,6 +1,7 @@
-# Automatic guides: twice a month Claude writes a new guide for Dubai and one for Spain, from
-# what buyers ask (Search Console, website leads, GOAT, HighLevel; all anonymous). They are
-# translated into all site languages and stored as concepts ("review") in PMS → Blog.
+# Automatic guides: once a month (the 1st; twice a month until the cost plan of 17 Dec 2026)
+# Claude writes a new guide for Dubai and one for Spain, from what buyers ask (Search Console,
+# website leads, GOAT, HighLevel; all anonymous). They are translated into all site languages
+# and stored as concepts ("review") in PMS → Blog.
 # Nothing goes online without a person's approval. See scripts/pms-import/write-guide.mjs.
 # Secrets: IMPORT_TOKEN, ANTHROPIC_API_KEY (as for the PMS import). Light on the database
 # (a few calls), but it still runs at night.
@@ -8,8 +9,8 @@ name: Automatic guides
 
 on:
   schedule:
-    # 1st and 15th of the month, 23:41 Brussels in winter (22:41 UTC).
-    - cron: "41 22 1,15 * *"
+    # 1st of the month, 23:41 Brussels in winter (22:41 UTC).
+    - cron: "41 22 1 * *"
   workflow_dispatch:
     inputs:
       markets:
@@ -79,10 +80,20 @@ jobs:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MONTH_CAP_USD: ${{ vars.CLAUDE_MONTH_CAP_USD }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
           MARKETS: ${{ inputs.markets || 'mix' }}
           DRY_RUN: ${{ inputs.dry_run == 'yes' && '1' || '' }}
-        run: node write-guide.mjs $MARKETS
+          PLANNED: ${{ inputs.markets == '' && 'yes' || '' }}
+        run: |
+          # Once a month (cost plan, 17 Dec 2026): a planned run (cron-job.org or GitHub's
+          # schedule, no inputs) only writes on the 1st; a run by hand always does.
+          day=$(TZ=Europe/Brussels date +%-d)
+          if [ "$PLANNED" = "yes" ] && [ "$day" != "1" ]; then
+            echo "Planned run on day $day: new guides only on the 1st of the month."
+            exit 0
+          fi
+          node write-guide.mjs $MARKETS
       - name: Keep the Dutch source texts
         if: always()
         uses: actions/upload-artifact@v4
