@@ -550,3 +550,11 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
 - Goedkeuren door eender wie van de drie, met verplicht GOAT-rol en team; daarna Workspace, GOAT,
   PMS-login (gsm en functie al in de handtekening, wachtwoordlink in de welkomstmail).
 - 17 dec (test Bruno): "create member" maakt meteen een link (alleen voornaam vragen, niet eerst aanmeldingen zoeken). Afwerken via knop "Afwerken in Claude" in de meldingsmail (opent claude.ai met "Werk aanmelding <id> af").
+
+## Campagne-vragenlijst per regio (17 dec. 2026)
+
+- CB Noord live: /nl-be/vragenlijst/costa-blanca-noord (Directimo-stijl, PR #36–#44). Na versturen gaat
+  de bezoeker naar /nl-be/aanbod met een zoekfilter uit de antwoorden.
+- CTA-kaarten tussen de woningkaarten (PR #45): na de 4e woning, dan elke 6. Na de vragenlijst: kaart
+  van de verkoper die GOAT toewees (foto, WhatsApp, gesprek). Gewone site: selectie op maat + meezoeken.
+- Open: manier van agendaboeking (keuze Bruno) en WhatsApp-nummer van de GOAT-bot.
