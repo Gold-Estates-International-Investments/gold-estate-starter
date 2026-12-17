@@ -133,6 +133,21 @@ function airportLine(tags: string[]) {
   return `Vertrekluchthaven: ${code}${a ? ` (${airportName(a, "nl")})` : ""} · ${how}`;
 }
 
+const STYLE_LABEL: Record<string, string> = {
+  pioneer: "Pionier (dominant, mensgericht)",
+  driver: "Controlerend (dominant, taakgericht)",
+  harmonizer: "Faciliterend (meegaand, mensgericht)",
+  analyst: "Analytisch (meegaand, taakgericht)",
+};
+
+/** Social style of the Meta ad set the lead came through (tag stijl-…, set in sendLead). */
+function styleLine(tags: string[]): string {
+  const key = tags.find((t) => t.startsWith("stijl-"))?.slice(6) ?? "";
+  return STYLE_LABEL[key]
+    ? `Sociale stijl: ${STYLE_LABEL[key]}, via adset ${key.toUpperCase()}`
+    : "";
+}
+
 export function leadNote(lead: LeadInput, tags: string[], formName?: string, page?: string) {
   const pick = (prefix: string) =>
     tags.find((t) => t.startsWith(prefix))?.slice(prefix.length) ?? "";
@@ -147,6 +162,7 @@ export function leadNote(lead: LeadInput, tags: string[], formName?: string, pag
     `Interesse: ${INTEREST_LABEL[lead.interest]} · Taal: ${lead.language}${pick("country-") ? ` · Land: ${pick("country-").toUpperCase()}` : ""}`,
     lead.phone ? `Telefoon: ${lead.phone}` : "",
     airportLine(tags),
+    styleLine(tags),
   ].filter(Boolean);
   return `${head.join("\n")}\n\n${lead.message || "(geen bericht)"}`;
 }

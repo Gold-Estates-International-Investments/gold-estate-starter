@@ -558,3 +558,10 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
 - CTA-kaarten tussen de woningkaarten (PR #45): na de 4e woning, dan elke 6. Na de vragenlijst: kaart
   van de verkoper die GOAT toewees (foto, WhatsApp, gesprek). Gewone site: selectie op maat + meezoeken.
 - Open: manier van agendaboeking (keuze Bruno) en WhatsApp-nummer van de GOAT-bot.
+- Afspraken via de GOAT WhatsApp-bot (+31 85 401 2041), elke CTA-kaart 2 knoppen (PR #48, #50). Video:
+  eigen look met kustlijnkaart, echte foto's, geluid als WAV op iPhone (PR #51, #52).
+- Meta-campagne per sociale stijl (Bruno, 17 dec): 4 adsets PIONEER/DRIVER/HARMONIZER/ANALYST, elk 10
+  video's (src/lib/questionnaire.server.ts variants), 5 teksten/koppen/beschrijvingen/knoppen
+  (src/data/campaign-ads.ts). Nakijken: /pms-admin/meta/nakijken. Live pas na Bruno's akkoord; Meta-
+  concept CAMP/48 = campagne 120253467349710389. Video's renderen: workflow campaign-videos.yml →
+  bucket campaign-videos. Stijl van de lead: utm_content → GHL-tag stijl-<stijl> + regel in GOAT-notitie.

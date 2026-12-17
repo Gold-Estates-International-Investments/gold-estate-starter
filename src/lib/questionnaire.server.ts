@@ -168,6 +168,14 @@ export interface CampaignPreview {
   carousel: Listing[];
   /** The region's towns with homes, for the map in the video. */
   places: CampaignPlace[];
+  /** Ten sets of four homes: the ten videos per social style (one ad set each). */
+  variants: CampaignVariant[];
+}
+
+export interface CampaignVariant {
+  key: string;
+  label: string;
+  homes: Listing[];
 }
 
 export interface CampaignPlace {
@@ -218,6 +226,83 @@ export function campaignPreview(slug: string): Promise<CampaignPreview | null> {
       .filter((p) => p.town && p.lat != null && p.lng != null && p.region === region?.db)
       .filter((p) => p.available > 0)
       .map((p) => ({ name: p.label, lat: p.lat!, lng: p.lng!, homes: p.available }));
-    return { total: count.total, video, carousel, places };
+    // Video variants: four homes each, low to high, preferring homes not shown in an earlier one.
+    const used = new Set(video.map((h) => h.id));
+    const spread = (pool: Listing[]): Listing[] => {
+      if (pool.length < 4) return [];
+      const fresh = pool.filter((h) => !used.has(h.id));
+      const src = fresh.length >= 4 ? fresh : pool;
+      const pick = [0.1, 0.4, 0.7, 0.92].map(
+        (p) => src[Math.min(src.length - 1, Math.floor(p * src.length))]!,
+      );
+      const out = [...new Set(pick)];
+      for (const h of src) if (out.length < 4 && !out.includes(h)) out.push(h);
+      out.sort((a, b) => a.price - b.price);
+      out.forEach((h) => used.add(h.id));
+      return out;
+    };
+    const big = [...places].sort((a, b) => b.homes - a.homes).slice(0, 4);
+    const inTown = (name: string) =>
+      items.filter((h) =>
+        h.town.split(" / ")[0]!.replace(/^La /, "").includes(name.replace(/^La /, "")),
+      );
+    const topTowns = big
+      .map((p) => {
+        const list = inTown(p.name).filter((h) => !used.has(h.id));
+        return list[Math.floor(list.length / 2)];
+      })
+      .filter((h): h is Listing => !!h)
+      .sort((a, b) => a.price - b.price);
+    topTowns.forEach((h) => used.add(h.id));
+    const byPrice = (lo: number, hi: number) =>
+      items.filter((h) => h.price >= lo && (!hi || h.price < hi));
+    const nextTowns = [...places]
+      .sort((a, b) => b.homes - a.homes)
+      .slice(4, 12)
+      .map((p) => inTown(p.name).filter((h) => !used.has(h.id)))
+      .map((list) => list[Math.floor(list.length / 2)])
+      .filter((h): h is Listing => !!h)
+      .slice(0, 4)
+      .sort((a, b) => a.price - b.price);
+    nextTowns.forEach((h) => used.add(h.id));
+    // Ten videos per ad set (Bruno, 17 dec): candidates in order, the first ten with four homes win.
+    const candidates: CampaignVariant[] = [
+      { key: "mix", label: "Instap tot top", homes: video },
+      { key: "zee", label: "Zeezicht", homes: spread(items.filter((h) => h.tags.includes("sea"))) },
+      { key: "villa", label: "Villa's", homes: spread(items.filter((h) => h.type === "villa")) },
+      {
+        key: "appartement",
+        label: "Appartementen",
+        homes: spread(items.filter((h) => h.type === "apartment" || h.type === "penthouse")),
+      },
+      { key: "gemeenten", label: "Grootste gemeenten", homes: topTowns },
+      { key: "instap", label: "Onder € 350.000", homes: spread(byPrice(0, 350_000)) },
+      { key: "luxe", label: "Vanaf € 1 miljoen", homes: spread(byPrice(1_000_000, 0)) },
+      {
+        key: "zwembad",
+        label: "Met zwembad",
+        homes: spread(items.filter((h) => h.tags.includes("pool"))),
+      },
+      { key: "gezin", label: "3+ slaapkamers", homes: spread(items.filter((h) => h.beds >= 3)) },
+      {
+        key: "golf",
+        label: "Bij de golf",
+        homes: spread(items.filter((h) => h.tags.includes("golf"))),
+      },
+      {
+        key: "penthouse",
+        label: "Penthouses",
+        homes: spread(items.filter((h) => h.type === "penthouse")),
+      },
+      { key: "dorpen", label: "Rustigere gemeenten", homes: nextTowns },
+      {
+        key: "midden",
+        label: "€ 350.000 tot € 1 miljoen",
+        homes: spread(byPrice(350_000, 1_000_000)),
+      },
+      { key: "extra", label: "Nog meer keuze", homes: spread(items) },
+    ];
+    const variants = candidates.filter((v) => v.homes.length === 4).slice(0, 10);
+    return { total: count.total, video, carousel, places, variants };
   });
 }

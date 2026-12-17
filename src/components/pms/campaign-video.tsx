@@ -31,6 +31,125 @@ export interface VideoInput {
   places: VideoPlace[];
   /** e.g. "17 dec 2026" */
   date: string;
+  /** Social style of the ad set the video is for; changes the screen text. */
+  style?: SocialStyle;
+}
+
+/** Bruno's four social styles (one ad set each in every campaign). */
+export type SocialStyle = "pioneer" | "driver" | "harmonizer" | "analyst";
+
+export const SOCIAL_STYLES: { key: SocialStyle; label: string; nl: string }[] = [
+  { key: "pioneer", label: "PIONEER", nl: "Pionier: dominant, mensgericht" },
+  { key: "driver", label: "DRIVER", nl: "Controlerend: dominant, taakgericht" },
+  { key: "harmonizer", label: "HARMONIZER", nl: "Faciliterend: meegaand, mensgericht" },
+  { key: "analyst", label: "ANALYST", nl: "Analytisch: meegaand, taakgericht" },
+];
+
+interface StyleCopy {
+  intro: (n: string) => string;
+  end: [string, string];
+  sub: [string, string];
+  button: string;
+}
+
+/** Screen text per social style: the same scenes, a different voice. */
+const COPY: Record<SocialStyle | "default", StyleCopy> = {
+  default: {
+    intro: (n) => `${n} nieuwbouwwoningen, wij kozen er 4.`,
+    end: ["Welke past", "bij jou?"],
+    sub: [
+      "8 korte vragen. Je ziet meteen welke woningen",
+      "passen, en je vaste adviseur helpt je verder.",
+    ],
+    button: "DOE DE GRATIS CHECK  →",
+  },
+  pioneer: {
+    intro: (n) => `${n} nieuwbouwwoningen. Onze 4 favorieten.`,
+    end: ["Welke past", "bij jou?"],
+    sub: ["Ontdek in 1 minuut je match aan zee,", "en je vaste adviseur helpt je verder."],
+    button: "ONTDEK JE MATCH  →",
+  },
+  driver: {
+    intro: (n) => `${n} woningen. Jouw shortlist in 1 minuut.`,
+    end: ["Jouw", "shortlist."],
+    sub: ["8 vragen. Meteen je selectie op je scherm.", "Jij beslist wat je ermee doet."],
+    button: "START DE CHECK  →",
+  },
+  harmonizer: {
+    intro: (n) => `${n} woningen. Rustig zoeken, samen met ons.`,
+    end: ["Rustig", "ontdekken?"],
+    sub: ["8 eenvoudige vragen, op je eigen tempo.", "Je vaste adviseur denkt met je mee."],
+    button: "DOE DE GRATIS CHECK  →",
+  },
+  analyst: {
+    intro: (n) => `${n} woningen vergeleken. Dit zijn de cijfers.`,
+    end: ["Vergelijk", "zelf."],
+    sub: [
+      "Filter op budget, type, slaapkamers en ligging.",
+      "Prijzen zonder belastingen en kosten.",
+    ],
+    button: "VERGELIJK IN 8 VRAGEN  →",
+  },
+};
+const copyOf = (input: VideoInput) => COPY[input.style ?? "default"];
+
+export const TIERS = ["Instap", "Middenklasse", "Hogere klasse", "Top van de kust"];
+
+/** Plus point from what the database knows of the home. */
+export function defaultPlus(h: Listing): string {
+  if (h.tags.includes("sea")) return "Zeezicht";
+  if (h.tags.includes("beach")) return "Dicht bij het strand";
+  if (h.tags.includes("pool")) return "Met zwembad";
+  if (h.tags.includes("golf")) return "Golf in de buurt";
+  if (h.tags.includes("city")) return "Alles op wandelafstand";
+  return `Nieuwbouw in ${townLabel(h.town)}`;
+}
+
+/** One thing worth knowing, from the data; edit it per home before you export. */
+export function defaultNote(h: Listing): string {
+  if (h.m2 && h.m2 < 80) return `Compact: ${h.m2} m² woonoppervlak`;
+  return "Prijs zonder belastingen en aankoopkosten";
+}
+
+/** The video input of one variant (four homes) in one social style. */
+export function variantInput(
+  base: Omit<VideoInput, "cards" | "more" | "style">,
+  homes: Listing[],
+  pool: Listing[],
+  style: SocialStyle,
+): VideoInput {
+  return {
+    ...base,
+    style,
+    cards: homes.map((home, i) => ({
+      home,
+      tier: TIERS[i] ?? "",
+      ...cardLines(home, style, defaultPlus(home), defaultNote(home)),
+    })),
+    more: pool.filter((h) => !homes.some((x) => x.id === h.id)),
+  };
+}
+
+/** Plus point and note on a home card, in the voice of the style. */
+export function cardLines(
+  h: Listing,
+  style: SocialStyle | undefined,
+  plus: string,
+  note: string,
+): { plus: string; note: string } {
+  switch (style) {
+    case "driver":
+      return { plus, note: "Prijs zonder belastingen en kosten" };
+    case "harmonizer":
+      return { plus, note: "Je vaste adviseur helpt je verder" };
+    case "analyst":
+      return {
+        plus: h.m2 && h.price ? `${eur(Math.round(h.price / h.m2))} per m² woonoppervlak` : plus,
+        note,
+      };
+    default:
+      return { plus, note };
+  }
 }
 
 export const VIDEO_SECONDS = 30;
@@ -75,14 +194,14 @@ function loadImage(src: string, cors = false): Promise<HTMLImageElement | null> 
   });
 }
 
-interface Assets {
+export interface Assets {
   logo: HTMLImageElement | null;
   /** Dark logo for the light scenes. */
   logoDark: HTMLImageElement | null;
   photos: Map<string, HTMLImageElement | null>;
 }
 
-async function loadAssets(input: VideoInput): Promise<Assets> {
+export async function loadAssets(input: VideoInput): Promise<Assets> {
   const homes = [...input.cards.map((c) => c.home), ...input.more];
   const photos = new Map<string, HTMLImageElement | null>();
   const [logo, logoDark] = await Promise.all([
@@ -528,7 +647,7 @@ function drawIntro(
   ctx.translate(0, (1 - f) * 26);
   text(ctx, input.region, 60, y0, 76, { weight: 700, color: INK });
   const shown = Math.round(input.total * seg(t, 0.5, 2.2));
-  text(ctx, `${fmt(shown)} nieuwbouwwoningen, wij kozen er 4.`, 60, y0 + 64, 38, {
+  text(ctx, copyOf(input).intro(fmt(shown)), 60, y0 + 64, 38, {
     weight: 400,
     color: "#4a4740",
   });
@@ -711,10 +830,11 @@ function drawEnd(
   ctx.translate(0, (1 - f) * 24);
   ctx.fillStyle = GOLD;
   ctx.fillRect(60, cy - 110, 120, 6);
-  text(ctx, "Welke past", 60, cy, 100, { weight: 300 });
-  text(ctx, "bij jou?", 60, cy + 112, 100, { weight: 700, color: GOLD_HI });
-  text(ctx, "8 korte vragen. Je ziet meteen welke woningen", 60, cy + 204, 34, { color: MUTED });
-  text(ctx, "passen, en je vaste adviseur helpt je verder.", 60, cy + 252, 34, { color: MUTED });
+  const copy = copyOf(input);
+  text(ctx, copy.end[0], 60, cy, 100, { weight: 300 });
+  text(ctx, copy.end[1], 60, cy + 112, 100, { weight: 700, color: GOLD_HI });
+  text(ctx, copy.sub[0], 60, cy + 204, 34, { color: MUTED });
+  text(ctx, copy.sub[1], 60, cy + 252, 34, { color: MUTED });
   ctx.restore();
   const b = seg(t, 0.6, 1.1);
   ctx.save();
@@ -723,7 +843,7 @@ function drawEnd(
   rr(ctx, 60, by, W - 120, 118, 4);
   ctx.fillStyle = GOLD;
   ctx.fill();
-  text(ctx, "DOE DE GRATIS CHECK  →", W / 2, by + 72, 38, {
+  text(ctx, copy.button, W / 2, by + 72, 38, {
     weight: 700,
     color: INK,
     align: "center",
@@ -878,36 +998,36 @@ export function scheduleMusic(ac: BaseAudioContext, out: AudioNode, t0: number, 
 /** The music loop as a WAV file (blob URL), rendered offline once per page. */
 let music: Promise<string | null> | null = null;
 function musicUrl(): Promise<string | null> {
-  music ??= (async () => {
-    try {
-      const rate = 22050;
-      const ac = new OfflineAudioContext(1, rate * VIDEO_SECONDS, rate);
-      scheduleMusic(ac, ac.destination, 0, VIDEO_SECONDS);
-      const buf = await ac.startRendering();
-      const data = buf.getChannelData(0);
-      const out = new DataView(new ArrayBuffer(44 + data.length * 2));
-      const str = (o: number, v: string) =>
-        [...v].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
-      str(0, "RIFF");
-      out.setUint32(4, 36 + data.length * 2, true);
-      str(8, "WAVEfmt ");
-      out.setUint32(16, 16, true);
-      out.setUint16(20, 1, true);
-      out.setUint16(22, 1, true);
-      out.setUint32(24, rate, true);
-      out.setUint32(28, rate * 2, true);
-      out.setUint16(32, 2, true);
-      out.setUint16(34, 16, true);
-      str(36, "data");
-      out.setUint32(40, data.length * 2, true);
-      for (let i = 0; i < data.length; i++)
-        out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, data[i]!)) * 0x7fff, true);
-      return URL.createObjectURL(new Blob([out], { type: "audio/wav" }));
-    } catch {
-      return null;
-    }
-  })();
+  music ??= musicWav(22050)
+    .then((b) => URL.createObjectURL(b))
+    .catch(() => null);
   return music;
+}
+
+/** The music loop rendered offline as a mono WAV (also used by the server-side render). */
+export async function musicWav(rate = 44100): Promise<Blob> {
+  const ac = new OfflineAudioContext(1, rate * VIDEO_SECONDS, rate);
+  scheduleMusic(ac, ac.destination, 0, VIDEO_SECONDS);
+  const buf = await ac.startRendering();
+  const data = buf.getChannelData(0);
+  const out = new DataView(new ArrayBuffer(44 + data.length * 2));
+  const str = (o: number, v: string) =>
+    [...v].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF");
+  out.setUint32(4, 36 + data.length * 2, true);
+  str(8, "WAVEfmt ");
+  out.setUint32(16, 16, true);
+  out.setUint16(20, 1, true);
+  out.setUint16(22, 1, true);
+  out.setUint32(24, rate, true);
+  out.setUint32(28, rate * 2, true);
+  out.setUint16(32, 2, true);
+  out.setUint16(34, 16, true);
+  str(36, "data");
+  out.setUint32(40, data.length * 2, true);
+  for (let i = 0; i < data.length; i++)
+    out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, data[i]!)) * 0x7fff, true);
+  return new Blob([out], { type: "audio/wav" });
 }
 
 /* ------------------------------------------------------------------ player */

@@ -202,6 +202,12 @@ export const sendLead = createServerFn({ method: "POST" })
       utm_medium,
       utm_campaign,
     });
+    // Social style of the Meta ad set (utm_content of Bruno's 4-style campaigns): a tag in
+    // HighLevel and a line in the GOAT note, so follow-up mails can speak the lead's language.
+    const style = /(?:^|[^a-z])(pioneer|driver|harmonizer|analyst)(?![a-z])/i.exec(
+      `${meta?.utm_content ?? ""} ${utm_campaign ?? ""}`,
+    )?.[1];
+    if (style) tags.push(`stijl-${style.toLowerCase()}`);
     // Departure airport as tags as well: HighLevel, XMS Messenger and GOAT all get them.
     if (airport) {
       tags.push(`luchthaven-${airport.code}`);
