@@ -376,6 +376,12 @@ export const contact = {
   vipPhone: "+32 460 25 68 49",
   vipPhoneHref: "tel:+32460256849",
   email: "info@gold-estates.com",
+  /**
+   * WhatsApp of the GOAT bot, digits with country code (Bruno, 17 Dec 2026): "plan a call" and
+   * the WhatsApp cards open a chat with it; the bot books with the seller GOAT assigns.
+   * Empty: the cards fall back to the seller's own WhatsApp or the phone.
+   */
+  botWhatsapp: "",
 };
 
 /** The company's own social profiles: footer and the "sameAs" of the company in structured data. */
