@@ -21,7 +21,11 @@ import type { AddressHit, Draft, PageState } from "@/lib/pms/team-applications.s
  * the page and continue later on any device. Not indexed (noindex + robots.txt).
  */
 export const Route = createFileRoute("/aanmelden/$token")({
-  loader: async ({ params }) => getTeamApplication({ data: { token: params.token } }),
+  // /aanmelden/voorbeeld: preview of the thank-you page for the team, no database, no data.
+  loader: async ({ params }): Promise<PageState | { state: "preview" }> =>
+    params.token === "voorbeeld"
+      ? { state: "preview" }
+      : getTeamApplication({ data: { token: params.token } }),
   head: () => ({
     meta: [
       { title: "Aanmelding nieuw teamlid | Gold Estates | International Investments" },
@@ -194,9 +198,37 @@ function WelcomeVideo() {
   );
 }
 
+/** Preview: one tap on the fake "Versturen" button, then the thank-you page as a candidate sees it. */
+function Preview() {
+  const [shown, setShown] = useState(false);
+  if (shown) return <ThankYou firstName="Bruno" />;
+  return (
+    <Shell>
+      <h1 className="mt-3 text-3xl font-light tracking-[-0.02em] md:text-4xl">
+        Voorbeeld bedankpagina
+      </h1>
+      <p className="mt-4 leading-relaxed text-muted-foreground">
+        Zo ziet een kandidaat de pagina na het versturen. Er wordt niets verstuurd of bewaard.
+      </p>
+      <Button
+        type="button"
+        className="mt-6"
+        onClick={() => {
+          primeWelcomeVideo();
+          setShown(true);
+        }}
+      >
+        Versturen (voorbeeld)
+      </Button>
+    </Shell>
+  );
+}
+
 function ThankYou({ firstName }: { firstName: string }) {
   // The form is long: without this the page opens where the "Versturen" button was.
-  useEffect(() => window.scrollTo({ top: 0 }), []);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, []);
   return (
     <Shell>
       <h1 className="mt-3 text-3xl font-light tracking-[-0.02em] md:text-4xl">
@@ -268,7 +300,9 @@ function Message({ title, body }: { title: string; body: string }) {
 }
 
 function ApplicationPage() {
-  const state = Route.useLoaderData() as PageState;
+  const loaded = Route.useLoaderData() as PageState | { state: "preview" };
+  if (loaded.state === "preview") return <Preview />;
+  const state = loaded;
   if (state.state === "invalid")
     return (
       <Message
