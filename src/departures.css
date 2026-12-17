@@ -8582,3 +8582,62 @@
     }
   }
 }
+
+@layer components {
+  /* The main button stays in view on short screens (small phones, split screen, landscape). */
+  .qn-dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: 0 calc(var(--pad) * -1);
+    padding: 10px var(--pad) calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--white) 72%, rgba(255, 255, 255, 0));
+  }
+  .qn-dock .qn-cta {
+    margin-top: 0;
+  }
+  .qn-form .qn-cta {
+    position: sticky;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 2;
+    box-shadow: 0 -14px 0 0 var(--white);
+  }
+  @media (max-height: 760px) {
+    .qn-main {
+      padding-top: 18px;
+    }
+    .qn-reveal {
+      padding-top: 4px;
+    }
+    .qn-sparkle {
+      width: 52px;
+      height: 52px;
+      margin-bottom: 8px;
+    }
+    .qn-sparkle .icon {
+      width: 26px;
+      height: 26px;
+    }
+    .qn-reveal .qn-big {
+      font-size: clamp(52px, 13vh, 96px);
+    }
+    .qn-locked {
+      margin: 14px 0 2px;
+    }
+    .qn-opt {
+      min-height: 50px;
+      padding: 10px 16px;
+    }
+    .qn-build ul {
+      margin-top: 18px;
+    }
+    .qn-build li {
+      padding: 11px 0;
+    }
+  }
+  @media (max-height: 520px) {
+    .qn-locked {
+      display: none;
+    }
+  }
+}
