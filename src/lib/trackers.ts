@@ -1,7 +1,7 @@
 /**
  * The tracking of the previous website, loaded only after consent (src/lib/consent.ts):
  *   statistics: Google Tag Manager GTM-5V2WVJ9K (GA4 and other tags live inside the container)
- *   marketing:  Meta pixel 1020831939830394, Salespanel, XMS datahub (and Google Ads via GTM)
+ *   marketing:  Meta pixels 1020831939830394 + 1045833471745308 (campaigns), Salespanel, XMS datahub (and Google Ads via GTM)
  * Google Consent Mode v2: Google tags get the visitor's choice before GTM loads, and an update
  * when the choice changes. Withdrawn consent: Google and Meta are told to stop; scripts that
  * already loaded stay until the next page load.
@@ -12,6 +12,8 @@ import { readConsent, type Consent } from "./consent";
 export const TRACKING = {
   gtm: "GTM-5V2WVJ9K",
   metaPixel: "1020831939830394",
+  /** Dataset "GOAT | Gold Estates V1": the [PMS] Meta campaigns optimise on its Lead event. */
+  metaPixelAds: "1045833471745308",
   salespanel: "df44a2a3-fc66-4f86-af73-a00bd28c39c4",
   xmsDatahub: "f34adf26-65df-43a8-b4a8-d6da06d0fcc5",
 } as const;
@@ -81,6 +83,7 @@ function loadMeta() {
     if (!win._fbq) win._fbq = n;
     addScript("ge-meta", "https://connect.facebook.net/en_US/fbevents.js");
     n("init", TRACKING.metaPixel);
+    n("init", TRACKING.metaPixelAds);
   }
   win.fbq!("consent", "grant");
   win.fbq!("track", "PageView");
