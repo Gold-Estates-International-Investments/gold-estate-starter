@@ -71,3 +71,16 @@ export const getCampaignPreview = createServerFn({ method: "GET" })
       return null;
     }
   });
+
+/** Who GOAT assigned the visitor's own lead to (token from sendLead), for the results page. */
+export const getMyAdviser = createServerFn({ method: "POST" })
+  .validator((d: { token: string }) => z.object({ token: z.string().max(80) }).parse(d))
+  .handler(async ({ data }) => {
+    const { adviserFor } = await import("./adviser.server");
+    try {
+      return await adviserFor(data.token);
+    } catch (err) {
+      console.error("adviser lookup failed", String(err).slice(0, 160));
+      return { status: "pending" as const };
+    }
+  });

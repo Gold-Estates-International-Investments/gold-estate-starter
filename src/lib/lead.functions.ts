@@ -254,6 +254,10 @@ export const sendLead = createServerFn({ method: "POST" })
       ...(lead.phone ? { phone: lead.phone } : {}),
       ...(visitor ? { visitor } : {}),
       ...(guide ? { download } : {}),
+      // Signed lead id: the results page asks with it who the adviser is (src/lib/adviser.server.ts).
+      ...(id != null && form.startsWith("vragenlijst")
+        ? { adviser: await import("./adviser.server").then((m) => m.adviserToken(id)) }
+        : {}),
     };
   });
 
