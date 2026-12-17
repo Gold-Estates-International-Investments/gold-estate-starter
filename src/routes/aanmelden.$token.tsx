@@ -96,6 +96,77 @@ function Shell({ children }: { children: ReactNode }) {
   );
 }
 
+function ThankYou({ firstName }: { firstName: string }) {
+  return (
+    <Shell>
+      <h1 className="mt-3 text-3xl font-light tracking-[-0.02em] md:text-4xl">
+        {firstName ? `Bedankt, ${firstName}!` : "Bedankt!"}
+      </h1>
+      <p className="mt-4 leading-relaxed text-muted-foreground">
+        Je aanmelding is goed ontvangen. Fijn dat je deel wil uitmaken van ons team.
+      </p>
+      <video
+        className="mt-6 w-full bg-[#141b28]"
+        src="/welkom/welkom-team.mp4"
+        poster="/welkom/welkom-team-poster.jpg"
+        autoPlay
+        muted
+        playsInline
+        controls
+        preload="metadata"
+      />
+      <section className="mt-6 bg-white p-5 md:p-7">
+        <div className="flex items-center gap-4">
+          <img
+            src="/team/bruno-de-troch.jpg"
+            alt="Bruno De Troch"
+            width={64}
+            height={64}
+            className="h-16 w-16 rounded-full object-cover"
+          />
+          <div>
+            <p className="font-medium">Bruno De Troch</p>
+            <p className="text-sm text-muted-foreground">Oprichter</p>
+          </div>
+        </div>
+        <p className="mt-4 leading-relaxed">
+          {firstName ? `Dag ${firstName}, ` : ""}we zijn blij met je interesse. Bij Gold Estates |
+          International Investments begeleiden we Belgische en Nederlandse kopers naar hun woning in
+          Spanje of Dubai, van het eerste gesprek tot de sleutel. Daar heb je een sterk team voor
+          nodig, en daar hoor jij straks bij.
+        </p>
+        <p className="mt-3 leading-relaxed">We don&apos;t sell houses, we change lives.</p>
+      </section>
+      <section className="mt-6 bg-white p-5 md:p-7">
+        <h2 className="text-xl font-light">Zo gaat het verder</h2>
+        <ol className="mt-4 space-y-4">
+          {[
+            ["We bekijken je aanmelding", "Je hoort van ons, meestal binnen 1 werkdag."],
+            [
+              "Je krijgt je logins",
+              "Na goedkeuring sturen we je werkmail, je CRM-account en je e-mailhandtekening naar je privé e-mailadres.",
+            ],
+            ["Je start de salesopleiding", "Stap voor stap, in je eigen tempo."],
+          ].map(([h, b], i) => (
+            <li key={h} className="flex gap-4">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#b08d4a] text-sm text-[#b08d4a]">
+                {i + 1}
+              </span>
+              <div>
+                <p className="font-medium">{h}</p>
+                <p className="text-sm text-muted-foreground">{b}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <p className="mt-6 text-sm text-muted-foreground">
+        Vragen? Stuur gerust een bericht naar wie je deze link bezorgde.
+      </p>
+    </Shell>
+  );
+}
+
 function Message({ title, body }: { title: string; body: string }) {
   return (
     <Shell>
@@ -121,13 +192,7 @@ function ApplicationPage() {
         body="Een aanmeldlink is 7 dagen geldig. Vraag je contactpersoon bij Gold Estates om een nieuwe link; wat je al invulde, vul je dan opnieuw in."
       />
     );
-  if (state.state === "submitted")
-    return (
-      <Message
-        title={`Bedankt${state.firstName ? `, ${state.firstName}` : ""}`}
-        body="Je aanmelding is goed ontvangen. We kijken ze na en laten je snel weten hoe het verder gaat. Na goedkeuring krijg je een mail met je logins."
-      />
-    );
+  if (state.state === "submitted") return <ThankYou firstName={state.firstName} />;
   return <ApplicationForm state={state} />;
 }
 
@@ -196,19 +261,26 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
   /** Fills one address block at once (search hit or "privéadres overnemen"); stays editable. */
   function setAddress(
     which: "home" | "company",
-    v: { street: string; postalCode: string; city: string; country: string },
+    v: { street: string; postalCode: string; city: string; province: string; country: string },
   ) {
     const keys =
       which === "home"
-        ? (["street", "postalCode", "city", "country"] as const)
-        : (["companyStreet", "companyPostalCode", "companyCity", "companyCountry"] as const);
+        ? (["street", "postalCode", "city", "province", "country"] as const)
+        : ([
+            "companyStreet",
+            "companyPostalCode",
+            "companyCity",
+            "companyProvince",
+            "companyCountry",
+          ] as const);
     setDraft((d) => {
       const next = {
         ...d,
         [keys[0]]: v.street,
         [keys[1]]: v.postalCode,
         [keys[2]]: v.city,
-        [keys[3]]: v.country,
+        [keys[3]]: v.province,
+        [keys[4]]: v.country,
       };
       pending.current = next;
       return next;
@@ -227,6 +299,7 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
       street: draft.street,
       postalCode: draft.postalCode,
       city: draft.city,
+      province: draft.province,
       country: draft.country,
     });
   }
@@ -280,13 +353,7 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
     }
   }
 
-  if (done)
-    return (
-      <Message
-        title={`Bedankt, ${draft.firstName}`}
-        body="Je aanmelding is goed ontvangen. We kijken ze na en laten je snel weten hoe het verder gaat. Na goedkeuring krijg je een mail met je logins."
-      />
-    );
+  if (done) return <ThankYou firstName={draft.firstName} />;
 
   const field = (
     key: keyof Draft,
@@ -424,7 +491,10 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
               {field("postalCode", "Postcode", { autoComplete: "postal-code" })}
               {field("city", "Woonplaats", { autoComplete: "address-level2" })}
             </div>
-            {field("country", "Land", { autoComplete: "country-name" })}
+            <div className="grid gap-5 sm:grid-cols-2">
+              {field("province", "Provincie", { autoComplete: "address-level1" })}
+              {field("country", "Land", { autoComplete: "country-name" })}
+            </div>
           </>
         )}
 
@@ -497,6 +567,9 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
                   "Rechtsvorm",
                   COMPANY_FORMS.map((f) => [f, f]),
                 )}
+                {field("companyRole", "Jouw functie in de vennootschap", {
+                  placeholder: "bv. zaakvoerder, bestuurder, vennoot",
+                })}
               </>
             )}
             {(draft.worksVia === "vennootschap" || draft.worksVia === "zelfstandige") && (
@@ -533,7 +606,10 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
                       {field("companyPostalCode", "Postcode")}
                       {field("companyCity", "Plaats")}
                     </div>
-                    {field("companyCountry", "Land")}
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      {field("companyProvince", "Provincie")}
+                      {field("companyCountry", "Land")}
+                    </div>
                   </>
                 )}
               </>
@@ -553,7 +629,12 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
               <Row k="Gsm" v={draft.phone} />
               <Row
                 k="Adres"
-                v={[draft.street, `${draft.postalCode} ${draft.city}`.trim(), draft.country]
+                v={[
+                  draft.street,
+                  `${draft.postalCode} ${draft.city}`.trim(),
+                  draft.province,
+                  draft.country,
+                ]
                   .filter(Boolean)
                   .join(", ")}
               />
@@ -563,12 +644,27 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
                 v={
                   {
                     zelfstandige: "zelfstandige",
-                    vennootschap: draft.companyName || "vennootschap",
+                    vennootschap: [draft.companyName || "vennootschap", draft.companyRole]
+                      .filter(Boolean)
+                      .join(", "),
                     "nog-niet": "nog niet zelfstandig",
                     "": "",
                   }[draft.worksVia]
                 }
               />
+              {draft.worksVia === "vennootschap" && (
+                <Row
+                  k="Zetel"
+                  v={[
+                    draft.companyStreet,
+                    `${draft.companyPostalCode} ${draft.companyCity}`.trim(),
+                    draft.companyProvince,
+                    draft.companyCountry,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                />
+              )}
             </dl>
             <div className="space-y-1.5">
               <Label htmlFor="f-note">Nog iets wat we moeten weten? (optioneel)</Label>
