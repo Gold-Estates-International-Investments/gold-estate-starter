@@ -111,7 +111,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   // The approved "Top 3" addition of this page, if any (db/pms/081); never blocks the page.
   loader: async ({ location }) => {
     const path = location.pathname;
-    if (path.startsWith("/pms-admin") || /^\/[a-z-]+\/lp\//.test(path) || path.startsWith("/api"))
+    if (
+      path.startsWith("/pms-admin") ||
+      /^\/[a-z-]+\/(lp|vragenlijst)\//.test(path) ||
+      path.startsWith("/api")
+    )
       return { boost: null };
     const boost = await getPageBoost({ data: { path } }).catch(() => null);
     return { boost };
@@ -183,9 +187,9 @@ function RootComponent() {
   const isPms = useRouterState({
     select: (s) => s.location.pathname.startsWith("/pms-admin"),
   });
-  // Campaign landing pages (/nl/lp/…): no menu and no footer, only the page itself.
+  // Campaign landing pages (/nl/lp/…, /nl-be/vragenlijst/…): no menu and no footer, only the page itself.
   const isLanding = useRouterState({
-    select: (s) => /^\/[a-z-]+\/lp\//.test(s.location.pathname),
+    select: (s) => /^\/[a-z-]+\/(lp|vragenlijst)\//.test(s.location.pathname),
   });
   // Arrived through a mail link: favourites and search profile come back (src/lib/interest.ts).
   useEffect(() => {

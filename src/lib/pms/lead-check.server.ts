@@ -264,7 +264,7 @@ export async function leadsStats(days = 60) {
     }, {});
   const kind = (p: string | null) => {
     const path = (p ?? "").replace(/^https?:\/\/[^/]+/, "");
-    if (/\/lp\//.test(path)) return "landingspagina";
+    if (/\/(lp|vragenlijst)\//.test(path)) return "landingspagina";
     if (/\/(blog)\/|\/[0-9]{2,6}-/.test(path)) return "blog";
     if (/\/(gidsen|guides|guias|ratgeber|poradniki)\//.test(path)) return "gids";
     if (/\/(aanbod|properties|biens|propiedades|immobilien|nieruchomosci)\//.test(path))
