@@ -25,6 +25,7 @@ interface Start {
   total: number;
   towns: Record<string, number>;
   budgets: Record<string, number>;
+  projects?: { name: string; units: number; left: number }[];
   at: string;
 }
 
@@ -88,8 +89,17 @@ const FINANCE: Choice[] = [
   { v: "Weet ik nog niet", e: "🤔" },
 ];
 
+/** "Wij bouwen zelf: Blue Line Residence (61 units, nog 2 vrij), …" from the live projects. */
+function ownLine(projects: Start["projects"]): string | null {
+  if (!projects?.length) return null;
+  const parts = projects.map(
+    (p) => `${p.name} (${p.units} units, ${p.left ? `nog ${p.left} vrij` : "uitverkocht"})`,
+  );
+  const list = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} en ${parts.at(-1)}` : parts[0];
+  return `Wij bouwen zelf: ${list}`;
+}
+
 const TRUST = [
-  "Wij bouwen zelf: Blue Line Residence, Gran Mirador en Pure Sea opgeleverd",
   "500 woningen verkocht, waarvan meer dan 100 in Villajoyosa",
   "4,8 op Google uit 81 reviews (14 december 2026)",
   "Eén Nederlandstalig aanspreekpunt, tot na de sleutels",
@@ -239,8 +249,8 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
                 </Option>
               </Options>
               <ul className="qn-trust">
-                {TRUST.map((t) => (
-                  <li key={t}>
+                {[ownLine(start?.projects), ...TRUST].filter(Boolean).map((t) => (
+                  <li key={t!}>
                     <Icon name="check" /> {t}
                   </li>
                 ))}
