@@ -40,13 +40,14 @@ async function sha256(input: string): Promise<string> {
 }
 
 function newToken(): string {
+  // 32 random bytes as 64 hex characters (256 bits). Hex on purpose: "_" and "-" from base64url
+  // were eaten by Markdown (italics) when Claude showed the link, which broke copied links.
   const bytes = crypto.getRandomValues(new Uint8Array(32));
-  let s = "";
-  for (const b of bytes) s += String.fromCharCode(b);
-  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
+// New links: 64 hex. Older links (17 Dec 2026): 43 base64url characters.
+const TOKEN_RE = /^(?:[a-f0-9]{64}|[A-Za-z0-9_-]{43})$/;
 
 // ---------------------------------------------------------------------------
 // Form fields
@@ -389,10 +390,15 @@ async function notify(row: Row, d: Draft) {
   const extra = process.env["TEAMLID_NOTIFY"]?.trim();
   if (extra) for (const a of extra.split(",")) if (EMAIL_RE.test(a.trim())) to.add(a.trim());
   const name = `${d.firstName} ${d.lastName}`;
+  // One click from the mail opens a new Claude chat with the prompt filled in (needs the
+  // XMS Messenger connector there). Only the application id goes in the URL, no personal data.
+  const prompt = `Werk aanmelding ${row.id} af (create member)`;
+  const claudeUrl = `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
   const html = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#1d2330;max-width:560px">
 <p>${esc(name)} heeft de aanmelding als nieuw teamlid ingevuld.</p>
 <p>Gewenste functie: ${esc(d.desiredRole || "niet ingevuld")}<br>Moedertaal: ${esc(d.nativeLanguage)}</p>
-<p><strong>Volgende stap:</strong> zeg in Claude "aanmeldingen nakijken". Claude toont de aanmelding en vraagt welke GOAT-rol en welk team ${esc(d.firstName)} krijgt. Pas na jullie akkoord worden de werkmail, GOAT en de e-mailhandtekening aangemaakt.</p>
+<p><a href="${claudeUrl}" style="display:inline-block;background:#1d2330;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:6px;font-weight:bold">Afwerken in Claude</a></p>
+<p>Claude toont de aanmelding en vraagt welke GOAT-rol en welk team ${esc(d.firstName)} krijgt. Pas na jullie akkoord worden de werkmail, GOAT en de e-mailhandtekening aangemaakt. Werkt de knop niet, zeg dan in Claude: "${esc(prompt)}".</p>
 <p style="color:#6b6b6b;font-size:13px">Bevat geen persoonsgegevens buiten de naam. De volledige aanmelding staat in Claude en in HighLevel.</p>
 </div>`;
   for (const address of to) {
@@ -401,7 +407,7 @@ async function notify(row: Row, d: Draft) {
       to: address,
       subject: `Aanmelding nieuw teamlid: ${name}`,
       html,
-      text: `${name} heeft de aanmelding ingevuld. Zeg in Claude "aanmeldingen nakijken" om rol en team te kiezen.`,
+      text: `${name} heeft de aanmelding ingevuld. Afwerken in Claude: ${claudeUrl}`,
       bcc: false,
     });
   }
