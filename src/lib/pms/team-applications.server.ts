@@ -40,13 +40,14 @@ async function sha256(input: string): Promise<string> {
 }
 
 function newToken(): string {
+  // 32 random bytes as 64 hex characters (256 bits). Hex on purpose: "_" and "-" from base64url
+  // were eaten by Markdown (italics) when Claude showed the link, which broke copied links.
   const bytes = crypto.getRandomValues(new Uint8Array(32));
-  let s = "";
-  for (const b of bytes) s += String.fromCharCode(b);
-  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-const TOKEN_RE = /^[A-Za-z0-9_-]{43}$/;
+// New links: 64 hex. Older links (17 Dec 2026): 43 base64url characters.
+const TOKEN_RE = /^(?:[a-f0-9]{64}|[A-Za-z0-9_-]{43})$/;
 
 // ---------------------------------------------------------------------------
 // Form fields
