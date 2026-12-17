@@ -3,7 +3,14 @@
  * before it goes to HighLevel, so a CRM hiccup never loses a lead. Failed ones are sent again
  * by retryLeads() (nightly, through the import endpoint).
  */
-import { ghlKey, leadNote, submitLead, type LeadInput, type LeadResult } from "./lead.server";
+import {
+  ghlKey,
+  leadNote,
+  submitLead,
+  withEmoji,
+  type LeadInput,
+  type LeadResult,
+} from "./lead.server";
 import { formInfo } from "./forms";
 import type { XmsJourney } from "./xms-journey";
 import type { Locale } from "@/i18n";
@@ -324,7 +331,9 @@ export async function deliverLead(id: number | null, d: LeadDelivery): Promise<L
         current_location: visitor.label,
         departure_airport: airport?.code ?? null,
         departure_airport_chosen: airport ? airport.chosen : null,
-        note: leadNote(lead, tags, info.name, page) + (journeyNote ? `\n\n${journeyNote}` : ""),
+        note:
+          leadNote(lead, tags, info.name, page) +
+          (journeyNote ? `\n\n${withEmoji(journeyNote)}` : ""),
         // The visitor's search behaviour (stap 4a): only what the browser sent, all as text.
         ...Object.fromEntries(
           Object.entries(journey ?? {}).filter(([, v]) => v != null && v !== ""),
