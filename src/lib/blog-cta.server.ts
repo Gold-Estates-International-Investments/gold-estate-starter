@@ -19,6 +19,9 @@ export interface ArticleCta {
   kind: "regio" | "kopen" | "investeren" | "levensstijl";
   /** For "kopen": the buying and the costs guide of the country, in the page language. */
   guides: Array<{ title: string; href: string }>;
+  /** The country's buying guide with a PDF, offered as a free download in every article
+   *  (17 Dec 2026: more leads from the blog traffic); null when there is no PDF. */
+  pdfGuide?: { id: number; pdf: string[]; title: string } | null;
 }
 
 interface TargetRow {
@@ -125,7 +128,25 @@ export async function articleCta(urlId: number, lang: string, title: string): Pr
     regions: target?.regions ?? [],
     kind: target?.kind ?? (country === "ae" ? "investeren" : place ? "regio" : "levensstijl"),
     guides: await kopenGuides(country === "ae" ? "ae" : "es", want),
+    pdfGuide: await pdfGuide(country === "ae" ? "ae" : "es", want),
   };
+}
+
+/** The first of the country's buying and costs guides that has a PDF, for the download box. */
+async function pdfGuide(country: "es" | "ae", lang: string) {
+  try {
+    const { guidesIndex, guideLocale } = await import("./guides.server");
+    const all = await guidesIndex();
+    const g = GUIDE_IDS[country]
+      .map((id) => all.find((x) => x.id === id))
+      .find((x) => x && x.pdf.length > 0);
+    if (!g) return null;
+    const l = guideLocale(g.text, lang as Parameters<typeof guideLocale>[1]);
+    const title = l ? g.text[l]?.title : undefined;
+    return title ? { id: g.id, pdf: g.pdf, title } : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The buying and the costs guide of a country, as title and link in the page language. */
