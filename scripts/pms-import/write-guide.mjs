@@ -14,6 +14,13 @@
  *   node write-guide.mjs pillar      the next pillar page (PILLARS below) that does not exist yet:
  *                                    one guide aimed at one main search term (17 Dec 2026, Bruno:
  *                                    first task of the night)
+ *
+ * Session mode (cost plan, 17 Dec 2026): a scheduled Claude Code session on Bruno's plan does
+ * the topic, research and writing itself instead of the API, then this script checks and stores:
+ *   node write-guide.mjs pillar --task   writes guides/_task.md (the brief, rules, format and
+ *                                        target file) and prints its path; no Claude calls
+ *   node write-guide.mjs --check <key>   checks guides/<key>.json (format, length, sections)
+ * After a clean check: node guides.mjs <key> translates (OpenRouter when set) and stores.
  */
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -378,6 +385,100 @@ ${JSON.stringify(example.nl, null, 1)}`,
   throw new Error("the guide did not meet the format after 3 drafts");
 }
 
+// ── session mode ──────────────────────────────────────────────────────────────────────────
+
+function cleanSlug(v) {
+  return String(v ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 70);
+}
+
+if (process.argv.includes("--check")) {
+  const key = process.argv[process.argv.indexOf("--check") + 1];
+  const file = join(here, "guides", `${key}.json`);
+  const g = JSON.parse(readFileSync(file, "utf8"));
+  const bad = [];
+  for (const f of ["key", "topic", "coverQuery", "nl"]) if (!g[f]) bad.push(`missing ${f}`);
+  if (g.nl) {
+    for (const f of guideSchema.required) if (!(f in g.nl)) bad.push(`nl.${f} missing`);
+    if (!bad.length) {
+      g.nl.slug = cleanSlug(g.nl.slug || g.nl.title);
+      bad.push(...problems(g.nl));
+    }
+  }
+  if (g.key !== key) bad.push(`key "${g.key}" differs from the file name`);
+  if (bad.length) {
+    console.log(`NOT OK: ${bad.join("; ")}`);
+    process.exit(2);
+  }
+  g.sort ??= 100;
+  writeFileSync(file, `${JSON.stringify(g, null, 1)}\n`);
+  console.log(`OK: ${g.nl.title} (${g.nl.html.length} characters, ${g.nl.faq.length} FAQ)`);
+  process.exit(0);
+}
+
+/** Everything a Claude Code session needs to write the next pillar page itself. */
+async function writeTask(brief, taken, pillar) {
+  const market = pillar.market;
+  const m = MARKET[market];
+  const example = JSON.parse(
+    readFileSync(
+      join(here, "guides", market === "ae" ? "renting-out-in-dubai.json" : "buying-in-spain.json"),
+      "utf8",
+    ),
+  );
+  const data = {
+    period: brief.period,
+    searchQuestions: brief.questions[market],
+    searchOpportunities_pos8to15: brief.opportunities[market],
+    topSearchQueries: brief.topQueries[market],
+    buyerMessages: brief.messages[market],
+    existingGuides: brief.existingGuides,
+    existingBlogTitles: brief.blogTitles,
+  };
+  const md = `# Pillar page: "${pillar.term}"
+
+Write ONE pillar guide about ${m.name} that must rank in Google (Belgium and the Netherlands) for the search term "${pillar.term}" and close variants. Today is ${now.toISOString().slice(0, 10)}.
+
+It is the main page for that term: answer the searcher's question in the first paragraph (2-3 sentences), then cover the whole subject step by step, with the questions people ask about it (FAQ). Use the term literally in the title and the first paragraph, naturally. Use the briefing for the questions buyers really ask; this page is the broad overview, existing guides are the deeper pages. Do not build it around one property or project.
+
+## Steps
+1. Plan 5-8 h2 sections and the facts to verify.
+2. Research each fact on official or reputable sources with web search and fetch (prefer: ${m.sources}; for Belgian and Dutch tax: FOD Financiën and Belastingdienst). Use ONLY verified facts and figures; leave out what you cannot verify (or say it must be checked). Prefer the latest official pages.
+3. Write the Dutch guide and save it as \`scripts/pms-import/guides/${pillar.key}.json\`:
+   \`{ "key": "${pillar.key}", "sort": 100, "topic": "${pillar.topic}", "coverQuery": "<3-5 English words for a stock photo>", "nl": { title, slug, excerpt, seo_title, seo_description, html, faq: [{q, a}] } }\`
+4. Run \`node write-guide.mjs --check ${pillar.key}\` and fix until it says OK.
+
+## Format of nl
+- html: an intro <p>, then <h2> sections with <p>, <h3>, <ul><li>, <strong> and <a href> (sources only); 5000-8000 characters (the check allows 5000-9500). Answer the buyers' real questions directly, with examples where they help. No script, style, iframe, img or h1.
+- The second-last section is <h2>Hoe Gold Estates je helpt</h2>: short and factual, like the example.
+- The last section is <h2>Bronnen</h2> with a <ul> of the sources you used (<a href="URL">title</a>), then <p>De informatie in deze gids geeft de situatie weer van ${STAND}. Regels en tarieven kunnen wijzigen.</p>
+- title: clear and searchable; slug: lowercase-words-with-hyphens of the title; excerpt: 1-2 sentences; seo_title: max 60 characters, ends with "| Gold Estates"; seo_description: max 155 characters.
+- faq: 5-8 real buyer questions (the wording people search with) with short answers.
+- Never mention commissions, promotions or discounts.
+
+## House rules
+${HOUSE_RULES}
+
+## Example of the house style (other topic; match tone and structure, do not copy)
+\`\`\`json
+${JSON.stringify(example.nl, null, 1)}
+\`\`\`
+
+## Briefing (anonymous)
+\`\`\`json
+${JSON.stringify(data, null, 1)}
+\`\`\`
+`;
+  const file = join(here, "guides", "_task.md");
+  writeFileSync(file, md);
+  return file;
+}
+
 // ── run ───────────────────────────────────────────────────────────────────────────────────
 
 // "mix" (default of the workflow): 2 guides, Spain or Dubai by the mix in PMS → Blog, counted
@@ -420,6 +521,10 @@ if (PILLAR_MODE) {
   }
   markets = [pillar.market];
   console.log(`Pillar page: "${pillar.term}" (${pillar.key}).`);
+  if (process.argv.includes("--task")) {
+    console.log(`Task for the session: ${await writeTask(brief, taken, pillar)}`);
+    process.exit(0);
+  }
 }
 const summary = [`## Automatic guides (${now.toISOString().slice(0, 10)})`, ""];
 let failed = 0;

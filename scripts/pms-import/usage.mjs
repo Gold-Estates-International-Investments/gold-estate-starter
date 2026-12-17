@@ -81,7 +81,7 @@ function runCost() {
 
 let stopping = false;
 /** Throws (and ends the script shortly after) once the monthly cap is reached. */
-function checkCap() {
+export function checkCap() {
   if (spentBefore === null) return;
   const spent = spentBefore + runCost();
   if (spent < CAP) return;
@@ -121,8 +121,8 @@ function cacheSystem(body) {
   };
 }
 
-export function addUsage(name, model, u, { batch = false } = {}) {
-  if (!u) return;
+export function addUsage(name, model, u, { batch = false, cost, inputTokens, outputTokens } = {}) {
+  if (!u && cost === undefined) return;
   const key = `${name}|${model}`;
   const t = totals.get(key) ?? {
     task: name,
@@ -134,6 +134,15 @@ export function addUsage(name, model, u, { batch = false } = {}) {
     web_searches: 0,
     cost_usd: 0,
   };
+  if (cost !== undefined) {
+    // A call priced by its provider (OpenRouter reports the cost itself).
+    t.calls += 1;
+    t.input_tokens += inputTokens ?? 0;
+    t.output_tokens += outputTokens ?? 0;
+    t.cost_usd += Number(cost) || 0;
+    totals.set(key, t);
+    return;
+  }
   const p = PRICE[String(model).replace(/-\d{8}$/, "")] ?? PRICE["claude-opus-5-5"];
   const inT = u.input_tokens ?? 0;
   const outT = u.output_tokens ?? 0;
@@ -215,6 +224,9 @@ export function trackUsage(anthropic, name) {
   }
   return anthropic;
 }
+
+/** The task name calls are counted under (set by trackUsage). */
+export const currentTask = () => task;
 
 /** For scripts that end with process.exit(): save first. */
 export const saveUsage = flush;

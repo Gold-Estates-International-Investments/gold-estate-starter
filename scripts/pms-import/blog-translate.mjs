@@ -12,6 +12,7 @@
 import { appendFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import { trackUsage } from "./usage.mjs";
+import { translatorFor } from "./translator.mjs";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
@@ -29,6 +30,8 @@ const anthropic = trackUsage(
   }),
   "blog-translate",
 );
+// Translations: OpenRouter when OPENROUTER_API_KEY + LLM_TRANSLATOR are set, else Claude.
+const translator = translatorFor(anthropic);
 
 async function api(body) {
   const res = await fetch(`${SITE_URL}/api/pms/import`, {
@@ -94,7 +97,7 @@ const schema = {
 };
 
 async function translate(src, to) {
-  const msg = await anthropic.messages
+  const msg = await translator
     .stream({
       model: "claude-sonnet-5-5",
       max_tokens: 32000,
