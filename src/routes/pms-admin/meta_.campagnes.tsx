@@ -10,9 +10,16 @@ import {
   Play,
   ThumbsUp,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Listing } from "@/data/gold-estates";
 import { QUESTIONNAIRES, type Questionnaire } from "@/data/questionnaires";
+import {
+  CampaignVideo,
+  exportVideo,
+  townLabel,
+  type VideoCard,
+  type VideoInput,
+} from "@/components/pms/campaign-video";
 import { getCampaignPreview } from "@/lib/questionnaire.functions";
 
 export const Route = createFileRoute("/pms-admin/meta_/campagnes")({
@@ -59,18 +66,44 @@ export function CampaignPreviewPage() {
   });
 
   const total = data?.total ?? 0;
-  const textA = `Aan de ${q.regionName} hebben we nu ${fmt(total)} nieuwbouwwoningen in ons aanbod, van instapappartementen tot villa's met zeezicht.
+  const [edits, setEdits] = useState<Record<string, { plus?: string; note?: string }>>({});
+  const cards: VideoCard[] = useMemo(
+    () =>
+      (data?.video ?? []).map((home, i) => ({
+        home,
+        tier: TIERS[i] ?? "",
+        plus: edits[home.id]?.plus ?? defaultPlus(home),
+        note: edits[home.id]?.note ?? defaultNote(home),
+      })),
+    [data, edits],
+  );
+  const input: VideoInput | null = data
+    ? {
+        region: q.regionName,
+        total,
+        cards,
+        more: data.carousel.filter((h) => !data.video.some((v) => v.id === h.id)),
+        places: data.places,
+        date: new Date().toLocaleDateString("nl-BE", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        }),
+      }
+    : null;
 
-Welke past bij jou? Beantwoord 9 korte vragen en je ziet meteen hoeveel woningen er overblijven. Een vaste adviseur stuurt je daarna de selectie, met prijzen, plannen en per project één eerlijk aandachtspunt.
+  const textA = `We hebben alle ${fmt(total)} nieuwbouwwoningen aan de ${q.regionName} in ons aanbod bekeken en er 4 uitgekozen, van instap tot top.
 
-Wij bouwen zelf (Blue Line Residence, Gran Mirador, Pure Sea), dus we weten wat er achter de muren zit.
+In de video zie je per woning de vanafprijs, één echt pluspunt en één ding dat goed is om te weten.
 
-👉 Doe de vragenlijst`;
+Welke past bij jou? Beantwoord 8 korte vragen en je ziet meteen hoeveel woningen bij je passen. Gratis en vrijblijvend.
+
+👉 Doe de check`;
   const textCarousel = `Van ${data?.carousel[0] ? eur(data.carousel[0].price) : "…"} tot ${
     data?.carousel.at(-1) ? eur(data.carousel.at(-1)!.price) : "…"
   }: zo breed is het aanbod nieuwbouw aan de ${q.regionName}. Swipe door ${
     data?.carousel.length ?? 10
-  } woningen en beantwoord daarna 9 korte vragen. Dan zie je welke echt bij jou passen.
+  } woningen en doe daarna de check: 8 korte vragen, en je ziet welke echt bij jou passen.
 
 Prijzen zonder belastingen en aankoopkosten.`;
 
@@ -112,13 +145,7 @@ Prijzen zonder belastingen en aankoopkosten.`;
         <div className="flex flex-wrap items-start gap-8">
           <Mock label="Facebook · nieuwsoverzicht (video)">
             <FbPost q={q} text={textA} href={landing(q, "facebook", "video_feed")}>
-              <AdVideo
-                q={q}
-                total={total}
-                homes={data.video}
-                ratio="4 / 5"
-                href={landing(q, "facebook", "video_feed")}
-              />
+              <CampaignVideo input={input!} ratio="4:5" />
             </FbPost>
           </Mock>
 
@@ -126,7 +153,7 @@ Prijzen zonder belastingen en aankoopkosten.`;
             <IgReel
               q={q}
               total={total}
-              homes={data.video}
+              input={input!}
               href={landing(q, "instagram", "video_reel")}
             />
           </Mock>
@@ -137,13 +164,7 @@ Prijzen zonder belastingen en aankoopkosten.`;
               text={textA.replace("👉 ", "")}
               href={landing(q, "linkedin", "video_feed")}
             >
-              <AdVideo
-                q={q}
-                total={total}
-                homes={data.video}
-                ratio="1 / 1"
-                href={landing(q, "linkedin", "video_feed")}
-              />
+              <CampaignVideo input={input!} ratio="4:5" />
             </LiPost>
           </Mock>
 
@@ -154,7 +175,122 @@ Prijzen zonder belastingen en aankoopkosten.`;
           </Mock>
         </div>
       )}
+
+      {input && (
+        <VideoTools
+          input={input}
+          slug={slug}
+          onEdit={(id, patch) => setEdits((e) => ({ ...e, [id]: { ...e[id], ...patch } }))}
+        />
+      )}
     </div>
+  );
+}
+
+/** Plus point from what the database knows of the home. */
+function defaultPlus(h: Listing): string {
+  if (h.tags.includes("sea")) return "Zeezicht";
+  if (h.tags.includes("beach")) return "Dicht bij het strand";
+  if (h.tags.includes("pool")) return "Met zwembad";
+  if (h.tags.includes("golf")) return "Golf in de buurt";
+  if (h.tags.includes("city")) return "Alles op wandelafstand";
+  return `Nieuwbouw in ${townLabel(h.town)}`;
+}
+
+/** One thing worth knowing, from the data; edit it per home before you export. */
+function defaultNote(h: Listing): string {
+  if (h.m2 && h.m2 < 80) return `Compact: ${h.m2} m² woonoppervlak`;
+  return "Prijs zonder belastingen en aankoopkosten";
+}
+
+function VideoTools({
+  input,
+  slug,
+  onEdit,
+}: {
+  input: VideoInput;
+  slug: string;
+  onEdit: (id: string, patch: { plus?: string; note?: string }) => void;
+}) {
+  const [busy, setBusy] = useState("");
+  const [pct, setPct] = useState(0);
+  const run = async (ratio: "4:5" | "9:16") => {
+    setBusy(ratio);
+    setPct(0);
+    try {
+      const { blob, ext } = await exportVideo(input, ratio, setPct);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `gold-estates-${slug}-${ratio === "9:16" ? "reel" : "feed"}.${ext}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    } finally {
+      setBusy("");
+    }
+  };
+  return (
+    <section className="max-w-[900px] space-y-4 rounded-lg border p-4">
+      <div>
+        <h2 className="text-lg font-semibold">Video aanpassen en downloaden</h2>
+        <p className="text-sm text-muted-foreground">
+          Pas per woning het pluspunt en het aandachtspunt aan; de video verandert meteen mee. Bij
+          downloaden wordt de video 30 seconden opgenomen, met muziek. Laat dit tabblad zolang
+          openstaan.
+        </p>
+      </div>
+      <div className="grid gap-3">
+        {input.cards.map((c) => (
+          <div key={c.home.id} className="grid gap-2 sm:grid-cols-[180px_1fr_1fr] sm:items-center">
+            <span className="text-sm font-medium">
+              {c.tier}: {townLabel(c.home.town)}, {eur(c.home.price)}
+            </span>
+            <label className="text-sm">
+              <span className="sr-only">Pluspunt</span>
+              <input
+                className="h-9 w-full rounded-md border bg-background px-2"
+                value={c.plus}
+                maxLength={44}
+                onChange={(e) => onEdit(c.home.id, { plus: e.target.value })}
+                aria-label={`Pluspunt ${townLabel(c.home.town)}`}
+              />
+            </label>
+            <label className="text-sm">
+              <span className="sr-only">Goed om te weten</span>
+              <input
+                className="h-9 w-full rounded-md border bg-background px-2"
+                value={c.note}
+                maxLength={48}
+                onChange={(e) => onEdit(c.home.id, { note: e.target.value })}
+                aria-label={`Goed om te weten ${townLabel(c.home.town)}`}
+              />
+            </label>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          disabled={!!busy}
+          onClick={() => void run("4:5")}
+          className="h-10 rounded-md bg-[#111214] px-4 text-sm font-semibold text-white disabled:opacity-50"
+        >
+          Download feedvideo (4:5)
+        </button>
+        <button
+          type="button"
+          disabled={!!busy}
+          onClick={() => void run("9:16")}
+          className="h-10 rounded-md border px-4 text-sm font-semibold disabled:opacity-50"
+        >
+          Download reel/story (9:16)
+        </button>
+        {busy && (
+          <span className="text-sm text-muted-foreground" role="status">
+            Opnemen… {Math.round(pct * 100)}%
+          </span>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -260,10 +396,10 @@ function FbPost({
           <span className="min-w-0 flex-1">
             <span className="block text-[12px] uppercase text-[#65676b]">gold-estates.com</span>
             <span className="block truncate text-[16px] font-semibold">
-              Jouw selectie aan de {q.regionName}
+              Welke nieuwbouw aan de {q.regionName} past bij jou?
             </span>
             <span className="block truncate text-[13px] text-[#65676b]">
-              9 vragen · gratis selectie met prijzen
+              8 korte vragen · gratis en vrijblijvend
             </span>
           </span>
           <span className="flex-none rounded-md bg-[#e4e6eb] px-3 py-2 text-[14px] font-semibold">
@@ -334,24 +470,24 @@ function LiPost({
 function IgReel({
   q,
   total,
-  homes,
+  input,
   href,
 }: {
   q: Questionnaire;
   total: number;
-  homes: Listing[];
+  input: VideoInput;
   href: string;
 }) {
   return (
     <div className="relative bg-black font-[system-ui,sans-serif]">
-      <AdVideo q={q} total={total} homes={homes} ratio="9 / 16" href={href} reel />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pt-16 text-white">
+      <CampaignVideo input={input} ratio="9:16" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-3 pb-12 pt-16 text-white">
         <p className="flex items-center gap-2 text-[14px] font-semibold">
           <Avatar size={28} /> goldestatesspain · <span className="font-normal">Gesponsord</span>
         </p>
         <p className="mt-1 line-clamp-2 text-[13px]">
-          {fmt(total)} nieuwbouwwoningen aan de {q.regionName}. Welke past bij jou? 9 vragen, jouw
-          selectie.
+          {fmt(total)} nieuwbouwwoningen aan de {q.regionName}. Welke past bij jou? Doe de check: 8
+          korte vragen.
         </p>
         <a
           href={href}
@@ -361,144 +497,6 @@ function IgReel({
         >
           Meer informatie <ChevronRight className="h-4 w-4" />
         </a>
-      </div>
-    </div>
-  );
-}
-
-/**
- * The "video": an intro, the four homes (budget to top) with price and tier, and an end card.
- * Plays by itself unless the viewer asked for reduced motion; pause and step by hand.
- */
-function AdVideo({
-  q,
-  total,
-  homes,
-  ratio,
-  href,
-  reel,
-}: {
-  q: Questionnaire;
-  total: number;
-  homes: Listing[];
-  ratio: string;
-  href: string;
-  reel?: boolean;
-}) {
-  const slides = homes.length + 2;
-  const [i, setI] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mq.matches) setPlaying(false);
-  }, []);
-  useEffect(() => {
-    if (!playing) return;
-    const id = window.setInterval(() => setI((n) => (n + 1) % slides), 3200);
-    return () => window.clearInterval(id);
-  }, [playing, slides]);
-  const home = i > 0 && i <= homes.length ? homes[i - 1] : undefined;
-  const bg = home?.img ?? homes[homes.length - 1]?.img ?? homes[0]?.img;
-
-  return (
-    <div
-      className="relative w-full overflow-hidden bg-[#111214] text-white"
-      style={{ aspectRatio: ratio }}
-    >
-      {bg && (
-        <img
-          key={`${i}-${bg}`}
-          src={bg}
-          alt=""
-          className="absolute inset-0 h-full w-full object-cover motion-safe:animate-[kenburns_3.4s_ease-out_both]"
-          style={{ opacity: home ? 1 : 0.45 }}
-        />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/55" />
-      <div className={`absolute inset-x-0 ${reel ? "top-16" : "top-5"} px-5`}>
-        {i === 0 && (
-          <p className="text-[clamp(22px,6vw,30px)] font-light leading-tight">
-            <strong className="font-semibold text-[#cbbb88]">{fmt(total)}</strong> nieuwbouwwoningen
-            aan de {q.regionName}.
-            <br />
-            Welke past bij jou?
-          </p>
-        )}
-        {home && (
-          <div>
-            <span className="rounded-sm bg-[#cbbb88] px-2 py-0.5 text-[12px] font-bold uppercase tracking-wide text-[#111214]">
-              {TIERS[i - 1]}
-            </span>
-            <p className="mt-2 text-[clamp(20px,5.5vw,28px)] font-semibold leading-tight">
-              {home.town}
-            </p>
-            <p className="text-[clamp(18px,5vw,24px)] font-light">vanaf {eur(home.price)}</p>
-            <p className="mt-1 text-[14px] opacity-90">
-              {[home.beds ? `${home.beds} slaapkamers` : "", home.m2 ? `${home.m2} m²` : ""]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          </div>
-        )}
-        {i === slides - 1 && (
-          <div>
-            <p className="text-[clamp(22px,6vw,30px)] font-light leading-tight">
-              9 korte vragen.
-              <br />
-              <strong className="font-semibold text-[#cbbb88]">Jouw selectie.</strong>
-            </p>
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener"
-              className="mt-4 inline-block bg-[#b6a46e] px-4 py-2.5 text-[13px] font-bold uppercase tracking-wider text-[#111214]"
-            >
-              Doe de vragenlijst
-            </a>
-          </div>
-        )}
-      </div>
-      {!reel && (
-        <p className="absolute bottom-3 left-5 text-[11px] opacity-80">
-          Prijzen zonder belastingen en kosten
-        </p>
-      )}
-      <div className={`absolute right-3 flex gap-1 ${reel ? "top-4" : "bottom-2"}`}>
-        <button
-          type="button"
-          aria-label="Vorige beeld"
-          className="grid h-9 w-9 place-items-center rounded-full bg-black/40 hover:bg-black/60"
-          onClick={() => setI((n) => (n - 1 + slides) % slides)}
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          aria-label={playing ? "Pauzeren" : "Afspelen"}
-          className="grid h-9 w-9 place-items-center rounded-full bg-black/40 hover:bg-black/60"
-          onClick={() => setPlaying((p) => !p)}
-        >
-          {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-        </button>
-        <button
-          type="button"
-          aria-label="Volgende beeld"
-          className="grid h-9 w-9 place-items-center rounded-full bg-black/40 hover:bg-black/60"
-          onClick={() => setI((n) => (n + 1) % slides)}
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      </div>
-      <div
-        className={`absolute inset-x-3 flex gap-1 ${reel ? "top-2" : "top-1.5"}`}
-        aria-hidden="true"
-      >
-        {Array.from({ length: slides }, (_, n) => (
-          <span
-            key={n}
-            className={`h-[3px] flex-1 rounded-full ${n <= i ? "bg-white" : "bg-white/35"}`}
-          />
-        ))}
       </div>
     </div>
   );
