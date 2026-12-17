@@ -690,6 +690,7 @@ export const en = {
     allHomes: "See all homes",
   },
   library: {
+    articleOffer: "Free guide",
     moreTitle: "The pdf holds more than this page",
     thanksTitle: "Thank you for reading",
     thanksText:

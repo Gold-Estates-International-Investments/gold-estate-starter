@@ -691,6 +691,7 @@ export const de: Dict = {
     allHomes: "Alle Immobilien ansehen",
   },
   library: {
+    articleOffer: "Kostenloser Ratgeber",
     moreTitle: "Im pdf steht mehr als auf dieser Seite",
     thanksTitle: "Danke fürs Lesen",
     thanksText:

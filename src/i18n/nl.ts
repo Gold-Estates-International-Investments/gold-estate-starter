@@ -685,6 +685,7 @@ export const nl: Dict = {
     allHomes: "Bekijk alle woningen",
   },
   library: {
+    articleOffer: "Gratis gids",
     moreTitle: "In de pdf zit meer dan online",
     thanksTitle: "Bedankt voor het lezen",
     thanksText: "Neem de gids mee als pdf. Die is uitgebreider dan deze pagina en blijft van jou:",
