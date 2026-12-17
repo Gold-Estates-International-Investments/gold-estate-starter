@@ -3298,6 +3298,85 @@ export type Database = {
         }
         Relationships: []
       }
+      team_applications: {
+        Row: {
+          consent_at: string | null
+          consent_text: string | null
+          created_at: string
+          created_by: string
+          data: Json | null
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          draft: NonNullable<Json>
+          expires_at: string
+          first_opened_at: string | null
+          ghl_contact_id: string | null
+          goat_role: string | null
+          goat_team: string | null
+          id: string
+          last_saved_at: string | null
+          name_hint: string | null
+          notified_at: string | null
+          open_count: number
+          status: string
+          submitted_at: string | null
+          token_hash: string
+          work_email: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          consent_at?: string | null
+          consent_text?: string | null
+          created_at?: string
+          created_by: string
+          data?: Json | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          draft?: NonNullable<Json>
+          expires_at?: string
+          first_opened_at?: string | null
+          ghl_contact_id?: string | null
+          goat_role?: string | null
+          goat_team?: string | null
+          id?: string
+          last_saved_at?: string | null
+          name_hint?: string | null
+          notified_at?: string | null
+          open_count?: number
+          status?: string
+          submitted_at?: string | null
+          token_hash: string
+          work_email?: string | null
+        }
+        Update: {
+          consent_at?: string | null
+          consent_text?: string | null
+          created_at?: string
+          created_by?: string
+          data?: Json | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          draft?: NonNullable<Json>
+          expires_at?: string
+          first_opened_at?: string | null
+          ghl_contact_id?: string | null
+          goat_role?: string | null
+          goat_team?: string | null
+          id?: string
+          last_saved_at?: string | null
+          name_hint?: string | null
+          notified_at?: string | null
+          open_count?: number
+          status?: string
+          submitted_at?: string | null
+          token_hash?: string
+          work_email?: string | null
+        }
+        Relationships: []
+      }
       team_invites: {
         Row: {
           code: string
