@@ -16,7 +16,9 @@ on:
       limit:
         description: "Max videos per style (0 = all), for a small test"
         default: "0"
+  # Only on main: a request file on a working branch never starts a (daytime) render.
   push:
+    branches: [main]
     paths:
       - "scripts/campaign-videos/requests/**"
 

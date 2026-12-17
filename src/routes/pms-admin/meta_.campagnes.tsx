@@ -26,6 +26,7 @@ import {
   type VideoCard,
   type VideoInput,
 } from "@/components/pms/campaign-video";
+import { LAYOUTS } from "@/components/pms/campaign-video-layouts";
 import { getCampaignPreview } from "@/lib/questionnaire.functions";
 
 export const Route = createFileRoute("/pms-admin/meta_/campagnes")({
@@ -220,8 +221,8 @@ function StyleVariants({
   const [ratio, setRatio] = useState<"4:5" | "9:16">("4:5");
   const v = variants[Math.min(vi, variants.length - 1)]!;
   const input: VideoInput = useMemo(
-    () => variantInput(base, v.homes, more, style),
-    [base, style, v, more],
+    () => variantInput(base, v.homes, more, style, LAYOUTS[vi]?.key),
+    [base, style, v, more, vi],
   );
   const pill = (on: boolean) =>
     `h-9 rounded-full border px-3 text-sm ${on ? "border-foreground bg-foreground text-background" : "bg-background"}`;
@@ -247,7 +248,7 @@ function StyleVariants({
       <div className="flex flex-wrap gap-2">
         {variants.map((x, i) => (
           <button key={x.key} className={pill(i === vi)} onClick={() => setVi(i)}>
-            {i + 1}. {x.label}
+            {i + 1}. {LAYOUTS[i]?.label}
           </button>
         ))}
       </div>

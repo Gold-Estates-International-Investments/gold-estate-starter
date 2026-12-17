@@ -87,9 +87,9 @@ for (const job of jobs) {
     date: label,
   };
   const ok = await page.evaluate(
-    async ({ input, homes, pool, style, H }) => {
+    async ({ input, homes, pool, style, H, n }) => {
       const cv = window.__campaignVideo;
-      const full = cv.variantInput(input, homes, pool, style);
+      const full = cv.variantInput(input, homes, pool, style, cv.LAYOUTS[n - 1]?.key);
       const assets = await cv.loadAssets(full);
       const c = document.createElement("canvas");
       c.width = 1080;
@@ -97,7 +97,7 @@ for (const job of jobs) {
       window.__job = { full, assets, c, ctx: c.getContext("2d"), H };
       return [...assets.photos.values()].filter(Boolean).length;
     },
-    { input, homes: job.v.homes, pool: preview.carousel, style: job.style, H },
+    { input, homes: job.v.homes, pool: preview.carousel, style: job.style, H, n: job.n },
   );
   console.log(`${job.name}: ${ok} photos loaded`);
 
