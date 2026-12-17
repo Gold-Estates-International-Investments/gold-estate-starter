@@ -7363,6 +7363,16 @@
 
 /* Guide text: what the PDF adds, halfway and after the text (src/components/guides/guide-download.tsx). */
 @layer components {
+  /* WhatsApp link under the download button in blog articles (article-guide.tsx). */
+  .dl-more-wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .dl-more {
     display: grid;
     grid-template-columns: 1fr auto;

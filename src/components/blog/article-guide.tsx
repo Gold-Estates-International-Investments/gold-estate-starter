@@ -7,12 +7,18 @@
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import { useI18n } from "@/i18n";
+import { contact } from "@/data/gold-estates";
 import { DownloadBar, DownloadButton, DownloadDialog } from "@/components/guides/guide-download";
+
+/** The GOAT bot (Bruno, 17 Dec 2026: every WhatsApp button goes to the bot, with a message). */
+const BOT = contact.botWhatsapp.replace(/\D/g, "");
 
 export function ArticleGuideOffer({
   guide,
+  articleTitle,
 }: {
   guide: { id: number; pdf: string[]; title: string } | null | undefined;
+  articleTitle: string;
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -35,6 +41,16 @@ export function ArticleGuideOffer({
         <div className="dl-more-act">
           <DownloadButton onClick={() => setOpen(true)} />
           <p>{l.free}</p>
+          {BOT && (
+            <a
+              className="dl-more-wa"
+              href={`https://wa.me/${BOT}?text=${encodeURIComponent(l.articleWhatsappText(articleTitle))}`}
+              target="_blank"
+              rel="noopener"
+            >
+              {l.articleWhatsapp} <Icon name="arrow" />
+            </a>
+          )}
         </div>
       </aside>
       <DownloadBar onClick={() => setOpen(true)} watch="top" />
