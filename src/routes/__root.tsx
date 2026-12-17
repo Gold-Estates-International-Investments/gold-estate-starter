@@ -189,6 +189,9 @@ function RootComponent() {
     select: (s) =>
       /^\/[a-z-]+\/lp\//.test(s.location.pathname) || s.location.pathname.startsWith("/aanmelden/"),
   });
+  const isApplication = useRouterState({
+    select: (s) => s.location.pathname.startsWith("/aanmelden/"),
+  });
   // Arrived through a mail link: favourites and search profile come back (src/lib/interest.ts).
   useEffect(() => {
     if (!isPms) void initVisitor();
@@ -209,8 +212,9 @@ function RootComponent() {
       <Outlet />
       {!isPms && !isLanding && <PageBoostBlock boost={boost} />}
       {!isPms && !isLanding && <SiteFooter />}
-      {!isPms && <ConsentBanner />}
-      {!isPms && <LocaleHint />}
+      {/* The application page for new team members runs no tracking: no banner, no hints. */}
+      {!isPms && !isApplication && <ConsentBanner />}
+      {!isPms && !isApplication && <LocaleHint />}
     </QueryClientProvider>
   );
 }
