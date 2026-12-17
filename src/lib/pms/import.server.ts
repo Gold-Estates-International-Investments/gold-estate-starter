@@ -1137,11 +1137,7 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       const now = new Date();
       const brussels = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Brussels" }));
       const from = new Date(Date.UTC(brussels.getFullYear(), brussels.getMonth(), 1) - 2 * 3600e3);
-      let q = db
-        .from("api_usage")
-        .select("cost_usd")
-        .gte("at", from.toISOString())
-        .range(0, 9999);
+      let q = db.from("api_usage").select("cost_usd").gte("at", from.toISOString()).range(0, 9999);
       if (req.tasks) q = q.in("task", req.tasks);
       const r = await q;
       if (r.error) fail(r.error.message);
