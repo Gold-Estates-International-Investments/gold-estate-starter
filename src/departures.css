@@ -8268,6 +8268,19 @@
   .qn-form {
     margin-top: 22px;
   }
+  .qn-form input[aria-invalid="true"] {
+    border-color: #b3261e;
+    box-shadow: 0 0 0 1px #b3261e;
+  }
+  .qn-field-err {
+    display: block;
+    margin-top: 6px;
+    color: #b3261e;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+  }
   .qn-homes {
     display: grid;
     gap: 12px;
