@@ -182,7 +182,7 @@ export function ArticleView({ data }: { data: ArticleData }) {
         )}
       </article>
 
-      <ArticleGuideOffer guide={data.cta?.pdfGuide} />
+      <ArticleGuideOffer guide={data.cta?.pdfGuide} articleTitle={text.title} />
       <KindCta cta={data.cta} />
       <AskSection cta={data.cta} articleTitle={text.title} />
       <div className="wrap alert-end-wrap">

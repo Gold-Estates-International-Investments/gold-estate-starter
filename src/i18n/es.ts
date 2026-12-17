@@ -690,6 +690,9 @@ export const es: Dict = {
   },
   library: {
     articleOffer: "Guía gratuita",
+    articleWhatsapp: "O haz tu pregunta por WhatsApp",
+    articleWhatsappText: (title: string) =>
+      `Hola, he leído el artículo «${title}» y tengo una pregunta.`,
     moreTitle: "El pdf incluye más que esta página",
     thanksTitle: "Gracias por leer",
     thanksText: "Llévate la guía en pdf. Es más completa que esta página y es tuya:",

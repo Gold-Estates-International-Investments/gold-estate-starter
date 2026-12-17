@@ -691,6 +691,9 @@ export const en = {
   },
   library: {
     articleOffer: "Free guide",
+    articleWhatsapp: "Or ask your question on WhatsApp",
+    articleWhatsappText: (title: string) =>
+      `Hello, I read the article "${title}" and have a question.`,
     moreTitle: "The pdf holds more than this page",
     thanksTitle: "Thank you for reading",
     thanksText:
