@@ -146,7 +146,7 @@ const GA_FORM: Record<string, string> = {
 /** The kind of page a form was sent from, from its address (no personal data). */
 export function pageType(pathname: string): string {
   const path = pathname.toLowerCase();
-  if (/\/lp\//.test(path)) return "landing";
+  if (/\/(lp|vragenlijst)\//.test(path)) return "landing";
   if (/\/(gidsen|guides|guias|ratgeber|poradniki)\//.test(path)) return "guide";
   if (/\/(aanbod|properties|biens|propiedades|immobilien|nieruchomosci)\//.test(path))
     return "property";

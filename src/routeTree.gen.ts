@@ -54,6 +54,7 @@ import { Route as Char123LangChar125IndexRouteImport } from './routes/{-$lang}/i
 import { Route as LangListingsSlugRouteImport } from './routes/$lang/$listings_.$slug'
 import { Route as LangBlogSlugRouteImport } from './routes/$lang/blog_.$slug'
 import { Route as LangLpSlugRouteImport } from './routes/$lang/lp.$slug'
+import { Route as LangVragenlijstSlugRouteImport } from './routes/$lang/vragenlijst.$slug'
 import { Route as ApiMailAcumbamailRouteImport } from './routes/api/mail/acumbamail'
 import { Route as ApiMailEventRouteImport } from './routes/api/mail/event'
 import { Route as ApiMailMeRouteImport } from './routes/api/mail/me'
@@ -308,6 +309,11 @@ const LangLpSlugRoute = LangLpSlugRouteImport.update({
   path: '/$lang/lp/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LangVragenlijstSlugRoute = LangVragenlijstSlugRouteImport.update({
+  id: '/$lang/vragenlijst/$slug',
+  path: '/$lang/vragenlijst/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMailAcumbamailRoute = ApiMailAcumbamailRouteImport.update({
   id: '/api/mail/acumbamail',
   path: '/api/mail/acumbamail',
@@ -500,6 +506,7 @@ export interface FileRoutesByFullPath {
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
   '/$lang/blog/$slug': typeof LangBlogSlugRoute
   '/$lang/lp/$slug': typeof LangLpSlugRoute
+  '/$lang/vragenlijst/$slug': typeof LangVragenlijstSlugRoute
   '/api/mail/acumbamail': typeof ApiMailAcumbamailRoute
   '/api/mail/event': typeof ApiMailEventRoute
   '/api/mail/me': typeof ApiMailMeRoute
@@ -574,6 +581,7 @@ export interface FileRoutesByTo {
   '/$lang/$listings/$slug': typeof LangListingsSlugRoute
   '/$lang/blog/$slug': typeof LangBlogSlugRoute
   '/$lang/lp/$slug': typeof LangLpSlugRoute
+  '/$lang/vragenlijst/$slug': typeof LangVragenlijstSlugRoute
   '/api/mail/acumbamail': typeof ApiMailAcumbamailRoute
   '/api/mail/event': typeof ApiMailEventRoute
   '/api/mail/me': typeof ApiMailMeRoute
@@ -650,6 +658,7 @@ export interface FileRoutesById {
   '/$lang/$listings_/$slug': typeof LangListingsSlugRoute
   '/$lang/blog_/$slug': typeof LangBlogSlugRoute
   '/$lang/lp/$slug': typeof LangLpSlugRoute
+  '/$lang/vragenlijst/$slug': typeof LangVragenlijstSlugRoute
   '/api/mail/acumbamail': typeof ApiMailAcumbamailRoute
   '/api/mail/event': typeof ApiMailEventRoute
   '/api/mail/me': typeof ApiMailMeRoute
@@ -727,6 +736,7 @@ export interface FileRouteTypes {
     | '/$lang/$listings/$slug'
     | '/$lang/blog/$slug'
     | '/$lang/lp/$slug'
+    | '/$lang/vragenlijst/$slug'
     | '/api/mail/acumbamail'
     | '/api/mail/event'
     | '/api/mail/me'
@@ -801,6 +811,7 @@ export interface FileRouteTypes {
     | '/$lang/$listings/$slug'
     | '/$lang/blog/$slug'
     | '/$lang/lp/$slug'
+    | '/$lang/vragenlijst/$slug'
     | '/api/mail/acumbamail'
     | '/api/mail/event'
     | '/api/mail/me'
@@ -876,6 +887,7 @@ export interface FileRouteTypes {
     | '/$lang/$listings_/$slug'
     | '/$lang/blog_/$slug'
     | '/$lang/lp/$slug'
+    | '/$lang/vragenlijst/$slug'
     | '/api/mail/acumbamail'
     | '/api/mail/event'
     | '/api/mail/me'
@@ -937,6 +949,7 @@ export interface RootRouteChildren {
   LangListingsSlugRoute: typeof LangListingsSlugRoute
   LangBlogSlugRoute: typeof LangBlogSlugRoute
   LangLpSlugRoute: typeof LangLpSlugRoute
+  LangVragenlijstSlugRoute: typeof LangVragenlijstSlugRoute
   ApiMailAcumbamailRoute: typeof ApiMailAcumbamailRoute
   ApiMailEventRoute: typeof ApiMailEventRoute
   ApiMailMeRoute: typeof ApiMailMeRoute
@@ -1275,6 +1288,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LangLpSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$lang/vragenlijst/$slug': {
+      id: '/$lang/vragenlijst/$slug'
+      path: '/$lang/vragenlijst/$slug'
+      fullPath: '/$lang/vragenlijst/$slug'
+      preLoaderRoute: typeof LangVragenlijstSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mail/acumbamail': {
       id: '/api/mail/acumbamail'
       path: '/api/mail/acumbamail'
@@ -1563,6 +1583,7 @@ const rootRouteChildren: RootRouteChildren = {
   LangListingsSlugRoute: LangListingsSlugRoute,
   LangBlogSlugRoute: LangBlogSlugRoute,
   LangLpSlugRoute: LangLpSlugRoute,
+  LangVragenlijstSlugRoute: LangVragenlijstSlugRoute,
   ApiMailAcumbamailRoute: ApiMailAcumbamailRoute,
   ApiMailEventRoute: ApiMailEventRoute,
   ApiMailMeRoute: ApiMailMeRoute,
