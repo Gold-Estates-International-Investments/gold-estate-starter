@@ -381,7 +381,7 @@ export const contact = {
    * the WhatsApp cards open a chat with it; the bot books with the seller GOAT assigns.
    * Empty: the cards fall back to the seller's own WhatsApp or the phone.
    */
-  botWhatsapp: "",
+  botWhatsapp: "31854012041",
 };
 
 /** The company's own social profiles: footer and the "sameAs" of the company in structured data. */
