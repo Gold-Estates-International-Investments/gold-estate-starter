@@ -7,6 +7,7 @@ import { contact, team } from "@/data/gold-estates";
 import { QUESTIONNAIRES, Q_TYPES, type QType } from "@/data/questionnaires";
 import { listingsPath, propertyPath } from "@/i18n";
 import { fillMail, renderFollowupEmail } from "@/lib/followup-email";
+import { FollowupTestSend } from "./followup-test-send";
 import { countQuestionnaire, questionnaireMatches } from "@/lib/questionnaire.functions";
 
 /**
@@ -195,6 +196,12 @@ export function FollowupPreview({ slug }: { slug: string }) {
           <strong>{fillMail(mail.subject, data)}</strong>
         </div>
       </div>
+      <FollowupTestSend
+        subject={fillMail(mail.subject, data)}
+        html={html}
+        label={`${SOCIAL_STYLES.find((s) => s.key === style)?.nl.split(":")[0] ?? style} mail ${mi + 1}/6 (dag ${mail.day})`}
+        adviserName={data.adviser.name}
+      />
       <iframe
         title="Voorbeeld van de mail"
         srcDoc={html}
