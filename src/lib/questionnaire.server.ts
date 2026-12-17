@@ -88,7 +88,7 @@ export function questionnaireStart(slug: string) {
   if (!q) return Promise.resolve(null);
   return memo(`questionnaire:${slug}`, 10 * 60_000, async () => {
     const base = { slug };
-    const [all, towns, budgets] = await Promise.all([
+    const [all, towns, budgets, projects] = await Promise.all([
       questionnaireCount(base),
       Promise.all(
         q.towns.map(
@@ -101,14 +101,46 @@ export function questionnaireStart(slug: string) {
           async (b) => [b.id, (await questionnaireCount({ ...base, budget: b.id })).total] as const,
         ),
       ),
+      ownProjects(),
     ]);
     return {
       total: all.total,
+      projects,
       towns: Object.fromEntries(towns),
       budgets: Object.fromEntries(budgets),
       at: new Date().toISOString(),
     };
   });
+}
+
+export interface OwnProject {
+  name: string;
+  units: number;
+  left: number;
+}
+
+/**
+ * Our own projects with their number of units and units left, from the website's projects
+ * (the phases of one project, such as ICONIC Tenerife, counted together).
+ */
+async function ownProjects(): Promise<OwnProject[]> {
+  const { siteProjects } = await import("./projects.server");
+  const list = await siteProjects("nl-be").catch(() => []);
+  const groups = new Map<string, OwnProject>();
+  for (const p of list) {
+    const name = p.name
+      .replace(/\s+-\s+.*$/, "")
+      .replace(/\s+(fase|phase)\s+\w+$/i, "")
+      .replace(/\s+[IVX]+$/, "")
+      .toLowerCase()
+      .replace(/(^|\s)\S/g, (c) => c.toUpperCase())
+      .replace(/^Iconic\b/, "ICONIC");
+    const g = groups.get(name) ?? { name, units: 0, left: 0 };
+    g.units += p.total ?? 0;
+    g.left += p.available ?? 0;
+    groups.set(name, g);
+  }
+  return [...groups.values()].filter((g) => g.units > 0);
 }
 
 /** A few matching homes, shown after the contact step. */
