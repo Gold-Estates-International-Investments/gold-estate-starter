@@ -134,7 +134,19 @@ export interface CampaignPreview {
   video: Listing[];
   /** As many homes as fit a carousel (max 10), cheap to expensive, one per town where possible. */
   carousel: Listing[];
+  /** The region's towns with homes, for the map in the video. */
+  places: CampaignPlace[];
 }
+
+export interface CampaignPlace {
+  name: string;
+  lat: number;
+  lng: number;
+  homes: number;
+}
+
+/** Not a home to show in an ad (shops, offices, plots). */
+const NOT_A_HOME = /handelsruimte|lokaal|kantoor|perceel|bouwgrond|garage|parking/i;
 
 /** Homes for the ad mock-ups in PMS → Meta-advertenties → Campagne-preview. */
 export function campaignPreview(slug: string): Promise<CampaignPreview | null> {
@@ -153,8 +165,9 @@ export function campaignPreview(slug: string): Promise<CampaignPreview | null> {
       seen.add(r.reference);
       return true;
     });
-    const items = rows.map(toListing);
-    await finishCards(items, "nl-be");
+    const all = rows.map(toListing);
+    await finishCards(all, "nl-be");
+    const items = all.filter((h) => !NOT_A_HOME.test(h.title));
     const at = (p: number) => items[Math.min(items.length - 1, Math.floor(p * items.length))]!;
     const video = items.length ? [at(0.08), at(0.42), at(0.7), at(0.9)] : [];
     // Carousel: spread over the price range, one home per town first.
@@ -167,6 +180,12 @@ export function campaignPreview(slug: string): Promise<CampaignPreview | null> {
       towns.add(pick.town);
       if (!carousel.includes(pick)) carousel.push(pick);
     }
-    return { total: count.total, video, carousel };
+    const region = REGIONS.find((r) => r.key === q.regionKey);
+    const index = await placeIndex();
+    const places = (index?.places ?? [])
+      .filter((p) => p.town && p.lat != null && p.lng != null && p.region === region?.db)
+      .filter((p) => p.available > 0)
+      .map((p) => ({ name: p.label, lat: p.lat!, lng: p.lng!, homes: p.available }));
+    return { total: count.total, video, carousel, places };
   });
 }

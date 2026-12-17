@@ -30,6 +30,7 @@ import { Route as ApiCountryRouteImport } from './routes/api/country'
 import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
 import { Route as FeedsFileRouteImport } from './routes/feeds.$file'
 import { Route as GuidesSlugRouteImport } from './routes/guides_.$slug'
+import { Route as MediaFotoRouteImport } from './routes/media/foto'
 import { Route as PartnersSlugRouteImport } from './routes/partners_.$slug'
 import { Route as PmsAdminIndexRouteImport } from './routes/pms-admin/index'
 import { Route as PmsAdminAanvragenRouteImport } from './routes/pms-admin/aanvragen'
@@ -191,6 +192,11 @@ const FeedsFileRoute = FeedsFileRouteImport.update({
 const GuidesSlugRoute = GuidesSlugRouteImport.update({
   id: '/guides_/$slug',
   path: '/guides/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MediaFotoRoute = MediaFotoRouteImport.update({
+  id: '/media/foto',
+  path: '/media/foto',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PartnersSlugRoute = PartnersSlugRouteImport.update({
@@ -507,6 +513,7 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/feeds/$file': typeof FeedsFileRoute
   '/guides/$slug': typeof GuidesSlugRoute
+  '/media/foto': typeof MediaFotoRoute
   '/partners/$slug': typeof PartnersSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
@@ -586,6 +593,7 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/feeds/$file': typeof FeedsFileRoute
   '/guides/$slug': typeof GuidesSlugRoute
+  '/media/foto': typeof MediaFotoRoute
   '/partners/$slug': typeof PartnersSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
@@ -667,6 +675,7 @@ export interface FileRoutesById {
   '/blog_/$slug': typeof BlogSlugRoute
   '/feeds/$file': typeof FeedsFileRoute
   '/guides_/$slug': typeof GuidesSlugRoute
+  '/media/foto': typeof MediaFotoRoute
   '/partners_/$slug': typeof PartnersSlugRoute
   '/pms-admin/aanvragen': typeof PmsAdminAanvragenRoute
   '/pms-admin/account': typeof PmsAdminAccountRoute
@@ -749,6 +758,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/feeds/$file'
     | '/guides/$slug'
+    | '/media/foto'
     | '/partners/$slug'
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
@@ -828,6 +838,7 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/feeds/$file'
     | '/guides/$slug'
+    | '/media/foto'
     | '/partners/$slug'
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
@@ -908,6 +919,7 @@ export interface FileRouteTypes {
     | '/blog_/$slug'
     | '/feeds/$file'
     | '/guides_/$slug'
+    | '/media/foto'
     | '/partners_/$slug'
     | '/pms-admin/aanvragen'
     | '/pms-admin/account'
@@ -989,6 +1001,7 @@ export interface RootRouteChildren {
   BlogSlugRoute: typeof BlogSlugRoute
   FeedsFileRoute: typeof FeedsFileRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
+  MediaFotoRoute: typeof MediaFotoRoute
   PartnersSlugRoute: typeof PartnersSlugRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
   PropertiesSlugRoute: typeof PropertiesSlugRoute
@@ -1169,6 +1182,13 @@ declare module '@tanstack/react-router' {
       path: '/guides/$slug'
       fullPath: '/guides/$slug'
       preLoaderRoute: typeof GuidesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/media/foto': {
+      id: '/media/foto'
+      path: '/media/foto'
+      fullPath: '/media/foto'
+      preLoaderRoute: typeof MediaFotoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/partners_/$slug': {
@@ -1669,6 +1689,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogSlugRoute: BlogSlugRoute,
   FeedsFileRoute: FeedsFileRoute,
   GuidesSlugRoute: GuidesSlugRoute,
+  MediaFotoRoute: MediaFotoRoute,
   PartnersSlugRoute: PartnersSlugRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
   PropertiesSlugRoute: PropertiesSlugRoute,
