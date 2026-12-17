@@ -11,6 +11,9 @@
  * Env: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY (optional ANTHROPIC_WORKSPACE_ID).
  *   node write-guide.mjs ae es      one guide for Dubai and one for Spain
  *   DRY_RUN=1 node write-guide.mjs ae   write the Dutch file only, do not translate or store
+ *   node write-guide.mjs pillar      the next pillar page (PILLARS below) that does not exist yet:
+ *                                    one guide aimed at one main search term (17 Dec 2026, Bruno:
+ *                                    first task of the night)
  */
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -101,6 +104,41 @@ Rules for every text:
 - No promises of rental yield or price growth, no "tax-free" marketing tone.
 - Never mention commission rates of Gold Estates, promotions, other agencies, portals or competitors.${HOUSE_STYLE}`;
 
+// ── pillar pages ──────────────────────────────────────────────────────────────────────────
+// SE Ranking (17 Dec 2026): the brand terms rank #1, but these main search terms of buyers are
+// not in Google's top 100. One strong page per term, written in this order, one per night.
+// The key is fixed, so a term is written once; the list can grow.
+export const PILLARS = [
+  { key: "pillar-huis-kopen-spanje", term: "huis kopen spanje", market: "es", topic: "buying" },
+  {
+    key: "pillar-appartement-kopen-dubai",
+    term: "appartement kopen dubai",
+    market: "ae",
+    topic: "dubai",
+  },
+  {
+    key: "pillar-investeren-dubai-vastgoed",
+    term: "investeren in dubai vastgoed",
+    market: "ae",
+    topic: "dubai",
+  },
+  { key: "pillar-villa-kopen-spanje", term: "villa kopen spanje", market: "es", topic: "buying" },
+  { key: "pillar-nieuwbouw-spanje", term: "nieuwbouw spanje", market: "es", topic: "buying" },
+  { key: "pillar-off-plan-dubai", term: "off plan dubai", market: "ae", topic: "dubai" },
+  {
+    key: "pillar-huis-kopen-costa-blanca",
+    term: "huis kopen costa blanca",
+    market: "es",
+    topic: "regions",
+  },
+  {
+    key: "pillar-tweede-verblijf-spanje",
+    term: "tweede verblijf spanje",
+    market: "es",
+    topic: "living",
+  },
+];
+
 // ── step 1: pick the topic ────────────────────────────────────────────────────────────────
 
 const topicSchema = {
@@ -127,8 +165,17 @@ const topicSchema = {
   additionalProperties: false,
 };
 
-async function pickTopic(market, brief, taken) {
+async function pickTopic(market, brief, taken, pillar) {
   const m = MARKET[market];
+  const ask = pillar
+    ? `Plan ONE pillar guide about ${m.name} that must rank in Google (Belgium and the Netherlands) for the search term "${pillar.term}" and close variants.
+It is the main page for that term: answer the searcher's question in the first paragraph (2-3 sentences), then cover the whole subject step by step, with the questions people ask about it (FAQ). Use the term literally in the title and the first paragraph, naturally.
+Use the briefing below for the questions buyers really ask. It may overlap with existing guides and blog titles: this page is the broad overview, the others are the deeper pages it links to.
+"topic" must be "${pillar.topic}".`
+    : `Pick ONE new guide about ${m.name} for our buyers.
+Base the choice on what people really ask and struggle with in the briefing below: search questions, search queries where we rank 8-15 (a good guide can bring them to the top 3), top queries, and the (anonymous) messages buyers sent us. Prefer a topic that several signals point to, and that many buyers share.
+It must be clearly different from every existing guide and blog title (no overlap in main subject; a narrower, deeper topic next to a broad existing guide is fine).
+"topic" must be one of: ${m.topics.join(", ")}.`;
   const data = {
     period: brief.period,
     searchQuestions: brief.questions[market],
@@ -150,10 +197,7 @@ async function pickTopic(market, brief, taken) {
         messages: [
           {
             role: "user",
-            content: `Pick ONE new guide about ${m.name} for our buyers.
-Base the choice on what people really ask and struggle with in the briefing below: search questions, search queries where we rank 8-15 (a good guide can bring them to the top 3), top queries, and the (anonymous) messages buyers sent us. Prefer a topic that several signals point to, and that many buyers share.
-It must be clearly different from every existing guide and blog title (no overlap in main subject; a narrower, deeper topic next to a broad existing guide is fine).
-"topic" must be one of: ${m.topics.join(", ")}.
+            content: `${ask}
 Do not build the guide around one property or project. Today is ${now.toISOString().slice(0, 10)}.
 
 BRIEFING (JSON):
@@ -169,6 +213,11 @@ ${JSON.stringify(data, null, 1)}`,
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 60);
+  if (pillar) {
+    t.key = pillar.key;
+    t.topic = pillar.topic;
+    return t;
+  }
   if (t.key.length < 3) t.key = `guide-${market}-${now.toISOString().slice(0, 10)}`;
   if (taken.has(t.key)) t.key = `${t.key.slice(0, 49)}-${now.toISOString().slice(0, 10)}`;
   if (!m.topics.includes(t.topic)) t.topic = m.topics[0];
@@ -344,7 +393,8 @@ if (mixArg) {
     `Mix Spain ${cp.esPct}% / Dubai ${100 - cp.esPct}%: this run writes ${markets.join(", ")}.`,
   );
 }
-if (!markets.length) throw new Error("Give one or more markets: ae (Dubai), es (Spain), or mix.");
+if (!markets.length && !process.argv.includes("pillar"))
+  throw new Error("Give one or more markets: ae (Dubai), es (Spain), mix, or pillar.");
 
 const brief = await api({ action: "guide_brief" });
 console.log(
@@ -358,13 +408,24 @@ const taken = new Set([
   ...brief.existingGuides.map((g) => g.key).filter(Boolean),
   ...readdirSync(dir).map((f) => f.replace(/\.json$/, "")),
 ]);
+// Pillar mode: the first pillar page that does not exist yet, one per run.
+const PILLAR_MODE = process.argv.slice(2).includes("pillar");
+const pillar = PILLAR_MODE ? PILLARS.find((p) => !taken.has(p.key)) : undefined;
+if (PILLAR_MODE) {
+  if (!pillar) {
+    console.log("All pillar pages exist; nothing to write.");
+    process.exit(0);
+  }
+  markets = [pillar.market];
+  console.log(`Pillar page: "${pillar.term}" (${pillar.key}).`);
+}
 const summary = [`## Automatic guides (${now.toISOString().slice(0, 10)})`, ""];
 let failed = 0;
 
 for (const market of markets) {
   try {
     console.log(`\n${market}: picking a topic…`);
-    const t = await pickTopic(market, brief, taken);
+    const t = await pickTopic(market, brief, taken, pillar);
     taken.add(t.key);
     console.log(`  "${t.title_nl}" (${t.key})\n  why: ${t.evidence.slice(0, 4).join(" | ")}`);
     console.log("  researching on official sources…");
