@@ -1,0 +1,68 @@
+# Campaign videos (scripts/campaign-videos/render.mjs): the 10 videos per social style of a
+# questionnaire campaign, each as feed (4:5) and reel (9:16) MP4, stored in the public Supabase
+# bucket "campaign-videos" so Meta can fetch them by URL. One job per style, in parallel.
+#
+# Started by hand (or the PMS clock), or by pushing a request file
+# scripts/campaign-videos/requests/<slug>.json ({"slug": "...", "limit": 0}). The site itself is
+# only read once per job (one preview), so this does not load the database.
+name: Campaign videos
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Questionnaire slug"
+        default: "costa-blanca-noord"
+      limit:
+        description: "Max videos per style (0 = all), for a small test"
+        default: "0"
+  push:
+    paths:
+      - "scripts/campaign-videos/requests/**"
+
+concurrency:
+  group: campaign-videos
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        style: [pioneer, driver, harmonizer, analyst]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Request
+        id: req
+        run: |
+          slug="${{ inputs.slug }}"; limit="${{ inputs.limit }}"
+          if [ -z "$slug" ]; then
+            f=$(ls scripts/campaign-videos/requests/*.json | head -1)
+            slug=$(jq -r '.slug' "$f"); limit=$(jq -r '.limit // 0' "$f")
+          fi
+          echo "slug=$slug" >> "$GITHUB_OUTPUT"; echo "limit=${limit:-0}" >> "$GITHUB_OUTPUT"
+      - name: Install
+        run: |
+          bun install --frozen-lockfile
+          npm i --no-save playwright@1
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg
+      - name: Bundle
+        run: bun scripts/campaign-videos/build.ts
+      - name: Render
+        env:
+          SITE: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD || 'https://gold-estates.com' }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          SLUG: ${{ steps.req.outputs.slug }}
+          LIMIT: ${{ steps.req.outputs.limit }}
+          ONLY_STYLE: ${{ matrix.style }}
+        run: node scripts/campaign-videos/render.mjs

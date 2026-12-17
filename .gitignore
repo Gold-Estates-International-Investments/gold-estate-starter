@@ -31,3 +31,4 @@ src/tailwind.config.vibe.json
 *.njsproj
 *.sln
 *.sw?
+scripts/campaign-videos/out/
