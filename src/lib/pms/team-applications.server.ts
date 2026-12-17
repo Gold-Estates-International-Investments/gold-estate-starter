@@ -15,10 +15,10 @@
 import { z } from "zod";
 import { crmFetch, ghlKey, TRACKING_IDS } from "@/lib/lead.server";
 import { sendMail } from "@/lib/mail.server";
+import { missingFields } from "@/lib/team-application-rules";
 
 const PUBLIC_ORIGIN = "https://gold-estates.com";
 const TTL_DAYS = 7;
-const OWN_DOMAINS = ["gold-estates.be", "gold-estates.com", "gold-estates.nl"];
 
 /** The checkbox text, stored with every submission (proof of consent). */
 export const CONSENT_TEXT =
@@ -115,34 +115,9 @@ export type Draft = z.infer<typeof draftSchema>;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Required fields on submit, with the message the page shows. */
+/** Required fields on submit: same rules as the page (src/lib/team-application-rules.ts). */
 function missing(d: Draft): Record<string, string> {
-  const errors: Record<string, string> = {};
-  const need: Array<[keyof Draft, string]> = [
-    ["firstName", "Vul je voornaam in."],
-    ["lastName", "Vul je achternaam in."],
-    ["email", "Vul je privé e-mailadres in."],
-    ["phone", "Vul je gsm-nummer in."],
-    ["street", "Vul je straat en nummer in."],
-    ["postalCode", "Vul je postcode in."],
-    ["city", "Vul je woonplaats in."],
-    ["country", "Vul je land in."],
-    ["nativeLanguage", "Kies je moedertaal."],
-    ["worksVia", "Kies hoe je zou werken."],
-  ];
-  for (const [k, msg] of need) if (!String(d[k] ?? "").trim()) errors[k] = msg;
-  if (d.email && !EMAIL_RE.test(d.email))
-    errors["email"] = "Dit e-mailadres lijkt niet te kloppen.";
-  if (d.email && OWN_DOMAINS.includes(d.email.split("@")[1]?.toLowerCase() ?? ""))
-    errors["email"] = "Geef je privéadres, niet een adres van Gold Estates.";
-  if (d.phone && d.phone.replace(/\D/g, "").length < 8)
-    errors["phone"] = "Geef je volledige gsm-nummer, met landcode (bv. +32).";
-  if (d.worksVia === "vennootschap") {
-    if (!d.companyName) errors["companyName"] = "Vul de naam van je vennootschap in.";
-    if (!d.vat) errors["vat"] = "Vul het btw-nummer in.";
-  }
-  if (d.worksVia === "zelfstandige" && !d.vat) errors["vat"] = "Vul je btw-nummer in.";
-  return errors;
+  return missingFields(d);
 }
 
 // ---------------------------------------------------------------------------
@@ -201,6 +176,59 @@ export async function loadApplication(token: string): Promise<PageState> {
     expiresAt: row.expires_at,
     consentText: CONSENT_TEXT,
   };
+}
+
+export type AddressHit = {
+  label: string;
+  street: string;
+  postalCode: string;
+  city: string;
+  country: string;
+};
+
+const countryNl = new Intl.DisplayNames(["nl"], { type: "region" });
+
+/**
+ * Address suggestions while typing, from Photon (photon.komoot.io: OpenStreetMap data, free,
+ * no key, fair use). Only for an open link, so the page can't be used as a free proxy. The
+ * server calls Photon, so the candidate's IP address isn't shared; nothing is stored.
+ */
+export async function searchAddress(token: string, q: string): Promise<AddressHit[]> {
+  const query = q.trim();
+  if (query.length < 4) return [];
+  await openRow(token);
+  const url =
+    `https://photon.komoot.io/api/?limit=5&layer=house&layer=street` +
+    `&lat=50.85&lon=4.35&q=${encodeURIComponent(query)}`;
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": "gold-estates.com application form" },
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) return [];
+    const json = (await res.json()) as {
+      features?: Array<{ properties?: Record<string, string | undefined> }>;
+    };
+    const hits: AddressHit[] = [];
+    for (const f of json.features ?? []) {
+      const p = f.properties ?? {};
+      const streetName = p["street"] ?? (p["type"] === "street" ? p["name"] : undefined);
+      if (!streetName) continue;
+      const street = p["housenumber"] ? `${streetName} ${p["housenumber"]}` : streetName;
+      const city = p["city"] ?? p["town"] ?? p["village"] ?? p["district"] ?? "";
+      const code = p["countrycode"]?.toUpperCase();
+      const country = (code && countryNl.of(code)) || p["country"] || "";
+      const postalCode = p["postcode"] ?? "";
+      const label = [street, [postalCode, city].filter(Boolean).join(" "), country]
+        .filter(Boolean)
+        .join(", ");
+      if (!hits.some((h) => h.label === label))
+        hits.push({ label, street, postalCode, city, country });
+    }
+    return hits;
+  } catch {
+    return [];
+  }
 }
 
 async function openRow(token: string): Promise<Row> {
