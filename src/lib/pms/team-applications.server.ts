@@ -5,7 +5,8 @@
  *    The token is 32 random bytes (base64url, 256 bits); only its SHA-256 is stored.
  *  - The candidate opens gold-estates.com/aanmelden/<token>: every change is saved as a draft
  *    (saveDraft), so closing the page loses nothing; submit() validates, makes the HighLevel
- *    contact (existing custom fields, tag teamlid-aanmelding) and mails whoever made the link.
+ *    contact (existing custom fields; no tags, no workflows: Bruno, 17 Dec) and mails whoever
+ *    made the link.
  *  - XMS lists and reads submitted applications, rejects them, or marks them created after the
  *    Workspace / GOAT / PMS accounts exist (approval with GOAT role and team happens in Claude).
  *
@@ -17,7 +18,6 @@ import { sendMail } from "@/lib/mail.server";
 
 const PUBLIC_ORIGIN = "https://gold-estates.com";
 const TTL_DAYS = 7;
-export const APPLICATION_TAG = "teamlid-aanmelding";
 const OWN_DOMAINS = ["gold-estates.be", "gold-estates.com", "gold-estates.nl"];
 
 /** The checkbox text, stored with every submission (proof of consent). */
@@ -363,7 +363,6 @@ async function upsertGhlContact(d: Draft): Promise<string> {
         city: d.city,
         country: d.country.length === 2 ? d.country.toUpperCase() : undefined,
         source: "Aanmelding nieuw teamlid",
-        tags: [APPLICATION_TAG],
         customFields: custom,
       }),
     },
@@ -394,7 +393,7 @@ async function notify(row: Row, d: Draft) {
 <p>${esc(name)} heeft de aanmelding als nieuw teamlid ingevuld.</p>
 <p>Gewenste functie: ${esc(d.desiredRole || "niet ingevuld")}<br>Moedertaal: ${esc(d.nativeLanguage)}</p>
 <p><strong>Volgende stap:</strong> zeg in Claude "aanmeldingen nakijken". Claude toont de aanmelding en vraagt welke GOAT-rol en welk team ${esc(d.firstName)} krijgt. Pas na jullie akkoord worden de werkmail, GOAT en de e-mailhandtekening aangemaakt.</p>
-<p style="color:#6b6b6b;font-size:13px">Bevat geen persoonsgegevens buiten de naam. De volledige aanmelding staat in Claude en in HighLevel (tag ${APPLICATION_TAG}).</p>
+<p style="color:#6b6b6b;font-size:13px">Bevat geen persoonsgegevens buiten de naam. De volledige aanmelding staat in Claude en in HighLevel.</p>
 </div>`;
   for (const address of to) {
     if (!EMAIL_RE.test(address)) continue;
@@ -567,27 +566,6 @@ export async function decideApplication(
     .in("status", allowedFrom)
     .select("id, ghl_contact_id");
   if (error) throw new Error(error.message);
-  const row = (data ?? [])[0] as { id: string; ghl_contact_id: string | null } | undefined;
-  if (!row) return { ok: false };
-  if (row.ghl_contact_id && input.action !== "intrekken") {
-    await tagGhl(
-      row.ghl_contact_id,
-      input.action === "aangemaakt" ? "teamlid-actief" : "sollicitatie-geweigerd",
-    ).catch(() => null);
-  }
+  if (!(data ?? []).length) return { ok: false };
   return { ok: true, status };
-}
-
-async function tagGhl(contactId: string, tag: string) {
-  const key = ghlKey();
-  if (!key) return;
-  await crmFetch(
-    `/contacts/${encodeURIComponent(contactId)}/tags`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tags: [tag] }),
-    },
-    key,
-  );
 }
