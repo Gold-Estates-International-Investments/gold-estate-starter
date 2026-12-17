@@ -437,6 +437,10 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
                 Dank je{who.first ? `, ${who.first}` : ""}. Je adviseur neemt binnen 1 werkdag
                 contact met je op.
               </h2>
+              <p className="qn-sub" role="status">
+                <span aria-hidden="true">🔎</span> We openen nu alle woningen die passen bij je
+                antwoorden…
+              </p>
               <Advisor />
               <p className="qn-sub">
                 Je krijgt de volledige selectie met prijzen, plannen en per project één eerlijk
@@ -770,6 +774,7 @@ function ContactStep({
 }) {
   const { t, locale } = useI18n();
   const [status, setStatus] = useState("");
+  const [fieldErr, setFieldErr] = useState<{ field: "email" | "phone"; msg: string } | null>(null);
   const [sending, setSending] = useState(false);
   const sendLead = useServerFn(sendLeadFn);
   const guard = useBotGuard();
@@ -803,22 +808,24 @@ function ContactStep({
     e.preventDefault();
     if (sending) return;
     const form = e.currentTarget;
-    const missing = [...form.querySelectorAll<HTMLInputElement>("[required]")].find((el) =>
-      el.type === "checkbox" ? !el.checked : !el.value.trim() || !el.checkValidity(),
-    );
-    if (missing) {
-      setStatus(
-        missing.type === "checkbox"
-          ? t.talk.errConsent
-          : missing.type === "email"
-            ? t.talk.errEmail
-            : missing.type === "tel"
-              ? t.talk.errPhone
-              : missing.name === "last"
-                ? t.talk.errLastName
-                : t.talk.errFirstName,
-      );
-      missing.focus();
+    const value = (n: string) =>
+      (form.querySelector<HTMLInputElement>(`input[name=${n}]`)?.value ?? "").trim();
+    // The browser's type=email check accepts "name@domain" without an extension, but the
+    // server (and every CRM after it) rejects that, so check for a dot after the @.
+    const bad: { field: "email" | "phone"; msg: string } | null =
+      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value("email"))
+        ? { field: "email", msg: t.talk.errEmail }
+        : (value("phone").match(/[0-9]/g) ?? []).length < 8
+          ? { field: "phone", msg: t.talk.errPhone }
+          : null;
+    setFieldErr(bad);
+    if (bad) {
+      setStatus("");
+      form.querySelector<HTMLInputElement>(`input[name=${bad.field}]`)?.focus();
+      return;
+    }
+    if (!form.querySelector<HTMLInputElement>("input[type=checkbox]")?.checked) {
+      setStatus(t.talk.errConsent);
       return;
     }
     const data = new FormData(form);
@@ -896,7 +903,21 @@ function ContactStep({
         </label>
         <label>
           <span>{t.talk.email}</span>
-          <input name="email" type="email" required autoComplete="email" autoFocus />
+          <input
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            autoFocus
+            aria-invalid={fieldErr?.field === "email" || undefined}
+            aria-describedby={fieldErr?.field === "email" ? "qn-err-email" : undefined}
+            onInput={() => fieldErr?.field === "email" && setFieldErr(null)}
+          />
+          {fieldErr?.field === "email" && (
+            <small className="qn-field-err" id="qn-err-email">
+              {fieldErr.msg} Bijvoorbeeld: naam@gmail.com
+            </small>
+          )}
         </label>
         <label>
           <span>Gsm</span>
@@ -906,7 +927,15 @@ function ContactStep({
             required
             pattern="[^0-9]*([0-9][^0-9]*){8,}"
             autoComplete="tel"
+            aria-invalid={fieldErr?.field === "phone" || undefined}
+            aria-describedby={fieldErr?.field === "phone" ? "qn-err-phone" : undefined}
+            onInput={() => fieldErr?.field === "phone" && setFieldErr(null)}
           />
+          {fieldErr?.field === "phone" && (
+            <small className="qn-field-err" id="qn-err-phone">
+              {fieldErr.msg}
+            </small>
+          )}
         </label>
         <label className="dl-check">
           <input type="checkbox" required /> <ConsentText />
