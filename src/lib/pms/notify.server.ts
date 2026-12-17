@@ -309,9 +309,99 @@ export function reportText(d: Digest): string {
   return lines.filter(Boolean).join("\n");
 }
 
+const SOURCE_NAMES: Record<string, string> = {
+  google: "Google",
+  bing: "Bing",
+  ai: "AI",
+  facebook: "Facebook",
+  instagram: "Instagram",
+  linkedin: "LinkedIn",
+  email: "e-mail",
+  direct: "direct",
+  other: "andere site",
+  campaign: "campagne",
+};
+
+/**
+ * Monday growth report (growth plan of 17 Dec 2026, goal 60 website leads a month): last week's
+ * website leads per source, Google clicks against the week before, guides waiting for review
+ * and this week's top actions from the SEO dashboard. Only figures, no names.
+ */
+export async function weeklyGrowth(now = new Date()): Promise<string> {
+  const db = await admin();
+  const day = 86400e3;
+  const weekAgo = new Date(now.getTime() - 7 * day).toISOString();
+  const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+  const [leads, gsc, review, actions] = await Promise.all([
+    db
+      .from("leads")
+      .select("tags")
+      .eq("is_test", false)
+      .eq("lead_source", "website")
+      .gte("created_at", weekAgo),
+    // Search Console is 2-3 days behind: compare the last 7 days with data to the 7 before.
+    db
+      .from("gsc_days")
+      .select("date, clicks")
+      .gte("date", iso(now.getTime() - 17 * day))
+      .order("date", { ascending: false }),
+    db
+      .from("blog_posts")
+      .select("id", { count: "exact", head: true })
+      .eq("kind", "guide")
+      .eq("status", "review"),
+    db.from("seo_actions").select("items").order("week", { ascending: false }).limit(1),
+  ]);
+  const per: Record<string, number> = {};
+  for (const r of (leads.data ?? []) as Array<{ tags: string[] | null }>) {
+    const tag = (r.tags ?? []).find((t) => t.startsWith("source-"))?.slice(7) ?? "onbekend";
+    const name = SOURCE_NAMES[tag] ?? tag;
+    per[name] = (per[name] ?? 0) + 1;
+  }
+  const total = Object.values(per).reduce((a, b) => a + b, 0);
+  const days = ((gsc.data ?? []) as Array<{ date: string; clicks: number }>).filter(
+    (r) => r.clicks > 0,
+  );
+  const last = days.slice(0, 7).reduce((a, r) => a + r.clicks, 0);
+  const prev = days.slice(7, 14).reduce((a, r) => a + r.clicks, 0);
+  const change = prev ? Math.round(((last - prev) / prev) * 100) : null;
+  const items = ((actions.data?.[0] as { items?: unknown } | undefined)?.items ?? []) as Array<{
+    title?: string;
+  }>;
+  const lines = [
+    "Weekoverzicht groei",
+    `Websiteleads vorige 7 dagen: ${total}${
+      total
+        ? ` (${Object.entries(per)
+            .sort((a, b) => b[1] - a[1])
+            .map(([k, v]) => `${k} ${v}`)
+            .join(", ")})`
+        : ""
+    }`,
+    days.length >= 7
+      ? `Google-klikken 7 dagen: ${last}${change !== null ? ` (${change >= 0 ? "+" : ""}${change}% t.o.v. week ervoor)` : ""}`
+      : "",
+    review.count ? `Gidsen klaar om na te lezen in PMS → Blog: ${review.count}` : "",
+    items.length
+      ? `Acties deze week: ${items
+          .slice(0, 3)
+          .map((i) => i.title)
+          .filter(Boolean)
+          .join("; ")}`
+      : "",
+  ];
+  return lines.filter(Boolean).join("\n");
+}
+
 export async function dailyReport(now = new Date()) {
   const d = await digest(now);
   const day = now.toLocaleDateString("nl-BE", { timeZone: TZ, day: "numeric", month: "long" });
-  const sent = await notify(`Gold Estates dagrapport ${day}`, reportText(d));
+  // Mondays: the weekly growth figures after the daily lines (never breaks the daily report).
+  const monday = now.toLocaleDateString("en-GB", { timeZone: TZ, weekday: "short" }) === "Mon";
+  const week = monday ? await weeklyGrowth(now).catch(() => "") : "";
+  const sent = await notify(
+    `Gold Estates dagrapport ${day}`,
+    week ? `${reportText(d)}\n\n${week}` : reportText(d),
+  );
   return { sent, digest: d };
 }

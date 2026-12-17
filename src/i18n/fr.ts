@@ -687,6 +687,10 @@ export const fr: Dict = {
     allHomes: "Voir tous les biens",
   },
   library: {
+    articleOffer: "Guide gratuit",
+    articleWhatsapp: "Ou posez votre question sur WhatsApp",
+    articleWhatsappText: (title: string) =>
+      `Bonjour, j'ai lu l'article « ${title} » et j'ai une question.`,
     moreTitle: "Le pdf contient plus que cette page",
     thanksTitle: "Merci de votre lecture",
     thanksText: "Emportez le guide en pdf. Il va plus loin que cette page et il est à vous :",

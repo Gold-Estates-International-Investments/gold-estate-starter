@@ -685,6 +685,10 @@ export const nl: Dict = {
     allHomes: "Bekijk alle woningen",
   },
   library: {
+    articleOffer: "Gratis gids",
+    articleWhatsapp: "Of stel je vraag via WhatsApp",
+    articleWhatsappText: (title: string) =>
+      `Hallo, ik las het artikel "${title}" en heb een vraag.`,
     moreTitle: "In de pdf zit meer dan online",
     thanksTitle: "Bedankt voor het lezen",
     thanksText: "Neem de gids mee als pdf. Die is uitgebreider dan deze pagina en blijft van jou:",
