@@ -154,16 +154,6 @@ Prijzen zonder belastingen en aankoopkosten.`;
           </Mock>
         </div>
       )}
-
-      <section className="max-w-[80ch] rounded-lg border bg-muted/40 p-4 text-sm leading-relaxed">
-        <h2 className="font-semibold">Over de video</h2>
-        <p className="mt-1 text-muted-foreground">
-          In de echte video staat een adviseur op locatie en overloopt de vier woningen: vanafprijs,
-          één pluspunt en één aandachtspunt per woning, zoals in het voorbeeld. Hier tonen we de
-          foto's en de tekst op het scherm. Na de opname vervangen we de beelden; de tekst en de
-          link blijven.
-        </p>
-      </section>
     </div>
   );
 }
