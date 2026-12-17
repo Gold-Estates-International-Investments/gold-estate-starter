@@ -17,6 +17,7 @@ import { useBotGuard } from "@/lib/bot-guard";
 import { behaviourFields, rememberVisitor } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
+import { rememberAdviser } from "@/components/listings/cta-cards";
 import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
 import { countQuestionnaire, questionnaireMatches } from "@/lib/questionnaire.functions";
 import { trackGenerateLead } from "@/lib/trackers";
@@ -851,13 +852,14 @@ function ContactStep({
             regions: [REGIONS.find((r) => r.key === q.regionKey)?.db ?? q.regionName],
           },
         },
-      })) as { ok: boolean; visitor?: string };
+      })) as { ok: boolean; visitor?: string; adviser?: string | null };
       guard.reset();
       if (!result.ok) {
         setStatus(t.talk.errSend);
         return;
       }
       rememberVisitor(result.visitor);
+      if (result.adviser) rememberAdviser(result.adviser);
       trackLeadSubmission(withStoredPhone(lead, result), q.formKey);
       trackGenerateLead({ form: q.formKey, language: locale.code });
       setStatus("");

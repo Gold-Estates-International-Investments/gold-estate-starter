@@ -2,6 +2,7 @@ import type { PlaceResult, RelaxKey } from "@/lib/listings.server";
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode, useEffect } from "react";
 import { OfferChips } from "@/components/listings/offer";
+import { useCtaCards } from "@/components/listings/cta-cards";
 import { cardPhoto } from "@/lib/photo";
 import { Icon } from "@/components/icons";
 import { contact, type Listing } from "@/data/gold-estates";
@@ -262,7 +263,9 @@ export function ListingGrid({
   /** The grid is the first thing on the page: load the first photos at once. */
   eager?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const dutch = locale.code.startsWith("nl");
+  const ctas = useCtaCards({ count: list.length, filters, query, enabled: dutch });
   const items: ReactNode[] = list.map((l, i) => (
     <PropertyCard key={`${searchId}-${l.id}`} l={l} filters={filters} index={i} eager={eager} />
   ));
@@ -274,6 +277,9 @@ export function ListingGrid({
       </div>,
       <AdvisorBlock key="advisor" hasResults={false} query={query} />,
     );
+  } else if (ctas.length) {
+    // From the back, so the earlier positions stay right.
+    for (const c of [...ctas].reverse()) items.splice(c.at, 0, c.node);
   } else {
     items.splice(
       Math.min(list.length, 3),
