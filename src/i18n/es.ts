@@ -689,6 +689,7 @@ export const es: Dict = {
     allHomes: "Ver todas las viviendas",
   },
   library: {
+    articleOffer: "Guía gratuita",
     moreTitle: "El pdf incluye más que esta página",
     thanksTitle: "Gracias por leer",
     thanksText: "Llévate la guía en pdf. Es más completa que esta página y es tuya:",

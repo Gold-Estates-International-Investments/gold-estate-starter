@@ -16,6 +16,7 @@ import { postLocale, postPath, postText, postVersions, type BlogPost } from "@/d
 import type { ArticleCta } from "@/lib/blog-cta.server";
 import { AskSection, splitArticle } from "@/components/blog/article-ask";
 import { AlertBox, KindCta } from "@/components/blog/article-alert";
+import { ArticleGuideOffer } from "@/components/blog/article-guide";
 import {
   blogPath,
   dictionaries,
@@ -181,6 +182,7 @@ export function ArticleView({ data }: { data: ArticleData }) {
         )}
       </article>
 
+      <ArticleGuideOffer guide={data.cta?.pdfGuide} />
       <KindCta cta={data.cta} />
       <AskSection cta={data.cta} articleTitle={text.title} />
       <div className="wrap alert-end-wrap">
