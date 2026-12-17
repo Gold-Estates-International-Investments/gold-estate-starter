@@ -197,7 +197,10 @@ export const sendLead = createServerFn({ method: "POST" })
       interest: lead.interest,
       country,
       page,
-      referrer,
+      // The referrer of this page view is empty after an internal click; then the source of
+      // the visitor's first visit (journey), so a Google visitor who browsed on still counts
+      // as Google (organic) and not as "direct".
+      referrer: referrer || journey?.referrer || undefined,
       utm_source,
       utm_medium,
       utm_campaign,
