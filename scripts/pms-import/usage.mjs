@@ -16,6 +16,11 @@
  * PMS ("Maandplafond Claude bereikt"). The first run of a new month clears it. A one-off big run
  * needs a higher CLAUDE_MONTH_CAP_USD (GitHub variable) on purpose.
  *
+ * Own budget (17 Dec 2026, pillar pages): a workflow can set CLAUDE_BUDGET_USD with
+ * CLAUDE_BUDGET_TASKS (comma list) and CLAUDE_TASK_NAME. Then this run is checked against that
+ * budget for those tasks this month instead of the shared cap (used once, for the eight pillar
+ * pages on Sonnet, ~$50, approved by Bruno on top of the $120).
+ *
  * Prompt caching: a long system prompt (house style, brain) gets a cache mark, so the many
  * calls of one run (translations) read it at a tenth of the price instead of paying it again.
  */
@@ -32,9 +37,16 @@ let flushed = false;
 
 const SITE = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
-const CAP =
+const MONTH_CAP =
   Number(process.env.CLAUDE_MONTH_CAP_USD) > 0 ? Number(process.env.CLAUDE_MONTH_CAP_USD) : 120;
-const CAP_KEY = "budget:claude-month";
+const OWN_TASKS = (process.env.CLAUDE_BUDGET_TASKS ?? "")
+  .split(",")
+  .map((t) => t.trim())
+  .filter(Boolean);
+const OWN = Number(process.env.CLAUDE_BUDGET_USD) > 0 && OWN_TASKS.length > 0;
+const CAP = OWN ? Number(process.env.CLAUDE_BUDGET_USD) : MONTH_CAP;
+const CAP_KEY = OWN ? `budget:claude-${OWN_TASKS[0]}` : "budget:claude-month";
+const CAP_LABEL = OWN ? `eigen budget ${OWN_TASKS.join(", ")}` : "plafond";
 
 async function pms(body) {
   if (!SITE || TOKEN.length < 24) return null;
@@ -48,14 +60,16 @@ async function pms(body) {
 }
 
 /** What all tasks cost this month before this run; null when unknown (then no cap). */
-const spentBefore = await pms({ action: "usage_month" })
+const spentBefore = await pms(OWN ? { action: "usage_month", tasks: OWN_TASKS } : { action: "usage_month" })
   .then((r) => (r && Number.isFinite(Number(r.spent)) ? Number(r.spent) : null))
   .catch((err) => {
     console.warn(`  monthly cap: spend unknown (${err.message}), no cap this run`);
     return null;
   });
 if (spentBefore !== null) {
-  console.log(`Claude this month: $${spentBefore.toFixed(2)} of the $${CAP} cap.`);
+  console.log(
+    `Claude this month${OWN ? ` (${OWN_TASKS.join(", ")})` : ""}: $${spentBefore.toFixed(2)} of the $${CAP} ${OWN ? "budget" : "cap"}.`,
+  );
   if (spentBefore < CAP) await pms({ action: "alert_resolve", key: CAP_KEY }).catch(() => {});
 }
 
@@ -88,8 +102,8 @@ function checkCap() {
       await pms({
         action: "alert_raise",
         key: CAP_KEY,
-        title: "Maandplafond Claude bereikt",
-        detail: `De automatische Claude-taken kostten deze maand $${spent.toFixed(2)}, het plafond is $${CAP}. Ze staan stil tot de 1e van de volgende maand (taak ${task} stopte als eerste). Meer nodig? Zet de GitHub-variabele CLAUDE_MONTH_CAP_USD hoger.`,
+        title: OWN ? `Budget Claude bereikt (${OWN_TASKS.join(", ")})` : "Maandplafond Claude bereikt",
+        detail: `De automatische Claude-taken${OWN ? ` (${OWN_TASKS.join(", ")})` : ""} kostten deze maand $${spent.toFixed(2)}, het ${CAP_LABEL} is $${CAP}. Ze staan stil tot de 1e van de volgende maand (taak ${task} stopte als eerste). Meer nodig? Zet de GitHub-variabele CLAUDE_MONTH_CAP_USD hoger.`,
       }).catch(() => {});
       await flush();
       process.exit(0);
@@ -163,7 +177,7 @@ process.on("beforeExit", () => {
 
 /** Counts every call of this client (create, stream) under `name`. Returns the same client. */
 export function trackUsage(anthropic, name) {
-  task = name;
+  task = process.env.CLAUDE_TASK_NAME || name;
   const m = anthropic.messages;
   const create = m.create.bind(m);
   // Keep the SDK's APIPromise (stream() calls create(...).withResponse()): count on the side.
