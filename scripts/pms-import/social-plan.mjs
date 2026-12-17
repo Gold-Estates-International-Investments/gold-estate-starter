@@ -38,8 +38,8 @@ const NO_TEXT = DRY && process.env.NO_TEXT === "1";
 /** Days added to "now" while a test plans the weeks after this one. */
 let OFFSET = 0;
 const NOW = () => Date.now() + OFFSET * 864e5;
-// Opus on purpose (owner's choice): the quality of these texts matters most.
-const MODEL = "claude-opus-5-5";
+// Was Opus (owner's choice, 3 Dec); Sonnet since the cost plan Bruno approved on 17 Dec 2026.
+const MODEL = "claude-sonnet-5-5";
 const anthropic = trackUsage(
   new Anthropic({
     maxRetries: 6,

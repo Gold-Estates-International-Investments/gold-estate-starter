@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Gold Estates PMS — unique texts for feed properties (Claude Opus 5.5, Message Batches API).
+ * Gold Estates PMS — unique texts for feed properties (Claude Sonnet 5.5, Message Batches API).
  *
  * Feed texts are on every agency's website. For each property that is new or whose source
  * text changed (text_status = pending/failed), this script asks Claude to write new commercial
@@ -35,8 +35,8 @@ const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name)
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
-// Opus on purpose (owner's choice): the quality of these texts matters most.
-const MODEL = "claude-opus-5-5";
+// Was Opus (owner's choice, 3 Dec); Sonnet since the cost plan Bruno approved on 17 Dec 2026.
+const MODEL = "claude-sonnet-5-5";
 let LIMIT = Number(value("--limit", process.env.REWRITE_LIMIT || "100000"));
 const FORCE = flag("--force");
 const WAIT_MIN = Number(value("--wait", "0"));
