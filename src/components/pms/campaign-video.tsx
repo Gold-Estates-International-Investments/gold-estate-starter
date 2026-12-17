@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Listing } from "@/data/gold-estates";
+import { resized } from "@/lib/photo";
 
 /**
  * The campaign video of a region questionnaire, drawn on a canvas: an intro with the count and a
@@ -36,13 +37,10 @@ export const VIDEO_SECONDS = 30;
 const W = 1080;
 
 const INK = "#111214";
-const INK2 = "#1c1d21";
 const GOLD = "#b6a46e";
 const GOLD_HI = "#cbbb88";
 const WHITE = "#ffffff";
 const MUTED = "rgba(255,255,255,0.68)";
-const GREEN = "#5fb87a";
-const AMBER = "#e0a43c";
 
 const FONT = '"Open Sans", "Helvetica Neue", Arial, sans-serif';
 
@@ -66,9 +64,10 @@ export const townLabel = (t: string) =>
 export const photoUrl = (src: string) =>
   src.startsWith("/") ? src : `/media/foto?u=${encodeURIComponent(src)}`;
 
-function loadImage(src: string): Promise<HTMLImageElement | null> {
+function loadImage(src: string, cors = false): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
+    if (cors) img.crossOrigin = "anonymous";
     img.decoding = "async";
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
@@ -78,19 +77,28 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
 
 interface Assets {
   logo: HTMLImageElement | null;
+  /** Dark logo for the light scenes. */
+  logoDark: HTMLImageElement | null;
   photos: Map<string, HTMLImageElement | null>;
 }
 
 async function loadAssets(input: VideoInput): Promise<Assets> {
   const homes = [...input.cards.map((c) => c.home), ...input.more];
   const photos = new Map<string, HTMLImageElement | null>();
-  const [logo] = await Promise.all([
+  const [logo, logoDark] = await Promise.all([
     loadImage("/assets/logo-negative.svg"),
+    loadImage("/assets/logo-positive.svg"),
     ...homes.map(async (h) => {
-      if (h.img && !photos.has(h.img)) photos.set(h.img, await loadImage(photoUrl(h.img)));
+      if (!h.img || photos.has(h.img)) return;
+      photos.set(h.img, null);
+      // The resized copy (same service as the site's cards, with CORS) keeps the canvas
+      // exportable; our own proxy is the fallback.
+      const img =
+        (await loadImage(resized(h.img, 1080), true)) ?? (await loadImage(photoUrl(h.img)));
+      photos.set(h.img, img);
     }),
   ]);
-  return { logo, photos };
+  return { logo, logoDark, photos };
 }
 
 /* ------------------------------------------------------------------ drawing helpers */
@@ -237,51 +245,241 @@ function check(
   ctx.restore();
 }
 
-/** Deterministic pseudo-random numbers for the dots on the map. */
-function rand(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (s * 1664525 + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
+/* ------------------------------------------------------------------ map */
 
-interface Dot {
-  x: number;
-  y: number;
-  appear: number;
-  town: string;
-}
+/**
+ * Coastline of the Costa Blanca Noord (Alicante → Oliva), lat/lng, traced by hand from the
+ * map at about 1 km precision: enough for a clear picture of where the towns lie, not for
+ * navigation. Other regions fall back to the bounds of their towns without a coastline.
+ */
+const COASTS: Record<
+  string,
+  {
+    bounds: [number, number, number, number];
+    coast: [number, number][];
+    land: [number, number][];
+    hills: [number, number, string?][];
+  }
+> = {
+  "Costa Blanca Noord": {
+    // [lat min, lat max, lng min, lng max]
+    bounds: [38.3, 38.93, -0.62, 0.3],
+    coast: [
+      [38.2, -0.55],
+      [38.3, -0.51],
+      [38.335, -0.485],
+      [38.348, -0.44],
+      [38.355, -0.405],
+      [38.375, -0.41],
+      [38.405, -0.405],
+      [38.428, -0.39],
+      [38.46, -0.33],
+      [38.49, -0.27],
+      [38.505, -0.232],
+      [38.523, -0.168],
+      [38.531, -0.15],
+      [38.535, -0.13],
+      [38.537, -0.117],
+      [38.548, -0.075],
+      [38.558, -0.055],
+      [38.57, -0.066],
+      [38.587, -0.055],
+      [38.598, -0.045],
+      [38.612, -0.02],
+      [38.622, 0.005],
+      [38.632, 0.045],
+      [38.628, 0.075],
+      [38.64, 0.08],
+      [38.66, 0.068],
+      [38.69, 0.105],
+      [38.686, 0.14],
+      [38.689, 0.159],
+      [38.715, 0.2],
+      [38.732, 0.234],
+      [38.755, 0.205],
+      [38.775, 0.19],
+      [38.8, 0.197],
+      [38.82, 0.165],
+      [38.835, 0.14],
+      [38.842, 0.11],
+      [38.88, 0.02],
+      [38.925, -0.08],
+      [39.0, -0.16],
+    ],
+    // Land closes the coastline through the north-west.
+    land: [
+      [39.0, -0.9],
+      [38.2, -0.9],
+    ],
+    hills: [
+      [38.62, -0.21, "Puig Campana"],
+      [38.67, -0.31],
+      [38.66, -0.06, "Bernia"],
+      [38.8, 0.13, "Montgó"],
+      [38.72, -0.15],
+      [38.55, -0.4],
+    ],
+  },
+};
 
-function mapDots(places: VideoPlace[], box: { x: number; y: number; w: number; h: number }) {
-  if (!places.length)
-    return { dots: [] as Dot[], pos: new Map<string, { x: number; y: number }>() };
-  const lats = places.map((p) => p.lat);
-  const lngs = places.map((p) => p.lng);
-  const [la0, la1] = [Math.min(...lats), Math.max(...lats)];
-  const [lo0, lo1] = [Math.min(...lngs), Math.max(...lngs)];
+const SEA_A = "#cfe3e8";
+const SEA_B = "#a9cdd6";
+const LAND_A = "#f3ecdc";
+const LAND_B = "#e4d8bb";
+const PAPER = "#f6f5f2";
+
+function projector(
+  region: string,
+  places: VideoPlace[],
+  box: { x: number; y: number; w: number; h: number },
+) {
+  const c = COASTS[region];
+  let [la0, la1, lo0, lo1] = c?.bounds ?? [0, 0, 0, 0];
+  if (!c) {
+    const lats = places.map((p) => p.lat);
+    const lngs = places.map((p) => p.lng);
+    [la0, la1, lo0, lo1] = [
+      Math.min(...lats) - 0.05,
+      Math.max(...lats) + 0.05,
+      Math.min(...lngs) - 0.05,
+      Math.max(...lngs) + 0.05,
+    ];
+  }
   const k = Math.cos(((la0 + la1) / 2) * (Math.PI / 180));
   const spanX = Math.max(0.01, (lo1 - lo0) * k);
   const spanY = Math.max(0.01, la1 - la0);
-  const scale = Math.min(box.w / spanX, box.h / spanY) * 0.86;
+  const scale = Math.min(box.w / spanX, box.h / spanY);
   const ox = box.x + (box.w - spanX * scale) / 2;
   const oy = box.y + (box.h - spanY * scale) / 2;
-  const pos = new Map<string, { x: number; y: number }>();
-  const dots: Dot[] = [];
-  const r = rand(7);
-  for (const p of places) {
-    const x = ox + (p.lng - lo0) * k * scale;
-    const y = oy + (la1 - p.lat) * scale;
-    pos.set(p.name, { x, y });
-    const n = Math.max(2, Math.round(Math.sqrt(p.homes) * 3));
-    const spread = 10 + Math.sqrt(p.homes) * 3.2;
-    for (let i = 0; i < n; i++) {
-      const a = r() * Math.PI * 2;
-      const d = Math.sqrt(r()) * spread;
-      dots.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, appear: r(), town: p.name });
+  return (lat: number, lng: number) => ({
+    x: ox + (lng - lo0) * k * scale,
+    y: oy + (la1 - lat) * scale,
+  });
+}
+
+/** Sea, land with soft relief, the coastline in gold, and the towns with their number of homes. */
+function drawMap(
+  ctx: CanvasRenderingContext2D,
+  input: VideoInput,
+  box: { x: number; y: number; w: number; h: number },
+  p: { land: number; pins: number; picks: number },
+) {
+  const pr = projector(input.region, input.places, box);
+  const c = COASTS[input.region];
+  ctx.save();
+  rr(ctx, box.x, box.y, box.w, box.h, 28);
+  ctx.clip();
+  const sea = ctx.createLinearGradient(box.x, box.y, box.x + box.w, box.y + box.h);
+  sea.addColorStop(0, SEA_A);
+  sea.addColorStop(1, SEA_B);
+  ctx.fillStyle = sea;
+  ctx.fillRect(box.x, box.y, box.w, box.h);
+  if (c) {
+    // Land.
+    ctx.save();
+    ctx.globalAlpha = p.land;
+    ctx.beginPath();
+    [...c.coast, ...c.land].forEach(([la, lo], i) => {
+      const q = pr(la, lo);
+      if (i) ctx.lineTo(q.x, q.y);
+      else ctx.moveTo(q.x, q.y);
+    });
+    ctx.closePath();
+    const land = ctx.createLinearGradient(box.x, box.y, box.x + box.w * 0.7, box.y + box.h);
+    land.addColorStop(0, LAND_B);
+    land.addColorStop(1, LAND_A);
+    ctx.fillStyle = land;
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    for (const [la, lo, name] of c.hills) {
+      const q = pr(la, lo);
+      const r = box.w * 0.08;
+      const g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, r);
+      g.addColorStop(0, "rgba(140,128,86,0.2)");
+      g.addColorStop(1, "rgba(140,128,86,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(q.x - r, q.y - r, r * 2, r * 2);
+      if (name) {
+        ctx.beginPath();
+        ctx.moveTo(q.x - 14, q.y + 8);
+        ctx.lineTo(q.x, q.y - 12);
+        ctx.lineTo(q.x + 14, q.y + 8);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(115,100,58,0.55)";
+        ctx.fill();
+        text(ctx, name, q.x, q.y + 34, 19, {
+          color: "rgba(80,70,40,0.7)",
+          align: "center",
+          weight: 600,
+        });
+      }
     }
+    ctx.restore();
+    // Coastline in gold, drawn as it appears.
+    ctx.beginPath();
+    const n = Math.max(2, Math.round(c.coast.length * p.land));
+    c.coast.slice(0, n).forEach(([la, lo], i) => {
+      const q = pr(la, lo);
+      if (i) ctx.lineTo(q.x, q.y);
+      else ctx.moveTo(q.x, q.y);
+    });
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 5;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+    ctx.restore();
+    text(ctx, "MIDDELLANDSE ZEE", box.x + box.w - 36, box.y + box.h - 40, 24, {
+      weight: 700,
+      color: "rgba(40,80,95,0.55)",
+      align: "right",
+      alpha: p.land,
+    });
   }
-  return { dots, pos };
+  // Towns: a gold pin with the number of homes; the four picks get a dark pin.
+  const picks = new Set(input.cards.map((x) => townLabel(x.home.town)));
+  // The biggest towns, skipping one that would sit on top of a bigger neighbour.
+  const towns: VideoPlace[] = [];
+  for (const t of [...input.places].sort((a, b) => b.homes - a.homes)) {
+    const q = pr(t.lat, t.lng);
+    if (towns.some((o) => Math.hypot(pr(o.lat, o.lng).x - q.x, pr(o.lat, o.lng).y - q.y) < 44))
+      continue;
+    towns.push(t);
+    if (towns.length === 8) break;
+  }
+  towns.forEach((t, i) => {
+    const a = clamp(p.pins * towns.length - i);
+    if (a <= 0) return;
+    const q = pr(t.lat, t.lng);
+    const picked = picks.has(townLabel(t.name)) && p.picks > 0;
+    const r = 15 + Math.min(16, Math.sqrt(t.homes) * 2.2);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.beginPath();
+    ctx.arc(q.x, q.y, r * (0.6 + a * 0.4), 0, Math.PI * 2);
+    ctx.fillStyle = picked ? INK : GOLD;
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = WHITE;
+    ctx.stroke();
+    text(ctx, fmt(t.homes), q.x, q.y + 8, 22, {
+      weight: 700,
+      color: picked ? GOLD_HI : INK,
+      align: "center",
+    });
+    // Label on the land side (left of the coast).
+    ctx.font = `700 24px ${FONT}`;
+    const label = townLabel(t.name);
+    const lw = ctx.measureText(label).width + 24;
+    const left = q.x - r - 10 - lw;
+    const lx = left < box.x + 12 ? q.x + r + 10 : left;
+    rr(ctx, lx, q.y - 20, lw, 40, 20);
+    ctx.fillStyle = picked ? INK : "rgba(255,255,255,0.92)";
+    ctx.fill();
+    text(ctx, label, lx + 12, q.y + 8, 24, { weight: 700, color: picked ? WHITE : INK });
+    ctx.restore();
+  });
+  ctx.restore();
 }
 
 /* ------------------------------------------------------------------ scenes */
@@ -291,14 +489,25 @@ const CARD = 4.5;
 const MORE_AT = INTRO + 4 * CARD; // 23
 const END_AT = 26.5;
 
-function header(ctx: CanvasRenderingContext2D, a: Assets, H: number, top: number, right?: string) {
-  if (a.logo) {
+/** Logo top left (dark or light version), optional label top right. */
+function header(
+  ctx: CanvasRenderingContext2D,
+  a: Assets,
+  top: number,
+  light: boolean,
+  right?: string,
+) {
+  const logo = light ? a.logoDark : a.logo;
+  if (logo) {
     const h = 46;
-    const w = (a.logo.width / a.logo.height) * h;
-    ctx.drawImage(a.logo, 60, top, w, h);
-  } else text(ctx, "GOLD ESTATES", 60, top + 36, 34, { weight: 700, color: GOLD_HI });
-  if (right) text(ctx, right, W - 60, top + 32, 22, { weight: 700, color: MUTED, align: "right" });
-  void H;
+    ctx.drawImage(logo, 60, top, (logo.width / logo.height) * h, h);
+  } else text(ctx, "GOLD ESTATES", 60, top + 36, 34, { weight: 700, color: light ? INK : GOLD_HI });
+  if (right)
+    text(ctx, right, W - 60, top + 32, 22, {
+      weight: 700,
+      color: light ? "#6b6658" : MUTED,
+      align: "right",
+    });
 }
 
 function drawIntro(
@@ -308,60 +517,29 @@ function drawIntro(
   input: VideoInput,
   a: Assets,
 ) {
-  const top = H > 1500 ? 150 : 60;
-  header(ctx, a, H, top);
-  const y0 = top + 150;
-  const fade = seg(t, 0.1, 0.7);
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(0, 0, W, H);
+  const top = H > 1500 ? 150 : 56;
+  header(ctx, a, top, true);
+  const y0 = top + 140;
+  const f = seg(t, 0.1, 0.7);
   ctx.save();
-  ctx.globalAlpha = fade;
-  ctx.translate(0, (1 - fade) * 30);
-  text(ctx, `${fmt(input.total)} nieuwbouwwoningen`, 60, y0, 74, { weight: 700 });
-  text(ctx, "gecheckt aan de", 60, y0 + 88, 74, { weight: 300 });
-  text(ctx, `${input.region}.`, 60, y0 + 176, 74, { weight: 700, color: GOLD_HI });
-  ctx.restore();
-
-  const chipA = seg(t, 0.6, 1.1);
-  ctx.save();
-  ctx.globalAlpha = chipA;
-  const shown = Math.round(input.total * seg(t, 0.6, 2.4));
-  chip(ctx, `${fmt(shown)} gecheckt`, 60, y0 + 222, { bg: WHITE, color: INK, size: 28 });
-  ctx.restore();
-
-  const subA = seg(t, 2.6, 3.2);
-  text(ctx, "Dit zijn er 4, van instap tot top.", 60, y0 + 340, 40, {
-    weight: 600,
-    color: WHITE,
-    alpha: subA,
+  ctx.globalAlpha = f;
+  ctx.translate(0, (1 - f) * 26);
+  text(ctx, input.region, 60, y0, 76, { weight: 700, color: INK });
+  const shown = Math.round(input.total * seg(t, 0.5, 2.2));
+  text(ctx, `${fmt(shown)} nieuwbouwwoningen, wij kozen er 4.`, 60, y0 + 64, 38, {
+    weight: 400,
+    color: "#4a4740",
   });
-
-  // Map: the homes appear as dots, then the four picks light up.
-  const box = { x: 40, y: y0 + 380, w: W - 80, h: H - (y0 + 380) - (H > 1500 ? 220 : 70) };
-  const { dots, pos } = mapDots(input.places, box);
-  const grow = seg(t, 0.4, 2.6);
-  const pickTowns = new Set(input.cards.map((c) => townLabel(c.home.town)));
-  const focus = seg(t, 3.0, 3.8);
-  for (const d of dots) {
-    if (d.appear > grow) continue;
-    const picked = pickTowns.has(townLabel(d.town));
-    ctx.beginPath();
-    ctx.arc(d.x, d.y, picked && focus > 0 ? 5 + focus * 2 : 4.5, 0, Math.PI * 2);
-    ctx.fillStyle = picked && focus > 0 ? GOLD_HI : `rgba(255,255,255,${0.55 - focus * 0.35})`;
-    ctx.fill();
-  }
-  for (const [name, p] of pos) {
-    const picked = pickTowns.has(townLabel(name));
-    const alpha = picked ? 0.55 + focus * 0.45 : 0.45 * (1 - focus) * grow;
-    if (alpha <= 0.01) continue;
-    text(ctx, townLabel(name), p.x + 16, p.y - 14, picked ? 26 : 20, {
-      weight: picked ? 700 : 400,
-      color: picked ? WHITE : MUTED,
-      alpha,
-    });
-  }
-  text(ctx, "MIDDELLANDSE ZEE", W - 80, box.y + box.h - 10, 20, {
-    weight: 700,
-    color: "rgba(255,255,255,0.28)",
-    align: "right",
+  ctx.restore();
+  ctx.fillStyle = GOLD;
+  ctx.fillRect(60, y0 + 100, 140 * seg(t, 0.4, 1.2), 5);
+  const box = { x: 40, y: y0 + 140, w: W - 80, h: H - (y0 + 140) - (H > 1500 ? 230 : 60) };
+  drawMap(ctx, input, box, {
+    land: seg(t, 0.2, 1.6),
+    pins: seg(t, 1.2, 3.0),
+    picks: seg(t, 3.3, 3.9),
   });
 }
 
@@ -375,82 +553,76 @@ function drawCard(
 ) {
   const c = input.cards[i]!;
   const h = c.home;
-  const top = H > 1500 ? 150 : 60;
-  header(ctx, a, H, top, `${i + 1} VAN 4`);
-  const inA = seg(t, 0, 0.45);
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(0, 0, W, H);
+  const top = H > 1500 ? 150 : 56;
+  header(ctx, a, top, true, `${i + 1} / 4`);
+  const inA = seg(t, 0, 0.5);
   const outA = easeIn((t - (CARD - 0.3)) / 0.3);
-  const dx = (1 - inA) * W * 0.6 - outA * W * 0.6;
   ctx.save();
-  ctx.translate(dx, 0);
   ctx.globalAlpha = clamp(inA * 1.4) * (1 - outA);
 
-  const x = 48;
-  const w = W - 96;
-  const y = top + 100;
-  const ch = H - y - (H > 1500 ? 240 : 110);
-  rr(ctx, x, y, w, ch, 34);
-  ctx.fillStyle = INK2;
-  ctx.fill();
-  const ph = Math.round(ch * 0.5);
-  photo(ctx, a.photos.get(h.img), x, y, w, ph, 1.04 + t * 0.022, 34);
+  // Photo, full width, with a gold rule under it.
+  const py = top + 90;
+  const ph = Math.round((H - py) * 0.5);
+  const reveal = inA;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, py, W * reveal, ph);
+  ctx.clip();
+  photo(ctx, a.photos.get(h.img), 0, py, W, ph, 1.03 + t * 0.025, 0);
+  ctx.restore();
+  ctx.fillStyle = GOLD;
+  ctx.fillRect(0, py + ph, W * reveal, 8);
+  // Tier ribbon (gold) and town label on the photo.
+  ctx.save();
+  ctx.font = `700 26px ${FONT}`;
+  const tier = c.tier.toUpperCase();
+  const tw = ctx.measureText(tier).width + 48;
+  ctx.fillStyle = GOLD;
+  ctx.fillRect(W - tw, py + 40, tw, 58);
+  ctx.restore();
+  text(ctx, tier, W - tw + 24, py + 79, 26, { weight: 700, color: INK });
 
-  chip(ctx, `📍 ${townLabel(h.town).toUpperCase()}`, x + 24, y + 24, { size: 24 });
-  chip(ctx, c.tier.toUpperCase(), x + w - 24, y + 24, {
-    size: 24,
-    bg: GOLD,
-    color: INK,
-    align: "right",
-  });
-
-  let ty = y + ph + 66;
-  ty = wrap(ctx, h.title, x + 36, ty, w - 72, 44, 54, 2, { weight: 700 });
+  const x = 60;
+  let ty = py + ph + 80;
+  text(ctx, townLabel(h.town).toUpperCase(), x, ty, 26, { weight: 700, color: "#73643a" });
+  ty += 58;
+  ty = wrap(ctx, h.title, x, ty, W - 120, 48, 58, 2, { weight: 700, color: INK });
   const facts = [
     h.beds ? `${h.beds} slaapkamer${h.beds === 1 ? "" : "s"}` : "",
     h.m2 ? `${h.m2} m²` : "",
     "nieuwbouw",
   ]
     .filter(Boolean)
-    .join(" · ");
-  text(ctx, facts, x + 36, ty + 4, 28, { color: MUTED });
-  ty += 70;
-  const price = Math.round((h.price * seg(t, 0.4, 1.5)) / 100) * 100;
-  text(ctx, "vanaf", x + 36, ty + 6, 28, { color: MUTED });
-  text(ctx, eur(price), x + 130, ty + 12, 70, { weight: 700, color: GOLD_HI });
+    .join("  ·  ");
+  text(ctx, facts, x, ty + 6, 30, { color: "#4a4740" });
+  ty += 96;
+  const price = Math.round((h.price * seg(t, 0.4, 1.4)) / 100) * 100;
+  text(ctx, "vanaf", x, ty - 2, 30, { color: "#6b6658" });
+  text(ctx, eur(price), x + 100, ty + 6, 76, { weight: 700, color: INK });
 
-  const plusA = seg(t, 1.6, 2.0);
-  const noteA = seg(t, 2.2, 2.6);
-  const ly = ty + 84;
+  const ly = ty + 76;
+  const plusA = seg(t, 1.5, 1.9);
+  const noteA = seg(t, 2.1, 2.5);
   ctx.save();
   ctx.globalAlpha *= plusA;
-  ctx.translate((1 - plusA) * 40, 0);
-  check(ctx, x + 56, ly, 20, GREEN, "check");
-  wrap(ctx, c.plus, x + 92, ly + 11, w - 130, 32, 40, 1, { weight: 600 });
+  check(ctx, x + 20, ly, 20, GOLD, "check");
+  wrap(ctx, c.plus, x + 56, ly + 11, W - 140, 32, 40, 1, { weight: 600, color: INK });
   ctx.restore();
   ctx.save();
   ctx.globalAlpha *= noteA;
-  ctx.translate((1 - noteA) * 40, 0);
-  check(ctx, x + 56, ly + 64, 20, AMBER, "info");
-  wrap(ctx, c.note, x + 92, ly + 75, w - 130, 30, 40, 1, { color: MUTED });
+  check(ctx, x + 20, ly + 62, 20, "#d9d3c2", "info");
+  wrap(ctx, c.note, x + 56, ly + 73, W - 140, 30, 40, 1, { color: "#4a4740" });
   ctx.restore();
-
-  // Pagination dots.
-  for (let d = 0; d < 4; d++) {
-    ctx.beginPath();
-    ctx.arc(W / 2 - 36 + d * 24, y + ch - 34, 6, 0, Math.PI * 2);
-    ctx.fillStyle = d === i ? GOLD_HI : "rgba(255,255,255,0.25)";
-    ctx.fill();
-  }
   ctx.restore();
   text(
     ctx,
     `Prijzen: gold-estates.com, ${input.date}, zonder belastingen en kosten. Onder voorbehoud.`,
     W / 2,
-    H - (H > 1500 ? 170 : 44),
+    H - (H > 1500 ? 170 : 34),
     20,
-    {
-      color: "rgba(255,255,255,0.45)",
-      align: "center",
-    },
+    { color: "#8a8577", align: "center" },
   );
 }
 
@@ -461,51 +633,59 @@ function drawMore(
   input: VideoInput,
   a: Assets,
 ) {
-  const top = H > 1500 ? 150 : 60;
-  header(ctx, a, H, top);
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(0, 0, W, H);
+  const top = H > 1500 ? 150 : 56;
+  header(ctx, a, top, true);
   const rest = Math.max(0, input.total - input.cards.length);
   const fade = seg(t, 0, 0.5);
-  text(ctx, `En nog ${fmt(rest)} op de lijst`, 60, top + 170, 64, { weight: 700, alpha: fade });
+  text(ctx, `En nog ${fmt(rest)} andere.`, 60, top + 160, 66, {
+    weight: 700,
+    color: INK,
+    alpha: fade,
+  });
   const prices = input.more.map((m) => m.price);
   if (prices.length)
     text(
       ctx,
       `Van ${eur(Math.min(...prices))} tot ${eur(Math.max(...prices))}`,
       60,
-      top + 228,
-      30,
-      {
-        color: MUTED,
-        alpha: fade,
-      },
+      top + 218,
+      32,
+      { color: "#4a4740", alpha: fade },
     );
-  const items = input.more.slice(0, 6);
-  const cols = 2;
-  const gap = 24;
-  const cw = (W - 120 - gap) / cols;
-  const chh = Math.min(330, (H - top - 300 - (H > 1500 ? 240 : 60)) / 3 - gap);
+  // Mosaic: one big photo, then small ones.
+  const items = input.more.slice(0, 5);
+  const gx = 60;
+  const gy = top + 270;
+  const gw = W - 120;
+  const gh = H - gy - (H > 1500 ? 230 : 60);
+  const gap = 14;
+  const cells = [
+    { x: gx, y: gy, w: gw, h: gh * 0.48 - gap / 2 },
+    { x: gx, y: gy + gh * 0.48 + gap / 2, w: gw / 2 - gap / 2, h: gh * 0.26 - gap },
+    {
+      x: gx + gw / 2 + gap / 2,
+      y: gy + gh * 0.48 + gap / 2,
+      w: gw / 2 - gap / 2,
+      h: gh * 0.26 - gap,
+    },
+    { x: gx, y: gy + gh * 0.74, w: gw / 2 - gap / 2, h: gh * 0.26 },
+    { x: gx + gw / 2 + gap / 2, y: gy + gh * 0.74, w: gw / 2 - gap / 2, h: gh * 0.26 },
+  ];
   items.forEach((m, k) => {
-    const p = seg(t, 0.3 + k * 0.18, 0.8 + k * 0.18);
+    const cell = cells[k]!;
+    const p = seg(t, 0.25 + k * 0.2, 0.8 + k * 0.2);
     if (p <= 0) return;
-    const cx = 60 + (k % cols) * (cw + gap);
-    const cy = top + 280 + Math.floor(k / cols) * (chh + gap);
     ctx.save();
     ctx.globalAlpha = p;
-    ctx.translate(cx + cw / 2, cy + chh / 2);
-    ctx.scale(0.9 + p * 0.1, 0.9 + p * 0.1);
-    ctx.translate(-(cx + cw / 2), -(cy + chh / 2));
-    photo(ctx, a.photos.get(m.img), cx, cy, cw, chh, 1.05, 20);
-    const g = ctx.createLinearGradient(0, cy + chh * 0.45, 0, cy + chh);
-    g.addColorStop(0, "rgba(0,0,0,0)");
-    g.addColorStop(1, "rgba(0,0,0,0.75)");
-    ctx.save();
-    rr(ctx, cx, cy, cw, chh, 20);
-    ctx.clip();
-    ctx.fillStyle = g;
-    ctx.fillRect(cx, cy, cw, chh);
-    ctx.restore();
-    text(ctx, townLabel(m.town), cx + 22, cy + chh - 56, 28, { weight: 700 });
-    text(ctx, eur(m.price), cx + 22, cy + chh - 20, 30, { weight: 700, color: GOLD_HI });
+    photo(ctx, a.photos.get(m.img), cell.x, cell.y, cell.w, cell.h, 1.08 - p * 0.04, 6);
+    ctx.font = `700 26px ${FONT}`;
+    const label = `${townLabel(m.town)} · ${eur(m.price)}`;
+    const lw = ctx.measureText(label).width + 28;
+    ctx.fillStyle = "rgba(255,255,255,0.94)";
+    ctx.fillRect(cell.x, cell.y + cell.h - 52, lw, 52);
+    text(ctx, label, cell.x + 14, cell.y + cell.h - 17, 26, { weight: 700, color: INK });
     ctx.restore();
   });
 }
@@ -517,33 +697,45 @@ function drawEnd(
   input: VideoInput,
   a: Assets,
 ) {
-  const top = H > 1500 ? 150 : 60;
-  header(ctx, a, H, top);
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, "#16171a");
+  bg.addColorStop(1, INK);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  const top = H > 1500 ? 150 : 56;
+  header(ctx, a, top, false);
   const f = seg(t, 0, 0.6);
-  const cy = H / 2 - 120;
+  const cy = H / 2 - 150;
   ctx.save();
   ctx.globalAlpha = f;
   ctx.translate(0, (1 - f) * 24);
-  text(ctx, "Welke past", 60, cy, 96, { weight: 300 });
-  text(ctx, "bij jou?", 60, cy + 108, 96, { weight: 700, color: GOLD_HI });
-  text(ctx, "8 korte vragen. Je ziet meteen hoeveel", 60, cy + 200, 36, { color: MUTED });
-  text(ctx, "woningen passen. Gratis en vrijblijvend.", 60, cy + 250, 36, { color: MUTED });
+  ctx.fillStyle = GOLD;
+  ctx.fillRect(60, cy - 110, 120, 6);
+  text(ctx, "Welke past", 60, cy, 100, { weight: 300 });
+  text(ctx, "bij jou?", 60, cy + 112, 100, { weight: 700, color: GOLD_HI });
+  text(ctx, "8 korte vragen. Je ziet meteen welke woningen", 60, cy + 204, 34, { color: MUTED });
+  text(ctx, "passen, en je vaste adviseur helpt je verder.", 60, cy + 252, 34, { color: MUTED });
   ctx.restore();
   const b = seg(t, 0.6, 1.1);
-  const pulse = 1 + Math.sin(Math.max(0, t - 1.2) * 5) * 0.025 * (t > 1.2 ? 1 : 0);
   ctx.save();
   ctx.globalAlpha = b;
-  const bw = W - 120;
-  const bh = 120;
-  const by = cy + 330;
-  ctx.translate(60 + bw / 2, by + bh / 2);
-  ctx.scale(pulse, pulse);
-  rr(ctx, -bw / 2, -bh / 2, bw, bh, 18);
+  const by = cy + 320;
+  rr(ctx, 60, by, W - 120, 118, 4);
   ctx.fillStyle = GOLD;
   ctx.fill();
-  text(ctx, "DOE DE CHECK  →", 0, 14, 40, { weight: 700, color: INK, align: "center" });
+  text(ctx, "DOE DE GRATIS CHECK  →", W / 2, by + 72, 38, {
+    weight: 700,
+    color: INK,
+    align: "center",
+  });
   ctx.restore();
-  text(ctx, `gold-estates.com · ${input.region}`, W / 2, by + bh + 70, 28, {
+  text(ctx, "Gold Estates | International Investments", W / 2, by + 200, 28, {
+    weight: 600,
+    color: GOLD_HI,
+    align: "center",
+    alpha: b,
+  });
+  text(ctx, "Afspraak is afspraak.", W / 2, by + 244, 26, {
     color: MUTED,
     align: "center",
     alpha: b,
@@ -559,23 +751,19 @@ export function drawFrame(
   a: Assets,
 ) {
   ctx.save();
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, "#16171a");
-  bg.addColorStop(1, INK);
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
   if (t < INTRO) drawIntro(ctx, t, H, input, a);
   else if (t < MORE_AT) {
     const i = Math.min(3, Math.floor((t - INTRO) / CARD));
     drawCard(ctx, t - INTRO - i * CARD, H, i, input, a);
   } else if (t < END_AT) drawMore(ctx, t - MORE_AT, H, input, a);
   else drawEnd(ctx, t - END_AT, H, input, a);
-  // Scene changes: a short fade through black.
+  // Scene changes: a short gold wipe.
   for (const cut of [INTRO, MORE_AT, END_AT]) {
-    const d = Math.abs(t - cut);
-    if (d < 0.18) {
-      ctx.fillStyle = `rgba(17,18,20,${1 - d / 0.18})`;
-      ctx.fillRect(0, 0, W, H);
+    const d = t - cut;
+    if (d > -0.25 && d < 0.25) {
+      const k = (d + 0.25) / 0.5;
+      ctx.fillStyle = GOLD;
+      ctx.fillRect(W * (k * 2 - 1), 0, W, H);
     }
   }
   ctx.restore();
@@ -704,6 +892,8 @@ export function CampaignVideo({
   const [ready, setReady] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [sound, setSound] = useState(false);
+  const soundOn = useRef(false);
+  soundOn.current = sound;
   const [t, setT] = useState(0);
   const audio = useRef<AudioContext | null>(null);
   const clock = useRef<{ start: number; from: number } | null>(null);
@@ -754,7 +944,7 @@ export function CampaignVideo({
       if (nt >= VIDEO_SECONDS) {
         nt = 0;
         clock.current = { start: now, from: 0 };
-        if (sound) startSound(0);
+        if (soundOn.current) startSound(0);
       }
       setT(nt);
       id = requestAnimationFrame(tick);
@@ -770,7 +960,15 @@ export function CampaignVideo({
   };
   const startSound = (from: number) => {
     stopSound();
-    const ac = new AudioContext();
+    // iPhone: Web Audio is silent with the ring switch off unless the page asks for
+    // "playback" (Safari 16.4+). Created and resumed inside the tap itself.
+    const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = "playback";
+    const Ctx =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ac = new Ctx();
+    void ac.resume();
     audio.current = ac;
     // Start the loop where the picture is (the music is simple enough to join mid-bar).
     scheduleMusic(ac, ac.destination, ac.currentTime - from, VIDEO_SECONDS);
@@ -807,19 +1005,29 @@ export function CampaignVideo({
         role="img"
         aria-label={`Campagnevideo ${input.region}`}
       />
-      <div className="absolute bottom-2 right-2 flex gap-1">
+      <div className="absolute right-2 top-2 z-10 flex gap-1.5">
         <button
           type="button"
-          onClick={toggleSound}
-          className="grid h-9 min-w-9 place-items-center rounded-full bg-black/55 px-2 text-[13px] font-semibold text-white hover:bg-black/75"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleSound();
+          }}
+          className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full bg-black/65 px-3 text-[13px] font-semibold text-white hover:bg-black/80"
           aria-label={sound ? "Geluid uit" : "Geluid aan"}
+          aria-pressed={sound}
         >
-          {sound ? "🔊" : "🔇"}
+          <span aria-hidden="true">{sound ? "🔊" : "🔇"}</span>
+          {!sound && <span>Tik voor geluid</span>}
         </button>
         <button
           type="button"
-          onClick={togglePlay}
-          className="grid h-9 w-9 place-items-center rounded-full bg-black/55 text-white hover:bg-black/75"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            togglePlay();
+          }}
+          className="grid h-11 w-11 place-items-center rounded-full bg-black/65 text-white hover:bg-black/80"
           aria-label={playing ? "Pauzeren" : "Afspelen"}
         >
           {playing ? "❚❚" : "▶"}
