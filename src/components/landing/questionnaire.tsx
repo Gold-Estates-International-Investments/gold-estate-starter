@@ -20,7 +20,7 @@ import { sendLead as sendLeadFn } from "@/lib/lead.functions";
 import { rememberAdviser } from "@/components/listings/cta-cards";
 import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
 import { countQuestionnaire, questionnaireMatches } from "@/lib/questionnaire.functions";
-import { trackGenerateLead } from "@/lib/trackers";
+import { trackGenerateLead, trackMetaLead } from "@/lib/trackers";
 
 interface Start {
   total: number;
@@ -862,6 +862,7 @@ function ContactStep({
       if (result.adviser) rememberAdviser(result.adviser);
       trackLeadSubmission(withStoredPhone(lead, result), q.formKey);
       trackGenerateLead({ form: q.formKey, language: locale.code });
+      trackMetaLead({ form: q.formKey, region: q.regionName });
       setStatus("");
       onDone();
     } catch {

@@ -210,3 +210,23 @@ export function trackGenerateLead(input: {
     // Tracking never breaks a form.
   }
 }
+
+/**
+ * Meta pixel "Lead" after a questionnaire request the server accepted. The Meta campaigns of the
+ * questionnaire optimise on this event (pixel LEAD). Only with marketing consent; no personal data.
+ */
+export function trackMetaLead(input: { form: string; region?: string | undefined }) {
+  try {
+    if (isInternalBrowser()) return;
+    if (!readConsent()?.marketing) return;
+    const win = w();
+    if (!win.fbq) return;
+    win.fbq("track", "Lead", {
+      content_name: input.form,
+      content_category: "vragenlijst",
+      ...(input.region ? { region: input.region } : {}),
+    });
+  } catch {
+    // Tracking never breaks a form.
+  }
+}
