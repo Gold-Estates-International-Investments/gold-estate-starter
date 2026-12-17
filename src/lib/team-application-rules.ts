@@ -26,6 +26,9 @@ export const FIELD_STEP: Record<string, number> = {
   regions: 2,
   currentJob: 2,
   experience: 2,
+  linkedin: 2,
+  instagram: 2,
+  facebook: 2,
   worksVia: 3,
   companyName: 3,
   companyForm: 3,
@@ -59,6 +62,9 @@ export function missingFields(d: DraftLike): Record<string, string> {
     ["desiredRole", "Kies voor welke functie je komt."],
     ["currentJob", "Vul je huidige of laatste functie in."],
     ["experience", "Vertel kort over je ervaring."],
+    ["linkedin", "Geef de link naar je LinkedIn-profiel."],
+    ["instagram", "Geef je Instagram (link of @naam)."],
+    ["facebook", "Geef de link naar je Facebook-profiel."],
     ["worksVia", "Kies hoe je zou werken."],
   ];
   for (const [k, msg] of need) if (!str(d, k)) errors[k] = msg;
