@@ -27,7 +27,8 @@ export const CTAS: { type: string; nl: string }[] = [
   { type: "APPLY_NOW", nl: "Nu aanvragen" },
   { type: "LEARN_MORE", nl: "Meer info" },
   { type: "GET_QUOTE", nl: "Offerte aanvragen" },
-  { type: "SEE_DETAILS", nl: "Details bekijken" },
+  // SEE_DETAILS is refused by Meta for lead objectives in dynamic creative.
+  { type: "CONTACT_US", nl: "Contact opnemen" },
 ];
 
 /** Every text ends with this line. */
