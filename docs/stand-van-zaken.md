@@ -167,6 +167,8 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   taken stoppen netjes tot de 1e van de volgende maand en de PMS toont "Maandplafond Claude
   bereikt". Blogbudget (oud + nieuw) $30/maand. Grote eenmalige runs (alles vertalen,
   alles herschrijven) alleen na apart akkoord, met een tijdelijk hoger plafond.
+  Uitzondering (Bruno, 17 dec.): de 8 hoofdtermpagina's (pillar-pages) draaien op Sonnet met een
+  eigen budget van $50/maand (`CLAUDE_BUDGET_USD`, variabele `CLAUDE_PILLAR_BUDGET_USD`), los van de $120.
 - **Social posts** worden nooit verwijderd, alleen verschoven (workflow "Social spread out").
 - **Marktbarometer-pdf**: magazinelayout (report-pdf.mjs, magHtml), cover zwart-wit getint in
   de marktkleur, foto's met bewerking ingebakken, geen doorzichtigheid, auteur in een klein
