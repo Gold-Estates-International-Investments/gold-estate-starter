@@ -49,6 +49,17 @@ export interface PlannedTask {
 
 /** The heavy nightly tasks and their default times (Brussels), as GitHub's schedule had them. */
 export const TASKS: PlannedTask[] = [
+  // Priority 1 (Bruno, 17 Dec 2026): the first task of the night.
+  {
+    key: "pillar-pages",
+    label: "Hoofdtermpagina's (prioriteit 1)",
+    workflow: "pillar-pages.yml",
+    hour: 22,
+    minute: 7,
+    wdays: [-1],
+    mdays: [-1],
+    when: "elke nacht, als eerste",
+  },
   {
     key: "area-texts",
     label: "Gemeenteteksten",
