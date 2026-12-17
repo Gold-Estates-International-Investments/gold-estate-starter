@@ -8464,6 +8464,57 @@
     color: var(--gold-ink);
     font-style: normal;
   }
+  .qn-radar {
+    text-align: center;
+  }
+  .qn-radar-svg {
+    display: block;
+    width: min(78vw, 280px);
+    margin: 22px auto 8px;
+    color: var(--gold);
+    overflow: visible;
+  }
+  .qn-radar-ring {
+    fill: none;
+    stroke: var(--line);
+  }
+  .qn-radar-coast {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 2;
+    stroke-dasharray: 4 4;
+  }
+  .qn-radar-dot {
+    fill: var(--line);
+    transition:
+      fill 300ms ease,
+      opacity 700ms ease;
+  }
+  .qn-radar-dot.is-lit {
+    fill: var(--gold-ink);
+  }
+  .qn-radar-dot.is-out {
+    opacity: 0.15;
+  }
+  .qn-radar-line {
+    min-height: 48px;
+    margin: 6px 0 0;
+    font-size: 17px;
+    font-weight: 600;
+    animation: qn-pop 400ms ease;
+  }
+  .qn-radar-num {
+    margin: 4px 0 0;
+    color: var(--ink-2);
+  }
+  .qn-radar-num strong {
+    display: block;
+    color: var(--ink);
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
   .qn-build ul {
     margin: 34px 0 0;
     padding: 0;
