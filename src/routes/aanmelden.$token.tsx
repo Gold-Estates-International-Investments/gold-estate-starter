@@ -7,10 +7,12 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   getTeamApplication,
   saveTeamApplication,
+  searchTeamAddress,
   submitTeamApplication,
 } from "@/lib/team-application.functions";
 import { privacyPath } from "@/i18n";
-import type { Draft, PageState } from "@/lib/pms/team-applications.server";
+import { FIELD_STEP, stepErrors } from "@/lib/team-application-rules";
+import type { AddressHit, Draft, PageState } from "@/lib/pms/team-applications.server";
 
 /**
  * /aanmelden/<token> — personal application page for a new team member (db/pms/106).
@@ -191,6 +193,44 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
     timer.current = setTimeout(() => void flush(), 800);
   }
 
+  /** Fills one address block at once (search hit or "privéadres overnemen"); stays editable. */
+  function setAddress(
+    which: "home" | "company",
+    v: { street: string; postalCode: string; city: string; country: string },
+  ) {
+    const keys =
+      which === "home"
+        ? (["street", "postalCode", "city", "country"] as const)
+        : (["companyStreet", "companyPostalCode", "companyCity", "companyCountry"] as const);
+    setDraft((d) => {
+      const next = {
+        ...d,
+        [keys[0]]: v.street,
+        [keys[1]]: v.postalCode,
+        [keys[2]]: v.city,
+        [keys[3]]: v.country,
+      };
+      pending.current = next;
+      return next;
+    });
+    setErrors((e) => {
+      const rest = { ...e };
+      for (const k of keys) delete rest[k];
+      return rest;
+    });
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => void flush(), 800);
+  }
+
+  function copyHomeAddress() {
+    setAddress("company", {
+      street: draft.street,
+      postalCode: draft.postalCode,
+      city: draft.city,
+      country: draft.country,
+    });
+  }
+
   function toggle(key: "otherLanguages" | "regions", value: string) {
     const list = draft[key] as string[];
     set(
@@ -202,6 +242,17 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
   }
 
   async function go(to: number) {
+    // Forward only when the current step is complete; back is always allowed.
+    if (to > step) {
+      const errs = stepErrors(draft, step);
+      if (Object.keys(errs).length) {
+        setErrors(errs);
+        const first = document.getElementById(`f-${Object.keys(errs)[0]}`);
+        first?.scrollIntoView({ behavior: "smooth", block: "center" });
+        first?.focus({ preventScroll: true });
+        return;
+      }
+    }
     await flush();
     setStep(to);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -356,7 +407,7 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
             {field("nationality", "Nationaliteit")}
             {select("nativeLanguage", "Moedertaal", LANGUAGES as Array<[string, string]>)}
             <div className="space-y-1.5">
-              <Label>Andere talen die je goed spreekt</Label>
+              <Label>Andere talen die je goed spreekt (optioneel)</Label>
               {chips(
                 "otherLanguages",
                 LANGUAGES.filter(([v]) => v !== draft.nativeLanguage) as Array<[string, string]>,
@@ -367,6 +418,7 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
 
         {step === 1 && (
           <>
+            <AddressSearch token={token} onPick={(hit) => setAddress("home", hit)} />
             {field("street", "Straat en nummer", { autoComplete: "street-address" })}
             <div className="grid gap-5 sm:grid-cols-[1fr_2fr]">
               {field("postalCode", "Postcode", { autoComplete: "postal-code" })}
@@ -389,6 +441,7 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
                 "regions",
                 REGIONS.map((r) => [r, r]),
               )}
+              {errors["regions"] && <p className="text-sm text-destructive">{errors["regions"]}</p>}
             </div>
             {field("currentJob", "Huidige of laatste functie")}
             <div className="space-y-1.5">
@@ -400,10 +453,10 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
                 onChange={(e) => set("experience", e.target.value)}
               />
             </div>
-            {field("linkedin", "LinkedIn-profiel (link)", { inputMode: "url" })}
+            {field("linkedin", "LinkedIn-profiel (link, optioneel)", { inputMode: "url" })}
             <div className="grid gap-5 sm:grid-cols-2">
-              {field("instagram", "Instagram (link of @naam)")}
-              {field("facebook", "Facebook (link)")}
+              {field("instagram", "Instagram (link of @naam, optioneel)")}
+              {field("facebook", "Facebook (link, optioneel)")}
             </div>
           </>
         )}
@@ -456,6 +509,25 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
                 )}
                 {draft.worksVia === "vennootschap" && (
                   <>
+                    {draft.street.trim() !== "" && (
+                      <button
+                        type="button"
+                        onClick={copyHomeAddress}
+                        className="self-start rounded-md border border-border px-4 py-2 text-sm hover:bg-muted"
+                      >
+                        Mijn privéadres overnemen
+                      </button>
+                    )}
+                    {draft.street.trim() !== "" && (
+                      <p className="-mt-3 text-xs text-muted-foreground">
+                        Daarna kan je alles nog aanpassen, bv. alleen het huisnummer.
+                      </p>
+                    )}
+                    <AddressSearch
+                      token={token}
+                      label="Zoek het adres van de zetel"
+                      onPick={(hit) => setAddress("company", hit)}
+                    />
                     {field("companyStreet", "Maatschappelijke zetel: straat en nummer")}
                     <div className="grid gap-5 sm:grid-cols-[1fr_2fr]">
                       {field("companyPostalCode", "Postcode")}
@@ -582,20 +654,87 @@ function Row({ k, v }: { k: string; v: string }) {
   );
 }
 
-/** Which step holds each field, to jump there after a failed submit. */
-const FIELD_STEP: Record<string, number> = {
-  firstName: 0,
-  lastName: 0,
-  email: 0,
-  phone: 0,
-  nationality: 0,
-  nativeLanguage: 0,
-  street: 1,
-  postalCode: 1,
-  city: 1,
-  country: 1,
-  worksVia: 3,
-  companyName: 3,
-  vat: 3,
-  consent: 4,
-};
+/**
+ * Type-ahead address search (Photon / OpenStreetMap via our server). Picking a suggestion
+ * fills street, postal code, city and country; the fields below stay editable.
+ */
+function AddressSearch({
+  token,
+  onPick,
+  label = "Zoek je adres",
+}: {
+  token: string;
+  onPick: (hit: AddressHit) => void;
+  label?: string;
+}) {
+  const [q, setQ] = useState("");
+  const [hits, setHits] = useState<AddressHit[]>([]);
+  const [open, setOpen] = useState(false);
+  const seq = useRef(0);
+
+  useEffect(() => {
+    const query = q.trim();
+    if (query.length < 4) {
+      setHits([]);
+      return;
+    }
+    const id = ++seq.current;
+    const t = setTimeout(() => {
+      searchTeamAddress({ data: { token, q: query } })
+        .then((r) => {
+          if (id === seq.current) {
+            setHits(r);
+            setOpen(true);
+          }
+        })
+        .catch(() => {
+          if (id === seq.current) setHits([]);
+        });
+    }, 350);
+    return () => clearTimeout(t);
+  }, [q, token]);
+
+  return (
+    <div className="relative space-y-1.5">
+      <Label htmlFor={`search-${label}`}>{label}</Label>
+      <Input
+        id={`search-${label}`}
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        onFocus={() => hits.length && setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        placeholder="Begin te typen, bv. Nederwijk 94 Latem"
+        autoComplete="off"
+        role="combobox"
+        aria-expanded={open && hits.length > 0}
+      />
+      <p className="text-xs text-muted-foreground">
+        Kies een voorstel, of vul de velden hieronder zelf in.
+      </p>
+      {open && hits.length > 0 && (
+        <ul className="absolute left-0 right-0 top-[4.25rem] z-10 border border-[#d9d3c6] bg-white shadow-md">
+          {hits.map((h) => (
+            <li key={h.label}>
+              <button
+                type="button"
+                className="block w-full px-3 py-2 text-left text-sm hover:bg-[#f4f1ea]"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => {
+                  onPick(h);
+                  setQ("");
+                  setHits([]);
+                  setOpen(false);
+                }}
+              >
+                {h.label}
+              </button>
+            </li>
+          ))}
+          <li className="px-3 py-1 text-right text-[10px] text-muted-foreground">
+            © OpenStreetMap
+          </li>
+        </ul>
+      )}
+    </div>
+  );
+}
