@@ -413,7 +413,9 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
             />
           )}
 
-          {name === "build" && <Build onDone={next} />}
+          {name === "build" && (
+            <Build q={q} a={a} total={start?.total ?? null} count={count} onDone={next} />
+          )}
 
           {name === "reveal" && <Reveal count={count} homes={homes} onNext={next} />}
 
@@ -542,64 +544,118 @@ function Advisor() {
   );
 }
 
-const BUILD = [
-  "Jouw zoekgebied",
-  "Budget en grootte",
-  "Jouw wensen",
-  "Passende woningen in ons aanbod",
-];
-const BUILD_MS = 950;
+const SCAN_MS = 5200;
 
-/** "We stellen jouw selectie samen…": each line fills up and gets a tick, then the reveal. */
-function Build({ onDone }: { onDone: () => void }) {
+/** Fixed, evenly spread points for the radar (the same on every visit). */
+const DOTS = Array.from({ length: 44 }, (_, i) => {
+  const ang = (i * 137.5 * Math.PI) / 180;
+  const r = 22 + ((i * 53) % 90);
+  return { x: 120 + r * Math.cos(ang), y: 120 + r * Math.sin(ang), at: ang % (2 * Math.PI) };
+});
+
+/**
+ * "We scannen de regio": a radar sweeps twice over the coast while the visitor's own answers
+ * pass by; points light up as the beam passes, then only the share that matches stays lit
+ * (Bruno, 17 Dec: own animation, not Directimo's). The numbers are the live counts: the
+ * whole regional stock while scanning, the matching homes at the end.
+ */
+function Build({
+  q,
+  a,
+  total,
+  count,
+  onDone,
+}: {
+  q: Questionnaire;
+  a: Answers;
+  total: number | null;
+  count: number | null;
+  onDone: () => void;
+}) {
   const [t, setT] = useState(0);
   const done = useRef(onDone);
   done.current = onDone;
   useEffect(() => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const total = BUILD.length * BUILD_MS;
     const speed = reduce ? 3 : 1;
     const t0 = performance.now();
     let id = 0;
     const tick = (now: number) => {
       const el = (now - t0) * speed;
       setT(el);
-      if (el < total + 250) id = requestAnimationFrame(tick);
+      if (el < SCAN_MS + 1300) id = requestAnimationFrame(tick);
       else done.current();
     };
     id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
   }, []);
+
+  const lines = [
+    `📍 ${
+      a.towns.length
+        ? q.towns
+            .filter((x) => a.towns.includes(x.id))
+            .map((x) => x.label)
+            .join(", ")
+        : `Heel de ${q.regionName}`
+    }`,
+    a.type && a.type !== "unknown" ? `🏠 ${Q_TYPES[a.type].label}` : "🏠 Elk type woning",
+    a.beds ? `🛏️ ${a.beds} slaapkamers of meer` : "🛏️ Elk aantal slaapkamers",
+    `💶 ${q.budgets.find((b) => b.id === a.budget)?.label ?? "Elk budget"}`,
+    a.wishes.length ? `✨ ${a.wishes.map((w) => Q_WISHES[w].label).join(", ")}` : "✨ Jouw wensen",
+  ];
+  const scan = Math.min(1, t / SCAN_MS);
+  const ang = scan * 4 * Math.PI;
+  const line = lines[Math.min(lines.length - 1, Math.floor(scan * lines.length))];
+  const finished = t >= SCAN_MS;
+  const keep = total && count != null ? Math.max(1, Math.round((count / total) * DOTS.length)) : 6;
+  const scanned = total ? Math.round(total * Math.min(1, scan * 1.15)) : null;
+
   return (
-    <div className="qn-build" role="status">
+    <div className="qn-build qn-radar" role="status">
       <h2 className="qn-h" tabIndex={-1}>
-        We stellen jouw <em>persoonlijke selectie</em> samen…
+        We scannen{" "}
+        <em>{a.towns.length === 1 ? (lines[0] ?? "").slice(3) : `de ${q.regionName}`}</em> voor jou…
       </h2>
-      <ul>
-        {BUILD.map((label, i) => {
-          const p = Math.max(0, Math.min(1, (t - i * BUILD_MS) / BUILD_MS));
-          const state = p >= 1 ? "is-done" : p > 0 ? "is-busy" : "";
+      <svg viewBox="0 0 240 240" className="qn-radar-svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="qn-sweep" x1="0" x2="1">
+            <stop offset="0" stopColor="currentColor" stopOpacity="0" />
+            <stop offset="1" stopColor="currentColor" stopOpacity="0.5" />
+          </linearGradient>
+        </defs>
+        {[112, 80, 48].map((r) => (
+          <circle key={r} cx="120" cy="120" r={r} className="qn-radar-ring" />
+        ))}
+        <path d="M10 150 C60 120 90 160 130 128 S200 96 232 118" className="qn-radar-coast" />
+        {DOTS.map((d, i) => {
+          const lit = ang >= d.at + Math.PI / 2 || ang >= d.at + Math.PI * 2.5;
+          const fade = finished && i >= keep;
           return (
-            <li key={label} className={state}>
-              <span className="qn-build-row">
-                <span>{label}</span>
-                {p >= 1 ? (
-                  <span className="qn-tick is-on" aria-label="klaar">
-                    <Icon name="check" />
-                  </span>
-                ) : p > 0 ? (
-                  <span className="qn-pct">{Math.round(p * 100)}%</span>
-                ) : null}
-              </span>
-              {p > 0 && p < 1 && (
-                <span className="qn-build-bar" aria-hidden="true">
-                  <span style={{ transform: `scaleX(${p})` }} />
-                </span>
-              )}
-            </li>
+            <circle
+              key={i}
+              cx={d.x}
+              cy={d.y}
+              r={lit && !fade ? 4 : 3.2}
+              className={`qn-radar-dot${lit ? " is-lit" : ""}${fade ? " is-out" : ""}`}
+            />
           );
         })}
-      </ul>
+        {!finished && (
+          <path
+            d="M120 120 L232 120 A112 112 0 0 0 199 41 Z"
+            fill="url(#qn-sweep)"
+            transform={`rotate(${(ang * 180) / Math.PI} 120 120)`}
+          />
+        )}
+      </svg>
+      <p className="qn-radar-line" key={finished ? "end" : line}>
+        {finished ? "Gevonden. Wat niet past, valt af." : line}
+      </p>
+      <p className="qn-radar-num">
+        <strong>{finished && count != null ? count : (scanned ?? "…")}</strong>{" "}
+        <span>{finished && count != null ? "woningen passen bij jou" : "woningen gescand"}</span>
+      </p>
     </div>
   );
 }
