@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Listing } from "@/data/gold-estates";
 import { resized } from "@/lib/photo";
+import { drawLayout, type LayoutKey } from "./campaign-video-layouts";
 
 /**
  * The campaign video of a region questionnaire, drawn on a canvas: an intro with the count and a
@@ -33,6 +34,8 @@ export interface VideoInput {
   date: string;
   /** Social style of the ad set the video is for; changes the screen text. */
   style?: SocialStyle;
+  /** Video layout (campaign-video-layouts.ts); the map story when empty. */
+  layout?: LayoutKey | undefined;
 }
 
 /** Bruno's four social styles (one ad set each in every campaign). */
@@ -91,7 +94,7 @@ const COPY: Record<SocialStyle | "default", StyleCopy> = {
     button: "VERGELIJK IN 8 VRAGEN  →",
   },
 };
-const copyOf = (input: VideoInput) => COPY[input.style ?? "default"];
+export const copyOf = (input: VideoInput) => COPY[input.style ?? "default"];
 
 export const TIERS = ["Instap", "Middenklasse", "Hogere klasse", "Top van de kust"];
 
@@ -113,14 +116,16 @@ export function defaultNote(h: Listing): string {
 
 /** The video input of one variant (four homes) in one social style. */
 export function variantInput(
-  base: Omit<VideoInput, "cards" | "more" | "style">,
+  base: Omit<VideoInput, "cards" | "more" | "style" | "layout">,
   homes: Listing[],
   pool: Listing[],
   style: SocialStyle,
+  layout?: LayoutKey,
 ): VideoInput {
   return {
     ...base,
     style,
+    layout,
     cards: homes.map((home, i) => ({
       home,
       tier: TIERS[i] ?? "",
@@ -153,28 +158,28 @@ export function cardLines(
 }
 
 export const VIDEO_SECONDS = 30;
-const W = 1080;
+export const W = 1080;
 
-const INK = "#111214";
-const GOLD = "#b6a46e";
-const GOLD_HI = "#cbbb88";
-const WHITE = "#ffffff";
-const MUTED = "rgba(255,255,255,0.68)";
+export const INK = "#111214";
+export const GOLD = "#b6a46e";
+export const GOLD_HI = "#cbbb88";
+export const WHITE = "#ffffff";
+export const MUTED = "rgba(255,255,255,0.68)";
 
-const FONT = '"Open Sans", "Helvetica Neue", Arial, sans-serif';
+export const FONT = '"Open Sans", "Helvetica Neue", Arial, sans-serif';
 
-const eur = (n: number) =>
+export const eur = (n: number) =>
   new Intl.NumberFormat("nl-BE", {
     style: "currency",
     currency: "EUR",
     maximumFractionDigits: 0,
   }).format(n);
-const fmt = (n: number) => new Intl.NumberFormat("nl-BE").format(n);
-const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
-const ease = (t: number) => 1 - Math.pow(1 - clamp(t), 3);
-const easeIn = (t: number) => Math.pow(clamp(t), 2);
+export const fmt = (n: number) => new Intl.NumberFormat("nl-BE").format(n);
+export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+export const ease = (t: number) => 1 - Math.pow(1 - clamp(t), 3);
+export const easeIn = (t: number) => Math.pow(clamp(t), 2);
 /** 0→1 over [a, b] with ease-out. */
-const seg = (t: number, a: number, b: number) => ease((t - a) / (b - a));
+export const seg = (t: number, a: number, b: number) => ease((t - a) / (b - a));
 
 export const townLabel = (t: string) =>
   t.split(" / ")[0]!.replace(/^La Villajoyosa$/, "Villajoyosa");
@@ -222,12 +227,19 @@ export async function loadAssets(input: VideoInput): Promise<Assets> {
 
 /* ------------------------------------------------------------------ drawing helpers */
 
-function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+export function rr(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+) {
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
 }
 
-function text(
+export function text(
   ctx: CanvasRenderingContext2D,
   s: string,
   x: number,
@@ -246,7 +258,7 @@ function text(
 }
 
 /** Word-wraps into at most `lines` lines; returns the y below the last line. */
-function wrap(
+export function wrap(
   ctx: CanvasRenderingContext2D,
   s: string,
   x: number,
@@ -279,7 +291,7 @@ function wrap(
   return y + out.length * lh;
 }
 
-function chip(
+export function chip(
   ctx: CanvasRenderingContext2D,
   s: string,
   x: number,
@@ -303,7 +315,7 @@ function chip(
 }
 
 /** Photo with a slow zoom ("Ken Burns"), cover-fitted into the box. */
-function photo(
+export function photo(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement | null | undefined,
   x: number,
@@ -331,7 +343,7 @@ function photo(
   ctx.restore();
 }
 
-function check(
+export function check(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
@@ -445,7 +457,64 @@ const SEA_A = "#cfe3e8";
 const SEA_B = "#a9cdd6";
 const LAND_A = "#f3ecdc";
 const LAND_B = "#e4d8bb";
-const PAPER = "#f6f5f2";
+export const PAPER = "#f6f5f2";
+
+/**
+ * The first impression per social style (Bruno, 17 dec: the style must show in the first
+ * seconds, not only on the end card): its own hook, colours and badge in every layout.
+ */
+export interface StyleLook {
+  hook: (n: string) => [string, string];
+  sub: string;
+  badge: string;
+  accent: string;
+  /** Text on the accent colour. */
+  onAccent: string;
+  bg: string;
+}
+export const LOOKS: Record<SocialStyle | "default", StyleLook> = {
+  default: {
+    hook: (n) => [`${n} nieuwbouwwoningen.`, "Welke past bij jou?"],
+    sub: "Doe de gratis check: 8 korte vragen.",
+    badge: "NIEUWBOUW",
+    accent: GOLD,
+    onAccent: INK,
+    bg: PAPER,
+  },
+  pioneer: {
+    hook: () => ["NIEUW aan zee.", "Welke kies jij?"],
+    sub: "Ontdek in 1 minuut je match aan de Costa Blanca.",
+    badge: "+++ NIEUW +++",
+    accent: "#e0482d",
+    onAccent: WHITE,
+    bg: "#fff6f1",
+  },
+  driver: {
+    hook: (n) => [`${n} woningen.`, "Jouw shortlist in 60 sec."],
+    sub: "Jij kiest budget en ligging. Wij filteren.",
+    badge: "RESULTAAT",
+    accent: INK,
+    onAccent: GOLD_HI,
+    bg: "#ffffff",
+  },
+  harmonizer: {
+    hook: () => ["Rustig zoeken,", "samen met je adviseur."],
+    sub: "Op je eigen tempo, zonder druk.",
+    badge: "SAMEN",
+    accent: "#3d7c6b",
+    onAccent: WHITE,
+    bg: "#f1f6f3",
+  },
+  analyst: {
+    hook: (n) => [`${n} woningen`, "naast elkaar gelegd."],
+    sub: "Prijs, m² en ligging: vergelijk zelf.",
+    badge: "IN CIJFERS",
+    accent: "#244f79",
+    onAccent: WHITE,
+    bg: "#f1f4f8",
+  },
+};
+export const lookOf = (input: VideoInput) => LOOKS[input.style ?? "default"];
 
 function projector(
   region: string,
@@ -609,7 +678,7 @@ const MORE_AT = INTRO + 4 * CARD; // 23
 const END_AT = 26.5;
 
 /** Logo top left (dark or light version), optional label top right. */
-function header(
+export function header(
   ctx: CanvasRenderingContext2D,
   a: Assets,
   top: number,
@@ -640,20 +709,28 @@ function drawIntro(
   ctx.fillRect(0, 0, W, H);
   const top = H > 1500 ? 150 : 56;
   header(ctx, a, top, true);
-  const y0 = top + 140;
-  const f = seg(t, 0.1, 0.7);
-  ctx.save();
-  ctx.globalAlpha = f;
-  ctx.translate(0, (1 - f) * 26);
-  text(ctx, input.region, 60, y0, 76, { weight: 700, color: INK });
-  const shown = Math.round(input.total * seg(t, 0.5, 2.2));
-  text(ctx, copyOf(input).intro(fmt(shown)), 60, y0 + 64, 38, {
-    weight: 400,
-    color: "#4a4740",
+  const look = lookOf(input);
+  const hook = look.hook(fmt(input.total));
+  // The hook stands from the very first frame: that is the first impression of the style.
+  chip(ctx, look.badge, W - 60, top + 2, {
+    bg: look.accent,
+    color: look.onAccent,
+    size: 24,
+    align: "right",
   });
-  ctx.restore();
+  const y0 = top + 150;
+  text(ctx, hook[0], 60, y0, 72, { weight: 800, color: INK });
+  text(ctx, hook[1], 60, y0 + 74, 60, {
+    weight: 800,
+    color: look.accent === INK ? "#8a7640" : look.accent,
+  });
   ctx.fillStyle = GOLD;
-  ctx.fillRect(60, y0 + 100, 140 * seg(t, 0.4, 1.2), 5);
+  ctx.fillRect(60, y0 + 104, 140 * seg(t, 0.2, 1.0), 5);
+  text(ctx, input.region, W - 60, y0 + 110, 26, {
+    weight: 700,
+    color: "#6b6658",
+    align: "right",
+  });
   const box = { x: 40, y: y0 + 140, w: W - 80, h: H - (y0 + 140) - (H > 1500 ? 230 : 60) };
   drawMap(ctx, input, box, {
     land: seg(t, 0.2, 1.6),
@@ -809,7 +886,7 @@ function drawMore(
   });
 }
 
-function drawEnd(
+export function drawEnd(
   ctx: CanvasRenderingContext2D,
   t: number,
   H: number,
@@ -840,14 +917,22 @@ function drawEnd(
   ctx.save();
   ctx.globalAlpha = b;
   const by = cy + 320;
-  rr(ctx, 60, by, W - 120, 118, 4);
-  ctx.fillStyle = GOLD;
+  const look = lookOf(input);
+  const accent = look.accent === INK ? GOLD : look.accent;
+  const pulse = 1 + 0.035 * Math.sin(t * Math.PI * 2.4);
+  ctx.save();
+  ctx.translate(W / 2, by + 59);
+  ctx.scale(pulse, pulse);
+  ctx.translate(-W / 2, -(by + 59));
+  rr(ctx, 60, by, W - 120, 118, 59);
+  ctx.fillStyle = accent;
   ctx.fill();
   text(ctx, copy.button, W / 2, by + 72, 38, {
     weight: 700,
-    color: INK,
+    color: look.accent === INK ? INK : look.onAccent,
     align: "center",
   });
+  ctx.restore();
   ctx.restore();
   text(ctx, "Gold Estates | International Investments", W / 2, by + 200, 28, {
     weight: 600,
@@ -870,6 +955,10 @@ export function drawFrame(
   input: VideoInput,
   a: Assets,
 ) {
+  if (input.layout && input.layout !== "kaart") {
+    drawLayout(ctx, t, H, input, a);
+    return;
+  }
   ctx.save();
   if (t < INTRO) drawIntro(ctx, t, H, input, a);
   else if (t < MORE_AT) {

@@ -12,6 +12,7 @@ import {
   variantInput,
   type SocialStyle,
 } from "@/components/pms/campaign-video";
+import { LAYOUTS } from "@/components/pms/campaign-video-layouts";
 import { getCampaignPreview } from "@/lib/questionnaire.functions";
 
 export const Route = createFileRoute("/pms-admin/meta_/nakijken")({
@@ -64,8 +65,11 @@ function ReviewPage() {
   const variants = data?.variants ?? [];
   const v = variants[Math.min(vi, Math.max(0, variants.length - 1))];
   const input = useMemo(
-    () => (base && v && data ? variantInput(base, v.homes, data.carousel, style) : null),
-    [base, v, data, style],
+    () =>
+      base && v && data
+        ? variantInput(base, v.homes, data.carousel, style, LAYOUTS[vi]?.key)
+        : null,
+    [base, v, data, style, vi],
   );
   const copy = ads?.styles[style];
   const meta = SOCIAL_STYLES.find((s) => s.key === style)!;
@@ -138,7 +142,9 @@ function ReviewPage() {
                   onClick={() => setVi(i)}
                   className={`rounded-md border p-2 text-left text-sm ${i === vi ? "border-foreground ring-1 ring-foreground" : ""}`}
                 >
-                  <span className="text-muted-foreground">{i + 1}.</span> {x.label}
+                  <span className="text-muted-foreground">{i + 1}.</span>{" "}
+                  <span className="font-medium">{LAYOUTS[i]?.label}</span>
+                  <span className="block text-xs text-muted-foreground">{x.label}</span>
                 </button>
               ))}
             </div>

@@ -564,3 +564,9 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   (src/data/campaign-ads.ts). Nakijken: /pms-admin/meta/nakijken. Live pas na Bruno's akkoord; Meta-
   concept CAMP/48 = campagne 120253467349710389. Video's renderen: workflow campaign-videos.yml →
   bucket campaign-videos. Stijl van de lead: utm_content → GHL-tag stijl-<stijl> + regel in GOAT-notitie.
+- Video's herwerkt (Bruno, 17 dec: "te hard op elkaar"): 10 verschillende videostijlen
+  (src/components/pms/campaign-video-layouts.ts: kaart, carrousel, volledig scherm, feed, swipen, quiz,
+  prijsteller, polaroids, WhatsApp-chat, nieuwsflash), sociale stijl zichtbaar vanaf frame 0 (eigen
+  kleur, badge, haakzin, knoptekst) en pulserende knop. Render start alleen nog door een request-bestand
+  op main (niet op een werkbranch). Nog: Bruno's akkoord → hernieuwde render → video's in Meta-concept
+  vervangen → pas live na zijn akkoord.
