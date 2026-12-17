@@ -537,3 +537,15 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
 - Meta-advertenties: eerste live test zodra het token er is (één concept, nakijken in Ads
   Manager); URL-tags op de bestaande campagnes voorstellen; WhatsApp-leads uit XMS in de PMS.
 - Later: video-ecosysteem, WhatsApp-meldingen via XMS.
+
+## Aanmeldflow nieuwe medewerkers (17 dec. 2026)
+
+- Bruno, Nicolas en Thijmen (toegangslijst in XMS Messenger, geen PMS-login nodig) zeggen in
+  Claude "create member" / "new member" (skill create-member + connector XMS Messenger, werkt ook
+  met een gratis Claude-account).
+- Link gold-estates.com/aanmelden/<link>, 7 dagen geldig, autosave, noindex; SQL db/pms/106.
+- Na insturen: GHL-contact (bestaande velden General Info / Recruitment) en mail naar wie de link
+  maakte (+ secret TEAMLID_NOTIFY, optioneel). Geen tags en geen GHL-workflows (Bruno, 17 dec.):
+  Claude regelt alles via XMS Messenger en het PMS.
+- Goedkeuren door eender wie van de drie, met verplicht GOAT-rol en team; daarna Workspace, GOAT,
+  PMS-login (gsm en functie al in de handtekening, wachtwoordlink in de welkomstmail).
