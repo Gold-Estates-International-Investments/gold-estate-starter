@@ -148,6 +148,45 @@ function styleLine(tags: string[]): string {
     : "";
 }
 
+/** Emoji per "Label: value" line, so the note reads at a glance in HighLevel and GOAT (Bruno). */
+const LINE_EMOJI: Array<[RegExp, string]> = [
+  [/^Formulier:/, "📋"],
+  [/^Pagina:/, "🌐"],
+  [/^Bron:/, "📣"],
+  [/^Interesse:/, "🏠"],
+  [/^Telefoon:/, "📞"],
+  [/^Vertrekluchthaven:/, "✈️"],
+  [/^Sociale stijl:/, "🧭"],
+  [/^Vragenlijst /, "📝"],
+  [/^Woning van het formulier:/, "🏠"],
+  [/^Woning op de site:/, "🔗"],
+  [/^Woning:/, "🏡"],
+  [/^Doel:/, "🎯"],
+  [/^Gebied:/, "📍"],
+  [/^Moet erbij:/, "✨"],
+  [/^Slaapkamers:/, "🛏️"],
+  [/^Budget:/, "💶"],
+  [/^Termijn:/, "⏳"],
+  [/^Betaling:/, "🏦"],
+  [/^Passende woningen/, "🔎"],
+  [/^Herkomst:/, "↩️"],
+  [/^Campagne:/, "📣"],
+  [/^Bezoeken:/, "👣"],
+  [/^Bekeken woningen:/, "👀"],
+  [/^Favorieten:/, "❤️"],
+];
+
+/** Puts the matching emoji in front of each known line; other lines stay as they are. */
+export function withEmoji(text: string): string {
+  return text
+    .split("\n")
+    .map((line) => {
+      const hit = LINE_EMOJI.find(([re]) => re.test(line.trim()));
+      return hit ? `${hit[1]} ${line.trim()}` : line;
+    })
+    .join("\n");
+}
+
 export function leadNote(lead: LeadInput, tags: string[], formName?: string, page?: string) {
   const pick = (prefix: string) =>
     tags.find((t) => t.startsWith(prefix))?.slice(prefix.length) ?? "";
@@ -164,7 +203,7 @@ export function leadNote(lead: LeadInput, tags: string[], formName?: string, pag
     airportLine(tags),
     styleLine(tags),
   ].filter(Boolean);
-  return `${head.join("\n")}\n\n${lead.message || "(geen bericht)"}`;
+  return withEmoji(`${head.join("\n")}\n\n${lead.message || "(geen bericht)"}`);
 }
 
 async function addNote(contactId: string, lead: LeadInput, tags: string[], apiKey: string) {
