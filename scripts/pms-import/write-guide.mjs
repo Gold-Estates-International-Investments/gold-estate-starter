@@ -27,7 +27,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
 if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
-const MODEL = "claude-opus-5-5";
+// Pillar pages on Sonnet (Bruno, 17 Dec 2026: own budget of ~$50 for the eight pages); the
+// regular guides stay on Opus.
+const MODEL = process.argv.slice(2).includes("pillar") ? "claude-sonnet-5-5" : "claude-opus-5-5";
 const DRY = process.env.DRY_RUN === "1";
 
 const anthropic = trackUsage(
