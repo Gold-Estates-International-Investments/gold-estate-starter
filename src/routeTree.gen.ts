@@ -64,6 +64,7 @@ import { Route as ApiMailPreferencesRouteImport } from './routes/api/mail/prefer
 import { Route as ApiMailResendRouteImport } from './routes/api/mail/resend'
 import { Route as ApiMailTrackRouteImport } from './routes/api/mail/track'
 import { Route as ApiMailUnsubscribeRouteImport } from './routes/api/mail/unsubscribe'
+import { Route as ApiPmsCampaignVideoRouteImport } from './routes/api/pms/campaign-video'
 import { Route as ApiPmsImportRouteImport } from './routes/api/pms/import'
 import { Route as ApiPmsTeamAccountRouteImport } from './routes/api/pms/team-account'
 import { Route as ApiPmsTeamApplicationsRouteImport } from './routes/api/pms/team-applications'
@@ -72,6 +73,7 @@ import { Route as PmsAdminBlogIndexRouteImport } from './routes/pms-admin/blog/i
 import { Route as PmsAdminBlogPostIdRouteImport } from './routes/pms-admin/blog/$postId'
 import { Route as PmsAdminBlogNieuwRouteImport } from './routes/pms-admin/blog/nieuw'
 import { Route as PmsAdminMetaCampagnesRouteImport } from './routes/pms-admin/meta_.campagnes'
+import { Route as PmsAdminMetaNakijkenRouteImport } from './routes/pms-admin/meta_.nakijken'
 import { Route as PmsAdminPandenIndexRouteImport } from './routes/pms-admin/panden/index'
 import { Route as PmsAdminPandenPropertyIdRouteImport } from './routes/pms-admin/panden/$propertyId'
 import { Route as PmsAdminPandenNieuwRouteImport } from './routes/pms-admin/panden/nieuw'
@@ -364,6 +366,11 @@ const ApiMailUnsubscribeRoute = ApiMailUnsubscribeRouteImport.update({
   path: '/api/mail/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPmsCampaignVideoRoute = ApiPmsCampaignVideoRouteImport.update({
+  id: '/api/pms/campaign-video',
+  path: '/api/pms/campaign-video',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPmsImportRoute = ApiPmsImportRouteImport.update({
   id: '/api/pms/import',
   path: '/api/pms/import',
@@ -402,6 +409,11 @@ const PmsAdminBlogNieuwRoute = PmsAdminBlogNieuwRouteImport.update({
 const PmsAdminMetaCampagnesRoute = PmsAdminMetaCampagnesRouteImport.update({
   id: '/meta_/campagnes',
   path: '/meta/campagnes',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
+const PmsAdminMetaNakijkenRoute = PmsAdminMetaNakijkenRouteImport.update({
+  id: '/meta_/nakijken',
+  path: '/meta/nakijken',
   getParentRoute: () => PmsAdminRouteRoute,
 } as any)
 const PmsAdminPandenIndexRoute = PmsAdminPandenIndexRouteImport.update({
@@ -547,6 +559,7 @@ export interface FileRoutesByFullPath {
   '/api/mail/resend': typeof ApiMailResendRoute
   '/api/mail/track': typeof ApiMailTrackRoute
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
+  '/api/pms/campaign-video': typeof ApiPmsCampaignVideoRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/api/pms/team-account': typeof ApiPmsTeamAccountRoute
   '/api/pms/team-applications': typeof ApiPmsTeamApplicationsRouteWithChildren
@@ -554,6 +567,7 @@ export interface FileRoutesByFullPath {
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/meta/campagnes': typeof PmsAdminMetaCampagnesRoute
+  '/pms-admin/meta/nakijken': typeof PmsAdminMetaNakijkenRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
@@ -627,6 +641,7 @@ export interface FileRoutesByTo {
   '/api/mail/resend': typeof ApiMailResendRoute
   '/api/mail/track': typeof ApiMailTrackRoute
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
+  '/api/pms/campaign-video': typeof ApiPmsCampaignVideoRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/api/pms/team-account': typeof ApiPmsTeamAccountRoute
   '/api/pms/team-applications': typeof ApiPmsTeamApplicationsRouteWithChildren
@@ -634,6 +649,7 @@ export interface FileRoutesByTo {
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/meta/campagnes': typeof PmsAdminMetaCampagnesRoute
+  '/pms-admin/meta/nakijken': typeof PmsAdminMetaNakijkenRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
@@ -709,6 +725,7 @@ export interface FileRoutesById {
   '/api/mail/resend': typeof ApiMailResendRoute
   '/api/mail/track': typeof ApiMailTrackRoute
   '/api/mail/unsubscribe': typeof ApiMailUnsubscribeRoute
+  '/api/pms/campaign-video': typeof ApiPmsCampaignVideoRoute
   '/api/pms/import': typeof ApiPmsImportRoute
   '/api/pms/team-account': typeof ApiPmsTeamAccountRoute
   '/api/pms/team-applications': typeof ApiPmsTeamApplicationsRouteWithChildren
@@ -716,6 +733,7 @@ export interface FileRoutesById {
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/meta_/campagnes': typeof PmsAdminMetaCampagnesRoute
+  '/pms-admin/meta_/nakijken': typeof PmsAdminMetaNakijkenRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
@@ -792,6 +810,7 @@ export interface FileRouteTypes {
     | '/api/mail/resend'
     | '/api/mail/track'
     | '/api/mail/unsubscribe'
+    | '/api/pms/campaign-video'
     | '/api/pms/import'
     | '/api/pms/team-account'
     | '/api/pms/team-applications'
@@ -799,6 +818,7 @@ export interface FileRouteTypes {
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
     | '/pms-admin/meta/campagnes'
+    | '/pms-admin/meta/nakijken'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
@@ -872,6 +892,7 @@ export interface FileRouteTypes {
     | '/api/mail/resend'
     | '/api/mail/track'
     | '/api/mail/unsubscribe'
+    | '/api/pms/campaign-video'
     | '/api/pms/import'
     | '/api/pms/team-account'
     | '/api/pms/team-applications'
@@ -879,6 +900,7 @@ export interface FileRouteTypes {
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
     | '/pms-admin/meta/campagnes'
+    | '/pms-admin/meta/nakijken'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
@@ -953,6 +975,7 @@ export interface FileRouteTypes {
     | '/api/mail/resend'
     | '/api/mail/track'
     | '/api/mail/unsubscribe'
+    | '/api/pms/campaign-video'
     | '/api/pms/import'
     | '/api/pms/team-account'
     | '/api/pms/team-applications'
@@ -960,6 +983,7 @@ export interface FileRouteTypes {
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
     | '/pms-admin/meta_/campagnes'
+    | '/pms-admin/meta_/nakijken'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
@@ -1020,6 +1044,7 @@ export interface RootRouteChildren {
   ApiMailResendRoute: typeof ApiMailResendRoute
   ApiMailTrackRoute: typeof ApiMailTrackRoute
   ApiMailUnsubscribeRoute: typeof ApiMailUnsubscribeRoute
+  ApiPmsCampaignVideoRoute: typeof ApiPmsCampaignVideoRoute
   ApiPmsImportRoute: typeof ApiPmsImportRoute
   ApiPmsTeamAccountRoute: typeof ApiPmsTeamAccountRoute
   ApiPmsTeamApplicationsRoute: typeof ApiPmsTeamApplicationsRouteWithChildren
@@ -1422,6 +1447,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMailUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/pms/campaign-video': {
+      id: '/api/pms/campaign-video'
+      path: '/api/pms/campaign-video'
+      fullPath: '/api/pms/campaign-video'
+      preLoaderRoute: typeof ApiPmsCampaignVideoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/pms/import': {
       id: '/api/pms/import'
       path: '/api/pms/import'
@@ -1476,6 +1508,13 @@ declare module '@tanstack/react-router' {
       path: '/meta/campagnes'
       fullPath: '/pms-admin/meta/campagnes'
       preLoaderRoute: typeof PmsAdminMetaCampagnesRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
+    '/pms-admin/meta_/nakijken': {
+      id: '/pms-admin/meta_/nakijken'
+      path: '/meta/nakijken'
+      fullPath: '/pms-admin/meta/nakijken'
+      preLoaderRoute: typeof PmsAdminMetaNakijkenRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
     '/pms-admin/panden/': {
@@ -1612,6 +1651,7 @@ interface PmsAdminRouteRouteChildren {
   PmsAdminBlogPostIdRoute: typeof PmsAdminBlogPostIdRoute
   PmsAdminBlogNieuwRoute: typeof PmsAdminBlogNieuwRoute
   PmsAdminMetaCampagnesRoute: typeof PmsAdminMetaCampagnesRoute
+  PmsAdminMetaNakijkenRoute: typeof PmsAdminMetaNakijkenRoute
   PmsAdminPandenPropertyIdRoute: typeof PmsAdminPandenPropertyIdRoute
   PmsAdminPandenNieuwRoute: typeof PmsAdminPandenNieuwRoute
   PmsAdminPandenTekstenRoute: typeof PmsAdminPandenTekstenRoute
@@ -1640,6 +1680,7 @@ const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
   PmsAdminBlogPostIdRoute: PmsAdminBlogPostIdRoute,
   PmsAdminBlogNieuwRoute: PmsAdminBlogNieuwRoute,
   PmsAdminMetaCampagnesRoute: PmsAdminMetaCampagnesRoute,
+  PmsAdminMetaNakijkenRoute: PmsAdminMetaNakijkenRoute,
   PmsAdminPandenPropertyIdRoute: PmsAdminPandenPropertyIdRoute,
   PmsAdminPandenNieuwRoute: PmsAdminPandenNieuwRoute,
   PmsAdminPandenTekstenRoute: PmsAdminPandenTekstenRoute,
@@ -1708,6 +1749,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMailResendRoute: ApiMailResendRoute,
   ApiMailTrackRoute: ApiMailTrackRoute,
   ApiMailUnsubscribeRoute: ApiMailUnsubscribeRoute,
+  ApiPmsCampaignVideoRoute: ApiPmsCampaignVideoRoute,
   ApiPmsImportRoute: ApiPmsImportRoute,
   ApiPmsTeamAccountRoute: ApiPmsTeamAccountRoute,
   ApiPmsTeamApplicationsRoute: ApiPmsTeamApplicationsRouteWithChildren,
