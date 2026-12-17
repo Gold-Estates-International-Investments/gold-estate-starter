@@ -96,7 +96,107 @@ function Shell({ children }: { children: ReactNode }) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Welcome video with sound. Browsers only allow sound after a tap. The tap on "Versturen"
+// counts: primeWelcomeVideo() runs inside that tap and unlocks this one <video> element
+// (iOS Safari unlocks per element), which the thank-you page then shows and plays with
+// sound. Without that tap (page reopened later) it starts muted with a big sound button,
+// and the first tap anywhere on the page turns the sound on.
+
+const VIDEO_SRC = "/welkom/welkom-team.mp4";
+const VIDEO_POSTER = "/welkom/welkom-team-poster.jpg";
+let welcomeVideo: HTMLVideoElement | null = null;
+let welcomePrimed = false;
+
+function videoElement(): HTMLVideoElement {
+  if (!welcomeVideo) {
+    const v = document.createElement("video");
+    v.src = VIDEO_SRC;
+    v.poster = VIDEO_POSTER;
+    v.playsInline = true;
+    v.preload = "auto";
+    v.controls = true;
+    v.className = "block w-full bg-[#141b28]";
+    welcomeVideo = v;
+  }
+  return welcomeVideo;
+}
+
+/** Call synchronously in the click handler of "Versturen". */
+function primeWelcomeVideo() {
+  try {
+    const v = videoElement();
+    v.muted = false;
+    const p = v.play();
+    welcomePrimed = true;
+    p?.then(() => {
+      if (!v.isConnected) {
+        v.pause();
+        v.currentTime = 0;
+      }
+    }).catch(() => {
+      welcomePrimed = false;
+    });
+  } catch {
+    welcomePrimed = false;
+  }
+}
+
+function WelcomeVideo() {
+  const box = useRef<HTMLDivElement>(null);
+  const [muted, setMuted] = useState(false);
+
+  useEffect(() => {
+    const v = videoElement();
+    box.current?.prepend(v);
+    v.currentTime = 0;
+    const start = (withSound: boolean) => {
+      v.muted = !withSound;
+      setMuted(!withSound);
+      return v.play();
+    };
+    start(welcomePrimed).catch(() => start(false).catch(() => setMuted(true)));
+    const unmute = () => {
+      if (!v.muted) return;
+      v.muted = false;
+      setMuted(false);
+      v.currentTime = 0;
+      void v.play().catch(() => undefined);
+    };
+    const onVolume = () => setMuted(v.muted);
+    v.addEventListener("volumechange", onVolume);
+    document.addEventListener("pointerdown", unmute, { once: true });
+    return () => {
+      v.removeEventListener("volumechange", onVolume);
+      document.removeEventListener("pointerdown", unmute);
+      v.pause();
+      v.remove();
+    };
+  }, []);
+
+  return (
+    <div ref={box} className="relative mt-6">
+      {muted && (
+        <button
+          type="button"
+          onClick={() => {
+            const v = videoElement();
+            v.muted = false;
+            v.currentTime = 0;
+            void v.play();
+          }}
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-[#b08d4a] px-6 py-3 text-base font-medium text-white shadow-lg"
+        >
+          🔊 Tik voor geluid
+        </button>
+      )}
+    </div>
+  );
+}
+
 function ThankYou({ firstName }: { firstName: string }) {
+  // The form is long: without this the page opens where the "Versturen" button was.
+  useEffect(() => window.scrollTo({ top: 0 }), []);
   return (
     <Shell>
       <h1 className="mt-3 text-3xl font-light tracking-[-0.02em] md:text-4xl">
@@ -105,16 +205,7 @@ function ThankYou({ firstName }: { firstName: string }) {
       <p className="mt-4 leading-relaxed text-muted-foreground">
         Je aanmelding is goed ontvangen. Fijn dat je deel wil uitmaken van ons team.
       </p>
-      <video
-        className="mt-6 w-full bg-[#141b28]"
-        src="/welkom/welkom-team.mp4"
-        poster="/welkom/welkom-team-poster.jpg"
-        autoPlay
-        muted
-        playsInline
-        controls
-        preload="metadata"
-      />
+      <WelcomeVideo />
       <section className="mt-6 bg-white p-5 md:p-7">
         <div className="flex items-center gap-4">
           <img
@@ -523,10 +614,10 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
                 onChange={(e) => set("experience", e.target.value)}
               />
             </div>
-            {field("linkedin", "LinkedIn-profiel (link, optioneel)", { inputMode: "url" })}
+            {field("linkedin", "LinkedIn-profiel (link)", { inputMode: "url" })}
             <div className="grid gap-5 sm:grid-cols-2">
-              {field("instagram", "Instagram (link of @naam, optioneel)")}
-              {field("facebook", "Facebook (link, optioneel)")}
+              {field("instagram", "Instagram (link of @naam)")}
+              {field("facebook", "Facebook (link)")}
             </div>
           </>
         )}
@@ -724,7 +815,14 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
               Volgende
             </Button>
           ) : (
-            <Button type="button" onClick={() => void submit()} disabled={busy}>
+            <Button
+              type="button"
+              onClick={() => {
+                if (consent) primeWelcomeVideo();
+                void submit();
+              }}
+              disabled={busy}
+            >
               {busy ? "Bezig…" : "Aanmelding versturen"}
             </Button>
           )}
