@@ -127,3 +127,46 @@ export async function questionnaireHomes(f: QuestionnaireFilter, n = 3): Promise
   await finishCards(items, "nl-be");
   return items;
 }
+
+export interface CampaignPreview {
+  total: number;
+  /** Four homes for the video: budget, middle, upper and top of the range. */
+  video: Listing[];
+  /** As many homes as fit a carousel (max 10), cheap to expensive, one per town where possible. */
+  carousel: Listing[];
+}
+
+/** Homes for the ad mock-ups in PMS → Meta-advertenties → Campagne-preview. */
+export function campaignPreview(slug: string): Promise<CampaignPreview | null> {
+  const q = questionnaireBySlug(slug);
+  if (!q) return Promise.resolve(null);
+  return memo(`campaign-preview:${slug}`, 10 * 60_000, async () => {
+    const base = await args(q, { slug });
+    const [asc, desc, count] = await Promise.all([
+      rpc<Row[]>("search_properties", { ...base, _sort: "price_asc", _limit: 100 }),
+      rpc<Row[]>("search_properties", { ...base, _sort: "price_desc", _limit: 100 }),
+      questionnaireCount({ slug }),
+    ]);
+    const seen = new Set<string>();
+    const rows = [...asc, ...desc.reverse()].filter((r) => {
+      if (seen.has(r.reference) || !(r.image_url || r.image_path) || !r.price) return false;
+      seen.add(r.reference);
+      return true;
+    });
+    const items = rows.map(toListing);
+    await finishCards(items, "nl-be");
+    const at = (p: number) => items[Math.min(items.length - 1, Math.floor(p * items.length))]!;
+    const video = items.length ? [at(0.08), at(0.42), at(0.7), at(0.9)] : [];
+    // Carousel: spread over the price range, one home per town first.
+    const towns = new Set<string>();
+    const carousel: Listing[] = [];
+    for (let i = 0; i < 10 && items.length; i++) {
+      const start = Math.floor((i / 10) * items.length);
+      const pick =
+        items.slice(start).find((h) => !towns.has(h.town) && !carousel.includes(h)) ?? at(i / 10);
+      towns.add(pick.town);
+      if (!carousel.includes(pick)) carousel.push(pick);
+    }
+    return { total: count.total, video, carousel };
+  });
+}

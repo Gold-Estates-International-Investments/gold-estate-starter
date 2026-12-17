@@ -59,3 +59,15 @@ export const questionnaireMatches = createServerFn({ method: "POST" })
       return [];
     }
   });
+
+export const getCampaignPreview = createServerFn({ method: "GET" })
+  .validator((d: { slug: string }) => z.object({ slug: z.string().max(60) }).parse(d))
+  .handler(async ({ data }) => {
+    const { campaignPreview } = await import("./questionnaire.server");
+    try {
+      return await campaignPreview(data.slug);
+    } catch (err) {
+      console.error("campaign preview failed", err);
+      return null;
+    }
+  });

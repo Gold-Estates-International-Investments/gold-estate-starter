@@ -70,6 +70,7 @@ import { Route as ApiPmsTeamCreateAccessRouteImport } from './routes/api/pms/tea
 import { Route as PmsAdminBlogIndexRouteImport } from './routes/pms-admin/blog/index'
 import { Route as PmsAdminBlogPostIdRouteImport } from './routes/pms-admin/blog/$postId'
 import { Route as PmsAdminBlogNieuwRouteImport } from './routes/pms-admin/blog/nieuw'
+import { Route as PmsAdminMetaCampagnesRouteImport } from './routes/pms-admin/meta_.campagnes'
 import { Route as PmsAdminPandenIndexRouteImport } from './routes/pms-admin/panden/index'
 import { Route as PmsAdminPandenPropertyIdRouteImport } from './routes/pms-admin/panden/$propertyId'
 import { Route as PmsAdminPandenNieuwRouteImport } from './routes/pms-admin/panden/nieuw'
@@ -392,6 +393,11 @@ const PmsAdminBlogNieuwRoute = PmsAdminBlogNieuwRouteImport.update({
   path: '/blog/nieuw',
   getParentRoute: () => PmsAdminRouteRoute,
 } as any)
+const PmsAdminMetaCampagnesRoute = PmsAdminMetaCampagnesRouteImport.update({
+  id: '/meta_/campagnes',
+  path: '/meta/campagnes',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
 const PmsAdminPandenIndexRoute = PmsAdminPandenIndexRouteImport.update({
   id: '/panden/',
   path: '/panden/',
@@ -540,6 +546,7 @@ export interface FileRoutesByFullPath {
   '/api/pms/team-create-access': typeof ApiPmsTeamCreateAccessRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
+  '/pms-admin/meta/campagnes': typeof PmsAdminMetaCampagnesRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
@@ -618,6 +625,7 @@ export interface FileRoutesByTo {
   '/api/pms/team-create-access': typeof ApiPmsTeamCreateAccessRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
+  '/pms-admin/meta/campagnes': typeof PmsAdminMetaCampagnesRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
@@ -698,6 +706,7 @@ export interface FileRoutesById {
   '/api/pms/team-create-access': typeof ApiPmsTeamCreateAccessRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
+  '/pms-admin/meta_/campagnes': typeof PmsAdminMetaCampagnesRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
   '/pms-admin/panden/teksten': typeof PmsAdminPandenTekstenRoute
@@ -779,6 +788,7 @@ export interface FileRouteTypes {
     | '/api/pms/team-create-access'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
+    | '/pms-admin/meta/campagnes'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
@@ -857,6 +867,7 @@ export interface FileRouteTypes {
     | '/api/pms/team-create-access'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
+    | '/pms-admin/meta/campagnes'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
@@ -936,6 +947,7 @@ export interface FileRouteTypes {
     | '/api/pms/team-create-access'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
+    | '/pms-admin/meta_/campagnes'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
     | '/pms-admin/panden/teksten'
@@ -1439,6 +1451,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PmsAdminBlogNieuwRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
+    '/pms-admin/meta_/campagnes': {
+      id: '/pms-admin/meta_/campagnes'
+      path: '/meta/campagnes'
+      fullPath: '/pms-admin/meta/campagnes'
+      preLoaderRoute: typeof PmsAdminMetaCampagnesRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
     '/pms-admin/panden/': {
       id: '/pms-admin/panden/'
       path: '/panden'
@@ -1572,6 +1591,7 @@ interface PmsAdminRouteRouteChildren {
   PmsAdminIndexRoute: typeof PmsAdminIndexRoute
   PmsAdminBlogPostIdRoute: typeof PmsAdminBlogPostIdRoute
   PmsAdminBlogNieuwRoute: typeof PmsAdminBlogNieuwRoute
+  PmsAdminMetaCampagnesRoute: typeof PmsAdminMetaCampagnesRoute
   PmsAdminPandenPropertyIdRoute: typeof PmsAdminPandenPropertyIdRoute
   PmsAdminPandenNieuwRoute: typeof PmsAdminPandenNieuwRoute
   PmsAdminPandenTekstenRoute: typeof PmsAdminPandenTekstenRoute
@@ -1599,6 +1619,7 @@ const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
   PmsAdminIndexRoute: PmsAdminIndexRoute,
   PmsAdminBlogPostIdRoute: PmsAdminBlogPostIdRoute,
   PmsAdminBlogNieuwRoute: PmsAdminBlogNieuwRoute,
+  PmsAdminMetaCampagnesRoute: PmsAdminMetaCampagnesRoute,
   PmsAdminPandenPropertyIdRoute: PmsAdminPandenPropertyIdRoute,
   PmsAdminPandenNieuwRoute: PmsAdminPandenNieuwRoute,
   PmsAdminPandenTekstenRoute: PmsAdminPandenTekstenRoute,

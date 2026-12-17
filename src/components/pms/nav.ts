@@ -1,5 +1,6 @@
 import type { PermissionKey } from "@/lib/pms/permissions";
 import {
+  Smartphone,
   Building2,
   CalendarClock,
   Coins,
@@ -121,6 +122,10 @@ export const PMS_NAV: PmsNavItem[] = [
     label: "Meta-advertenties",
     icon: Megaphone,
     motion: "wiggle",
+    children: [
+      { to: "/pms-admin/meta", label: "Advertenties", icon: Megaphone, exact: true },
+      { to: "/pms-admin/meta/campagnes", label: "Campagne-preview", icon: Smartphone },
+    ],
   },
   {
     key: "mail",
