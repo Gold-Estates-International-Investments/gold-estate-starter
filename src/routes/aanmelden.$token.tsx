@@ -614,10 +614,10 @@ function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" 
                 onChange={(e) => set("experience", e.target.value)}
               />
             </div>
-            {field("linkedin", "LinkedIn-profiel (link, optioneel)", { inputMode: "url" })}
+            {field("linkedin", "LinkedIn-profiel (link)", { inputMode: "url" })}
             <div className="grid gap-5 sm:grid-cols-2">
-              {field("instagram", "Instagram (link of @naam, optioneel)")}
-              {field("facebook", "Facebook (link, optioneel)")}
+              {field("instagram", "Instagram (link of @naam)")}
+              {field("facebook", "Facebook (link)")}
             </div>
           </>
         )}
