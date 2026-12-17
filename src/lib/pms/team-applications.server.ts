@@ -88,6 +88,7 @@ export const draftSchema = z
     street: opt(200),
     postalCode: opt(20),
     city: opt(100),
+    province: opt(100),
     country: opt(80),
     nationality: opt(80),
     nativeLanguage: z.enum(LANGUAGES).or(z.literal("")).optional().default(""),
@@ -102,10 +103,12 @@ export const draftSchema = z
     worksVia: z.enum(["", "zelfstandige", "vennootschap", "nog-niet"]).optional().default(""),
     companyName: opt(200),
     companyForm: z.enum(COMPANY_FORMS).or(z.literal("")).optional().default(""),
+    companyRole: opt(120),
     vat: opt(40),
     companyStreet: opt(200),
     companyPostalCode: opt(20),
     companyCity: opt(100),
+    companyProvince: opt(100),
     companyCountry: opt(80),
     note: opt(2000),
   })
@@ -183,6 +186,7 @@ export type AddressHit = {
   street: string;
   postalCode: string;
   city: string;
+  province: string;
   country: string;
 };
 
@@ -219,11 +223,12 @@ export async function searchAddress(token: string, q: string): Promise<AddressHi
       const code = p["countrycode"]?.toUpperCase();
       const country = (code && countryNl.of(code)) || p["country"] || "";
       const postalCode = p["postcode"] ?? "";
+      const province = p["county"] ?? p["state"] ?? "";
       const label = [street, [postalCode, city].filter(Boolean).join(" "), country]
         .filter(Boolean)
         .join(", ");
       if (!hits.some((h) => h.label === label))
-        hits.push({ label, street, postalCode, city, country });
+        hits.push({ label, street, postalCode, city, province, country });
     }
     return hits;
   } catch {
@@ -325,6 +330,8 @@ const FIELD = {
   companyPostalCode: "0njkitpbkYAI9WFn0xua",
   companyCity: "8cA1e2K7usoiWWQZQGXw",
   companyCountry: "mXJFFt5vJ1qjgXsaO8uJ",
+  companyProvince: "PlGFJjJ3ecsrzTU4T3jM", // Maatschappelijke zetel - PROVINCIE
+  companyRole: "DYWr58aC51FhrASWbQjn", // Functie binnen het bedrijf
   privacy: "kdxWhgzchxAEtkmGq5ck", // Ik ga akkoord met de privacy voorwaarden
 } as const;
 
@@ -345,6 +352,26 @@ function infoText(d: Draft): string {
   ]
     .filter(Boolean)
     .join("\n");
+}
+
+/** HighLevel wants an ISO country code: accept "BE" or a name in Dutch, English or French. */
+function countryCode(country: string): string | undefined {
+  const c = country.trim();
+  if (/^[a-z]{2}$/i.test(c)) return c.toUpperCase();
+  const want = c.toLowerCase();
+  const names = ["nl", "en", "fr"].map((l) => new Intl.DisplayNames([l], { type: "region" }));
+  for (let a = 65; a <= 90; a++)
+    for (let b = 65; b <= 90; b++) {
+      const code = String.fromCharCode(a, b);
+      for (const n of names) {
+        try {
+          if (n.of(code)?.toLowerCase() === want) return code;
+        } catch {
+          /* not a region code */
+        }
+      }
+    }
+  return undefined;
 }
 
 async function upsertGhlContact(d: Draft): Promise<string> {
@@ -374,6 +401,8 @@ async function upsertGhlContact(d: Draft): Promise<string> {
   put(FIELD.companyPostalCode, d.companyPostalCode);
   put(FIELD.companyCity, d.companyCity);
   put(FIELD.companyCountry, d.companyCountry);
+  put(FIELD.companyProvince, d.companyProvince);
+  put(FIELD.companyRole, d.companyRole);
 
   const res = await crmFetch(
     "/contacts/upsert",
@@ -390,7 +419,9 @@ async function upsertGhlContact(d: Draft): Promise<string> {
         address1: d.street,
         postalCode: d.postalCode,
         city: d.city,
-        country: d.country.length === 2 ? d.country.toUpperCase() : undefined,
+        state: d.province || undefined,
+        country: countryCode(d.country),
+        companyName: d.companyName || undefined,
         source: "Aanmelding nieuw teamlid",
         customFields: custom,
       }),

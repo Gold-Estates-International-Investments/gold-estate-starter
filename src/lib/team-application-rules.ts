@@ -20,6 +20,7 @@ export const FIELD_STEP: Record<string, number> = {
   street: 1,
   postalCode: 1,
   city: 1,
+  province: 1,
   country: 1,
   desiredRole: 2,
   regions: 2,
@@ -28,10 +29,12 @@ export const FIELD_STEP: Record<string, number> = {
   worksVia: 3,
   companyName: 3,
   companyForm: 3,
+  companyRole: 3,
   vat: 3,
   companyStreet: 3,
   companyPostalCode: 3,
   companyCity: 3,
+  companyProvince: 3,
   companyCountry: 3,
   consent: 4,
 };
@@ -51,6 +54,7 @@ export function missingFields(d: DraftLike): Record<string, string> {
     ["street", "Vul je straat en nummer in."],
     ["postalCode", "Vul je postcode in."],
     ["city", "Vul je woonplaats in."],
+    ["province", "Vul je provincie in."],
     ["country", "Vul je land in."],
     ["desiredRole", "Kies voor welke functie je komt."],
     ["currentJob", "Vul je huidige of laatste functie in."],
@@ -75,10 +79,12 @@ export function missingFields(d: DraftLike): Record<string, string> {
     const company: Array<[string, string]> = [
       ["companyName", "Vul de naam van je vennootschap in."],
       ["companyForm", "Kies de rechtsvorm."],
+      ["companyRole", "Vul je functie in de vennootschap in (bv. zaakvoerder)."],
       ["vat", "Vul het btw-nummer in."],
       ["companyStreet", "Vul straat en nummer van de zetel in."],
       ["companyPostalCode", "Vul de postcode van de zetel in."],
       ["companyCity", "Vul de plaats van de zetel in."],
+      ["companyProvince", "Vul de provincie van de zetel in."],
       ["companyCountry", "Vul het land van de zetel in."],
     ];
     for (const [k, msg] of company) if (!str(d, k)) errors[k] = msg;
