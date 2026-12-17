@@ -8,6 +8,16 @@
  *   import { trackUsage } from "./usage.mjs";
  *   const anthropic = trackUsage(new Anthropic({ … }), "blog-refresh");
  *   addUsage("property-texts", model, usage, { batch: true }); // for batch results
+ *
+ * Monthly cap (Bruno, 17 Dec 2026): all Claude tasks together may cost at most
+ * CLAUDE_MONTH_CAP_USD (default $120) per calendar month (Brussels), counted in PMS -> Kosten.
+ * The spend so far is read once when a script starts; a call that would start past the cap
+ * stops the script cleanly (exit 0, the work saved so far stays) and raises one alert in the
+ * PMS ("Maandplafond Claude bereikt"). The first run of a new month clears it. A one-off big run
+ * needs a higher CLAUDE_MONTH_CAP_USD (GitHub variable) on purpose.
+ *
+ * Prompt caching: a long system prompt (house style, brain) gets a cache mark, so the many
+ * calls of one run (translations) read it at a tenth of the price instead of paying it again.
  */
 const PRICE = {
   "claude-opus-5-5": { in: 4, out: 20, cache: 0.2, write: 5 },
@@ -19,6 +29,83 @@ const WEB_SEARCH = 10 / 1000;
 const totals = new Map();
 let task = "other";
 let flushed = false;
+
+const SITE = (process.env.SITE_URL ?? "").replace(/\/$/, "");
+const TOKEN = process.env.IMPORT_TOKEN ?? "";
+const CAP =
+  Number(process.env.CLAUDE_MONTH_CAP_USD) > 0 ? Number(process.env.CLAUDE_MONTH_CAP_USD) : 120;
+const CAP_KEY = "budget:claude-month";
+
+async function pms(body) {
+  if (!SITE || TOKEN.length < 24) return null;
+  const res = await fetch(`${SITE}/api/pms/import`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`${body.action}: ${res.status}`);
+  return res.json();
+}
+
+/** What all tasks cost this month before this run; null when unknown (then no cap). */
+const spentBefore = await pms({ action: "usage_month" })
+  .then((r) => (r && Number.isFinite(Number(r.spent)) ? Number(r.spent) : null))
+  .catch((err) => {
+    console.warn(`  monthly cap: spend unknown (${err.message}), no cap this run`);
+    return null;
+  });
+if (spentBefore !== null) {
+  console.log(`Claude this month: $${spentBefore.toFixed(2)} of the $${CAP} cap.`);
+  if (spentBefore < CAP) await pms({ action: "alert_resolve", key: CAP_KEY }).catch(() => {});
+}
+
+function runCost() {
+  let sum = 0;
+  for (const t of totals.values()) sum += t.cost_usd;
+  return sum;
+}
+
+let stopping = false;
+/** Throws (and ends the script shortly after) once the monthly cap is reached. */
+function checkCap() {
+  if (spentBefore === null) return;
+  const spent = spentBefore + runCost();
+  if (spent < CAP) return;
+  if (!stopping) {
+    stopping = true;
+    // The error below may end a script that does not catch it: the clean stop still finishes.
+    const quiet = (e) => {
+      if (String(e?.message ?? e).includes("Monthly Claude cap")) return;
+      console.error(e);
+      process.exit(1);
+    };
+    process.on("uncaughtException", quiet);
+    process.on("unhandledRejection", quiet);
+    console.log(
+      `\nMonthly cap reached: $${spent.toFixed(2)} of $${CAP}. Stopping; the rest waits for next month.`,
+    );
+    void (async () => {
+      await pms({
+        action: "alert_raise",
+        key: CAP_KEY,
+        title: "Maandplafond Claude bereikt",
+        detail: `De automatische Claude-taken kostten deze maand $${spent.toFixed(2)}, het plafond is $${CAP}. Ze staan stil tot de 1e van de volgende maand (taak ${task} stopte als eerste). Meer nodig? Zet de GitHub-variabele CLAUDE_MONTH_CAP_USD hoger.`,
+      }).catch(() => {});
+      await flush();
+      process.exit(0);
+    })();
+  }
+  throw new Error(`Monthly Claude cap of $${CAP} reached`);
+}
+
+/** Puts a cache mark on a long string system prompt (no effect on short ones). */
+function cacheSystem(body) {
+  if (!body || typeof body.system !== "string" || body.system.length < 4000) return body;
+  return {
+    ...body,
+    system: [{ type: "text", text: body.system, cache_control: { type: "ephemeral" } }],
+  };
+}
 
 export function addUsage(name, model, u, { batch = false } = {}) {
   if (!u) return;
@@ -64,20 +151,8 @@ async function flush() {
       .map((r) => `${r.model}: ${r.calls} calls, $${r.cost_usd.toFixed(2)}`)
       .join("; ")})`,
   );
-  const site = (process.env.SITE_URL ?? "").replace(/\/$/, "");
-  const token = process.env.IMPORT_TOKEN ?? "";
-  if (!site || token.length < 24) return;
   try {
-    const res = await fetch(`${site}/api/pms/import`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        action: "usage_save",
-        rows,
-        run: process.env.GITHUB_RUN_ID ?? null,
-      }),
-    });
-    if (!res.ok) console.warn(`  cost not saved (${res.status})`);
+    await pms({ action: "usage_save", rows, run: process.env.GITHUB_RUN_ID ?? null });
   } catch (err) {
     console.warn(`  cost not saved (${err.message})`);
   }
@@ -94,6 +169,8 @@ export function trackUsage(anthropic, name) {
   // Keep the SDK's APIPromise (stream() calls create(...).withResponse()): count on the side.
   // Streamed calls are counted once, in stream() below.
   m.create = (body, opts) => {
+    checkCap();
+    body = cacheSystem(body);
     const p = create(body, opts);
     if (!body?.stream) {
       p.then(
@@ -107,10 +184,21 @@ export function trackUsage(anthropic, name) {
   };
   const stream = m.stream.bind(m);
   m.stream = (body, opts) => {
+    checkCap();
+    body = cacheSystem(body);
     const s = stream(body, opts);
     s.on("finalMessage", (msg) => addUsage(task, msg.model ?? body.model, msg.usage));
     return s;
   };
+  // Batches: checked when one is sent (its cost is counted when it is collected).
+  const b = m.batches;
+  if (b?.create) {
+    const bcreate = b.create.bind(b);
+    b.create = (body, opts) => {
+      checkCap();
+      return bcreate(body, opts);
+    };
+  }
   return anthropic;
 }
 
