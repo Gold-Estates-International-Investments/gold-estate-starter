@@ -15,8 +15,14 @@ import type { Listing } from "@/data/gold-estates";
 import { QUESTIONNAIRES, type Questionnaire } from "@/data/questionnaires";
 import {
   CampaignVideo,
+  SOCIAL_STYLES,
+  TIERS,
+  defaultNote,
+  defaultPlus,
+  variantInput,
   exportVideo,
   townLabel,
+  type SocialStyle,
   type VideoCard,
   type VideoInput,
 } from "@/components/pms/campaign-video";
@@ -52,8 +58,6 @@ function landing(q: Questionnaire, source: string, content: string) {
   });
   return `${SITE}/nl-be/vragenlijst/${q.slug}?${p.toString()}`;
 }
-
-const TIERS = ["Instap", "Middenklasse", "Hogere klasse", "Top van de kust"];
 
 export function CampaignPreviewPage() {
   const [slug, setSlug] = useState(QUESTIONNAIRES[0]!.slug);
@@ -115,6 +119,13 @@ Prijzen zonder belastingen en aankoopkosten.`;
             ← Meta-advertenties
           </Link>
           <h1 className="mt-1 text-2xl font-semibold">Campagne-preview: vragenlijst per regio</h1>
+          <Link
+            to="/pms-admin/meta/nakijken"
+            search={{ slug }}
+            className="mt-2 inline-block text-sm font-medium underline"
+          >
+            Alle advertenties per adset nakijken →
+          </Link>
           <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">
             Zo zien de advertenties eruit. De woningen komen live uit het aanbod (van goedkoop tot
             duur). Elke knop opent de echte vragenlijst met de UTM van dat platform: vul hem gerust
@@ -176,6 +187,10 @@ Prijzen zonder belastingen en aankoopkosten.`;
         </div>
       )}
 
+      {input && data && data.variants.length > 0 && (
+        <StyleVariants base={input} variants={data.variants} more={data.carousel} />
+      )}
+
       {input && (
         <VideoTools
           input={input}
@@ -187,20 +202,70 @@ Prijzen zonder belastingen en aankoopkosten.`;
   );
 }
 
-/** Plus point from what the database knows of the home. */
-function defaultPlus(h: Listing): string {
-  if (h.tags.includes("sea")) return "Zeezicht";
-  if (h.tags.includes("beach")) return "Dicht bij het strand";
-  if (h.tags.includes("pool")) return "Met zwembad";
-  if (h.tags.includes("golf")) return "Golf in de buurt";
-  if (h.tags.includes("city")) return "Alles op wandelafstand";
-  return `Nieuwbouw in ${townLabel(h.town)}`;
-}
-
-/** One thing worth knowing, from the data; edit it per home before you export. */
-function defaultNote(h: Listing): string {
-  if (h.m2 && h.m2 < 80) return `Compact: ${h.m2} m² woonoppervlak`;
-  return "Prijs zonder belastingen en aankoopkosten";
+/**
+ * The videos per ad set: one of the four social styles (screen text) × five sets of homes ×
+ * feed or reel, so Bruno can see the 40 variants on his phone before they go to Meta.
+ */
+function StyleVariants({
+  base,
+  variants,
+  more,
+}: {
+  base: VideoInput;
+  variants: { key: string; label: string; homes: Listing[] }[];
+  more: Listing[];
+}) {
+  const [style, setStyle] = useState<SocialStyle>("pioneer");
+  const [vi, setVi] = useState(0);
+  const [ratio, setRatio] = useState<"4:5" | "9:16">("4:5");
+  const v = variants[Math.min(vi, variants.length - 1)]!;
+  const input: VideoInput = useMemo(
+    () => variantInput(base, v.homes, more, style),
+    [base, style, v, more],
+  );
+  const pill = (on: boolean) =>
+    `h-9 rounded-full border px-3 text-sm ${on ? "border-foreground bg-foreground text-background" : "bg-background"}`;
+  return (
+    <section className="space-y-4 rounded-lg border p-4 sm:p-6">
+      <div>
+        <h2 className="text-lg font-semibold">Video's per adset (sociale stijl)</h2>
+        <p className="mt-1 max-w-[70ch] text-sm text-muted-foreground">
+          4 stijlen × 10 video's (elk in feed en reel) = 40 video's. De stijl bepaalt de
+          schermtekst, de variant de woningen.
+        </p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {SOCIAL_STYLES.map((s) => (
+          <button key={s.key} className={pill(style === s.key)} onClick={() => setStyle(s.key)}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {SOCIAL_STYLES.find((s) => s.key === style)!.nl}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {variants.map((x, i) => (
+          <button key={x.key} className={pill(i === vi)} onClick={() => setVi(i)}>
+            {i + 1}. {x.label}
+          </button>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        {(["4:5", "9:16"] as const).map((r) => (
+          <button key={r} className={pill(ratio === r)} onClick={() => setRatio(r)}>
+            {r === "4:5" ? "Feed 4:5" : "Reel 9:16"}
+          </button>
+        ))}
+      </div>
+      <div className={ratio === "4:5" ? "max-w-[420px]" : "max-w-[320px]"}>
+        <CampaignVideo key={`${style}-${v.key}-${ratio}`} input={input} ratio={ratio} />
+      </div>
+      <p className="text-xs text-muted-foreground">
+        {v.homes.map((h) => `${townLabel(h.town)} ${eur(h.price)}`).join(" · ")}
+      </p>
+    </section>
+  );
 }
 
 function VideoTools({
