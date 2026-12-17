@@ -24,6 +24,7 @@ import { appendFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import { HOUSE_STYLE } from "./house-style.mjs";
 import { saveUsage, trackUsage } from "./usage.mjs";
+import { translatorFor } from "./translator.mjs";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
@@ -54,6 +55,8 @@ const anthropic = trackUsage(
   }),
   "place-pages",
 );
+// Translations: OpenRouter when OPENROUTER_API_KEY + LLM_TRANSLATOR are set, else Claude.
+const translator = translatorFor(anthropic);
 
 async function api(body) {
   const res = await fetch(`${SITE_URL}/api/pms/import`, {
@@ -493,7 +496,7 @@ async function translate(p, page, lang) {
   const prompt = `Translate this guide page about ${p.name} (${p.page_town}) from Belgian Dutch into ${LANG[lang]}. Keep the structure (same number of sections and questions), the meaning and every fact and number exactly; add nothing. Natural and idiomatic; it must not read as a translation. Keep names of places, streets and businesses as they are. The questions are phrased the way people in that language search for them.
 
 ${JSON.stringify(page, null, 2)}`;
-  const msg = await anthropic.messages
+  const msg = await translator
     .stream({
       model: TRANSLATOR,
       max_tokens: 8000,

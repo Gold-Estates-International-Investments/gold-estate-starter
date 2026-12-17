@@ -21,6 +21,7 @@ import { appendFileSync } from "node:fs";
 import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
 import { trackUsage } from "./usage.mjs";
+import { translatorFor } from "./translator.mjs";
 import { budgetLeft, COST_REFRESH, coveredOpportunities } from "./blog-match.mjs";
 
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
@@ -40,6 +41,8 @@ const anthropic = trackUsage(
   }),
   "blog-refresh",
 );
+// Translations: OpenRouter when OPENROUTER_API_KEY + LLM_TRANSLATOR are set, else Claude.
+const translator = translatorFor(anthropic);
 
 async function api(body) {
   const res = await fetch(`${SITE_URL}/api/pms/import`, {
@@ -239,7 +242,7 @@ const trSchema = {
 
 async function translate(a, from, to) {
   const msg = check(
-    await anthropic.messages
+    await translator
       .stream({
         // Translating: Sonnet, like the research and writing (since 17 Dec 2026, cost plan).
         model: "claude-sonnet-5-5",
