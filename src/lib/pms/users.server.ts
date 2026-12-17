@@ -102,7 +102,8 @@ export async function teamInviteLink(
   localPart: string,
   fullName: string,
   redirectTo: string,
-  createdBy: string,
+  /** PMS user id, or null when XMS Messenger makes the link (new team member flow). */
+  createdBy: string | null,
 ): Promise<{ link: string; email: string; existing: boolean }> {
   const db = await admin();
   const local = localPart.trim().toLowerCase();

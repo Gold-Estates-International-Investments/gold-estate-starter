@@ -185,7 +185,9 @@ function RootComponent() {
   });
   // Campaign landing pages (/nl/lp/…): no menu and no footer, only the page itself.
   const isLanding = useRouterState({
-    select: (s) => /^\/[a-z-]+\/lp\//.test(s.location.pathname),
+    // Also the personal application page for new team members (/aanmelden/<token>).
+    select: (s) =>
+      /^\/[a-z-]+\/lp\//.test(s.location.pathname) || s.location.pathname.startsWith("/aanmelden/"),
   });
   // Arrived through a mail link: favourites and search profile come back (src/lib/interest.ts).
   useEffect(() => {
