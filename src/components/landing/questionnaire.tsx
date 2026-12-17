@@ -11,7 +11,7 @@ import {
   type Questionnaire,
   type QuestionnaireFilter,
 } from "@/data/questionnaires";
-import { localeHome, propertyPath, useI18n } from "@/i18n";
+import { listingsPath, localeHome, propertyPath, useI18n } from "@/i18n";
 import { REGIONS } from "@/lib/areas";
 import { useBotGuard } from "@/lib/bot-guard";
 import { behaviourFields, rememberVisitor } from "@/lib/interest";
@@ -124,6 +124,32 @@ function toFilter(slug: string, a: Answers): QuestionnaireFilter {
     ...(a.beds ? { beds: a.beds } : {}),
     ...(a.budget ? { budget: a.budget } : {}),
   };
+}
+
+const TYPE_WORD: Partial<Record<QType, string>> = {
+  apartment: "appartement",
+  penthouse: "penthouse",
+  villa: "villa",
+};
+
+/**
+ * The website's search with the answers as filters (the search reads plain words: type, place,
+ * bedrooms, sea view, golf, maximum price). One area chosen: that town; several: the region.
+ */
+function searchHref(q: Questionnaire, a: Answers): string {
+  const town = a.towns.length === 1 ? q.towns.find((t) => t.id === a.towns[0])?.names[0] : null;
+  const max = q.budgets.find((b) => b.id === a.budget)?.max;
+  const words = [
+    a.type && a.type !== "unknown" ? TYPE_WORD[a.type] : null,
+    town ?? q.regionName,
+    a.beds ? `${a.beds} slaapkamers` : null,
+    a.wishes.includes("sea") ? "zeezicht" : null,
+    a.wishes.includes("golf") ? "golf" : null,
+    max ? `tot ${max} euro` : null,
+    "nieuwbouw",
+  ].filter(Boolean);
+  const p = new URLSearchParams({ q: words.join(" "), scope: "es" });
+  return `${listingsPath("nl-be")}?${p.toString()}`;
 }
 
 /**
@@ -662,9 +688,11 @@ function Reveal({
         Nog twee korte stappen en we ontgrendelen jouw volledige selectie, met een vaste adviseur
         voor jouw regio.
       </p>
-      <button className="btn btn-gold qn-cta" type="button" onClick={onNext}>
-        Ontgrendel mijn selectie <Icon name="arrow" />
-      </button>
+      <div className="qn-dock">
+        <button className="btn btn-gold qn-cta" type="button" onClick={onNext}>
+          Ontgrendel mijn selectie <Icon name="arrow" />
+        </button>
+      </div>
       <p className="qn-proof">
         <span className="qn-stars" aria-hidden="true">
           ★★★★★
