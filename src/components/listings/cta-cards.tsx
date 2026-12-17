@@ -181,7 +181,7 @@ function SelectionCard({ slug, region }: { slug: string; region: string }) {
       </p>
       <ul className="cta-checks">
         <li>
-          <Icon name="check" /> Duur je minder dan een minuut
+          <Icon name="check" /> Duurt minder dan een minuut
         </li>
         <li>
           <Icon name="check" /> Eén vaste adviseur, antwoord binnen 1 werkdag
