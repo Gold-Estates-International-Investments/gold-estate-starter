@@ -1,5 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ConsentText } from "@/components/consent-text";
 import { Icon } from "@/components/icons";
 import { team, type Listing } from "@/data/gold-estates";
@@ -37,52 +37,71 @@ interface Answers {
   budget?: string;
   when?: string;
   finance?: string;
-  visit?: string;
 }
 
-const PURPOSE = [
-  "Tweede verblijf",
-  "Investeren en verhuren",
-  "Zelf genieten én verhuren",
-  "Overwinteren of pensioen",
-  "Er gaan wonen",
+interface Who {
+  first: string;
+  last: string;
+}
+
+/** A choice with its emoji: the emoji makes a screen readable at a glance, as in a chat. */
+type Choice = { v: string; e?: string };
+
+const TYPE_EMOJI: Record<QType, string> = {
+  apartment: "🏢",
+  penthouse: "🌇",
+  townhouse: "🏘️",
+  villa: "🏡",
+};
+const PURPOSE: Choice[] = [
+  { v: "Tweede verblijf", e: "🌴" },
+  { v: "Investeren en verhuren", e: "📈" },
+  { v: "Zelf genieten én verhuren", e: "💼" },
+  { v: "Overwinteren of pensioen", e: "🌅" },
+  { v: "Er gaan wonen", e: "✈️" },
 ];
+const WHEN: Choice[] = [
+  { v: "Binnen 3 maanden", e: "⚡" },
+  { v: "3 tot 6 maanden" },
+  { v: "6 tot 12 maanden" },
+  { v: "Later dan 12 maanden" },
+  { v: "Ik oriënteer me nog", e: "🤔" },
+];
+const WISH_EMOJI: Record<QWish, string> = {
+  sea: "🌊",
+  pool: "🏊",
+  golf: "⛳",
+  quiet: "🌿",
+  town: "🛍️",
+};
 const BEDS = [
   { v: 0, label: "Maakt niet uit" },
-  { v: 1, label: "1 of meer" },
-  { v: 2, label: "2 of meer" },
-  { v: 3, label: "3 of meer" },
-  { v: 4, label: "4 of meer" },
+  { v: 1, label: "1+" },
+  { v: 2, label: "2+" },
+  { v: 3, label: "3+" },
+  { v: 4, label: "4+" },
 ];
-const WHEN = [
-  "Binnen 3 maanden",
-  "3 tot 6 maanden",
-  "6 tot 12 maanden",
-  "Later dan 12 maanden",
-  "Ik oriënteer me nog",
-];
-const FINANCE = [
-  "Eigen middelen",
-  "Deels met een lening in België of Nederland",
-  "Deels met een lening in Spanje",
-  "Weet ik nog niet",
-];
-const VISIT = [
-  "Ja, ik ken de streek al",
-  "Nee, ik wil graag mee op infotrip",
-  "Eerst een online gesprek",
+const FINANCE: Choice[] = [
+  { v: "Eigen middelen", e: "💰" },
+  { v: "Deels met een lening in België of Nederland", e: "🏦" },
+  { v: "Deels met een lening in Spanje", e: "🇪🇸" },
+  { v: "Weet ik nog niet", e: "🤔" },
 ];
 
 const TRUST = [
   "Wij bouwen zelf: Blue Line Residence, Gran Mirador en Pure Sea opgeleverd",
-  "500 verkopen, waarvan meer dan 100 in Villajoyosa",
+  "500 woningen verkocht, waarvan meer dan 100 in Villajoyosa",
   "4,8 op Google uit 81 reviews (14 december 2026)",
   "Eén Nederlandstalig aanspreekpunt, tot na de sleutels",
 ];
 
-/** The question screens, in order; "reveal" and "contact" follow, then "done". */
-const STEPS = ["type", "purpose", "towns", "wishes", "beds", "budget", "when", "finance", "visit"];
-const QUESTIONS = STEPS.length;
+/**
+ * The screens, in order. The questions first; then "build" (we tick off what we checked),
+ * "reveal" (the number of matching homes, locked), "name" and "contact" (two short steps), "done".
+ */
+const QUESTIONS = ["type", "purpose", "when", "towns", "wishes", "beds", "budget", "finance"];
+const STEPS = [...QUESTIONS, "build", "reveal", "name", "contact", "done"] as const;
+const at = (name: (typeof STEPS)[number]) => STEPS.indexOf(name);
 
 const fmt = (n: number) => new Intl.NumberFormat("nl-BE").format(n);
 
@@ -98,31 +117,31 @@ function toFilter(slug: string, a: Answers): QuestionnaireFilter {
 }
 
 /**
- * Campaign questionnaire (/nl-be/vragenlijst/<slug>): one question per screen, tap = next, a live
- * count of the matching homes in the top bar. After the last question: the count, then the
- * contact step (sendLead, form key per region), then a few matching homes. The advisor is whoever GOAT assigns the lead to.
+ * Campaign questionnaire (/nl-be/vragenlijst/<slug>): one tap per screen, then a short
+ * "we're checking" sequence, the number of homes from our live stock that match, and the
+ * contact details in two short steps to unlock the selection. The advisor is whoever GOAT
+ * assigns the lead to.
  */
 export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start | null }) {
   const { formatPrice } = useI18n();
   const [step, setStep] = useState(0);
   const [a, setA] = useState<Answers>({ towns: [], wishes: [] });
+  const [who, setWho] = useState<Who>({ first: "", last: "" });
   const [count, setCount] = useState<number | null>(start?.total ?? null);
-  const [relaxed, setRelaxed] = useState<string[]>([]);
   const [homes, setHomes] = useState<Listing[]>([]);
   const count$ = useServerFn(countQuestionnaire);
   const homes$ = useServerFn(questionnaireMatches);
   const main = useRef<HTMLElement | null>(null);
   const filter = useMemo(() => toFilter(q.slug, a), [q.slug, a]);
   const key = JSON.stringify(filter);
+  const name = STEPS[step];
 
-  // The live count follows the answers that narrow the search.
+  // The count follows the answers that narrow the search (shown at the reveal).
   useEffect(() => {
     let live = true;
     count$({ data: filter })
       .then((r) => {
-        if (!live || !r) return;
-        setCount(r.total);
-        setRelaxed(r.relaxed);
+        if (live && r) setCount(r.total);
       })
       .catch(() => {});
     return () => {
@@ -131,7 +150,16 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  // Focus the new question for keyboard and screen-reader users.
+  // The matching homes are fetched while we "build", so the reveal can show them (locked).
+  useEffect(() => {
+    if (name !== "build") return;
+    homes$({ data: filter })
+      .then((h) => setHomes(h ?? []))
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name]);
+
+  // Focus the new screen for keyboard and screen-reader users.
   useEffect(() => {
     if (step === 0) return;
     main.current?.querySelector<HTMLElement>("h1, h2")?.focus({ preventScroll: true });
@@ -139,9 +167,10 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
   }, [step]);
 
   const next = () => setStep((s) => s + 1);
+  const back = () => setStep((s) => (s === at("reveal") ? at("build") - 1 : s - 1));
   const pick = (patch: Partial<Answers>) => {
     setA((cur) => ({ ...cur, ...patch }));
-    window.setTimeout(next, 160);
+    window.setTimeout(next, 260);
   };
   const toggle = <K extends "towns" | "wishes">(k: K, v: Answers[K][number], max = 20) =>
     setA((cur) => {
@@ -151,25 +180,17 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
       return { ...cur, [k]: on ? list.filter((x) => x !== v) : [...list, v] };
     });
 
-  const stage =
-    step < QUESTIONS
-      ? "question"
-      : step === QUESTIONS
-        ? "reveal"
-        : step === QUESTIONS + 1
-          ? "contact"
-          : "done";
-  const progress = Math.min(1, step / (QUESTIONS + 1));
-  const opt = (selected: boolean) => `qn-opt${selected ? " is-on" : ""}`;
+  const progress = Math.min(1, step / at("done"));
+  const canBack = step > 0 && name !== "build" && name !== "done";
 
   return (
     <div className="lp qn">
       <header className="qn-top">
         <div className="qn-bar">
-          {step > 0 && stage !== "done" ? (
-            <button className="qn-back" type="button" onClick={() => setStep((s) => s - 1)}>
+          {canBack ? (
+            <button className="qn-back" type="button" onClick={back}>
               <Icon name="left" />
-              <span className="sr-only">Vorige vraag</span>
+              <span className="sr-only">Vorige stap</span>
             </button>
           ) : (
             <span className="qn-back" aria-hidden="true" />
@@ -177,15 +198,7 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
           <a href={localeHome("nl-be")} aria-label="Gold Estates" className="qn-logo">
             <img src="/assets/logo-positive.svg" alt="Gold Estates" width={170} height={31} />
           </a>
-          <span className="qn-count" aria-live="polite">
-            {count == null ? (
-              ""
-            ) : (
-              <>
-                <strong>{fmt(count)}</strong> {count === 1 ? "woning past" : "woningen passen"}
-              </>
-            )}
-          </span>
+          <span className="qn-back" aria-hidden="true" />
         </div>
         <div
           className="qn-progress"
@@ -195,145 +208,56 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
           aria-valuemax={100}
           aria-valuenow={Math.round(progress * 100)}
         >
-          <span style={{ transform: `scaleX(${progress})` }} />
+          <span style={{ transform: `scaleX(${Math.max(0.04, progress)})` }} />
         </div>
       </header>
 
       <main className="qn-main" ref={main}>
         <div className="qn-screen" key={step}>
-          {step === 0 && (
+          {name === "type" && (
             <>
-              <h1 tabIndex={-1}>{q.headline}</h1>
-              <p className="qn-lead">{q.lead}</p>
-              <h2 className="qn-q">Wat voor woning zoek je?</h2>
-              <div className="qn-opts">
+              <h1 className="qn-h" tabIndex={-1}>
+                Welke woning zoek je aan de {q.regionName}?
+              </h1>
+              <Options>
                 {(Object.keys(Q_TYPES) as QType[]).map((t) => (
-                  <button
+                  <Option
                     key={t}
-                    type="button"
-                    className={opt(a.type === t)}
+                    emoji={TYPE_EMOJI[t]}
+                    on={a.type === t}
                     onClick={() => pick({ type: t })}
                   >
                     {Q_TYPES[t].label}
-                  </button>
+                  </Option>
                 ))}
-                <button
-                  type="button"
-                  className={opt(a.type === "unknown")}
+                <Option
+                  emoji="🤔"
+                  on={a.type === "unknown"}
                   onClick={() => pick({ type: "unknown" })}
                 >
                   Weet ik nog niet
-                </button>
-              </div>
+                </Option>
+              </Options>
+              <ul className="qn-trust">
+                {TRUST.map((t) => (
+                  <li key={t}>
+                    <Icon name="check" /> {t}
+                  </li>
+                ))}
+              </ul>
             </>
           )}
 
-          {STEPS[step] === "purpose" && (
+          {name === "purpose" && (
             <Single
-              title="Wat wil je ermee doen?"
+              title={`Wat is je belangrijkste doel aan de ${q.regionName}?`}
               items={PURPOSE}
               value={a.purpose}
               onPick={(v) => pick({ purpose: v })}
             />
           )}
 
-          {STEPS[step] === "towns" && (
-            <>
-              <h2 className="qn-h" tabIndex={-1}>
-                Waar aan de {q.regionName}?
-              </h2>
-              <p className="qn-sub">Kies er gerust meerdere.</p>
-              <div className="qn-opts qn-opts-2">
-                <button
-                  type="button"
-                  className={opt(a.towns.length === 0)}
-                  onClick={() => setA((c) => ({ ...c, towns: [] }))}
-                >
-                  Heel de {q.regionName}
-                  {start && <small>{fmt(start.total)}</small>}
-                </button>
-                {q.towns.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    aria-pressed={a.towns.includes(t.id)}
-                    className={opt(a.towns.includes(t.id))}
-                    onClick={() => toggle("towns", t.id)}
-                  >
-                    {t.label}
-                    {start?.towns[t.id] != null && <small>{fmt(start.towns[t.id]!)}</small>}
-                  </button>
-                ))}
-              </div>
-              <NextButton onClick={next} />
-            </>
-          )}
-
-          {STEPS[step] === "wishes" && (
-            <>
-              <h2 className="qn-h" tabIndex={-1}>
-                Wat moet er zeker bij?
-              </h2>
-              <p className="qn-sub">Hoogstens drie. Geen voorkeur? Ga gewoon verder.</p>
-              <div className="qn-opts">
-                {(Object.keys(Q_WISHES) as QWish[]).map((w) => (
-                  <button
-                    key={w}
-                    type="button"
-                    aria-pressed={a.wishes.includes(w)}
-                    className={opt(a.wishes.includes(w))}
-                    onClick={() => toggle("wishes", w, 3)}
-                  >
-                    {Q_WISHES[w].label}
-                  </button>
-                ))}
-              </div>
-              <NextButton onClick={next} />
-            </>
-          )}
-
-          {STEPS[step] === "beds" && (
-            <>
-              <h2 className="qn-h" tabIndex={-1}>
-                Hoeveel slaapkamers minstens?
-              </h2>
-              <div className="qn-opts">
-                {BEDS.map((b) => (
-                  <button
-                    key={b.v}
-                    type="button"
-                    className={opt(a.beds === b.v)}
-                    onClick={() => pick({ beds: b.v })}
-                  >
-                    {b.label}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-
-          {STEPS[step] === "budget" && (
-            <>
-              <h2 className="qn-h" tabIndex={-1}>
-                Wat is je budget?
-              </h2>
-              <div className="qn-opts">
-                {q.budgets.map((b) => (
-                  <button
-                    key={b.id}
-                    type="button"
-                    className={opt(a.budget === b.id)}
-                    onClick={() => pick({ budget: b.id })}
-                  >
-                    {b.label}
-                    {start?.budgets[b.id] != null && <small>{fmt(start.budgets[b.id]!)}</small>}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-
-          {STEPS[step] === "when" && (
+          {name === "when" && (
             <Single
               title="Wanneer wil je kopen?"
               items={WHEN}
@@ -342,7 +266,97 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
             />
           )}
 
-          {STEPS[step] === "finance" && (
+          {name === "towns" && (
+            <>
+              <h2 className="qn-h" tabIndex={-1}>
+                Welke gebieden spreken je aan?
+              </h2>
+              <p className="qn-sub">
+                Kies alles wat je zou overwegen, dan zoeken we in al die gebieden tegelijk.
+              </p>
+              <Options>
+                <Option
+                  emoji="🗺️"
+                  multi
+                  on={a.towns.length === 0}
+                  onClick={() => setA((c) => ({ ...c, towns: [] }))}
+                >
+                  Heel de {q.regionName}
+                </Option>
+                {q.towns.map((t) => (
+                  <Option
+                    key={t.id}
+                    multi
+                    on={a.towns.includes(t.id)}
+                    onClick={() => toggle("towns", t.id)}
+                  >
+                    {t.label}
+                  </Option>
+                ))}
+              </Options>
+              <NextButton onClick={next} />
+            </>
+          )}
+
+          {name === "wishes" && (
+            <>
+              <h2 className="qn-h" tabIndex={-1}>
+                Wat moet er zeker bij?
+              </h2>
+              <p className="qn-sub">Kies er hoogstens drie, of ga gewoon verder.</p>
+              <Options>
+                {(Object.keys(Q_WISHES) as QWish[]).map((w) => (
+                  <Option
+                    key={w}
+                    emoji={WISH_EMOJI[w]}
+                    multi
+                    on={a.wishes.includes(w)}
+                    onClick={() => toggle("wishes", w, 3)}
+                  >
+                    {Q_WISHES[w].label}
+                  </Option>
+                ))}
+              </Options>
+              <NextButton onClick={next} />
+            </>
+          )}
+
+          {name === "beds" && (
+            <>
+              <h2 className="qn-h" tabIndex={-1}>
+                Hoeveel slaapkamers minstens?
+              </h2>
+              <Options>
+                {BEDS.map((b) => (
+                  <Option
+                    key={b.v}
+                    emoji={b.v ? "🛏️" : undefined}
+                    on={a.beds === b.v}
+                    onClick={() => pick({ beds: b.v })}
+                  >
+                    {b.label}
+                  </Option>
+                ))}
+              </Options>
+            </>
+          )}
+
+          {name === "budget" && (
+            <>
+              <h2 className="qn-h" tabIndex={-1}>
+                Wat is je budget?
+              </h2>
+              <Options>
+                {q.budgets.map((b) => (
+                  <Option key={b.id} on={a.budget === b.id} onClick={() => pick({ budget: b.id })}>
+                    {b.label}
+                  </Option>
+                ))}
+              </Options>
+            </>
+          )}
+
+          {name === "finance" && (
             <Single
               title="Hoe wil je de aankoop betalen?"
               note="Twijfel je? We brengen je in contact met een bank of adviseur. Wij geven zelf geen financieringsadvies."
@@ -352,42 +366,36 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
             />
           )}
 
-          {STEPS[step] === "visit" && (
-            <Single
-              title="Ben je al ter plaatse geweest?"
-              items={VISIT}
-              value={a.visit}
-              onPick={(v) => pick({ visit: v })}
-            />
-          )}
+          {name === "build" && <Build onDone={next} />}
 
-          {stage === "reveal" && <Reveal q={q} count={count} relaxed={relaxed} onNext={next} />}
+          {name === "reveal" && <Reveal count={count} homes={homes} onNext={next} />}
 
-          {stage === "contact" && (
-            <ContactStep
-              q={q}
-              a={a}
-              count={count}
-              onDone={() => {
-                setStep(QUESTIONS + 2);
-                homes$({ data: filter })
-                  .then((h) => setHomes(h ?? []))
-                  .catch(() => {});
+          {name === "name" && (
+            <NameStep
+              who={who}
+              onNext={(w) => {
+                setWho(w);
+                next();
               }}
             />
           )}
 
-          {stage === "done" && (
+          {name === "contact" && <ContactStep q={q} a={a} who={who} count={count} onDone={next} />}
+
+          {name === "done" && (
             <div className="qn-done">
-              <Advisor />
+              <p className="qn-badge">
+                <span aria-hidden="true">🎉</span> Je selectie is ontgrendeld
+              </p>
               <h2 className="qn-h" tabIndex={-1}>
-                Goed dat je de stap zet. Je adviseur neemt binnen 1 werkdag contact met je op.
+                Dank je{who.first ? `, ${who.first}` : ""}. Je adviseur neemt binnen 1 werkdag
+                contact met je op.
               </h2>
+              <Advisor />
               <p className="qn-sub">
-                Hij of zij stelt jouw selectie samen, met prijzen, plannen en per project één
-                eerlijk aandachtspunt. Hier alvast{" "}
-                {homes.length === 1 ? "een woning" : "enkele woningen"} die bij je antwoorden
-                passen.
+                Je krijgt de volledige selectie met prijzen, plannen en per project één eerlijk
+                aandachtspunt. Hier alvast {homes.length === 1 ? "een woning" : "enkele woningen"}{" "}
+                die bij je antwoorden passen.
               </p>
               {homes.length > 0 && (
                 <ul className="qn-homes">
@@ -417,19 +425,45 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
           )}
         </div>
       </main>
-
-      {stage === "question" && (
-        <footer className="qn-trust">
-          <ul>
-            {TRUST.map((t) => (
-              <li key={t}>
-                <Icon name="check" /> {t}
-              </li>
-            ))}
-          </ul>
-        </footer>
-      )}
     </div>
+  );
+}
+
+function Options({ children }: { children: ReactNode }) {
+  return <div className="qn-opts">{children}</div>;
+}
+
+/** One answer: emoji, label and a round tick on the right (square for "choose several"). */
+function Option({
+  emoji,
+  on,
+  multi,
+  onClick,
+  children,
+}: {
+  emoji?: string | undefined;
+  on: boolean;
+  multi?: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={`qn-opt${on ? " is-on" : ""}`}
+      aria-pressed={multi ? on : undefined}
+      onClick={onClick}
+    >
+      {emoji && (
+        <span className="qn-emoji" aria-hidden="true">
+          {emoji}
+        </span>
+      )}
+      <span className="qn-opt-label">{children}</span>
+      <span className={`qn-tick${multi ? " is-multi" : ""}`} aria-hidden="true">
+        {on && <Icon name="check" />}
+      </span>
+    </button>
   );
 }
 
@@ -442,7 +476,7 @@ function Single({
 }: {
   title: string;
   note?: string;
-  items: string[];
+  items: Choice[];
   value: string | undefined;
   onPick: (v: string) => void;
 }) {
@@ -451,28 +485,23 @@ function Single({
       <h2 className="qn-h" tabIndex={-1}>
         {title}
       </h2>
-      <div className="qn-opts">
-        {items.map((v) => (
-          <button
-            key={v}
-            type="button"
-            className={`qn-opt${value === v ? " is-on" : ""}`}
-            onClick={() => onPick(v)}
-          >
-            {v}
-          </button>
+      <Options>
+        {items.map((c) => (
+          <Option key={c.v} emoji={c.e} on={value === c.v} onClick={() => onPick(c.v)}>
+            {c.v}
+          </Option>
         ))}
-      </div>
+      </Options>
       {note && <p className="qn-small">{note}</p>}
     </>
   );
 }
 
-function NextButton({ onClick }: { onClick: () => void }) {
+function NextButton({ onClick, label = "Verder" }: { onClick: () => void; label?: string }) {
   return (
     <div className="qn-next">
-      <button className="btn btn-gold" type="button" onClick={onClick}>
-        Verder <Icon name="arrow" />
+      <button className="btn btn-gold qn-cta" type="button" onClick={onClick}>
+        {label} <Icon name="arrow" />
       </button>
     </div>
   );
@@ -497,64 +526,197 @@ function Advisor() {
   );
 }
 
-/** "We zetten jouw selectie klaar…", then the number of matching homes. */
+const BUILD = [
+  "Jouw zoekgebied",
+  "Budget en grootte",
+  "Jouw wensen",
+  "Passende woningen in ons aanbod",
+];
+const BUILD_MS = 950;
+
+/** "We stellen jouw selectie samen…": each line fills up and gets a tick, then the reveal. */
+function Build({ onDone }: { onDone: () => void }) {
+  const [t, setT] = useState(0);
+  const done = useRef(onDone);
+  done.current = onDone;
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const total = BUILD.length * BUILD_MS;
+    const speed = reduce ? 3 : 1;
+    const t0 = performance.now();
+    let id = 0;
+    const tick = (now: number) => {
+      const el = (now - t0) * speed;
+      setT(el);
+      if (el < total + 250) id = requestAnimationFrame(tick);
+      else done.current();
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, []);
+  return (
+    <div className="qn-build" role="status">
+      <h2 className="qn-h" tabIndex={-1}>
+        We stellen jouw <em>persoonlijke selectie</em> samen…
+      </h2>
+      <ul>
+        {BUILD.map((label, i) => {
+          const p = Math.max(0, Math.min(1, (t - i * BUILD_MS) / BUILD_MS));
+          const state = p >= 1 ? "is-done" : p > 0 ? "is-busy" : "";
+          return (
+            <li key={label} className={state}>
+              <span className="qn-build-row">
+                <span>{label}</span>
+                {p >= 1 ? (
+                  <span className="qn-tick is-on" aria-label="klaar">
+                    <Icon name="check" />
+                  </span>
+                ) : p > 0 ? (
+                  <span className="qn-pct">{Math.round(p * 100)}%</span>
+                ) : null}
+              </span>
+              {p > 0 && p < 1 && (
+                <span className="qn-build-bar" aria-hidden="true">
+                  <span style={{ transform: `scaleX(${p})` }} />
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** Counts up from 0 to n (once). */
+function useCountUp(n: number | null) {
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (n == null) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setV(n);
+      return;
+    }
+    const t0 = performance.now();
+    let id = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - t0) / 1100);
+      setV(Math.round(n * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, [n]);
+  return v;
+}
+
+/** The number of matching homes, and a locked peek at them: details unlock the selection. */
 function Reveal({
-  q,
   count,
-  relaxed,
+  homes,
   onNext,
 }: {
-  q: Questionnaire;
   count: number | null;
-  relaxed: string[];
+  homes: Listing[];
   onNext: () => void;
 }) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    const id = window.setTimeout(() => setReady(true), 1400);
-    return () => window.clearTimeout(id);
-  }, []);
-  if (!ready || count == null)
+  const shown = useCountUp(count);
+  if (count == null)
     return (
       <div className="qn-reveal" role="status">
         <span className="qn-spin" aria-hidden="true" />
-        <p>We zetten jouw selectie klaar…</p>
       </div>
     );
   return (
-    <div className="qn-reveal is-ready">
-      <p className="qn-big" aria-live="polite">
-        {fmt(count)}
+    <div className="qn-reveal">
+      <span className="qn-sparkle" aria-hidden="true">
+        <Icon name="spark" />
+      </span>
+      <p className="qn-big" aria-live="polite" aria-label={fmt(count)}>
+        {fmt(shown)}
       </p>
       <h2 className="qn-h" tabIndex={-1}>
-        {count === 1 ? "nieuwbouwwoning past" : "nieuwbouwwoningen passen"} bij wat je zoekt
+        {count === 1 ? "woning past" : "woningen passen"} bij wat je zoekt
       </h2>
-      {relaxed.length > 0 && (
-        <p className="qn-sub">
-          Niets paste op al je antwoorden samen, dus we hebben er een paar losgelaten. Je adviseur
-          zoekt ook buiten het online aanbod.
-        </p>
+      {homes.length > 0 && (
+        <div className="qn-locked" aria-hidden="true">
+          {homes.slice(0, 3).map((h) => (
+            <span key={h.id}>{h.img && <img src={h.img} alt="" />}</span>
+          ))}
+          <span className="qn-lock">
+            <Icon name="lock" />
+          </span>
+        </div>
       )}
       <p className="qn-sub">
-        Je adviseur kiest er de woningen uit die echt bij jou passen, met prijzen, plannen en per
-        project één eerlijk aandachtspunt.
+        Nog twee korte stappen en we ontgrendelen jouw volledige selectie, met een vaste adviseur
+        voor jouw regio.
       </p>
       <button className="btn btn-gold qn-cta" type="button" onClick={onNext}>
-        Stuur mij mijn selectie <Icon name="arrow" />
+        Ontgrendel mijn selectie <Icon name="arrow" />
       </button>
-      <p className="qn-small">Bron: ons actuele aanbod op gold-estates.com.</p>
+      <p className="qn-proof">
+        <span className="qn-stars" aria-hidden="true">
+          ★★★★★
+        </span>{" "}
+        4,8 op Google (81 reviews) · 500 woningen verkocht
+      </p>
     </div>
+  );
+}
+
+function NameStep({ who, onNext }: { who: Who; onNext: (w: Who) => void }) {
+  const [err, setErr] = useState("");
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const first = String(data.get("first") ?? "").trim();
+    const last = String(data.get("last") ?? "").trim();
+    if (!first || !last) {
+      setErr(first ? "Vul je achternaam in." : "Vul je voornaam in.");
+      e.currentTarget
+        .querySelector<HTMLInputElement>(first ? "[name=last]" : "[name=first]")
+        ?.focus();
+      return;
+    }
+    onNext({ first, last });
+  };
+  return (
+    <>
+      <h2 className="qn-h" tabIndex={-1}>
+        Hoe heet je? <span aria-hidden="true">👋</span>
+      </h2>
+      <p className="qn-sub">We zijn er bijna.</p>
+      <form className="qn-form dl-form" noValidate onSubmit={onSubmit}>
+        <label>
+          <span>Voornaam</span>
+          <input name="first" defaultValue={who.first} autoComplete="given-name" autoFocus />
+        </label>
+        <label>
+          <span>Achternaam</span>
+          <input name="last" defaultValue={who.last} autoComplete="family-name" />
+        </label>
+        <p className="form-status" role="status">
+          {err}
+        </p>
+        <button className="btn btn-gold qn-cta" type="submit">
+          Verder <Icon name="arrow" />
+        </button>
+      </form>
+    </>
   );
 }
 
 function ContactStep({
   q,
   a,
+  who,
   count,
   onDone,
 }: {
   q: Questionnaire;
   a: Answers;
+  who: Who;
   count: number | null;
   onDone: () => void;
 }) {
@@ -583,7 +745,6 @@ function ContactStep({
       budget && `Budget: ${budget}`,
       a.when && `Termijn: ${a.when}`,
       a.finance && `Betaling: ${a.finance}`,
-      a.visit && `Bezoek: ${a.visit}`,
       count != null && `Passende woningen op de site: ${count}`,
     ]
       .filter(Boolean)
@@ -613,8 +774,7 @@ function ContactStep({
       return;
     }
     const data = new FormData(form);
-    const first = String(data.get("first") ?? "").trim();
-    const last = String(data.get("last") ?? "").trim();
+    const { first, last } = who;
     const lead = {
       name: [first, last].filter(Boolean).join(" "),
       firstName: first,
@@ -673,31 +833,23 @@ function ContactStep({
 
   return (
     <>
-      <Advisor />
       <h2 className="qn-h" tabIndex={-1}>
-        Waar mogen we jouw selectie naartoe sturen?
+        Waar mogen we jouw selectie naartoe sturen, {who.first}? <span aria-hidden="true">📩</span>
       </h2>
+      <p className="qn-sub">
+        Je adviseur stuurt ze persoonlijk door en belt je kort om ze samen te overlopen.
+      </p>
       <form className="qn-form dl-form" noValidate onSubmit={onSubmit} aria-busy={sending}>
         <label className="hp-field" aria-hidden="true">
           Website
           <input name="website" type="text" tabIndex={-1} autoComplete="off" />
         </label>
-        <div className="dl-pair">
-          <label>
-            <span>{t.detail.firstName}*</span>
-            <input name="first" required autoComplete="given-name" />
-          </label>
-          <label>
-            <span>{t.detail.lastName}*</span>
-            <input name="last" required autoComplete="family-name" />
-          </label>
-        </div>
         <label>
-          <span>{t.talk.email}*</span>
-          <input name="email" type="email" required autoComplete="email" />
+          <span>{t.talk.email}</span>
+          <input name="email" type="email" required autoComplete="email" autoFocus />
         </label>
         <label>
-          <span>Gsm*</span>
+          <span>Gsm</span>
           <input
             name="phone"
             type="tel"
@@ -714,10 +866,11 @@ function ContactStep({
           {status}
         </p>
         <button className="btn btn-gold qn-cta" type="submit" disabled={sending}>
-          {sending ? t.talk.sending : "Stuur mij mijn selectie"} <Icon name="arrow" />
+          {sending ? t.talk.sending : "Ontgrendel mijn selectie"} <Icon name="lock" />
         </button>
-        <p className="qn-small">Antwoord binnen 1 werkdag. Afspraak is afspraak.</p>
+        <p className="qn-small">Gratis en vrijblijvend. Antwoord binnen 1 werkdag.</p>
       </form>
+      <Advisor />
     </>
   );
 }
