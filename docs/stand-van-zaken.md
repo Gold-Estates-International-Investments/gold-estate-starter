@@ -548,3 +548,4 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   Claude regelt alles via XMS Messenger en het PMS.
 - Goedkeuren door eender wie van de drie, met verplicht GOAT-rol en team; daarna Workspace, GOAT,
   PMS-login (gsm en functie al in de handtekening, wachtwoordlink in de welkomstmail).
+- 17 dec (test Bruno): "create member" maakt meteen een link (alleen voornaam vragen, niet eerst aanmeldingen zoeken). Afwerken via knop "Afwerken in Claude" in de meldingsmail (opent claude.ai met "Werk aanmelding <id> af").
