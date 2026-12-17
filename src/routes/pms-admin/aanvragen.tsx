@@ -52,6 +52,11 @@ interface Lead {
   goat_lead_status?: string | null;
   /** Tags (db/pms/045); "limiet-bereikt" = over the abuse limit, stored for review. */
   tags?: string[] | null;
+  /** Where the visitor came from (db/pms/045): landing path and campaign link. */
+  page?: string | null;
+  utm_source?: string | null;
+  utm_medium?: string | null;
+  utm_campaign?: string | null;
   handled_at?: string | null;
   is_test?: boolean;
   /** The consent the visitor agreed to (db/pms/078). */
@@ -118,6 +123,33 @@ const GOAT: Record<string, { label: string; cls: string }> = {
   error: { label: "GOAT: fout", cls: "bg-amber-50 text-amber-800" },
 };
 /** Over the abuse limit: stored for review, not sent to HighLevel or XMS Messenger. */
+const SOURCE: Record<string, string> = {
+  google: "Google",
+  bing: "Bing",
+  ai: "AI-assistent",
+  facebook: "Facebook",
+  instagram: "Instagram",
+  linkedin: "LinkedIn",
+  email: "E-mail",
+  direct: "Direct",
+  other: "Andere site",
+};
+const ORGANIC = new Set(["google", "bing", "ai"]);
+
+/** Where a lead came from: the visitor's source tag, the campaign and the landing page. */
+function leadSource(l: Lead): { label: string; organic: boolean; detail: string } {
+  const tag = (l.tags ?? []).find((t) => t.startsWith("source-"))?.slice(7) ?? "";
+  const campaign = l.utm_campaign || l.utm_source;
+  const label = campaign ? "Campagne" : (SOURCE[tag] ?? "Onbekend");
+  const detail = [
+    campaign && [l.utm_source, l.utm_medium, l.utm_campaign].filter(Boolean).join(" / "),
+    l.page,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  return { label, organic: !campaign && ORGANIC.has(tag), detail };
+}
+
 const limited = (l: Lead) => (l.tags ?? []).includes("limiet-bereikt");
 
 /** Really missed: not in HighLevel (sent or found) and not handled by hand. */
@@ -155,8 +187,13 @@ function RequestsPage() {
           .order("created_at", { ascending: false })
           .limit(500);
       let { data, error } = await load(
-        ", airport, airport_chosen, goat_status, goat_note, handled_at, consent_version, consent_locale, consent_text, consent_at, is_test, tags, goat_stage, goat_lead_status",
+        ", airport, airport_chosen, goat_status, goat_note, handled_at, consent_version, consent_locale, consent_text, consent_at, is_test, tags, goat_stage, goat_lead_status, page, utm_source, utm_medium, utm_campaign",
       );
+      // Without the source columns, if an older database lacks them.
+      if (error && /page|utm_/.test(error.message))
+        ({ data, error } = await load(
+          ", airport, airport_chosen, goat_status, goat_note, handled_at, consent_version, consent_locale, consent_text, consent_at, is_test, tags, goat_stage, goat_lead_status",
+        ));
       // Before db/pms/086 (GOAT stage and status).
       if (error && /goat_stage|goat_lead_status/.test(error.message))
         ({ data, error } = await load(
@@ -450,6 +487,7 @@ function RequestsPage() {
                   <tr className="border-b border-line">
                     <th className="px-3 py-2 font-medium">Datum</th>
                     <th className="px-3 py-2 font-medium">Formulier</th>
+                    <th className="px-3 py-2 font-medium">Bron</th>
                     <th className="px-3 py-2 font-medium">Naam</th>
                     <th className="px-3 py-2 font-medium">Contact</th>
                     <th className="px-3 py-2 font-medium">Interesse</th>
@@ -473,6 +511,24 @@ function RequestsPage() {
                           {formatDate(l.created_at)}
                         </td>
                         <td className="px-3 py-2">{FORMS[l.form] ?? l.form}</td>
+                        <td className="px-3 py-2 text-xs">
+                          {(() => {
+                            const src = leadSource(l);
+                            return (
+                              <span title={src.detail || undefined}>
+                                <span className="font-medium">{src.label}</span>
+                                {src.organic && (
+                                  <span className="ml-1 text-muted-foreground">· organisch</span>
+                                )}
+                                {src.detail && (
+                                  <div className="max-w-[14rem] truncate text-muted-foreground">
+                                    {src.detail}
+                                  </div>
+                                )}
+                              </span>
+                            );
+                          })()}
+                        </td>
                         <td className="px-3 py-2 font-medium">{l.name}</td>
                         <td className="px-3 py-2">
                           <a
@@ -600,7 +656,7 @@ function RequestsPage() {
                       </tr>
                       {open === l.id && (
                         <tr className="border-b border-line bg-paper/60">
-                          <td colSpan={11} className="px-3 py-3">
+                          <td colSpan={12} className="px-3 py-3">
                             <p className="max-w-3xl whitespace-pre-line text-sm">
                               {l.message || "Geen bericht."}
                             </p>
@@ -629,7 +685,7 @@ function RequestsPage() {
                   ))}
                   {leads.data && list.length === 0 && (
                     <tr>
-                      <td colSpan={11} className="px-4 py-8 text-center text-muted-foreground">
+                      <td colSpan={12} className="px-4 py-8 text-center text-muted-foreground">
                         Geen aanvragen in deze periode.
                       </td>
                     </tr>
