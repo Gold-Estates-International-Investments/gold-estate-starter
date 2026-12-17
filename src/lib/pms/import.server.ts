@@ -511,7 +511,8 @@ export const importRequestSchema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("usage_month"),
-    tasks: z.array(z.string().max(60)).min(1).max(20),
+    // Left out: all tasks together (the monthly Claude cap in scripts/pms-import/usage.mjs).
+    tasks: z.array(z.string().max(60)).min(1).max(20).optional(),
   }),
   z.object({ action: z.literal("guides_all") }),
   z.object({ action: z.literal("covers_list") }),
@@ -1136,11 +1137,13 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       const now = new Date();
       const brussels = new Date(now.toLocaleString("en-US", { timeZone: "Europe/Brussels" }));
       const from = new Date(Date.UTC(brussels.getFullYear(), brussels.getMonth(), 1) - 2 * 3600e3);
-      const r = await db
+      let q = db
         .from("api_usage")
         .select("cost_usd")
-        .in("task", req.tasks)
-        .gte("at", from.toISOString());
+        .gte("at", from.toISOString())
+        .range(0, 9999);
+      if (req.tasks) q = q.in("task", req.tasks);
+      const r = await q;
       if (r.error) fail(r.error.message);
       const spent = ((r.data ?? []) as Array<{ cost_usd: number | string }>).reduce(
         (s, x) => s + Number(x.cost_usd),

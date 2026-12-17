@@ -50,6 +50,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MONTH_CAP_USD: ${{ vars.CLAUDE_MONTH_CAP_USD }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
           MARKET: ${{ inputs.market }}
           CHANGE: ${{ inputs.change }}
@@ -67,6 +68,7 @@ jobs:
           SITE_URL: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_MONTH_CAP_USD: ${{ vars.CLAUDE_MONTH_CAP_USD }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
           ONLY_REPORTS: "1"
           ONLY_MARKET: ${{ inputs.market }}
