@@ -18,6 +18,7 @@ const paths = {
   ],
   menu: ["M4 8h16M4 16h16"],
   check: ["M5 12.5l4.5 4.5L19 7"],
+  lock: ["M5.5 11h13v9.5h-13z", "M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"],
 } as const;
 
 export type IconName = keyof typeof paths;
