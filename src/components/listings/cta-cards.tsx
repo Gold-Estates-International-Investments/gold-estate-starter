@@ -11,7 +11,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Icon } from "@/components/icons";
-import { team } from "@/data/gold-estates";
+import { contact, team } from "@/data/gold-estates";
 import { QUESTIONNAIRES } from "@/data/questionnaires";
 import { REGIONS } from "@/lib/areas";
 import { usePhone } from "@/lib/phone";
@@ -79,6 +79,7 @@ function useAdviser(): AdviserState {
   return state;
 }
 
+const BOT = contact.botWhatsapp.replace(/\D/g, "");
 const FACES = team.filter((m) => m.id !== "brunoDt" && m.id !== "brunoVdd");
 
 function wa(digits: string, text: string) {
@@ -88,14 +89,23 @@ function wa(digits: string, text: string) {
 function AdviserCard({ adviser, query }: { adviser: Adviser; query: string }) {
   const phone = usePhone();
   const hello = `Hallo ${adviser.firstName}, ik deed de vragenlijst van Gold Estates${query ? ` (${query})` : ""}.`;
-  const book = adviser.bookingUrl
-    ? { href: adviser.bookingUrl, label: "Plan een gesprek" }
-    : adviser.whatsapp
-      ? {
-          href: wa(adviser.whatsapp, `${hello} Wanneer kunnen we even bellen?`),
-          label: "Plan een gesprek",
-        }
-      : { href: phone.href, label: "Bel ons" };
+  const bot = BOT;
+  const book = bot
+    ? {
+        href: wa(
+          bot,
+          `Hallo, ik deed de vragenlijst van Gold Estates en wil graag een gesprek plannen met ${adviser.name}.`,
+        ),
+        label: "Plan een gesprek",
+      }
+    : adviser.bookingUrl
+      ? { href: adviser.bookingUrl, label: "Plan een gesprek" }
+      : adviser.whatsapp
+        ? {
+            href: wa(adviser.whatsapp, `${hello} Wanneer kunnen we even bellen?`),
+            label: "Plan een gesprek",
+          }
+        : { href: phone.href, label: "Bel ons" };
   return (
     <aside className="cta-card cta-adviser" aria-label={`Jouw adviseur: ${adviser.name}`}>
       <div className="cta-person">
@@ -208,9 +218,23 @@ function TalkCard({ query }: { query: string }) {
         >
           Laat ons meezoeken <Icon name="arrow" />
         </a>
-        <a className="btn btn-line-light" href={phone.href}>
-          <Icon name="phone" /> Bel ons
-        </a>
+        {BOT ? (
+          <a
+            className="btn btn-line-light"
+            href={wa(
+              BOT,
+              `Hallo, ik zoek een woning via gold-estates.com${query ? `: ${query}` : ""}. Kunnen we een gesprek plannen?`,
+            )}
+            target="_blank"
+            rel="noopener"
+          >
+            WhatsApp ons
+          </a>
+        ) : (
+          <a className="btn btn-line-light" href={phone.href}>
+            <Icon name="phone" /> Bel ons
+          </a>
+        )}
       </div>
     </aside>
   );
