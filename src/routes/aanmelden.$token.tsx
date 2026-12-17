@@ -1,0 +1,601 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  getTeamApplication,
+  saveTeamApplication,
+  submitTeamApplication,
+} from "@/lib/team-application.functions";
+import { privacyPath } from "@/i18n";
+import type { Draft, PageState } from "@/lib/pms/team-applications.server";
+
+/**
+ * /aanmelden/<token> — personal application page for a new team member (db/pms/106).
+ * The link comes from Claude (XMS Messenger tool teamlid_uitnodigen), is valid 7 days and is
+ * the only key. Every change is saved on the server while typing, so the candidate can close
+ * the page and continue later on any device. Not indexed (noindex + robots.txt).
+ */
+export const Route = createFileRoute("/aanmelden/$token")({
+  loader: async ({ params }) => getTeamApplication({ data: { token: params.token } }),
+  head: () => ({
+    meta: [
+      { title: "Aanmelding nieuw teamlid | Gold Estates | International Investments" },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "referrer", content: "no-referrer" },
+      { property: "og:title", content: "Aanmelding nieuw teamlid" },
+      {
+        property: "og:description",
+        content:
+          "Persoonlijke link om je aan te melden bij Gold Estates | International Investments.",
+      },
+    ],
+  }),
+  component: ApplicationPage,
+});
+
+const LANGUAGES: Array<[Draft["nativeLanguage"], string]> = [
+  ["Dutch", "Nederlands"],
+  ["French", "Frans"],
+  ["English", "Engels"],
+  ["Spanish", "Spaans"],
+  ["German", "Duits"],
+  ["Polish", "Pools"],
+];
+const ROLES = [
+  "Sales Spanje",
+  "Sales Dubai",
+  "Regiospecialist Spanje",
+  "Back-office / administratie",
+  "Marketing / content",
+  "Andere",
+];
+const REGIONS = [
+  "Costa Blanca",
+  "Costa del Sol",
+  "Costa Cálida",
+  "Tenerife",
+  "Dubai",
+  "België / Nederland",
+];
+const COMPANY_FORMS = [
+  "Eenmanszaak",
+  "BV",
+  "NV",
+  "CV",
+  "VOF",
+  "CommV",
+  "Maatschap",
+  "Coöperatie",
+  "Autónomo",
+  "SL",
+  "SA",
+  "SLNE",
+  "S. Com.",
+  "S. C.",
+  "Cooperativa",
+  "Andere vorm van vennootschap",
+] as const;
+
+const STEPS = ["Over jou", "Adres", "Werk", "Statuut", "Versturen"] as const;
+
+function Shell({ children }: { children: ReactNode }) {
+  return (
+    <main className="min-h-screen bg-[#f6f4ef] px-4 py-10 md:py-16">
+      <div className="mx-auto max-w-xl">
+        <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+          Gold Estates | International Investments
+        </p>
+        {children}
+      </div>
+    </main>
+  );
+}
+
+function Message({ title, body }: { title: string; body: string }) {
+  return (
+    <Shell>
+      <h1 className="mt-3 text-3xl font-light tracking-[-0.02em] md:text-4xl">{title}</h1>
+      <p className="mt-4 leading-relaxed text-muted-foreground">{body}</p>
+    </Shell>
+  );
+}
+
+function ApplicationPage() {
+  const state = Route.useLoaderData() as PageState;
+  if (state.state === "invalid")
+    return (
+      <Message
+        title="Deze link werkt niet"
+        body="Controleer of je de volledige link hebt geopend, of vraag je contactpersoon bij Gold Estates om een nieuwe."
+      />
+    );
+  if (state.state === "expired")
+    return (
+      <Message
+        title="Deze link is verlopen"
+        body="Een aanmeldlink is 7 dagen geldig. Vraag je contactpersoon bij Gold Estates om een nieuwe link; wat je al invulde, vul je dan opnieuw in."
+      />
+    );
+  if (state.state === "submitted")
+    return (
+      <Message
+        title={`Bedankt${state.firstName ? `, ${state.firstName}` : ""}`}
+        body="Je aanmelding is goed ontvangen. We kijken ze na en laten je snel weten hoe het verder gaat. Na goedkeuring krijg je een mail met je logins."
+      />
+    );
+  return <ApplicationForm state={state} />;
+}
+
+type Errors = Record<string, string>;
+type SaveState = "idle" | "saving" | "saved" | "error";
+
+function ApplicationForm({ state }: { state: Extract<PageState, { state: "open" }> }) {
+  const { token } = Route.useParams();
+  const [draft, setDraft] = useState<Draft>(() => ({
+    ...state.draft,
+    firstName: state.draft.firstName || state.nameHint,
+  }));
+  const [step, setStep] = useState(0);
+  const [errors, setErrors] = useState<Errors>({});
+  const [consent, setConsent] = useState(false);
+  const [save, setSave] = useState<SaveState>("idle");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const pending = useRef<Draft | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const flush = useCallback(async () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    const next = pending.current;
+    if (!next) return;
+    pending.current = null;
+    setSave("saving");
+    try {
+      await saveTeamApplication({ data: { token, draft: next } });
+      setSave("saved");
+    } catch {
+      pending.current = pending.current ?? next;
+      setSave("error");
+    }
+  }, [token]);
+
+  // Save shortly after typing stops, and when the page is hidden or closed.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") void flush();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", flush);
+    };
+  }, [flush]);
+
+  function set<K extends keyof Draft>(key: K, value: Draft[K]) {
+    setDraft((d) => {
+      const next = { ...d, [key]: value };
+      pending.current = next;
+      return next;
+    });
+    setErrors((e) => {
+      if (!e[key as string]) return e;
+      const { [key as string]: _, ...rest } = e;
+      return rest;
+    });
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => void flush(), 800);
+  }
+
+  function toggle(key: "otherLanguages" | "regions", value: string) {
+    const list = draft[key] as string[];
+    set(
+      key,
+      (list.includes(value)
+        ? list.filter((v) => v !== value)
+        : [...list, value]) as Draft[typeof key],
+    );
+  }
+
+  async function go(to: number) {
+    await flush();
+    setStep(to);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function submit() {
+    setBusy(true);
+    await flush();
+    try {
+      const res = await submitTeamApplication({ data: { token, draft, consent } });
+      if (res.ok) {
+        setDone(true);
+        return;
+      }
+      setErrors(res.errors);
+      const first = Object.keys(res.errors)[0] ?? "";
+      const where = FIELD_STEP[first];
+      if (where !== undefined && where !== step) setStep(where);
+    } catch {
+      setErrors({
+        form: "Versturen lukte niet. Probeer het over een minuut opnieuw; je gegevens zijn bewaard.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (done)
+    return (
+      <Message
+        title={`Bedankt, ${draft.firstName}`}
+        body="Je aanmelding is goed ontvangen. We kijken ze na en laten je snel weten hoe het verder gaat. Na goedkeuring krijg je een mail met je logins."
+      />
+    );
+
+  const field = (
+    key: keyof Draft,
+    label: string,
+    props: Partial<Parameters<typeof Input>[0]> = {},
+    hint?: string,
+  ) => (
+    <div className="space-y-1.5">
+      <Label htmlFor={`f-${key}`}>{label}</Label>
+      <Input
+        id={`f-${key}`}
+        value={String(draft[key] ?? "")}
+        onChange={(e) => set(key, e.target.value as never)}
+        aria-invalid={Boolean(errors[key])}
+        {...props}
+      />
+      {hint && !errors[key] && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {errors[key] && <p className="text-sm text-destructive">{errors[key]}</p>}
+    </div>
+  );
+
+  const chips = (key: "otherLanguages" | "regions", options: Array<[string, string]>) => (
+    <div className="flex flex-wrap gap-2">
+      {options.map(([value, label]) => {
+        const on = (draft[key] as string[]).includes(value);
+        return (
+          <button
+            key={value}
+            type="button"
+            onClick={() => toggle(key, value)}
+            aria-pressed={on}
+            className={`border px-3 py-1.5 text-sm transition-colors ${on ? "border-[#1d1d1b] bg-[#1d1d1b] text-white" : "border-[#d9d3c6] bg-white hover:border-[#1d1d1b]"}`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  const select = (key: keyof Draft, label: string, options: Array<[string, string]>) => (
+    <div className="space-y-1.5">
+      <Label htmlFor={`f-${key}`}>{label}</Label>
+      <select
+        id={`f-${key}`}
+        value={String(draft[key] ?? "")}
+        onChange={(e) => set(key, e.target.value as never)}
+        className="h-10 w-full border border-input bg-white px-3 text-base md:text-sm"
+      >
+        <option value="">Kies…</option>
+        {options.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
+          </option>
+        ))}
+      </select>
+      {errors[key] && <p className="text-sm text-destructive">{errors[key]}</p>}
+    </div>
+  );
+
+  const until = new Date(state.expiresAt).toLocaleDateString("nl-BE", {
+    day: "numeric",
+    month: "long",
+  });
+
+  return (
+    <Shell>
+      <h1 className="mt-3 text-3xl font-light tracking-[-0.02em] md:text-4xl">
+        {state.nameHint ? `Welkom, ${state.nameHint}` : "Welkom bij het team"}
+      </h1>
+      <p className="mt-3 leading-relaxed text-muted-foreground">
+        Vul je gegevens in, zodat we je werkmail, je CRM-account en je e-mailhandtekening kunnen
+        klaarzetten. Alles wordt bewaard terwijl je typt: je kan stoppen en later verder gaan met
+        dezelfde link (geldig tot {until}).
+      </p>
+
+      <ol className="mt-8 flex gap-1" aria-label="Stappen">
+        {STEPS.map((label, i) => (
+          <li key={label} className="flex-1">
+            <button
+              type="button"
+              onClick={() => void go(i)}
+              className="w-full text-left"
+              aria-current={i === step ? "step" : undefined}
+            >
+              <span className={`block h-1 ${i <= step ? "bg-[#b08d4a]" : "bg-[#e3ddd0]"}`} />
+              <span
+                className={`mt-2 hidden text-xs sm:block ${i === step ? "text-foreground" : "text-muted-foreground"}`}
+              >
+                {label}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+
+      <section className="mt-6 space-y-5 bg-white p-5 md:p-7">
+        <h2 className="text-xl font-light">{STEPS[step]}</h2>
+
+        {step === 0 && (
+          <>
+            <div className="grid gap-5 sm:grid-cols-2">
+              {field("firstName", "Voornaam", { autoComplete: "given-name" })}
+              {field("lastName", "Achternaam", { autoComplete: "family-name" })}
+            </div>
+            {field(
+              "email",
+              "Privé e-mailadres",
+              { type: "email", autoComplete: "email", inputMode: "email" },
+              "Hier sturen we je logins naartoe.",
+            )}
+            {field(
+              "phone",
+              "Gsm-nummer",
+              { type: "tel", autoComplete: "tel", inputMode: "tel", placeholder: "+32 …" },
+              "Met landcode. Komt ook in je e-mailhandtekening.",
+            )}
+            {field("nationality", "Nationaliteit")}
+            {select("nativeLanguage", "Moedertaal", LANGUAGES as Array<[string, string]>)}
+            <div className="space-y-1.5">
+              <Label>Andere talen die je goed spreekt</Label>
+              {chips(
+                "otherLanguages",
+                LANGUAGES.filter(([v]) => v !== draft.nativeLanguage) as Array<[string, string]>,
+              )}
+            </div>
+          </>
+        )}
+
+        {step === 1 && (
+          <>
+            {field("street", "Straat en nummer", { autoComplete: "street-address" })}
+            <div className="grid gap-5 sm:grid-cols-[1fr_2fr]">
+              {field("postalCode", "Postcode", { autoComplete: "postal-code" })}
+              {field("city", "Woonplaats", { autoComplete: "address-level2" })}
+            </div>
+            {field("country", "Land", { autoComplete: "country-name" })}
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            {select(
+              "desiredRole",
+              "Voor welke functie kom je?",
+              ROLES.map((r) => [r, r]),
+            )}
+            <div className="space-y-1.5">
+              <Label>Voor welke regio's?</Label>
+              {chips(
+                "regions",
+                REGIONS.map((r) => [r, r]),
+              )}
+            </div>
+            {field("currentJob", "Huidige of laatste functie")}
+            <div className="space-y-1.5">
+              <Label htmlFor="f-experience">Ervaring in vastgoed of verkoop (kort)</Label>
+              <Textarea
+                id="f-experience"
+                rows={4}
+                value={draft.experience}
+                onChange={(e) => set("experience", e.target.value)}
+              />
+            </div>
+            {field("linkedin", "LinkedIn-profiel (link)", { inputMode: "url" })}
+            <div className="grid gap-5 sm:grid-cols-2">
+              {field("instagram", "Instagram (link of @naam)")}
+              {field("facebook", "Facebook (link)")}
+            </div>
+          </>
+        )}
+
+        {step === 3 && (
+          <>
+            <div className="space-y-2">
+              <Label>Hoe zou je met ons werken?</Label>
+              {(
+                [
+                  ["zelfstandige", "Als zelfstandige (eenmanszaak / autónomo)"],
+                  ["vennootschap", "Via mijn eigen vennootschap"],
+                  ["nog-niet", "Ik ben (nog) niet zelfstandig"],
+                ] as const
+              ).map(([v, l]) => (
+                <label
+                  key={v}
+                  className="flex cursor-pointer items-center gap-3 border border-[#e3ddd0] px-3 py-2.5 text-sm has-[:checked]:border-[#1d1d1b]"
+                >
+                  <input
+                    type="radio"
+                    name="worksVia"
+                    checked={draft.worksVia === v}
+                    onChange={() => set("worksVia", v)}
+                  />
+                  {l}
+                </label>
+              ))}
+              {errors["worksVia"] && (
+                <p className="text-sm text-destructive">{errors["worksVia"]}</p>
+              )}
+            </div>
+            {draft.worksVia === "vennootschap" && (
+              <>
+                {field("companyName", "Naam van de vennootschap")}
+                {select(
+                  "companyForm",
+                  "Rechtsvorm",
+                  COMPANY_FORMS.map((f) => [f, f]),
+                )}
+              </>
+            )}
+            {(draft.worksVia === "vennootschap" || draft.worksVia === "zelfstandige") && (
+              <>
+                {field(
+                  "vat",
+                  "Btw-nummer (BTW / VAT / CIF)",
+                  { placeholder: "BE0123456789" },
+                  "Met de landletters ervoor.",
+                )}
+                {draft.worksVia === "vennootschap" && (
+                  <>
+                    {field("companyStreet", "Maatschappelijke zetel: straat en nummer")}
+                    <div className="grid gap-5 sm:grid-cols-[1fr_2fr]">
+                      {field("companyPostalCode", "Postcode")}
+                      {field("companyCity", "Plaats")}
+                    </div>
+                    {field("companyCountry", "Land")}
+                  </>
+                )}
+              </>
+            )}
+            <p className="text-xs text-muted-foreground">
+              We vragen geen rijksregisternummer, rekeningnummer of identiteitskaart via deze
+              pagina.
+            </p>
+          </>
+        )}
+
+        {step === 4 && (
+          <>
+            <dl className="grid gap-x-4 gap-y-2 text-sm sm:grid-cols-[10rem_1fr]">
+              <Row k="Naam" v={`${draft.firstName} ${draft.lastName}`} />
+              <Row k="Privé e-mail" v={draft.email} />
+              <Row k="Gsm" v={draft.phone} />
+              <Row
+                k="Adres"
+                v={[draft.street, `${draft.postalCode} ${draft.city}`.trim(), draft.country]
+                  .filter(Boolean)
+                  .join(", ")}
+              />
+              <Row k="Functie" v={draft.desiredRole} />
+              <Row
+                k="Statuut"
+                v={
+                  {
+                    zelfstandige: "zelfstandige",
+                    vennootschap: draft.companyName || "vennootschap",
+                    "nog-niet": "nog niet zelfstandig",
+                    "": "",
+                  }[draft.worksVia]
+                }
+              />
+            </dl>
+            <div className="space-y-1.5">
+              <Label htmlFor="f-note">Nog iets wat we moeten weten? (optioneel)</Label>
+              <Textarea
+                id="f-note"
+                rows={3}
+                value={draft.note}
+                onChange={(e) => set("note", e.target.value)}
+              />
+            </div>
+            <label className="flex items-start gap-3 text-sm leading-relaxed">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={consent}
+                onChange={(e) => {
+                  setConsent(e.target.checked);
+                  setErrors(({ consent: _, ...rest }) => rest);
+                }}
+              />
+              <span>
+                {state.consentText.replace(
+                  " Zie de privacyverklaring op gold-estates.com/privacy.",
+                  " ",
+                )}
+                <a
+                  href={privacyPath("nl-be")}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-4"
+                >
+                  Privacyverklaring
+                </a>
+                .
+              </span>
+            </label>
+            {errors["consent"] && <p className="text-sm text-destructive">{errors["consent"]}</p>}
+            {Object.keys(errors).filter((k) => k !== "consent" && k !== "form").length > 0 && (
+              <p className="text-sm text-destructive">
+                Er ontbreekt nog iets. Kijk de stappen hierboven na.
+              </p>
+            )}
+            {errors["form"] && <p className="text-sm text-destructive">{errors["form"]}</p>}
+          </>
+        )}
+
+        <div className="flex items-center justify-between gap-3 pt-2">
+          {step > 0 ? (
+            <Button type="button" variant="outline" onClick={() => void go(step - 1)}>
+              Terug
+            </Button>
+          ) : (
+            <span />
+          )}
+          {step < STEPS.length - 1 ? (
+            <Button type="button" onClick={() => void go(step + 1)}>
+              Volgende
+            </Button>
+          ) : (
+            <Button type="button" onClick={() => void submit()} disabled={busy}>
+              {busy ? "Bezig…" : "Aanmelding versturen"}
+            </Button>
+          )}
+        </div>
+      </section>
+
+      <p className="mt-3 h-5 text-xs text-muted-foreground" aria-live="polite">
+        {save === "saving" && "Bewaren…"}
+        {save === "saved" && "Bewaard. Je kan later verder met dezelfde link."}
+        {save === "error" &&
+          "Bewaren lukte even niet. We proberen het opnieuw bij je volgende wijziging."}
+      </p>
+    </Shell>
+  );
+}
+
+function Row({ k, v }: { k: string; v: string }) {
+  return (
+    <>
+      <dt className="text-muted-foreground">{k}</dt>
+      <dd>{v || <span className="text-destructive">ontbreekt</span>}</dd>
+    </>
+  );
+}
+
+/** Which step holds each field, to jump there after a failed submit. */
+const FIELD_STEP: Record<string, number> = {
+  firstName: 0,
+  lastName: 0,
+  email: 0,
+  phone: 0,
+  nationality: 0,
+  nativeLanguage: 0,
+  street: 1,
+  postalCode: 1,
+  city: 1,
+  country: 1,
+  worksVia: 3,
+  companyName: 3,
+  vat: 3,
+  consent: 4,
+};
