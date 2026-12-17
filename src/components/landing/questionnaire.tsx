@@ -196,6 +196,15 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name]);
 
+  // After sending: open the site search filtered on the answers, so the visitor sees every
+  // matching home (Bruno, 17 Dec). The short pause lets the thank-you show and the pixel fire.
+  useEffect(() => {
+    if (name !== "done") return;
+    const t = window.setTimeout(() => window.location.assign(searchHref(q, a)), 1800);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name]);
+
   // Focus the new screen for keyboard and screen-reader users.
   useEffect(() => {
     if (step === 0) return;
@@ -454,7 +463,7 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
                   ))}
                 </ul>
               )}
-              <a className="btn btn-gold" href={`/nl-be/regios/${q.slug}`}>
+              <a className="btn btn-gold" href={searchHref(q, a)}>
                 Bekijk het hele aanbod aan de {q.regionName} <Icon name="arrow" />
               </a>
               <p className="qn-small">Prijzen zonder belastingen en aankoopkosten.</p>
