@@ -147,8 +147,8 @@ export const TASKS: PlannedTask[] = [
     hour: 23,
     minute: 41,
     wdays: [-1],
-    mdays: [1, 15],
-    when: "1e en 15e van de maand",
+    mdays: [1],
+    when: "1e van de maand",
   },
   {
     key: "pms-import",
