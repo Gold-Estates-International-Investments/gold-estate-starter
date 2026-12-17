@@ -196,11 +196,12 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name]);
 
-  // After sending: open the site search filtered on the answers, so the visitor sees every
-  // matching home (Bruno, 17 Dec). The short pause lets the thank-you show and the pixel fire.
+  // After sending: go straight to the site search filtered on the answers, no thank-you page
+  // in between (Bruno, 17 Dec). The lead is already stored and the pixel fired before "done";
+  // the short pause only lets the pixel request leave the browser.
   useEffect(() => {
     if (name !== "done") return;
-    const t = window.setTimeout(() => window.location.assign(searchHref(q, a)), 1800);
+    const t = window.setTimeout(() => window.location.assign(searchHref(q, a)), 300);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [name]);
@@ -429,48 +430,13 @@ export function QuestionnaireView({ q, start }: { q: Questionnaire; start: Start
           {name === "contact" && <ContactStep q={q} a={a} who={who} count={count} onDone={next} />}
 
           {name === "done" && (
-            <div className="qn-done">
-              <p className="qn-badge">
-                <span aria-hidden="true">🎉</span> Je selectie is ontgrendeld
-              </p>
-              <h2 className="qn-h" tabIndex={-1}>
-                Dank je{who.first ? `, ${who.first}` : ""}. Je adviseur neemt binnen 1 werkdag
-                contact met je op.
-              </h2>
-              <p className="qn-sub" role="status">
-                <span aria-hidden="true">🔎</span> We openen nu alle woningen die passen bij je
-                antwoorden…
-              </p>
-              <Advisor />
+            <div className="qn-done" role="status">
               <p className="qn-sub">
-                Je krijgt de volledige selectie met prijzen, plannen en per project één eerlijk
-                aandachtspunt. Hier alvast {homes.length === 1 ? "een woning" : "enkele woningen"}{" "}
-                die bij je antwoorden passen.
+                <span aria-hidden="true">🔎</span> Je selectie wordt geopend…
               </p>
-              {homes.length > 0 && (
-                <ul className="qn-homes">
-                  {homes.map((h) => (
-                    <li key={h.id}>
-                      <a href={propertyPath("nl-be", h.id, h.slug)}>
-                        {h.img && <img src={h.img} alt="" loading="lazy" />}
-                        <span className="qn-home-text">
-                          <strong>{h.title}</strong>
-                          <span>
-                            {h.town}
-                            {h.beds ? ` · ${h.beds} slpk` : ""}
-                            {h.m2 ? ` · ${h.m2} m²` : ""}
-                          </span>
-                          <span className="qn-price">{formatPrice(h.price)}</span>
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
               <a className="btn btn-gold" href={searchHref(q, a)}>
-                Bekijk het hele aanbod aan de {q.regionName} <Icon name="arrow" />
+                Bekijk je selectie <Icon name="arrow" />
               </a>
-              <p className="qn-small">Prijzen zonder belastingen en aankoopkosten.</p>
             </div>
           )}
         </div>
