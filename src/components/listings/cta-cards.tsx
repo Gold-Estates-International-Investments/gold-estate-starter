@@ -15,7 +15,6 @@ import { contact, team } from "@/data/gold-estates";
 import { QUESTIONNAIRES } from "@/data/questionnaires";
 import { REGIONS } from "@/lib/areas";
 import { usePhone } from "@/lib/phone";
-import { searchActions } from "@/lib/search-store";
 import { getMyAdviser } from "@/lib/questionnaire.functions";
 import type { Adviser } from "@/lib/adviser.server";
 import type { Filters } from "@/lib/property-search";
@@ -86,26 +85,43 @@ function wa(digits: string, text: string) {
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
-function AdviserCard({ adviser, query }: { adviser: Adviser; query: string }) {
+/**
+ * The two buttons on every card (Bruno, 17 Dec 2026): WhatsApp and "plan a call", both to the
+ * GOAT bot, which knows the assigned seller and books the appointment. Each with its own message.
+ */
+function BotButtons({ about, dark }: { about: string; dark: boolean }) {
   const phone = usePhone();
-  const hello = `Hallo ${adviser.firstName}, ik deed de vragenlijst van Gold Estates${query ? ` (${query})` : ""}.`;
-  const bot = BOT;
-  const book = bot
-    ? {
-        href: wa(
-          bot,
-          `Hallo, ik deed de vragenlijst van Gold Estates en wil graag een gesprek plannen met ${adviser.name}.`,
-        ),
-        label: "Plan een gesprek",
-      }
-    : adviser.bookingUrl
-      ? { href: adviser.bookingUrl, label: "Plan een gesprek" }
-      : adviser.whatsapp
-        ? {
-            href: wa(adviser.whatsapp, `${hello} Wanneer kunnen we even bellen?`),
-            label: "Plan een gesprek",
-          }
-        : { href: phone.href, label: "Bel ons" };
+  if (!BOT)
+    return (
+      <div className="cta-actions">
+        <a className={dark ? "btn btn-line-light" : "btn btn-ink"} href={phone.href}>
+          <Icon name="phone" /> Bel ons
+        </a>
+      </div>
+    );
+  return (
+    <div className="cta-actions">
+      <a
+        className="btn btn-gold"
+        href={wa(BOT, `Hallo, ${about}. Ik heb een vraag.`)}
+        target="_blank"
+        rel="noopener"
+      >
+        WhatsApp
+      </a>
+      <a
+        className="btn btn-line-light"
+        href={wa(BOT, `Hallo, ${about}. Ik wil graag een gesprek plannen.`)}
+        target="_blank"
+        rel="noopener"
+      >
+        Plan een gesprek <Icon name="arrow" />
+      </a>
+    </div>
+  );
+}
+
+function AdviserCard({ adviser }: { adviser: Adviser }) {
   return (
     <aside className="cta-card cta-adviser" aria-label={`Jouw adviseur: ${adviser.name}`}>
       <div className="cta-person">
@@ -128,27 +144,15 @@ function AdviserCard({ adviser, query }: { adviser: Adviser; query: string }) {
       </div>
       <h3>{adviser.firstName} kreeg je aanvraag en volgt je zoektocht persoonlijk op.</h3>
       <p>Zie je iets wat je aanspreekt? Stuur het meteen door, of plan een gesprek.</p>
-      <div className="cta-actions">
-        {adviser.whatsapp && (
-          <a
-            className="btn btn-gold"
-            href={wa(adviser.whatsapp, hello)}
-            target="_blank"
-            rel="noopener"
-          >
-            WhatsApp {adviser.firstName}
-          </a>
-        )}
-        <a className="btn btn-line-light" href={book.href} target="_blank" rel="noopener">
-          {book.label} <Icon name="arrow" />
-        </a>
-      </div>
+      <BotButtons
+        about={`ik deed de vragenlijst van Gold Estates. Mijn adviseur is ${adviser.name}`}
+        dark
+      />
     </aside>
   );
 }
 
 function PendingCard() {
-  const phone = usePhone();
   return (
     <aside className="cta-card cta-adviser" aria-live="polite">
       <span className="cta-faces" aria-hidden="true">
@@ -161,11 +165,7 @@ function PendingCard() {
       </p>
       <h3>We koppelen je nu aan je vaste adviseur.</h3>
       <p>Over enkele seconden zie je hier wie je opvolgt, met WhatsApp en een agenda.</p>
-      <div className="cta-actions">
-        <a className="btn btn-line-light" href={phone.href}>
-          <Icon name="phone" /> Liever meteen bellen
-        </a>
-      </div>
+      <BotButtons about="ik deed net de vragenlijst van Gold Estates" dark />
     </aside>
   );
 }
@@ -197,7 +197,6 @@ function SelectionCard({ slug, region }: { slug: string; region: string }) {
 }
 
 function TalkCard({ query }: { query: string }) {
-  const phone = usePhone();
   return (
     <aside className="cta-card cta-talk">
       <span className="cta-faces" aria-hidden="true">
@@ -210,32 +209,10 @@ function TalkCard({ query }: { query: string }) {
         Vertel wat je zoekt. Je adviseur zet de beste opties naast elkaar en belt je binnen 1
         werkdag.
       </p>
-      <div className="cta-actions">
-        <a
-          className="btn btn-gold"
-          href="#talk"
-          onClick={() => query && searchActions.setMessage(`Ik zoek: ${query}`)}
-        >
-          Laat ons meezoeken <Icon name="arrow" />
-        </a>
-        {BOT ? (
-          <a
-            className="btn btn-line-light"
-            href={wa(
-              BOT,
-              `Hallo, ik zoek een woning via gold-estates.com${query ? `: ${query}` : ""}. Kunnen we een gesprek plannen?`,
-            )}
-            target="_blank"
-            rel="noopener"
-          >
-            WhatsApp ons
-          </a>
-        ) : (
-          <a className="btn btn-line-light" href={phone.href}>
-            <Icon name="phone" /> Bel ons
-          </a>
-        )}
-      </div>
+      <BotButtons
+        about={`ik zoek een woning via gold-estates.com${query ? `: ${query}` : ""}`}
+        dark={false}
+      />
     </aside>
   );
 }
@@ -280,7 +257,7 @@ export function useCtaCards({
   ];
   const own =
     adviser.kind === "known" ? (
-      <AdviserCard adviser={adviser.adviser} query={query} />
+      <AdviserCard adviser={adviser.adviser} />
     ) : adviser.kind === "pending" ? (
       <PendingCard />
     ) : null;
