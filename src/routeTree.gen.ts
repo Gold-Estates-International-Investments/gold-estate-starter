@@ -73,6 +73,7 @@ import { Route as PmsAdminBlogIndexRouteImport } from './routes/pms-admin/blog/i
 import { Route as PmsAdminBlogPostIdRouteImport } from './routes/pms-admin/blog/$postId'
 import { Route as PmsAdminBlogNieuwRouteImport } from './routes/pms-admin/blog/nieuw'
 import { Route as PmsAdminMetaCampagnesRouteImport } from './routes/pms-admin/meta_.campagnes'
+import { Route as PmsAdminMetaKostenRouteImport } from './routes/pms-admin/meta_.kosten'
 import { Route as PmsAdminMetaNakijkenRouteImport } from './routes/pms-admin/meta_.nakijken'
 import { Route as PmsAdminPandenIndexRouteImport } from './routes/pms-admin/panden/index'
 import { Route as PmsAdminPandenPropertyIdRouteImport } from './routes/pms-admin/panden/$propertyId'
@@ -411,6 +412,11 @@ const PmsAdminMetaCampagnesRoute = PmsAdminMetaCampagnesRouteImport.update({
   path: '/meta/campagnes',
   getParentRoute: () => PmsAdminRouteRoute,
 } as any)
+const PmsAdminMetaKostenRoute = PmsAdminMetaKostenRouteImport.update({
+  id: '/meta_/kosten',
+  path: '/meta/kosten',
+  getParentRoute: () => PmsAdminRouteRoute,
+} as any)
 const PmsAdminMetaNakijkenRoute = PmsAdminMetaNakijkenRouteImport.update({
   id: '/meta_/nakijken',
   path: '/meta/nakijken',
@@ -567,6 +573,7 @@ export interface FileRoutesByFullPath {
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/meta/campagnes': typeof PmsAdminMetaCampagnesRoute
+  '/pms-admin/meta/kosten': typeof PmsAdminMetaKostenRoute
   '/pms-admin/meta/nakijken': typeof PmsAdminMetaNakijkenRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
@@ -649,6 +656,7 @@ export interface FileRoutesByTo {
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/meta/campagnes': typeof PmsAdminMetaCampagnesRoute
+  '/pms-admin/meta/kosten': typeof PmsAdminMetaKostenRoute
   '/pms-admin/meta/nakijken': typeof PmsAdminMetaNakijkenRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
@@ -733,6 +741,7 @@ export interface FileRoutesById {
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/meta_/campagnes': typeof PmsAdminMetaCampagnesRoute
+  '/pms-admin/meta_/kosten': typeof PmsAdminMetaKostenRoute
   '/pms-admin/meta_/nakijken': typeof PmsAdminMetaNakijkenRoute
   '/pms-admin/panden/$propertyId': typeof PmsAdminPandenPropertyIdRoute
   '/pms-admin/panden/nieuw': typeof PmsAdminPandenNieuwRoute
@@ -818,6 +827,7 @@ export interface FileRouteTypes {
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
     | '/pms-admin/meta/campagnes'
+    | '/pms-admin/meta/kosten'
     | '/pms-admin/meta/nakijken'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
@@ -900,6 +910,7 @@ export interface FileRouteTypes {
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
     | '/pms-admin/meta/campagnes'
+    | '/pms-admin/meta/kosten'
     | '/pms-admin/meta/nakijken'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
@@ -983,6 +994,7 @@ export interface FileRouteTypes {
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
     | '/pms-admin/meta_/campagnes'
+    | '/pms-admin/meta_/kosten'
     | '/pms-admin/meta_/nakijken'
     | '/pms-admin/panden/$propertyId'
     | '/pms-admin/panden/nieuw'
@@ -1510,6 +1522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PmsAdminMetaCampagnesRouteImport
       parentRoute: typeof PmsAdminRouteRoute
     }
+    '/pms-admin/meta_/kosten': {
+      id: '/pms-admin/meta_/kosten'
+      path: '/meta/kosten'
+      fullPath: '/pms-admin/meta/kosten'
+      preLoaderRoute: typeof PmsAdminMetaKostenRouteImport
+      parentRoute: typeof PmsAdminRouteRoute
+    }
     '/pms-admin/meta_/nakijken': {
       id: '/pms-admin/meta_/nakijken'
       path: '/meta/nakijken'
@@ -1651,6 +1670,7 @@ interface PmsAdminRouteRouteChildren {
   PmsAdminBlogPostIdRoute: typeof PmsAdminBlogPostIdRoute
   PmsAdminBlogNieuwRoute: typeof PmsAdminBlogNieuwRoute
   PmsAdminMetaCampagnesRoute: typeof PmsAdminMetaCampagnesRoute
+  PmsAdminMetaKostenRoute: typeof PmsAdminMetaKostenRoute
   PmsAdminMetaNakijkenRoute: typeof PmsAdminMetaNakijkenRoute
   PmsAdminPandenPropertyIdRoute: typeof PmsAdminPandenPropertyIdRoute
   PmsAdminPandenNieuwRoute: typeof PmsAdminPandenNieuwRoute
@@ -1680,6 +1700,7 @@ const PmsAdminRouteRouteChildren: PmsAdminRouteRouteChildren = {
   PmsAdminBlogPostIdRoute: PmsAdminBlogPostIdRoute,
   PmsAdminBlogNieuwRoute: PmsAdminBlogNieuwRoute,
   PmsAdminMetaCampagnesRoute: PmsAdminMetaCampagnesRoute,
+  PmsAdminMetaKostenRoute: PmsAdminMetaKostenRoute,
   PmsAdminMetaNakijkenRoute: PmsAdminMetaNakijkenRoute,
   PmsAdminPandenPropertyIdRoute: PmsAdminPandenPropertyIdRoute,
   PmsAdminPandenNieuwRoute: PmsAdminPandenNieuwRoute,

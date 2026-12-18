@@ -7,6 +7,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { userAccess } from "@/lib/pms/access.server";
+import type { MetaCosts as MetaCostsData } from "./costs.server";
 
 async function assertStaff(userId: string) {
   const { roles, active } = await userAccess(userId);
@@ -238,4 +239,23 @@ export const setLeadMilestone = createServerFn({ method: "POST" })
       .eq("id", data.leadId);
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+/** PMS → Meta-advertenties → Kosten: spend of every ad account and WhatsApp account, live. */
+export const getMetaCosts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: { months: number }) =>
+    z.object({ months: z.number().int().min(1).max(24) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { assertPermission } = await import("@/lib/pms/access.server");
+    await assertPermission(context.userId, "costs", "Alleen voor wie Kosten mag bekijken.");
+    const { metaStatus } = await import("./config.server");
+    const { metaCosts } = await import("./costs.server");
+    try {
+      const costs: MetaCostsData = await metaCosts(data.months);
+      return { status: metaStatus(), costs, error: null as string | null };
+    } catch (err) {
+      return { status: metaStatus(), costs: null as MetaCostsData | null, error: errorText(err) };
+    }
   });
