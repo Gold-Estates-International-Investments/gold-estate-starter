@@ -807,7 +807,15 @@ export const importRequestSchema = z.discriminatedUnion("action", [
       .max(10),
   }),
   z.object({ action: z.literal("sitemaps_refresh") }),
-  z.object({ action: z.literal("images_to_copy"), limit: z.number().int().min(1).max(50) }),
+  z.object({
+    action: z.literal("images_to_copy"),
+    limit: z.number().int().min(1).max(50),
+    // "alnair": the Dubai photos on files.alnair.ae (before the Alnair subscription ends).
+    host: z.enum(["old-site", "alnair"]).optional(),
+    // Resume after these ids, so photos that failed are not handed out again.
+    after: z.number().int().optional(),
+    afterProject: z.number().int().optional(),
+  }),
   z.object({
     action: z.literal("guide_upsert"),
     /** Stable key of the guide (scripts/guides/content/<key>.nl.json). */
@@ -1042,7 +1050,13 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       return blogUploadUrls(db, req.paths);
 
     case "images_to_copy":
-      return imagesToCopy(db, req.limit);
+      return imagesToCopy(
+        db,
+        req.limit,
+        req.host ?? "old-site",
+        req.after ?? 0,
+        req.afterProject ?? 0,
+      );
 
     case "alnair":
       return alnairGet(req.path, req.query ?? {});
@@ -2312,16 +2326,27 @@ async function alnairGet(path: string, query: Record<string, string>) {
  * Photos still served by the old website (gold-estates.com/media/…, the own projects from
  * Mediaelx). They disappear when the domain moves to the new site, so they are copied into
  * the PMS storage first (scripts/pms-import/copy-images.mjs). Returns the next batch with an
- * upload address per photo.
+ * upload address per photo. Host "alnair": the Dubai photos on Alnair's servers, copied
+ * before the Alnair subscription stops (they may disappear with it).
  */
-async function imagesToCopy(db: Db, limit: number) {
+async function imagesToCopy(
+  db: Db,
+  limit: number,
+  host: "old-site" | "alnair" = "old-site",
+  after = 0,
+  afterProject = 0,
+) {
+  const hostFilter =
+    host === "alnair"
+      ? "source_url.ilike.https://files.alnair.ae/%,source_url.ilike.http://files.alnair.ae/%"
+      : "source_url.ilike.https://gold-estates.com/%,source_url.ilike.https://www.gold-estates.com/%";
+  const prefix = host === "alnair" ? "alnair" : "old-site";
   const { data, error } = await db
     .from("property_images")
     .select("id, property_id, source_url")
     .is("storage_path", null)
-    .or(
-      "source_url.ilike.https://gold-estates.com/%,source_url.ilike.https://www.gold-estates.com/%",
-    )
+    .or(hostFilter)
+    .gt("id", after)
     .order("id")
     .limit(limit);
   if (error) fail(error.message);
@@ -2331,7 +2356,7 @@ async function imagesToCopy(db: Db, limit: number) {
     const ext = (
       r.source_url.split("?")[0]!.match(/\.(jpe?g|png|webp|gif)$/i)?.[1] ?? "jpg"
     ).toLowerCase();
-    const path = `${r.property_id}/old-site-${r.id}.${ext}`;
+    const path = `${r.property_id}/${prefix}-${r.id}.${ext}`;
     const up = await bucket.createSignedUploadUrl(path, { upsert: true });
     if (up.error) fail(up.error.message);
     items.push({ id: r.id, source_url: r.source_url, path, url: up.data!.signedUrl });
@@ -2342,9 +2367,8 @@ async function imagesToCopy(db: Db, limit: number) {
       .from("project_images")
       .select("id, project_id, source_url")
       .is("storage_path", null)
-      .or(
-        "source_url.ilike.https://gold-estates.com/%,source_url.ilike.https://www.gold-estates.com/%",
-      )
+      .or(hostFilter)
+      .gt("id", afterProject)
       .order("id")
       .limit(limit - items.length);
     // Before 035 the table does not exist: nothing to do.
@@ -2356,7 +2380,7 @@ async function imagesToCopy(db: Db, limit: number) {
       const ext = (
         r.source_url.split("?")[0]!.match(/\.(jpe?g|png|webp|gif)$/i)?.[1] ?? "jpg"
       ).toLowerCase();
-      const path = `projects/${r.project_id}/old-site-${r.id}.${ext}`;
+      const path = `projects/${r.project_id}/${prefix}-${r.id}.${ext}`;
       const up = await bucket.createSignedUploadUrl(path, { upsert: true });
       if (up.error) fail(up.error.message);
       items.push({ id: -r.id, source_url: r.source_url, path, url: up.data!.signedUrl });

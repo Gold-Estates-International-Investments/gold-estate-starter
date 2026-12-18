@@ -21,7 +21,18 @@ on:
         description: "What to import"
         type: choice
         options:
-          ["feeds", "projects", "rewrite", "blog", "dubai", "images", "guides", "photos", "blogcta"]
+          [
+            "feeds",
+            "projects",
+            "rewrite",
+            "blog",
+            "dubai",
+            "images",
+            "alnair-photos",
+            "guides",
+            "photos",
+            "blogcta",
+          ]
         default: "feeds"
       target:
         description: "Site to import into (default: the IMPORT_TARGET variable, else dev)"
@@ -156,6 +167,15 @@ jobs:
           node copy-images.mjs
           node shrink-images.mjs
 
+      - name: "Dubai photos (copy the photos on files.alnair.ae into the PMS storage, before Alnair stops)"
+        if: ${{ inputs.mode == 'alnair-photos' }}
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          COPY_HOST: alnair
+        run: node copy-images.mjs
+
       - name: "Guides (translate the Dutch guides and store them as concepts in the PMS)"
         if: ${{ inputs.mode == 'guides' }}
         working-directory: scripts/pms-import
@@ -192,7 +212,7 @@ jobs:
         run: node alnair.mjs
 
       - name: Import feeds
-        if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' && inputs.mode != 'blog' && inputs.mode != 'dubai' && inputs.mode != 'images' && inputs.mode != 'guides' && inputs.mode != 'photos' && inputs.mode != 'blogcta' }}
+        if: ${{ inputs.mode != 'projects' && inputs.mode != 'rewrite' && inputs.mode != 'blog' && inputs.mode != 'dubai' && inputs.mode != 'images' && inputs.mode != 'alnair-photos' && inputs.mode != 'guides' && inputs.mode != 'photos' && inputs.mode != 'blogcta' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
@@ -216,7 +236,7 @@ jobs:
       # Collects finished rewrites; sends new ones only if the PMS allows it (Teksten page),
       # or always in mode "rewrite" started by hand in GitHub.
       - name: Unique texts (collect finished batches, submit new ones)
-        if: ${{ inputs.mode != 'projects' && inputs.mode != 'blog' && inputs.mode != 'images' && inputs.mode != 'guides' && inputs.mode != 'photos' && inputs.mode != 'blogcta' }}
+        if: ${{ inputs.mode != 'projects' && inputs.mode != 'blog' && inputs.mode != 'images' && inputs.mode != 'alnair-photos' && inputs.mode != 'guides' && inputs.mode != 'photos' && inputs.mode != 'blogcta' }}
         working-directory: scripts/pms-import
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
@@ -232,7 +252,7 @@ jobs:
       # last and Google gets the final addresses (not ones that 301 a few hours later).
       - name: Sitemaps (rebuild the stored copies Google reads)
         # Also after a failed rewrite step (not after a cancel): never keep yesterday's sitemap.
-        if: ${{ !cancelled() && steps.site.outputs.url != '' && inputs.mode != 'blog' && inputs.mode != 'images' && inputs.mode != 'guides' && inputs.mode != 'blogcta' }}
+        if: ${{ !cancelled() && steps.site.outputs.url != '' && inputs.mode != 'blog' && inputs.mode != 'images' && inputs.mode != 'alnair-photos' && inputs.mode != 'guides' && inputs.mode != 'blogcta' }}
         env:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
