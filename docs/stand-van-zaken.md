@@ -408,11 +408,13 @@ goldestat.es al jaren verlopen). Klikken met land, toestel, bron, taal, QR, bots
 AI Studio stuurt extra domeinen met 301 naar gold-estates.com, dus goldestat.es/pieter komt aan
 als gold-estates.com/pieter: een adres zonder pagina wordt als shortlink geprobeerd (een echte
 pagina wint altijd). Codes op naam zijn publiek: nooit een inloglink; uitnodigingen via
-goldestat.es/u/<code>. DNS (akkoord Bruno, na publicatie): bij Vimexx de 4 Rebrandly-A-records
-weg, A @ 162.159.140.166 en CNAME www vibe.ludicrous.cloud, daarna in AI Studio → Settings →
-Domains "Verify DNS". De 7 goldestat.es-links uit Rebrandly staan in SQL 104; de 2
-WhatsApp-groepslinks (groep, join) worden in het PMS toegevoegd. Andere Rebrandly-domeinen
-(qrco.be, rebrand.ly) blijven bij Rebrandly.
+goldestat.es/u/<code>. LIVE sinds 14 dec. (PR 28, SQL 104). DNS omgezet op 18 dec.: bij
+Vimexx staan nu alleen A @ 162.159.140.166 en CNAME www vibe.ludicrous.cloud (Rebrandly-records
+weg), en goldestat.es en www.goldestat.es zijn in AI Studio gekoppeld. Alle 10 links werken: de 7
+uit Rebrandly (SQL 104), pieter, en de WhatsApp-groepslinks groep en join (18 dec. via het PMS
+toegevoegd). Bruno besliste op 18 dec.: het PMS houdt alleen goldestat.es. shrtt.link en qrco.be
+krijgen een eigen shortlinkdienst in XMS Messenger (aparte thread). go.shrtt.link is in gebruik
+(formulier achter goldestat.es/onboarding).
 
 **SEO/AIO/GEO-actielijst** (7 dec., uit vergelijking met directimo.com; nog niets uitgevoerd,
 Bruno kiest wat eerst). Eerst 1, 3 en 8, daarna 2 en 5:
