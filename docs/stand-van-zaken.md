@@ -526,7 +526,8 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   `node scripts/seo-check/check.mjs` draaien.
 
 - **Alnair opgezegd** (Bruno, 18 dec., komt later terug): Dubai-foto's van files.alnair.ae naar
-  eigen opslag via PMS-import, modus "alnair-photos" (copy-images.mjs, COPY_HOST=alnair); daarna
+  eigen opslag via PMS → Feeds, knop "Foto's kopiëren" (GitHub Actions draaien niet: geen
+  betalend account; de workflowmodus "alnair-photos" bestaat ook nog); daarna
   feed "Dubai – Alnair" in PMS → Feeds op inactief: alnair.mjs slaat dan over, geen 30-uur-melding.
   De Dubai-woningen blijven online maar worden niet meer bijgewerkt (prijs, beschikbaarheid).
   Terug aanzetten = feed weer actief + sleutel ALNAIR_API_KEY in AI Studio.

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, Pencil, Plus, Rss } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Fold } from "@/components/pms/ux";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { usePmsAuth } from "@/lib/pms/auth";
+import { alnairPhotosCopy, alnairPhotosLeft } from "@/lib/pms/alnair-photos.functions";
 import { db, formatDate } from "@/lib/pms/db";
 import { SchemaHint } from "@/lib/pms/schema-hint";
 
@@ -155,6 +157,8 @@ function FeedsPage() {
           </div>
         ))}
       </div>
+
+      {auth.isAdmin && <AlnairPhotos />}
 
       <div className="mt-8 grid gap-4 lg:grid-cols-2">
         {rows.map((f) => (
@@ -447,5 +451,81 @@ function FeedDialog({
         </div>
       </form>
     </div>
+  );
+}
+
+/**
+ * Dubai photos still on Alnair's servers → our own storage (18 Dec 2026, before the Alnair
+ * subscription stops). Runs in small batches while this page stays open.
+ */
+function AlnairPhotos() {
+  const left = useServerFn(alnairPhotosLeft);
+  const copy = useServerFn(alnairPhotosCopy);
+  const count = useQuery({ queryKey: ["pms", "alnair-photos"], queryFn: () => left() });
+  const [state, setState] = useState<{
+    running: boolean;
+    copied: number;
+    failed: number;
+    left: number | null;
+    error: string | null;
+    done: boolean;
+  }>({ running: false, copied: 0, failed: 0, left: null, error: null, done: false });
+
+  async function run() {
+    setState((s) => ({ ...s, running: true, error: null, done: false }));
+    let after = 0;
+    let afterProject = 0;
+    let copied = 0;
+    let failed = 0;
+    try {
+      for (let i = 0; i < 2000; i++) {
+        const r = await copy({ data: { after, afterProject } });
+        after = r.after;
+        afterProject = r.afterProject;
+        copied += r.copied;
+        failed += r.failed.length;
+        setState((s) => ({ ...s, copied, failed, left: r.left }));
+        if (r.done) break;
+      }
+      setState((s) => ({ ...s, running: false, done: true }));
+    } catch (e) {
+      setState((s) => ({
+        ...s,
+        running: false,
+        error: e instanceof Error ? e.message : String(e),
+      }));
+    }
+    void count.refetch();
+  }
+
+  const total = state.left ?? count.data?.left ?? null;
+  if (total === 0 && !state.copied) return null;
+  return (
+    <section className="mt-8 border border-line bg-white p-5 md:max-w-2xl">
+      <h2 className="text-lg font-medium">Dubai-foto's van Alnair naar eigen opslag</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Kopieert de foto's die nog op de servers van Alnair staan, zodat de Dubai-woningen hun
+        foto's houden als het Alnair-abonnement stopt. Laat deze pagina open tot het klaar is;
+        stoppen en later opnieuw starten kan, wat al gekopieerd is wordt overgeslagen.
+      </p>
+      <p className="num mt-3 text-sm">
+        Nog op Alnair: {total === null ? "…" : total.toLocaleString("nl-BE")}
+        {state.copied || state.failed
+          ? ` · gekopieerd: ${state.copied.toLocaleString("nl-BE")} · mislukt: ${state.failed}`
+          : ""}
+      </p>
+      {state.error && <p className="mt-2 text-sm text-red-700">Fout: {state.error}</p>}
+      {state.done && (
+        <p className="mt-2 text-sm text-emerald-800">
+          Klaar.{" "}
+          {state.failed
+            ? `${state.failed} foto's konden niet gelezen worden; die blijven naar Alnair verwijzen.`
+            : ""}
+        </p>
+      )}
+      <Button className="mt-4" disabled={state.running || total === 0} onClick={() => void run()}>
+        {state.running ? "Bezig met kopiëren…" : "Foto's kopiëren"}
+      </Button>
+    </section>
   );
 }
