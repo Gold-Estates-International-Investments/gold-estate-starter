@@ -504,9 +504,9 @@ function AlnairPhotos() {
     <section className="mt-8 border border-line bg-white p-5 md:max-w-2xl">
       <h2 className="text-lg font-medium">Dubai-foto's van Alnair naar eigen opslag</h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Kopieert de foto's die nog op de servers van Alnair staan, zodat de Dubai-woningen hun
-        foto's houden als het Alnair-abonnement stopt. Laat deze pagina open tot het klaar is;
-        stoppen en later opnieuw starten kan, wat al gekopieerd is wordt overgeslagen.
+        Kopieert de foto's van de Dubai-woningen die online staan en nog op de servers van Alnair
+        staan, zodat ze hun foto's houden als het Alnair-abonnement stopt. Laat deze pagina open tot
+        het klaar is; stoppen en later opnieuw starten kan, wat al gekopieerd is wordt overgeslagen.
       </p>
       <p className="num mt-3 text-sm">
         Nog op Alnair: {total === null ? "…" : total.toLocaleString("nl-BE")}
