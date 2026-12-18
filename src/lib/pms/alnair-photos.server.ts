@@ -4,6 +4,8 @@
  * subscription stops (18 Dec 2026). Runs from PMS → Feeds, a small batch per call, because
  * GitHub Actions are not available. Photos come in at most 1600 px through wsrv.nl (same as
  * scripts/pms-import/shrink.mjs), so no image library is needed on the server.
+ * Only the photos of homes that are online (published, not archived): Alnair has ~22,000
+ * photos in the PMS, most of projects that are not shown, which would fill the storage.
  */
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -51,9 +53,11 @@ export async function countAlnairPhotos(): Promise<number> {
   const db = await admin();
   const a = await db
     .from("property_images")
-    .select("id", { count: "exact", head: true })
+    .select("id, properties!inner(published, archived_at)", { count: "exact", head: true })
     .is("storage_path", null)
-    .or(HOSTS);
+    .or(HOSTS)
+    .eq("properties.published", true)
+    .is("properties.archived_at", null);
   if (a.error) throw new Error(a.error.message);
   const b = await db
     .from("project_images")
@@ -77,9 +81,11 @@ export async function copyAlnairBatch(
   const rows: Row[] = [];
   const props = await db
     .from("property_images")
-    .select("id, property_id, source_url")
+    .select("id, property_id, source_url, properties!inner(published, archived_at)")
     .is("storage_path", null)
     .or(HOSTS)
+    .eq("properties.published", true)
+    .is("properties.archived_at", null)
     .gt("id", after)
     .order("id")
     .limit(limit);
