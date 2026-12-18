@@ -309,6 +309,19 @@ const fingerprint = (p) =>
     p.catalogs,
   ]);
 
+// 0. Feed switched off in PMS → Feeds (e.g. the Alnair subscription is stopped): do nothing.
+// The Dubai homes stay in the PMS and on the site as they are.
+if (!DRY) {
+  const { feeds } = await api({ action: "feeds" });
+  const own = feeds.find((f) => f.prefix === PREFIX);
+  if (own && !own.active) {
+    console.log(
+      "Feed Dubai – Alnair is switched off in the PMS: no import, homes stay as they are.",
+    );
+    process.exit(0);
+  }
+}
+
 // 1. All Dubai projects (prices in EUR).
 const list = [];
 for (let page = 1; ; page++) {

@@ -525,7 +525,12 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   Bay draaien (workflow "Town texts", handmatig), daarna nachtelijk verder. Daarna
   `node scripts/seo-check/check.mjs` draaien.
 
-- **Foto's naar eigen opslag** (wacht op "ja" van Bruno): eerst Dubai (5.331, ±1,6 GB), dan
+- **Alnair opgezegd** (Bruno, 18 dec., komt later terug): Dubai-foto's van files.alnair.ae naar
+  eigen opslag via PMS-import, modus "alnair-photos" (copy-images.mjs, COPY_HOST=alnair); daarna
+  feed "Dubai – Alnair" in PMS → Feeds op inactief: alnair.mjs slaat dan over, geen 30-uur-melding.
+  De Dubai-woningen blijven online maar worden niet meer bijgewerkt (prijs, beschikbaarheid).
+  Terug aanzetten = feed weer actief + sleutel ALNAIR_API_KEY in AI Studio.
+- **Foto's naar eigen opslag** (Dubai: zie Alnair hierboven; Spanje wacht op "ja" van Bruno): eerst Dubai (5.331, ±1,6 GB), dan
   Spanje (±61.000, ±18–20 GB) via copy-images/shrink; nieuwe foto's mee in de nachtelijke
   import, foto's van verdwenen woningen ook uit de opslag; de 4 Unsplash-foto's in
   src/data/gold-estates.ts (alleen reservevulling). Eerst Supabase-abonnement nakijken
