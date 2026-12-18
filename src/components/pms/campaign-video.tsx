@@ -947,8 +947,74 @@ export function drawEnd(
   });
 }
 
+/**
+ * Reels and stories safe zones (Bruno, 17 Dec 2026): Meta covers roughly the top 14% and the
+ * bottom 35% of a 9:16 video with its own buttons and captions. So the 9:16 video is the 4:5
+ * video, scaled into the free band (14%–65% of the height), on a blurred, darkened copy of the
+ * same frame that fills the screen. No title, price or button ever lands under an overlay.
+ */
+export const REEL_SAFE_TOP = 0.14;
+export const REEL_SAFE_BOTTOM = 0.65;
+const FEED_H = 1350;
+let feedCanvas: HTMLCanvasElement | OffscreenCanvas | null = null;
+
+function feedLayer(): {
+  canvas: HTMLCanvasElement | OffscreenCanvas;
+  ctx: CanvasRenderingContext2D;
+} {
+  if (!feedCanvas) {
+    if (typeof OffscreenCanvas !== "undefined") feedCanvas = new OffscreenCanvas(W, FEED_H);
+    else {
+      const c = document.createElement("canvas");
+      c.width = W;
+      c.height = FEED_H;
+      feedCanvas = c;
+    }
+  }
+  return {
+    canvas: feedCanvas,
+    ctx: feedCanvas.getContext("2d") as unknown as CanvasRenderingContext2D,
+  };
+}
+
 /** Draws frame t (seconds) of the video. */
 export function drawFrame(
+  ctx: CanvasRenderingContext2D,
+  t: number,
+  H: number,
+  input: VideoInput,
+  a: Assets,
+) {
+  if (H <= FEED_H) {
+    drawFeedFrame(ctx, t, H, input, a);
+    return;
+  }
+  const feed = feedLayer();
+  feed.ctx.clearRect(0, 0, W, FEED_H);
+  drawFeedFrame(feed.ctx, t, FEED_H, input, a);
+  // Background: the same frame, covering the screen, blurred and darkened.
+  const cover = H / FEED_H;
+  ctx.save();
+  ctx.fillStyle = "#111214";
+  ctx.fillRect(0, 0, W, H);
+  ctx.filter = "blur(36px)";
+  ctx.drawImage(feed.canvas, (W - W * cover) / 2, 0, W * cover, H);
+  ctx.filter = "none";
+  ctx.fillStyle = "rgba(17,18,20,0.55)";
+  ctx.fillRect(0, 0, W, H);
+  // Foreground: the full 4:5 frame inside the safe band.
+  const top = Math.round(H * REEL_SAFE_TOP);
+  const bandH = Math.round(H * REEL_SAFE_BOTTOM) - top;
+  const scale = bandH / FEED_H;
+  const w = W * scale;
+  const x = (W - w) / 2;
+  ctx.shadowColor = "rgba(0,0,0,0.45)";
+  ctx.shadowBlur = 40;
+  ctx.drawImage(feed.canvas, x, top, w, bandH);
+  ctx.restore();
+}
+
+function drawFeedFrame(
   ctx: CanvasRenderingContext2D,
   t: number,
   H: number,

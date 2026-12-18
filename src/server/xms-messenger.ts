@@ -46,7 +46,10 @@ async function postbusToken(): Promise<string | null> {
 }
 
 /** Drops an item in the hub's postbus. The hub picks it up within seconds. */
-async function postbus(kind: "lead" | "notice", payload: unknown): Promise<number> {
+async function postbus(
+  kind: "lead" | "notice" | "mail" | "mail_check" | "goat_note",
+  payload: unknown,
+): Promise<number> {
   const token = await postbusToken();
   if (!token)
     throw new XmsError("Deze site is nog niet gekoppeld aan XMS Messenger.", 500, "not_configured");
@@ -65,6 +68,64 @@ async function postbus(kind: "lead" | "notice", payload: unknown): Promise<numbe
     );
   }
   return Number(body);
+}
+
+export interface PostbusResult<T> {
+  status: "pending" | "processing" | "done" | "failed";
+  error: string | null;
+  result: T | null;
+}
+
+/** Reads back one of this site's own postbus items (status, error and the hub's answer). */
+async function postbusResult<T>(id: number): Promise<PostbusResult<T> | null> {
+  const token = await postbusToken();
+  if (!token)
+    throw new XmsError("Deze site is nog niet gekoppeld aan XMS Messenger.", 500, "not_configured");
+  const r = await fetch(`${POSTBUS_URL}/rest/v1/rpc/xms_postbus_result`, {
+    method: "POST",
+    headers: { apikey: POSTBUS_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_token: token, p_id: id }),
+  });
+  if (!r.ok)
+    throw new XmsError(`XMS Messenger antwoordde met ${r.status}.`, r.status, "postbus_error");
+  return (await r.json().catch(() => null)) as PostbusResult<T> | null;
+}
+
+/** Drops an item in the postbus and waits (max ~25 s) for the hub's answer. */
+async function postbusAndWait<T>(
+  kind: "mail" | "mail_check" | "goat_note",
+  payload: unknown,
+): Promise<T> {
+  const id = await postbus(kind, payload);
+  for (let i = 0; i < 25; i++) {
+    await new Promise((r) => setTimeout(r, i < 5 ? 600 : 1000));
+    const res = await postbusResult<T>(id);
+    if (res?.status === "done") return res.result as T;
+    if (res?.status === "failed")
+      throw new XmsError(
+        res.error ?? "XMS Messenger kon dit niet uitvoeren.",
+        502,
+        "postbus_failed",
+      );
+  }
+  throw new XmsError(
+    "XMS Messenger antwoordde niet op tijd (het bericht staat wel in de wachtrij).",
+    504,
+    "postbus_timeout",
+  );
+}
+
+export interface FollowupSent {
+  from: string;
+  messageId: string;
+  threadId: string;
+  sentAt: string;
+}
+export interface FollowupThread {
+  replied: boolean;
+  bounced: boolean;
+  lastReplyAt: string | null;
+  snippet: string | null;
 }
 
 export interface XmsContact {
@@ -193,6 +254,23 @@ export const xms = {
    * A short report on WhatsApp to named staff of this project (postbus installs only): the hub
    * sends it with the template xms_melding_nl, only to active staff whose name matches.
    */
+  /** Sends a follow-up mail from the seller's own Gmail (seller = GOAT's assigned user). */
+  sendFollowupMail: (m: {
+    seller: string;
+    sellerName: string;
+    to: string;
+    subject: string;
+    html: string;
+    unsubscribeUrl?: string;
+  }) => postbusAndWait<FollowupSent>("mail", m),
+
+  /** Did the lead answer in this mail thread, or did the mail bounce? */
+  checkFollowupThread: (c: { seller: string; threadId: string }) =>
+    postbusAndWait<FollowupThread>("mail_check", c),
+
+  /** A note on the GOAT contact (found by phone). */
+  goatNote: (n: { phone: string; note: string }) => postbusAndWait<{ ok: boolean }>("goat_note", n),
+
   notice: async (n: { staff: string[]; title: string; text: string }) => {
     if (!(await postbusToken()))
       throw new XmsError(
