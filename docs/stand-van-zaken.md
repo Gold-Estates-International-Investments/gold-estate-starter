@@ -498,8 +498,7 @@ Bij Bruno:
   BRN van Vanessa voor Dubai-advertenties (en Trakheesi nakijken).
 - Abonnement: Claude Pro is te klein; advies Max 20x met een limiet op extra verbruik.
 - GOAT-API-sleutel uit het Google Doc halen of laten vernieuwen.
-- Goat Marketing vragen: het endpoint get-all-users geeft ook Google-tokens en Telnyx-SIP-
-  wachtwoorden van de verkopers terug (veiligheidsrisico, 5 dec. vastgesteld; Claude toont ze nooit).
+- Goat Marketing: een veiligheidspunt in hun API melden (details in het projectgeheugen, niet in de repo).
 - Meta: SQL 086 en 087 zijn uitgevoerd (3 dec., door AI Studio bevestigd); token van "XMS OS – API" maken en als
   enige secret `META_SYSTEM_USER_TOKEN` in AI Studio zetten (de ID's staan in de code); daarna
   GitHub → Actions → "Meta ads" eenmaal met 90 dagen draaien.
