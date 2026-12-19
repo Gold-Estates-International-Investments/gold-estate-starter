@@ -183,6 +183,8 @@ jobs:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LLM_TRANSLATOR: ${{ vars.LLM_TRANSLATOR }}
           CLAUDE_MONTH_CAP_USD: ${{ vars.CLAUDE_MONTH_CAP_USD }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
           GUIDE_KEYS: ${{ inputs.guide_keys }}
@@ -196,6 +198,8 @@ jobs:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LLM_TRANSLATOR: ${{ vars.LLM_TRANSLATOR }}
           CLAUDE_MONTH_CAP_USD: ${{ vars.CLAUDE_MONTH_CAP_USD }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
         run: node blog-cta.mjs
@@ -242,6 +246,8 @@ jobs:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LLM_TRANSLATOR: ${{ vars.LLM_TRANSLATOR }}
           CLAUDE_MONTH_CAP_USD: ${{ vars.CLAUDE_MONTH_CAP_USD }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
           # At most 150 homes a night (cost); a manual run can ask for more.

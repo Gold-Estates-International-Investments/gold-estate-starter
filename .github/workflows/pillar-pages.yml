@@ -73,6 +73,8 @@ jobs:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LLM_TRANSLATOR: ${{ vars.LLM_TRANSLATOR }}
           # Own budget instead of the shared $120 cap (Bruno, 17 Dec 2026): the eight pillar
           # pages on Sonnet, $50 a month for this task only (usage.mjs). Ends by itself when all
           # pages exist.

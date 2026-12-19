@@ -13,6 +13,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
 import { trackUsage } from "./usage.mjs";
+import { translatorFor } from "./translator.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/$/, "");
@@ -30,6 +31,8 @@ const anthropic = trackUsage(
   }),
   "guides-translate",
 );
+// Translations: OpenRouter when OPENROUTER_API_KEY + LLM_TRANSLATOR are set, else Claude.
+const translator = translatorFor(anthropic);
 
 async function api(body) {
   const res = await fetch(`${SITE_URL}/api/pms/import`, {
@@ -86,7 +89,7 @@ Rules:
 - Never mention competitors, commissions or promotions.`;
 
 async function translate(src, lang) {
-  const msg = await anthropic.messages
+  const msg = await translator
     .stream({
       model: MODEL,
       // Long guides (the market report) need more than 32k tokens in some languages.
