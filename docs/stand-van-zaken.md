@@ -569,6 +569,9 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
 - Open: manier van agendaboeking (keuze Bruno) en WhatsApp-nummer van de GOAT-bot.
 - Afspraken via de GOAT WhatsApp-bot (+31 85 401 2041), elke CTA-kaart 2 knoppen (PR #48, #50). Video:
   eigen look met kustlijnkaart, echte foto's, geluid als WAV op iPhone (PR #51, #52).
+- Meta-kosten (Bruno, 18 dec): PMS → Meta-advertenties → Kosten toont live alle advertentie- en
+  WhatsApp-accounts van beide business managers per maand (docs/meta-ads.md §10). Billit-koppeling
+  voor Meta-facturen: route nog te kiezen (kaartbetaling = geen factuur-pdf via de API).
 - Meta-campagne per sociale stijl (Bruno, 17 dec): 4 adsets PIONEER/DRIVER/HARMONIZER/ANALYST, elk 10
   video's (src/lib/questionnaire.server.ts variants), 5 teksten/koppen/beschrijvingen/knoppen
   (src/data/campaign-ads.ts). Nakijken: /pms-admin/meta/nakijken. Live pas na Bruno's akkoord; Meta-

@@ -125,6 +125,7 @@ export const PMS_NAV: PmsNavItem[] = [
     children: [
       { to: "/pms-admin/meta", label: "Advertenties", icon: Megaphone, exact: true },
       { to: "/pms-admin/meta/campagnes", label: "Campagne-preview", icon: Smartphone },
+      { to: "/pms-admin/meta/kosten", label: "Kosten", icon: Coins },
     ],
   },
   {

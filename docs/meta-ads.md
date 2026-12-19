@@ -187,3 +187,22 @@ De cijfers komen elke nacht binnen (GitHub-taak "Meta ads", actie `meta_sync`) e
 - Advertentiebeeld gaat nu als link naar de hoofdfoto mee (`picture`); bij een weigering van
   Meta eerst uploaden naar `/adimages` (nog niet live getest: er is nog geen token).
 - WhatsApp-leads uit XMS Messenger in de PMS (later).
+
+## 10. Meta-kosten (PMS → Meta-advertenties → Kosten, 18 dec. 2026)
+
+Pagina `/pms-admin/meta/kosten` (`src/lib/meta/costs.server.ts`), recht "Kosten bekijken".
+Live bij Meta opgevraagd, alleen lezen, niets bewaard:
+
+- **Advertentieaccounts**: alle accounts van de business managers XMS Marketing and Sales
+  (1142932884712563) en Gold Estates, Sun Investments (984331501422330), eigen én gedeelde
+  (`owned_ad_accounts`, `client_ad_accounts`), met uitgaven per maand (insights), open saldo en
+  betaalmiddel. Extra business managers: secret `META_COST_BUSINESS_IDS` (komma's).
+- **WhatsApp**: alle WhatsApp Business-accounts van die business managers, kosten per maand en
+  per categorie (marketing, utility, …) via `pricing_analytics`.
+- **Maandfacturen** (`business_invoices`, met pdf): alleen als Meta het bedrijf maandelijks
+  factureert. Bij betaling met kaart bestaan er alleen ontvangstbewijzen in de Billing Hub; die
+  geeft de Graph API niet als pdf.
+
+Het token van "XMS OS – API" heeft daarvoor nodig: `ads_read`, `business_management`,
+`whatsapp_business_management`, en alle advertentie- en WhatsApp-accounts toegewezen als asset.
+Wat het token niet mag lezen, staat onderaan de pagina als opmerking.
