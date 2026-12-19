@@ -44,6 +44,7 @@ jobs:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          OUTREACH_PHONE: ${{ secrets.OUTREACH_PHONE }}
           MAX: ${{ inputs.max }}
           DRY: ${{ inputs.dry_run == 'yes' && 'true' || 'false' }}
           TEST_TO: ${{ inputs.test_to }}

@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       to:
-        description: "Send the test mail to"
-        required: true
-        default: "test@example.com"
+        description: "Send the test mail to (empty = secret OUTREACH_TEST_TO)"
+        required: false
+        default: ""
       verify_only:
         description: "Only check the login, send nothing"
         type: choice
@@ -36,6 +36,7 @@ jobs:
         working-directory: scripts/outreach
         env:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          TEST_TO: ${{ inputs.to }}
+          TEST_TO: ${{ inputs.to || secrets.OUTREACH_TEST_TO }}
+          OUTREACH_PHONE: ${{ secrets.OUTREACH_PHONE }}
           VERIFY_ONLY: ${{ inputs.verify_only }}
         run: node send-test.mjs
