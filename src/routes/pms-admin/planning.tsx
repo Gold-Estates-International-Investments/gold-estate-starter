@@ -380,10 +380,12 @@ function PlanningPage() {
                         disabled={busy}
                         onClick={() =>
                           act(async () => {
-                            await qc.fetchQuery({
-                              queryKey: ["pms", "planning"],
-                              queryFn: () => fetchPlanning({ data: { refreshRuns: true } }),
-                            });
+                            // fetchQuery would return the cached view (staleTime) without
+                            // calling the server, so the button seemed to do nothing.
+                            const fresh = (await fetchPlanning({
+                              data: { refreshRuns: true },
+                            })) as PlanningView;
+                            qc.setQueryData(["pms", "planning"], fresh);
                             return "GitHub opnieuw gelezen.";
                           })
                         }
@@ -405,6 +407,8 @@ function PlanningPage() {
                         Proeftaak verwijderen
                       </button>
                     </div>
+                    {busy && <p className="text-xs text-muted-foreground">Bezig…</p>}
+                    {!busy && message && <p className="text-xs">{message}</p>}
                   </div>
                 )}
               </div>

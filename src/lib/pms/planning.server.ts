@@ -679,20 +679,38 @@ export async function startTest(): Promise<{ at: string }> {
   return { at };
 }
 
+/** The test expires on cron-job.org after 10 minutes; after a day it is only clutter. */
+const TEST_KEEP_MS = 24 * 3600_000;
+
+async function clearTestState(): Promise<void> {
+  const db = await admin();
+  await db
+    .from("planning_state" as never)
+    .delete()
+    .eq("key" as never, "test" as never);
+}
+
 export async function testState() {
-  return (await readState<{ jobId: number; createdAt: string; at: string }>("test"))?.value ?? null;
+  const t =
+    (await readState<{ jobId: number; createdAt: string; at: string }>("test"))?.value ?? null;
+  if (t && Date.now() - Date.parse(t.createdAt) > TEST_KEEP_MS) {
+    await clearTestState();
+    return null;
+  }
+  return t;
 }
 
 /** Removes the test job from cron-job.org (it expires by itself, this only tidies up). */
 export async function deleteTest(): Promise<void> {
   const t = await testState();
   if (!t) return;
-  await cronApi("DELETE", `/jobs/${t.jobId}`);
-  const db = await admin();
-  await db
-    .from("planning_state" as never)
-    .delete()
-    .eq("key" as never, "test" as never);
+  try {
+    await cronApi("DELETE", `/jobs/${t.jobId}`);
+  } catch (e) {
+    // The job expires by itself after 10 minutes: a 404 means it is already gone.
+    if (!(e instanceof Error && e.message.includes("(404)"))) throw e;
+  }
+  await clearTestState();
   await patchCache((list) => list.filter((j) => j.jobId !== t.jobId));
 }
 
