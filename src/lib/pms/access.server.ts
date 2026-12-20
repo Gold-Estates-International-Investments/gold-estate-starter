@@ -15,9 +15,15 @@ export interface Access {
   permissions: string[];
 }
 
-export function userAccess(userId: string): Promise<Access> {
+export async function userAccess(userId: string): Promise<Access> {
   const hit = cache.get(userId);
-  if (hit && Date.now() - hit.at < TTL) return hit.value;
+  if (hit && Date.now() - hit.at < TTL) {
+    const { awaitShared } = await import("../shared-promise.server");
+    return awaitShared(hit.value, () => {
+      cache.delete(userId);
+      return userAccess(userId);
+    });
+  }
   const value = (async () => {
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
     const [roles, profile, perms] = await Promise.all([

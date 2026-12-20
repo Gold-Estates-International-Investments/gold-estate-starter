@@ -630,6 +630,11 @@ for (const p of plan) {
     console.warn(`${p.channel} ${p.item.ref}: no text (${err.message})`);
   }
 }
+if (!rows.length) {
+  // Nothing written (e.g. the monthly Claude cap): no error, the cap has its own PMS alert.
+  console.log("No posts written this run; nothing to save.");
+  process.exit(0);
+}
 const res = await api({ action: "social_save", dryRun: DRY, rows });
 const summary = [`## Social planner${DRY ? " (test: niets verstuurd)" : ""}`, ""];
 for (const [i, r] of res.results.entries()) {

@@ -60,7 +60,9 @@ async function pms(body) {
 }
 
 /** What all tasks cost this month before this run; null when unknown (then no cap). */
-const spentBefore = await pms(OWN ? { action: "usage_month", tasks: OWN_TASKS } : { action: "usage_month" })
+const spentBefore = await pms(
+  OWN ? { action: "usage_month", tasks: OWN_TASKS } : { action: "usage_month" },
+)
   .then((r) => (r && Number.isFinite(Number(r.spent)) ? Number(r.spent) : null))
   .catch((err) => {
     console.warn(`  monthly cap: spend unknown (${err.message}), no cap this run`);
@@ -88,11 +90,19 @@ export function checkCap() {
   if (!stopping) {
     stopping = true;
     // The error below may end a script that does not catch it: the clean stop still finishes.
+    // Reaching the cap is a planned stop, not a failed task (20 Dec: the nightly import was
+    // reported as failed because its text step stopped on the cap). The cap has its own PMS
+    // alert; the task itself ends green, unless another error happens.
+    let otherError = false;
     const quiet = (e) => {
       if (String(e?.message ?? e).includes("Monthly Claude cap")) return;
+      otherError = true;
       console.error(e);
       process.exit(1);
     };
+    process.on("exit", (code) => {
+      if (code !== 0 && !otherError) process.exitCode = 0;
+    });
     process.on("uncaughtException", quiet);
     process.on("unhandledRejection", quiet);
     console.log(
@@ -102,7 +112,9 @@ export function checkCap() {
       await pms({
         action: "alert_raise",
         key: CAP_KEY,
-        title: OWN ? `Budget Claude bereikt (${OWN_TASKS.join(", ")})` : "Maandplafond Claude bereikt",
+        title: OWN
+          ? `Budget Claude bereikt (${OWN_TASKS.join(", ")})`
+          : "Maandplafond Claude bereikt",
         detail: `De automatische Claude-taken${OWN ? ` (${OWN_TASKS.join(", ")})` : ""} kostten deze maand $${spent.toFixed(2)}, het ${CAP_LABEL} is $${CAP}. Ze staan stil tot de 1e van de volgende maand (taak ${task} stopte als eerste). Meer nodig? Zet de GitHub-variabele CLAUDE_MONTH_CAP_USD hoger.`,
       }).catch(() => {});
       await flush();

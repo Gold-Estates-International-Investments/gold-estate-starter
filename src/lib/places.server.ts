@@ -20,5 +20,9 @@ export async function placeIndex(): Promise<PlaceIndex | null> {
       pending = null;
       return index;
     });
-  return pending;
+  const { awaitShared } = await import("./shared-promise.server");
+  return awaitShared(pending, async () => {
+    pending = null;
+    return placeIndex();
+  });
 }

@@ -147,7 +147,8 @@ export async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Pr
     rpcFlight.set(k, flight);
   }
   try {
-    const value = await flight;
+    const { awaitShared } = await import("./shared-promise.server");
+    const value = await awaitShared(flight, () => rpcFetch<T>(fn, args));
     rpcCache.delete(k);
     rpcCache.set(k, { value, at: Date.now() });
     while (rpcCache.size > RPC_MAX) rpcCache.delete(rpcCache.keys().next().value as string);
