@@ -22,7 +22,7 @@ const SOURCES: Array<[string, string]> = [
   ["bing", "Bing Webmaster"],
   ["ga4", "Google Analytics 4"],
   ["pagespeed", "PageSpeed / CrUX (maandag)"],
-  ["seranking", "SE Ranking + SE Visible"],
+  ["seranking", "Posities (SE Ranking of Search Console)"],
   ["uptime", "UptimeRobot + certificaat"],
   ["gsc", "Search Console-prestaties"],
   ["actions", "Top 10 acties (maandag)"],
@@ -60,12 +60,12 @@ async function rpc<T>(name: string, args: Record<string, unknown> = {}): Promise
 }
 
 /** The rows of the newest date of a source. */
-async function latest(source: string, limit = 500): Promise<Fact[]> {
+async function latest(source: string, limit = 500, days = 14): Promise<Fact[]> {
   const r = await db
     .from("seo_facts")
     .select("date, key, sub, data")
     .eq("source", source)
-    .gte("date", dayAgo(14))
+    .gte("date", dayAgo(days))
     .order("date", { ascending: false })
     .limit(limit);
   if (r.error) throw new Error(r.error.message);
@@ -291,8 +291,8 @@ export function SeoHealthPanel() {
         latest("psi"),
         latest("crux"),
         latestPerKey("serank_pos"),
-        latest("sev_brand"),
-        latest("sev_prompt"),
+        latest("sev_brand", 500, 400),
+        latest("sev_prompt", 500, 400),
         db
           .from("seo_facts")
           .select("date, key, sub, data")
@@ -583,13 +583,20 @@ export function SeoHealthPanel() {
 
       <Box
         glance={`${d.positions.filter((x) => Number(x.data["pos"]) > 0 && Number(x.data["pos"]) <= 10).length} van ${d.positions.length} in de top 10`}
-        title="Posities (SE Ranking)"
-        note={`Dagelijkse controle van de gevolgde zoekwoorden. Kredieten deze maand: ${monthCredits} gebruikt${
-          d.credits[0] ? `, ${nf(d.credits[0].data["units_left"])} over (proef tot 21/12/2026)` : ""
-        }.`}
+        title="Posities gevolgde zoekwoorden"
+        note={`Elke nacht. Zonder SE Ranking (proef gestopt, niet betaald) komen de posities gratis uit Search Console: gemiddelde positie over 7 dagen; zonder vertoningen = niet gevonden.${
+          monthCredits ? ` SE Ranking-kredieten deze maand: ${monthCredits}.` : ""
+        }`}
       >
         <Table
-          head={["Zoekwoord", "Zoekmachine", "Positie", "Verschil", "Volume", "Pagina"]}
+          head={[
+            "Zoekwoord",
+            "Zoekmachine",
+            "Positie",
+            "Verschil",
+            "Volume / vertoningen",
+            "Pagina",
+          ]}
           rows={d.positions
             .sort((a, b) => (Number(a.data["pos"]) || 999) - (Number(b.data["pos"]) || 999))
             .map((x) => [
@@ -597,7 +604,9 @@ export function SeoHealthPanel() {
               x.sub,
               Number(x.data["pos"]) || "niet in top 100",
               Number(x.data["change"]) || "",
-              nf(x.data["volume"]),
+              x.data["volume"] != null
+                ? nf(x.data["volume"])
+                : `${nf(x.data["impressions"])} vert. · ${nf(x.data["clicks"])} klikken`,
               x.data["url"] ? path(String(x.data["url"])) : "–",
             ])}
         />
@@ -610,7 +619,7 @@ export function SeoHealthPanel() {
           </span>
         }
         title="AI-zichtbaarheid (SE Visible)"
-        note="ChatGPT, AI Overviews en AI Mode, locatie Brussel, laatste 7 dagen."
+        note="ChatGPT, AI Overviews en AI Mode, locatie Brussel. Proef liep tot december 2026: zonder SE Ranking blijft hier de laatste meting staan (export in Drive, map SE Ranking export 21 dec 2026)."
       >
         <Table
           head={["Merk", "Zichtbaarheid", "Vermeldingen", "Share of voice", "Gem. plaats"]}
