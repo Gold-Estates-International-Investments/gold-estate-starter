@@ -6,6 +6,7 @@
  */
 import {
   buildEvent,
+  buildWebLeadEvent,
   eventId,
   isTooOld,
   mayBeSent,
@@ -27,13 +28,18 @@ type Row = CapiLead & {
   sale_value: number | null;
 };
 
-async function post(datasetId: string, events: unknown[], testCode: string | null) {
+async function post(
+  datasetId: string,
+  events: unknown[],
+  testCode: string | null,
+  timeoutMs = 30_000,
+) {
   const c = metaConfig();
   const res = await fetch(`https://graph.facebook.com/${c.graphVersion}/${datasetId}/events`, {
     method: "POST",
     headers: { Authorization: `Bearer ${c.token}`, "Content-Type": "application/json" },
     body: JSON.stringify({ data: events, ...(testCode ? { test_event_code: testCode } : {}) }),
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   const json = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
   if (!res.ok || json.error)
@@ -121,6 +127,22 @@ export async function sendConversions(limit = 200) {
     if (keep.length) await db.from("meta_capi_events").upsert(keep, { onConflict: "event_id" });
   }
   return { demo: c.demo, due: due.length, sent, failed, tooOld };
+}
+
+/**
+ * The questionnaire's website Lead with hashed customer data (capi.ts buildWebLeadEvent), right
+ * after the lead is stored. Short timeout: the visitor is waiting. Never throws.
+ */
+export async function sendWebLead(input: Parameters<typeof buildWebLeadEvent>[0]) {
+  const c = metaConfig();
+  if (c.demo) return { sent: false, demo: true };
+  try {
+    await post(c.datasetId, [await buildWebLeadEvent(input)], c.capiTestCode, 5_000);
+    return { sent: true, demo: false };
+  } catch (err) {
+    console.error("meta web lead failed", String((err as Error)?.message ?? err).slice(0, 200));
+    return { sent: false, demo: false };
+  }
 }
 
 /** Connection test for the PMS: can the token read the dataset? */

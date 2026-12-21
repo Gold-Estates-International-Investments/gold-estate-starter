@@ -583,3 +583,7 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   kleur, badge, haakzin, knoptekst) en pulserende knop. Render start alleen nog door een request-bestand
   op main (niet op een werkbranch). Nog: Bruno's akkoord → hernieuwde render → video's in Meta-concept
   vervangen → pas live na zijn akkoord.
+- Meta Lead-matchkwaliteit (Bruno, 21 dec): de vragenlijst stuurt de pixel-Lead nu met advanced
+  matching (e-mail, telefoon, naam, external_id) en een event-ID; de server stuurt dezelfde Lead
+  via de Conversions API met gehashte gegevens (zelfde event-ID, Meta ontdubbelt). Alleen met
+  marketingtoestemming en niet voor tests. Nakijken in Events Manager: matchscore Lead (was 7,8).
