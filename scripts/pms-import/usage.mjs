@@ -10,7 +10,7 @@
  *   addUsage("property-texts", model, usage, { batch: true }); // for batch results
  *
  * Monthly cap (Bruno, 17 Dec 2026): all Claude tasks together may cost at most
- * CLAUDE_MONTH_CAP_USD (default $120) per calendar month (Brussels), counted in PMS -> Kosten.
+ * CLAUDE_MONTH_CAP_USD (default $100, the Max API credit; $439 in Dec 2026) per calendar month (Brussels), counted in PMS -> Kosten.
  * The spend so far is read once when a script starts; a call that would start past the cap
  * stops the script cleanly (exit 0, the work saved so far stays) and raises one alert in the
  * PMS ("Maandplafond Claude bereikt"). The first run of a new month clears it. A one-off big run
@@ -45,8 +45,18 @@ let flushed = false;
 
 const SITE = (process.env.SITE_URL ?? "").replace(/\/$/, "");
 const TOKEN = process.env.IMPORT_TOKEN ?? "";
+// Default cap (Bruno, 21 Dec 2026): the Max plan's API credit ($100/month) is linked to the org,
+// so from January the API may spend that credit and no more. December 2026 had already spent
+// ~$339 when the credit came: $439 lets the tasks use this month's $100 credit too.
+const BRUSSELS_MONTH = new Date()
+  .toLocaleString("sv-SE", { timeZone: "Europe/Brussels" })
+  .slice(0, 7);
 const MONTH_CAP =
-  Number(process.env.CLAUDE_MONTH_CAP_USD) > 0 ? Number(process.env.CLAUDE_MONTH_CAP_USD) : 120;
+  Number(process.env.CLAUDE_MONTH_CAP_USD) > 0
+    ? Number(process.env.CLAUDE_MONTH_CAP_USD)
+    : BRUSSELS_MONTH === "2026-12"
+      ? 439
+      : 100;
 const OWN_TASKS = (process.env.CLAUDE_BUDGET_TASKS ?? "")
   .split(",")
   .map((t) => t.trim())

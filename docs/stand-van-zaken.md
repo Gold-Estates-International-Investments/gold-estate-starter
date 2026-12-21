@@ -162,6 +162,9 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   nog voor nieuwe blogs, gidsen en de marktbarometer; **Sonnet** voor social posts, Top 3,
   woningteksten, gemeente- en plaatsteksten, blogvernieuwing, vertalingen en pdf-teksten;
   **Haiku** voor blog-CTA's en de blogindeling.
+- **Max-API-tegoed (Bruno, 21 dec.)**: $100/maand gekoppeld aan org XMS Marketing & Sales
+  (volgend tegoed 5 jan.). Standaardplafond daarom $100/maand vanaf januari; december 2026
+  eenmalig $439 ($339 al uitgegeven + tegoed). Onderstaande $120 is daarmee vervangen.
 - **Maandplafond Claude (Bruno, 17 dec.)**: alle automatische Claude-taken samen max. **$120 per
   maand** (`scripts/pms-import/usage.mjs`, GitHub-variabele `CLAUDE_MONTH_CAP_USD`). Bereikt:
   taken stoppen netjes tot de 1e van de volgende maand en de PMS toont "Maandplafond Claude
