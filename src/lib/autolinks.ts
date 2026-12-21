@@ -13,6 +13,8 @@ export interface LinkTarget {
   /** The words as they appear in the text ("Jávea", "Costa Blanca Noord"). */
   term: string;
   path: string;
+  /** Also match with other capitals ("Huis kopen in Spanje" at the start of a sentence). */
+  ci?: boolean;
 }
 
 /** Common words that are also town names somewhere: never linked. */
@@ -117,7 +119,10 @@ export function addLinks(
     if (skip > 0 || inText <= 0 || paragraphUsed || !part.trim()) continue;
     for (const t of todo) {
       if (added.some((a) => a.path === t.path)) continue;
-      const re = new RegExp(`(?<![\\p{L}\\p{N}&;])${esc(t.term)}(?![\\p{L}\\p{N}])`, "u");
+      const re = new RegExp(
+        `(?<![\\p{L}\\p{N}&;])${esc(t.term)}(?![\\p{L}\\p{N}])`,
+        t.ci ? "iu" : "u",
+      );
       const hit = re.exec(part);
       if (!hit) continue;
       parts[i] =

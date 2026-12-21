@@ -934,13 +934,15 @@ const dutch = (code: Locale) => code === "nl" || code === "nl-be";
  * get the English articles after their own.
  */
 export function postsForLocale<T extends BlogPost>(posts: T[], code: Locale): T[] {
+  const twins = twinsFor(posts, code);
   const own = posts.filter((p) => {
+    if (twins.has(p.id)) return false;
     const l = postLocale(p, code);
     return l === code || (dutch(code) && dutch(l)) || (code === "fr-be" && l === "fr");
   });
   if (own.length >= 20 || code === "en") return own;
   const seen = new Set(own.map((p) => p.id));
-  return [...own, ...posts.filter((p) => !seen.has(p.id) && p.text.en)];
+  return [...own, ...posts.filter((p) => !seen.has(p.id) && !twins.has(p.id) && p.text.en)];
 }
 
 /**
@@ -953,6 +955,33 @@ export function postVersions(post: BlogPost): Locale[] {
     const l = postLocale(post, c);
     return l === c || (c === "fr-be" && l === "fr") || (dutch(c) && dutch(l));
   });
+}
+
+/**
+ * Twins: the old site had one article per original language, and each was translated into
+ * every language, so the same Dutch article exists up to 7 times (58 groups in Dutch, 21 Dec
+ * 2026: they compete with each other in Google). Per language, articles with the same title
+ * words are one article: the lowest id is the article, the others (key) send to it with a 301.
+ */
+const twinCache = new WeakMap<object, Map<Locale, Map<number, BlogPost>>>();
+
+export function twinsFor<T extends BlogPost>(posts: T[], code: Locale): Map<number, T> {
+  let byCode = twinCache.get(posts);
+  if (!byCode) twinCache.set(posts, (byCode = new Map()));
+  const hit = byCode.get(code);
+  if (hit) return hit as Map<number, T>;
+  const first = new Map<string, T>();
+  const out = new Map<number, T>();
+  for (const p of [...posts].sort((a, b) => a.id - b.id)) {
+    if (!usableSlug(p.id) || !postVersions(p).includes(code)) continue;
+    const words = postSlug(postText(p, code).title);
+    if (words.length < 12) continue;
+    const owner = first.get(words);
+    if (owner) out.set(p.id, owner);
+    else first.set(words, p);
+  }
+  byCode.set(code, out);
+  return out;
 }
 
 export const postText = (post: BlogPost, code: Locale): PostText =>
