@@ -24,6 +24,14 @@
  * Prompt caching: a long system prompt (house style, brain) gets a cache mark, so the many
  * calls of one run (translations) read it at a tenth of the price instead of paying it again.
  */
+import {
+  SubscriptionLimit,
+  batchesSubscription,
+  callSubscription,
+  streamSubscription,
+  subscriptionOn,
+} from "./subscription.mjs";
+
 const PRICE = {
   "claude-opus-5-5": { in: 4, out: 20, cache: 0.2, write: 5 },
   "claude-sonnet-5-5": { in: 2, out: 10, cache: 0.1, write: 2.5 },
@@ -82,46 +90,67 @@ function runCost() {
 }
 
 let stopping = false;
-/** Throws (and ends the script shortly after) once the monthly cap is reached. */
+let stopError = null;
+/**
+ * A planned stop (monthly cap, or the Max subscription's usage limit): raises one PMS alert,
+ * saves the usage so far and ends the script with exit 0 shortly after. Every later Claude call
+ * throws the same error.
+ */
+function plannedStop({ key, title, detail, line, error }) {
+  if (stopping) throw stopError;
+  stopping = true;
+  stopError = error;
+  stopError.planned = true;
+  // The error may end a script that does not catch it: the clean stop still finishes.
+  // Reaching a limit is a planned stop, not a failed task (20 Dec: the nightly import was
+  // reported as failed because its text step stopped on the cap). The limit has its own PMS
+  // alert; the task itself ends green, unless another error happens.
+  let otherError = false;
+  const quiet = (e) => {
+    if (e?.planned || /Monthly Claude cap|Claude subscription limit/.test(String(e?.message ?? e)))
+      return;
+    otherError = true;
+    console.error(e);
+    process.exit(1);
+  };
+  process.on("exit", (code) => {
+    if (code !== 0 && !otherError) process.exitCode = 0;
+  });
+  process.on("uncaughtException", quiet);
+  process.on("unhandledRejection", quiet);
+  console.log(`\n${line}`);
+  void (async () => {
+    await pms({ action: "alert_raise", key, title, detail }).catch(() => {});
+    await flush();
+    process.exit(0);
+  })();
+  throw stopError;
+}
+
+/** Throws (and ends the script shortly after) once the monthly cap or a usage limit is reached. */
 export function checkCap() {
+  if (stopping) throw stopError;
   if (spentBefore === null) return;
   const spent = spentBefore + runCost();
   if (spent < CAP) return;
-  if (!stopping) {
-    stopping = true;
-    // The error below may end a script that does not catch it: the clean stop still finishes.
-    // Reaching the cap is a planned stop, not a failed task (20 Dec: the nightly import was
-    // reported as failed because its text step stopped on the cap). The cap has its own PMS
-    // alert; the task itself ends green, unless another error happens.
-    let otherError = false;
-    const quiet = (e) => {
-      if (String(e?.message ?? e).includes("Monthly Claude cap")) return;
-      otherError = true;
-      console.error(e);
-      process.exit(1);
-    };
-    process.on("exit", (code) => {
-      if (code !== 0 && !otherError) process.exitCode = 0;
-    });
-    process.on("uncaughtException", quiet);
-    process.on("unhandledRejection", quiet);
-    console.log(
-      `\nMonthly cap reached: $${spent.toFixed(2)} of $${CAP}. Stopping; the rest waits for next month.`,
-    );
-    void (async () => {
-      await pms({
-        action: "alert_raise",
-        key: CAP_KEY,
-        title: OWN
-          ? `Budget Claude bereikt (${OWN_TASKS.join(", ")})`
-          : "Maandplafond Claude bereikt",
-        detail: `De automatische Claude-taken${OWN ? ` (${OWN_TASKS.join(", ")})` : ""} kostten deze maand $${spent.toFixed(2)}, het ${CAP_LABEL} is $${CAP}. Ze staan stil tot de 1e van de volgende maand (taak ${task} stopte als eerste). Meer nodig? Zet de GitHub-variabele CLAUDE_MONTH_CAP_USD hoger.`,
-      }).catch(() => {});
-      await flush();
-      process.exit(0);
-    })();
-  }
-  throw new Error(`Monthly Claude cap of $${CAP} reached`);
+  plannedStop({
+    key: CAP_KEY,
+    title: OWN ? `Budget Claude bereikt (${OWN_TASKS.join(", ")})` : "Maandplafond Claude bereikt",
+    detail: `De automatische Claude-taken${OWN ? ` (${OWN_TASKS.join(", ")})` : ""} kostten deze maand $${spent.toFixed(2)}, het ${CAP_LABEL} is $${CAP}. Ze staan stil tot de 1e van de volgende maand (taak ${task} stopte als eerste). Meer nodig? Zet de GitHub-variabele CLAUDE_MONTH_CAP_USD hoger.`,
+    line: `Monthly cap reached: $${spent.toFixed(2)} of $${CAP}. Stopping; the rest waits for next month.`,
+    error: new Error(`Monthly Claude cap of $${CAP} reached`),
+  });
+}
+
+/** The Max subscription's usage limit was hit: stop this run, the rest waits for the next night. */
+function subscriptionLimitStop(err) {
+  plannedStop({
+    key: "budget:claude-subscription",
+    title: "Limiet Claude-abonnement bereikt",
+    detail: `De nachttaak ${task} stopte omdat de gebruikslimiet van het Claude Max-abonnement bereikt is (${err.message.slice(0, 160)}). Wat klaar was, is bewaard; de rest volgt de volgende nacht. Gebeurt dit vaak, dan loop je overdag sneller tegen je limiet: zeg het aan Claude.`,
+    line: `Subscription usage limit reached in ${task}. Stopping; the rest waits for the next night.`,
+    error: err,
+  });
 }
 
 /** Puts a cache mark on a long string system prompt (no effect on short ones). */
@@ -146,6 +175,12 @@ export function addUsage(name, model, u, { batch = false, cost, inputTokens, out
     web_searches: 0,
     cost_usd: 0,
   };
+  if (String(model).startsWith("subscription:")) {
+    // A call on the Claude Max subscription (subscription.mjs): no extra cost, tokens counted.
+    cost = 0;
+    inputTokens ??= u?.input_tokens ?? 0;
+    outputTokens ??= u?.output_tokens ?? 0;
+  }
   if (cost !== undefined) {
     // A call priced by its provider (OpenRouter reports the cost itself).
     t.calls += 1;
@@ -200,6 +235,32 @@ process.on("beforeExit", () => {
 export function trackUsage(anthropic, name) {
   task = process.env.CLAUDE_TASK_NAME || name;
   const m = anthropic.messages;
+  if (subscriptionOn()) {
+    // Bruno, 21 Dec 2026: every Claude call runs on the Max subscription (subscription.mjs).
+    console.log(`Claude for ${task}: via the Max subscription (Claude Code), no API cost.`);
+    pms({ action: "alert_resolve", key: "budget:claude-subscription" }).catch(() => {});
+    const onLimit = (err) => {
+      if (err instanceof SubscriptionLimit) subscriptionLimitStop(err);
+      throw err;
+    };
+    m.create = async (body) => {
+      checkCap();
+      const msg = await callSubscription(body).catch(onLimit);
+      addUsage(task, msg.model, msg.usage);
+      return msg;
+    };
+    m.stream = (body) => {
+      checkCap();
+      const s = streamSubscription(body, (msg) => addUsage(task, msg.model, msg.usage));
+      const final = s.finalMessage().catch(onLimit);
+      final.catch(() => {});
+      s.finalMessage = () => final;
+      return s;
+    };
+    // Batch results are counted by the script itself (addUsage, free for subscription models).
+    m.batches = batchesSubscription(checkCap);
+    return anthropic;
+  }
   const create = m.create.bind(m);
   // Keep the SDK's APIPromise (stream() calls create(...).withResponse()): count on the side.
   // Streamed calls are counted once, in stream() below.
