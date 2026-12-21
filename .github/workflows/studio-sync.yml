@@ -1,0 +1,38 @@
+# Studio sync (19-20 Dec 2026): AI Studio (project 1794307468708265784) keeps the old, pre-cleanup
+# git history, so it cannot follow this public repo any more. It is connected to the PRIVATE repo
+# Gold-Estates-International-Investments/gold-estate-studio instead, and this workflow bridges the two:
+#  1. AI Studio's own commits (e.g. migration records after running SQL) are copied here as one
+#     commit on main (only the file changes, never its history).
+#  2. Every change on main here is copied to the private repo as a commit on top of AI Studio's
+#     history, so AI Studio can pull it (fast-forward) and Publish works as before.
+# Secret: STUDIO_DEPLOY_KEY (private SSH key; its public half is a deploy key with write access on
+# gold-estate-studio). Never push the private repo's history to this public repo.
+name: Studio sync
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: studio-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Bridge main <-> gold-estate-studio
+        env:
+          STUDIO_DEPLOY_KEY: ${{ secrets.STUDIO_DEPLOY_KEY }}
+        run: bash scripts/studio-sync.sh

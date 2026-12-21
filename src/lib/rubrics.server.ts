@@ -145,11 +145,15 @@ export async function placePage(
 type LiveRow = { town: string; rubric: string; slug: string; locales: string[] };
 let live: { at: number; rows: Promise<LiveRow[]> } | null = null;
 /** Every live guide page (sitemap; a town list is indexed from 3 pages on). Memo 10 min. */
-export function liveGuides(): Promise<LiveRow[]> {
+export async function liveGuides(): Promise<LiveRow[]> {
   if (!live || Date.now() - live.at > 600_000)
     live = {
       at: Date.now(),
       rows: rpc<LiveRow[]>("guide_pages_live").catch(() => [] as LiveRow[]),
     };
-  return live.rows;
+  const { awaitShared } = await import("./shared-promise.server");
+  return awaitShared(live.rows, () => {
+    live = null;
+    return liveGuides();
+  });
 }
