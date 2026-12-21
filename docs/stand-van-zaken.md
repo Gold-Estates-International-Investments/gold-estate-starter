@@ -365,6 +365,16 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   spaansvastgoed.be, uniqestates.be; SE Visible met 10 prompts (ChatGPT, AI Overviews, AI Mode,
   Brussel). **Regel: de SE Ranking- en UptimeRobot-connector alleen lezen; niets wijzigen zonder
   akkoord van Bruno; API-credits bijhouden** (100.000 tot 21 dec.; stand bij start: 100.000).
+  **21 dec.: Bruno betaalt SE Ranking NIET en wil geen andere betaalde tool.** Data
+  geëxporteerd (Drive "Management en aandeelhouders" › SE Ranking export 21 dec 2026,
+  project-files/seo/se-ranking-export/). Zonder werkende sleutel vult de nachttaak de
+  positietabel gratis uit Search Console (`gscpos`, PR 85). AI-zichtbaarheid: geen gratis
+  automatische vervanging; laatste meting blijft staan. Trend merk/niet-merk: seo-data.yml met
+  sources=gsctrend (alleen totalen in het openbare log).
+  **Doel (Bruno, 21 dec.): 60 ORGANISCHE leads/maand; advertenties tellen niet mee.**
+  Versnelling: interne links naar de hoofdtermgidsen in alle Nederlandse teksten (autolinks,
+  PILLAR_TERMS) en dubbele blogartikels van de oude site (zelfde titel, ander nummer) sturen met
+  een 301 naar het laagste nummer.
   UptimeRobot: monitor https://gold-estates.com/nl, 5 min, mail bij uitval (7 dec.).
 
 - **SEO- en Site Health-dashboard** (Bruno, 7 dec.): één dashboard in de PMS op eigen data.
