@@ -62,6 +62,8 @@ jobs:
           SITE_URL: ${{ steps.site.outputs.url }}
           IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          LLM_BACKEND: ${{ vars.LLM_BACKEND }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           LLM_TRANSLATOR: ${{ vars.LLM_TRANSLATOR }}
           CLAUDE_MONTH_CAP_USD: ${{ vars.CLAUDE_MONTH_CAP_USD }}

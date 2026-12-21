@@ -169,6 +169,13 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   alles herschrijven) alleen na apart akkoord, met een tijdelijk hoger plafond.
   Uitzondering (Bruno, 17 dec.): de 8 hoofdtermpagina's (pillar-pages) draaien op Sonnet met een
   eigen budget van $50/maand (`CLAUDE_BUDGET_USD`, variabele `CLAUDE_PILLAR_BUDGET_USD`), los van de $120.
+- **Claude via het Max-abonnement (Bruno, 21 dec.)**: alle nachttaken draaien via Claude Code
+  (`claude -p`) op Bruno's Max-abonnement zodra GitHub-secret `CLAUDE_CODE_OAUTH_TOKEN` bestaat
+  (`claude setup-token` op Bruno's Mac). Geen API-kosten; telt wel mee in de abonnementslimieten.
+  Limiet bereikt: taak stopt netjes, PMS-melding "Limiet Claude-abonnement bereikt", rest volgt
+  de volgende nacht. Terug naar de betaalde API: GitHub-variabele `LLM_BACKEND=api`. Code:
+  `scripts/pms-import/subscription.mjs` (via `trackUsage`). Live-functies (YouTube in het PMS,
+  leadprofiel XMS Messenger) blijven op de API.
 - **Social posts** worden nooit verwijderd, alleen verschoven (workflow "Social spread out").
 - **Marktbarometer-pdf**: magazinelayout (report-pdf.mjs, magHtml), cover zwart-wit getint in
   de marktkleur, foto's met bewerking ingebakken, geen doorzichtigheid, auteur in een klein
