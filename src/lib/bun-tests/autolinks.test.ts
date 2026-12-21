@@ -47,4 +47,12 @@ describe("internal links", () => {
     const html = "<div>Calpe</div><figure><img src=x><figcaption>Calpe</figcaption></figure>";
     expect(addLinks(html, T).html).toBe(html);
   });
+
+  test("pillar terms match with other capitals and keep the reader's words", () => {
+    const P = [{ term: "huis kopen in Spanje", path: "/nl/gidsen/huis-kopen", ci: true }];
+    const r = addLinks("<p>Huis kopen in Spanje is eenvoudig.</p><p>huis kopen in spanje</p>", P);
+    expect(r.html).toBe(
+      '<p><a href="/nl/gidsen/huis-kopen">Huis kopen in Spanje</a> is eenvoudig.</p><p>huis kopen in spanje</p>',
+    );
+  });
 });

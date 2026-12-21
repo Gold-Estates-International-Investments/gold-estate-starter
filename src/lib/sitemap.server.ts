@@ -3,7 +3,7 @@
  * and /sitemaps/homes-<language>.xml (one per language; each well under the 50,000 limit).
  */
 import { areasPath, REGIONS, regionPath, townPath, typePath } from "./areas";
-import { postPath, postVersions } from "@/data/blog";
+import { postPath, postVersions, twinsFor } from "@/data/blog";
 import {
   blogPath,
   contentLocale,
@@ -230,7 +230,16 @@ async function buildSitemap(name: string): Promise<string | null> {
   }
   if (name === "blog") {
     const posts = (await blogIndex()) ?? [];
-    return urlset(posts.flatMap((p) => group(postVersions(p), (c) => postPath(c, p), p.date)));
+    // Twins (the same article under another number) 301 to the original: left out.
+    return urlset(
+      posts.flatMap((p) =>
+        group(
+          postVersions(p).filter((c) => !twinsFor(posts, c).has(p.id)),
+          (c) => postPath(c, p),
+          p.date,
+        ),
+      ),
+    );
   }
   const code = name.match(/^homes-([a-z-]+)$/)?.[1] as Locale | undefined;
   if (code && locales.some((l) => l.code === code)) {

@@ -10,6 +10,7 @@ import {
   postPath,
   postsForLocale,
   postText,
+  twinsFor,
   type BlogPost,
 } from "@/data/blog";
 import { blogPath, type Locale } from "@/i18n";
@@ -39,6 +40,9 @@ export async function loadArticle(locale: Locale, slug: string): Promise<Article
     if (id !== undefined) throw redirect({ href: blogPath(locale), statusCode: 301 });
     throw notFound();
   }
+  // The same article under another number (old site, one copy per language): the original.
+  const twin = twinsFor(all, locale).get(post.id);
+  if (twin) throw redirect({ href: postPath(locale, twin), statusCode: 301 });
   const canonical = postPath(locale, post);
   if (canonical.split("/").pop() !== slug) throw redirect({ href: canonical, statusCode: 301 });
   const lang = postLocale(post, locale);
