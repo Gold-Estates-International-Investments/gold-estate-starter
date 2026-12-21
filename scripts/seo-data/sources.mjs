@@ -909,3 +909,89 @@ export async function actions() {
     summary: `Week van ${r.week}: ${r.actions} acties uit ${r.candidates} kandidaten, samen geschat +${r.stats?.expected_extra_leads ?? "?"} leads per maand.`,
   };
 }
+
+// ---------------------------------------------------------------------------------------------
+// By hand only: the Search Console trend, last 28 days with data against the 28 before, brand
+// against non-brand, plus the pillar guides. Prints totals only (no queries in the public log).
+export async function gsctrend() {
+  const token = await googleToken(SCOPE.gscRead);
+  const url = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(GSC_PROPERTY)}/searchAnalytics/query`;
+  const q = (body) =>
+    json(url, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({ type: "web", ...body }),
+    }).then((r) => r.rows ?? []);
+  const brand = {
+    dimension: "query",
+    operator: "includingRegex",
+    expression: "gold ?estates?|goldestat",
+  };
+  const nonBrand = { ...brand, operator: "excludingRegex" };
+  const periods = [
+    ["now", day(30), day(3)],
+    ["before", day(58), day(31)],
+    ["year", day(395), day(368)],
+  ];
+  const fmt = (r) =>
+    r
+      ? `${r.clicks} klikken, ${r.impressions} vertoningen, pos ${r.position.toFixed(1)}`
+      : "geen data";
+  const lines = [];
+  for (const [name, from, to] of periods) {
+    const all = (await q({ startDate: from, endDate: to }))[0];
+    const b = (
+      await q({ startDate: from, endDate: to, dimensionFilterGroups: [{ filters: [brand] }] })
+    )[0];
+    const n = (
+      await q({ startDate: from, endDate: to, dimensionFilterGroups: [{ filters: [nonBrand] }] })
+    )[0];
+    lines.push(`${name} ${from}..${to}: totaal ${fmt(all)} | merk ${fmt(b)} | niet-merk ${fmt(n)}`);
+    for (const c of ["bel", "nld"]) {
+      const r = (
+        await q({
+          startDate: from,
+          endDate: to,
+          dimensionFilterGroups: [
+            { filters: [nonBrand, { dimension: "country", operator: "equals", expression: c }] },
+          ],
+        })
+      )[0];
+      lines.push(`  niet-merk ${c}: ${fmt(r)}`);
+    }
+  }
+  // Weekly non-brand clicks for 16 weeks.
+  const weeks = await q({
+    startDate: day(115),
+    endDate: day(3),
+    dimensions: ["date"],
+    dimensionFilterGroups: [{ filters: [nonBrand] }],
+    rowLimit: 200,
+  });
+  const byWeek = new Map();
+  for (const r of weeks) {
+    const d = new Date(r.keys[0]);
+    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    const k = d.toISOString().slice(0, 10);
+    const w = byWeek.get(k) ?? { c: 0, i: 0 };
+    w.c += r.clicks;
+    w.i += r.impressions;
+    byWeek.set(k, w);
+  }
+  for (const [k, w] of [...byWeek].sort())
+    lines.push(`  week ${k}: niet-merk ${w.c} klikken, ${w.i} vertoningen`);
+  // Pages: how many pages got impressions, and the pillar guides.
+  const pages = await q({
+    startDate: day(30),
+    endDate: day(3),
+    dimensions: ["page"],
+    rowLimit: 25000,
+  });
+  lines.push(`pagina's met vertoningen (28 d): ${pages.length}`);
+  for (const p of pages.filter((r) => /complete-gids/.test(r.keys[0])))
+    lines.push(
+      `  pillar ${p.keys[0].replace(/^https?:\/\/[^/]+/, "")}: ${p.clicks} kl, ${p.impressions} vert, pos ${p.position.toFixed(1)}`,
+    );
+  console.log(lines.join("\n"));
+  return { items: lines.length, summary: lines.slice(0, 3).join(" / ").slice(0, 3000) };
+}
