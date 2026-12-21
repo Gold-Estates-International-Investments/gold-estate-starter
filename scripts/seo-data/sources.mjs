@@ -503,12 +503,125 @@ export async function pagespeed() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// 8. SE Ranking: positions of the tracked keywords (Project API) and AI visibility (SE Visible).
-// Both use the subscription, not API credits; the credit balance is read before and after
-// (0 credits) to prove it.
+// 8. Positions of the tracked keywords. SE Ranking was a trial (Dec 2026) that will not be paid
+// for; without its key, or once it refuses the key, the same table is filled for free from
+// Google Search Console (average position over the last 7 days), so the dashboard keeps working.
 export async function seranking() {
+  if (!env.SERANKING_API_KEY) return gscpos("geen SE Ranking-sleutel");
+  try {
+    return await serankingApi();
+  } catch (e) {
+    // 401/402/403: key revoked, trial over or no subscription.
+    if (/\b(401|402|403)\b/.test(String(e)))
+      return gscpos(`SE Ranking weigert (${String(e).slice(0, 80)})`);
+    throw e;
+  }
+}
+
+/** The keywords SE Ranking tracked (export of 21 Dec 2026), with the market they matter in. */
+export const TRACKED_KEYWORDS = [
+  ...[
+    "gold estates",
+    "gold estates spanje",
+    "gold estates dubai",
+    "gold estates vastgoed",
+    "huis kopen spanje",
+    "appartement kopen spanje",
+    "villa kopen spanje",
+    "nieuwbouw spanje",
+    "huis kopen costa blanca",
+    "appartement costa blanca",
+    "villa costa del sol",
+    "huis kopen torrevieja",
+    "huis kopen calpe",
+    "appartement kopen benidorm",
+    "huis kopen marbella",
+    "tweede verblijf spanje",
+    "appartement kopen dubai",
+    "investeren in dubai vastgoed",
+    "off plan dubai",
+    "vastgoed dubai belg",
+    "golden visa dubai vastgoed",
+    "villa kopen dubai",
+  ].map((q) => ({ q, countries: ["bel", "nld"] })),
+  ...[
+    "acheter maison espagne",
+    "acheter appartement dubai",
+    "acheter appartement alicante",
+    "appartement à vendre costa blanca",
+    "investir immobilier dubai",
+    "villa espagne vue mer",
+  ].map((q) => ({ q, countries: ["bel", "fra"] })),
+];
+const COUNTRY = { bel: "België", nld: "Nederland", fra: "Frankrijk" };
+
+/**
+ * Free replacement of the SE Ranking positions: per tracked keyword and country the average
+ * Google position, clicks and impressions of the last 7 days with data (Search Console lags
+ * 2-3 days), saved as "serank_pos" rows so the dashboard table stays the same. A keyword
+ * without impressions is outside roughly the top 100: pos 0, as SE Ranking reported it.
+ */
+export async function gscpos(reason = "") {
+  const token = await googleToken(SCOPE.gscRead);
+  const url = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(GSC_PROPERTY)}/searchAnalytics/query`;
+  const from = day(10);
+  const to = day(3);
+  const list = LIMIT ? TRACKED_KEYWORDS.slice(0, LIMIT) : TRACKED_KEYWORDS;
+  const rows = [];
+  for (const { q, countries } of list) {
+    const res = await json(url, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        startDate: from,
+        endDate: to,
+        type: "web",
+        dimensions: ["country", "page"],
+        dimensionFilterGroups: [
+          { filters: [{ dimension: "query", operator: "equals", expression: q }] },
+        ],
+        rowLimit: 100,
+      }),
+    });
+    for (const c of countries) {
+      const hits = (res.rows ?? []).filter((r) => r.keys?.[0] === c);
+      const impressions = hits.reduce((s, r) => s + num(r.impressions), 0);
+      const clicks = hits.reduce((s, r) => s + num(r.clicks), 0);
+      // Weighted by impressions, like Search Console's own average position.
+      const pos = impressions
+        ? Math.round(
+            (hits.reduce((s, r) => s + num(r.position) * num(r.impressions), 0) / impressions) * 10,
+          ) / 10
+        : 0;
+      const top = hits.sort((a, b) => num(b.impressions) - num(a.impressions))[0]?.keys?.[1];
+      rows.push({
+        date: to,
+        key: q,
+        sub: `Google ${COUNTRY[c]} (Search Console)`,
+        data: {
+          pos,
+          impressions,
+          clicks,
+          top10: pos > 0 && pos <= 10 ? 1 : 0,
+          ranked: pos > 0 ? 1 : 0,
+          ...(top ? { url: top } : {}),
+        },
+      });
+    }
+    await sleep(200);
+  }
+  const saved = await saveFacts("serank_pos", rows);
+  const ranked = rows.filter((r) => r.data.ranked).length;
+  const top10 = rows.filter((r) => r.data.top10).length;
+  return {
+    items: saved,
+    summary: `${rows.length} posities uit Search Console (${from} tot ${to}): ${ranked} gevonden, ${top10} in de top 10.${reason ? ` SE Ranking niet gebruikt: ${reason}.` : ""}`,
+    detail: { reason: reason || undefined },
+  };
+}
+
+async function serankingApi() {
   const key = env.SERANKING_API_KEY;
-  if (!key) throw new Error("SERANKING_API_KEY is not set");
   const siteId = env.SERANKING_SITE_ID || "13314305";
   const base = "https://api.seranking.com/v1";
   const get = async (path) => {

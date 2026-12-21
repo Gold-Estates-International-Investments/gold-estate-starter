@@ -11,6 +11,7 @@
  * LIMIT=3 makes a small test (at most 3 URLs, pages or keywords per source); DAYS=90 fetches
  * 90 days of GA4 at once.
  *
+ * seranking falls back to Search Console (gscpos) without a working SE Ranking key.
  * Env: SITE_URL, IMPORT_TOKEN, GOOGLE_SERVICE_ACCOUNT_JSON, GA4_PROPERTY_ID, PAGESPEED_API_KEY,
  * BING_WEBMASTER_API_KEY, SERANKING_API_KEY, UPTIMEROBOT_API_KEY.
  */
