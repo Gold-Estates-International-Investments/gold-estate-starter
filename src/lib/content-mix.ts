@@ -63,10 +63,16 @@ export function shareOf(c: { es: number; ae: number }): number | null {
 /**
  * The market for one new item at `atIso`: the one that brings the 4-week share closest to the
  * setting, counting what is online or planned in the window before it. A tie goes to the
- * market with the larger target share.
+ * market with the larger target share. `days` narrows the window (social posts: 7, so every
+ * week itself keeps the share; owner's decision 21 Dec 2026).
  */
-export function pickMarket(items: MixItem[], atIso: string, esPct: number): Market {
-  const c = windowCounts(items, atIso);
+export function pickMarket(
+  items: MixItem[],
+  atIso: string,
+  esPct: number,
+  days = WINDOW_DAYS,
+): Market {
+  const c = windowCounts(items, atIso, days);
   const n = c.es + c.ae + 1;
   const target = esPct / 100;
   const ifEs = Math.abs((c.es + 1) / n - target);
