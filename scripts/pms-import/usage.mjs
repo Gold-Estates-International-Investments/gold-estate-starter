@@ -25,6 +25,7 @@
  * calls of one run (translations) read it at a tenth of the price instead of paying it again.
  */
 import {
+  SubscriptionAuth,
   SubscriptionLimit,
   batchesSubscription,
   callSubscription,
@@ -152,6 +153,28 @@ export function checkCap() {
   });
 }
 
+/**
+ * The subscription token (`claude setup-token`) lasts one year: made 21 Dec 2026. From 14 days
+ * before it ends, every run raises one alert (PMS banner, mail and WhatsApp once a day).
+ * A new token: set the GitHub variable CLAUDE_TOKEN_EXPIRES to its end date (YYYY-MM-DD).
+ */
+function tokenExpiryCheck() {
+  const end = Date.parse(process.env.CLAUDE_TOKEN_EXPIRES || "2027-12-21");
+  if (!Number.isFinite(end)) return;
+  const days = Math.ceil((end - Date.now()) / 864e5);
+  if (days > 14) {
+    pms({ action: "alert_resolve", key: "budget:claude-token-expiry" }).catch(() => {});
+    return;
+  }
+  pms({
+    action: "alert_raise",
+    key: "budget:claude-token-expiry",
+    title: `Token Claude-abonnement vervalt ${days > 0 ? `over ${days} dagen` : "nu"}`,
+    detail:
+      "Maak op de Mac een nieuwe token met `claude setup-token`, vervang het GitHub-secret CLAUDE_CODE_OAUTH_TOKEN en zet de GitHub-variabele CLAUDE_TOKEN_EXPIRES op de nieuwe einddatum. Anders vallen alle Claude-nachttaken stil.",
+  }).catch(() => {});
+}
+
 /** The Max subscription's usage limit was hit: stop this run, the rest waits for the next night. */
 function subscriptionLimitStop(err) {
   plannedStop({
@@ -249,8 +272,18 @@ export function trackUsage(anthropic, name) {
     // Bruno, 21 Dec 2026: every Claude call runs on the Max subscription (subscription.mjs).
     console.log(`Claude for ${task}: via the Max subscription (Claude Code), no API cost.`);
     pms({ action: "alert_resolve", key: "budget:claude-subscription" }).catch(() => {});
+    pms({ action: "alert_resolve", key: "budget:claude-api-fallback" }).catch(() => {});
+    tokenExpiryCheck();
     const onLimit = (err) => {
       if (err instanceof SubscriptionLimit) subscriptionLimitStop(err);
+      if (err instanceof SubscriptionAuth)
+        plannedStop({
+          key: "budget:claude-token",
+          title: "Token Claude-abonnement werkt niet",
+          detail: `De nachttaak ${task} kon niet inloggen op het Claude Max-abonnement (${err.message.slice(0, 160)}). Alle Claude-taken staan stil tot er een nieuwe token is: op de Mac \`claude setup-token\`, daarna GitHub-secret CLAUDE_CODE_OAUTH_TOKEN vervangen.`,
+          line: `Subscription token not accepted in ${task}. Stopping.`,
+          error: err,
+        });
       throw err;
     };
     m.create = async (body) => {
@@ -271,6 +304,14 @@ export function trackUsage(anthropic, name) {
     m.batches = batchesSubscription(checkCap);
     return anthropic;
   }
+  if ((process.env.LLM_BACKEND ?? "").toLowerCase() !== "api")
+    // Meant to run on the subscription, but there is no token: this run uses the paid API.
+    pms({
+      action: "alert_raise",
+      key: "budget:claude-api-fallback",
+      title: "Claude-taak liep via de betaalde API",
+      detail: `De nachttaak ${task} vond geen abonnementstoken (GitHub-secret CLAUDE_CODE_OAUTH_TOKEN) en gebruikte de betaalde API. Dat kost geld (binnen het plafond van $${CAP}). Zet de token terug.`,
+    }).catch(() => {});
   const create = m.create.bind(m);
   // Keep the SDK's APIPromise (stream() calls create(...).withResponse()): count on the side.
   // Streamed calls are counted once, in stream() below.
