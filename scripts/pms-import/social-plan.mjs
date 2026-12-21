@@ -289,7 +289,7 @@ function chooseTimes(channel, voice = "bedrijf") {
 }
 
 // ── Spain / Dubai: the mix of PMS → Blog (default 60/40) per channel and account, counted over
-// 4 weeks with the posts already planned or sent (src/lib/content-mix.ts). Each post gets the
+// the last 7 days with the posts already planned or sent (src/lib/content-mix.ts). Each post gets the
 // market that brings the share closest; then the newest article or guide of that market, else
 // a home of that market, else (nothing of that market) the other market.
 const cp = await api({ action: "content_plan" }).catch((err) => {
@@ -321,7 +321,9 @@ const mixOf = (channel, voice) => [
     .map((x) => ({ at: x.at, market: x.market })),
 ];
 const wantMarket = (channel, voice, at) =>
-  cp ? pickMarket(mixOf(channel, voice), at, cp.esPct) : null;
+  // Counted over the last 7 days, not 4 weeks (Bruno, 21 Dec 2026): every week itself is ~60/40,
+  // instead of whole weeks of one market to make up for earlier weeks.
+  cp ? pickMarket(mixOf(channel, voice), at, cp.esPct, 7) : null;
 const marketOf = (kind, item, m) => (kind === "carousel" ? m : (item.market ?? "es"));
 const other = (m) => (m === "es" ? "ae" : "es");
 
