@@ -40,8 +40,17 @@ export class SubscriptionLimit extends Error {
   }
 }
 
+/** The subscription token no longer works (expired, revoked, logged out). */
+export class SubscriptionAuth extends Error {
+  constructor(detail) {
+    super(`Claude subscription token not accepted: ${detail}`);
+  }
+}
+
 const LIMIT_RE =
   /usage limit|limit reached|hit your limit|rate.?limit|resets? (at|in)|weekly limit/i;
+const AUTH_RE =
+  /invalid (api key|bearer|token|x-api-key)|oauth token|token (has )?expired|authentication|unauthori[sz]ed|\b401\b|please run \/login|not logged in/i;
 
 let cli = null;
 function claudeBin() {
@@ -155,6 +164,7 @@ export async function callSubscription(body) {
       const said = `${res?.result ?? ""} ${out.stderr}`.trim();
       if (!res || res.is_error || out.code !== 0) {
         if (LIMIT_RE.test(said)) throw new SubscriptionLimit(said.slice(0, 200));
+        if (AUTH_RE.test(said)) throw new SubscriptionAuth(said.slice(0, 200));
         const err = new Error(
           `claude -p failed (${res?.subtype ?? `exit ${out.code}`}): ${said.slice(0, 500)}`,
         );
