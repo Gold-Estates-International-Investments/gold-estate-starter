@@ -20,7 +20,7 @@ import { sendLead as sendLeadFn } from "@/lib/lead.functions";
 import { rememberAdviser } from "@/components/listings/cta-cards";
 import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
 import { countQuestionnaire, questionnaireMatches } from "@/lib/questionnaire.functions";
-import { trackGenerateLead, trackMetaLead } from "@/lib/trackers";
+import { newMetaLeadEventId, trackGenerateLead, trackMetaLead } from "@/lib/trackers";
 
 interface Start {
   total: number;
@@ -877,12 +877,22 @@ function ContactStep({
     setStatus(t.talk.sending);
     try {
       const proof = await guard.proof();
+      const context = leadContext();
+      const metaEventId = newMetaLeadEventId();
       const result = (await sendLead({
         data: {
           ...lead,
           ...proof,
           form: q.formKey,
-          ...leadContext(),
+          ...context,
+          ...(metaEventId
+            ? {
+                meta: {
+                  ...("meta" in context && context.meta ? context.meta : {}),
+                  event_id: metaEventId,
+                },
+              }
+            : {}),
           ...behaviourFields(),
           alert: {
             country: "es",
@@ -890,7 +900,12 @@ function ContactStep({
             regions: [REGIONS.find((r) => r.key === q.regionKey)?.db ?? q.regionName],
           },
         },
-      })) as { ok: boolean; visitor?: string; adviser?: string | null };
+      })) as {
+        ok: boolean;
+        visitor?: string;
+        adviser?: string | null;
+        metaExternalId?: string;
+      };
       guard.reset();
       if (!result.ok) {
         setStatus(t.talk.errSend);
@@ -900,7 +915,19 @@ function ContactStep({
       if (result.adviser) rememberAdviser(result.adviser);
       trackLeadSubmission(withStoredPhone(lead, result), q.formKey);
       trackGenerateLead({ form: q.formKey, language: locale.code });
-      trackMetaLead({ form: q.formKey, region: q.regionName });
+      const stored = withStoredPhone(lead, result);
+      trackMetaLead({
+        form: q.formKey,
+        region: q.regionName,
+        eventId: metaEventId,
+        user: {
+          email: stored.email,
+          phone: stored.phone,
+          firstName: stored.firstName,
+          lastName: stored.lastName,
+          externalId: result.metaExternalId,
+        },
+      });
       setStatus("");
       onDone();
     } catch {

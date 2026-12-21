@@ -83,3 +83,35 @@ test("events older than 7 days are too old", () => {
   assert.equal(isTooOld(new Date("2026-12-01T00:00:00Z"), now), true);
   assert.equal(isTooOld(new Date("2026-12-05T00:00:00Z"), now), false);
 });
+
+test("website Lead for the questionnaire carries hashed customer data", async () => {
+  const { buildWebLeadEvent, leadExternalId, isEventId } = await import("./capi.ts");
+  const ext = await leadExternalId(42);
+  const e = await buildWebLeadEvent({
+    eventId: "0b7c2f1e-1111-4a2b-9c3d-abcdefabcdef",
+    at: new Date(1797800000000),
+    form: "vragenlijst-cbn",
+    externalId: ext,
+    lead: {
+      name: "Jan De Smet",
+      email: " Jan@Example.BE ",
+      phone: "+32 470 12 34 56",
+      country: "BE",
+    },
+    ip: "1.2.3.4",
+    userAgent: "UA",
+    fbp: "fb.1.1.1",
+  });
+  const u = e["user_data"] as Record<string, unknown>;
+  assert.equal(e["event_name"], "Lead");
+  assert.equal(e["action_source"], "website");
+  assert.equal(e["event_id"], "0b7c2f1e-1111-4a2b-9c3d-abcdefabcdef");
+  assert.deepEqual(u["em"], [await sha256("jan@example.be")]);
+  assert.deepEqual(u["ph"], [await sha256("32470123456")]);
+  assert.deepEqual(u["fn"], [await sha256("jan")]);
+  assert.deepEqual(u["ln"], [await sha256("desmet")]);
+  assert.deepEqual(u["external_id"], [ext]);
+  assert.equal(u["client_ip_address"], "1.2.3.4");
+  assert.ok(isEventId("0b7c2f1e-1111-4a2b-9c3d-abcdefabcdef"));
+  assert.ok(!isEventId("bad id!"));
+});

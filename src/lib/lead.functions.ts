@@ -138,6 +138,11 @@ const leadSchema = z.object({
       utm_term: z.string().max(200).optional(),
       fbp: z.string().max(300).optional(),
       fbc: z.string().max(600).optional(),
+      /** Event id of the questionnaire's pixel Lead; only made with marketing consent. */
+      event_id: z
+        .string()
+        .regex(/^[A-Za-z0-9-]{8,64}$/)
+        .optional(),
     })
     .optional(),
 });
@@ -249,6 +254,28 @@ export const sendLead = createServerFn({ method: "POST" })
         console.error("deliver lead failed", err);
       }
     }
+    // The questionnaire's Lead for the Conversions API, with the same event id as the pixel Lead
+    // and the hashed customer data the pixel lacks (docs/meta-ads.md §6). Only with marketing
+    // consent (the browser only sends an event id then), never for tests or held-back leads.
+    let metaExternalId: string | null = null;
+    if (meta?.event_id && track && !guard.limited && form.startsWith("vragenlijst")) {
+      const { leadExternalId } = await import("./meta/capi");
+      const { sendWebLead } = await import("./meta/capi.server");
+      metaExternalId = id != null ? await leadExternalId(id) : null;
+      const req = getRequest();
+      await sendWebLead({
+        eventId: meta.event_id,
+        at: new Date(),
+        form,
+        externalId: metaExternalId,
+        lead: { ...lead, country: country?.toLowerCase() ?? null },
+        url: page ? `${(await import("./site-url.server")).siteUrl()}${page}` : null,
+        ip: req?.headers.get("cf-connecting-ip") ?? null,
+        userAgent: req?.headers.get("user-agent") ?? null,
+        fbc: meta.fbc ?? null,
+        fbp: meta.fbp ?? null,
+      });
+    }
     if (!guard.limited) {
       const after = () =>
         afterLead({ lead, form, page, property, guide, download, alert, behaviour, country });
@@ -262,6 +289,8 @@ export const sendLead = createServerFn({ method: "POST" })
       // The number as stored (E.164), for the HighLevel form submission in the browser.
       ...(lead.phone ? { phone: lead.phone } : {}),
       ...(visitor ? { visitor } : {}),
+      // Hashed lead id for the pixel's advanced matching (same external_id as the server Lead).
+      ...(metaExternalId ? { metaExternalId } : {}),
       ...(guide ? { download } : {}),
       // Signed lead id: the results page asks with it who the adviser is (src/lib/adviser.server.ts).
       ...(id != null && form.startsWith("vragenlijst")

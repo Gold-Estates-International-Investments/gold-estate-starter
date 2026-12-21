@@ -215,20 +215,67 @@ export function trackGenerateLead(input: {
 }
 
 /**
- * Meta pixel "Lead" after a questionnaire request the server accepted. The Meta campaigns of the
- * questionnaire optimise on this event (pixel LEAD). Only with marketing consent; no personal data.
+ * Event id for the questionnaire's Lead, shared by the pixel and the Conversions API (sendLead
+ * sends the same Lead with hashed customer data; Meta keeps one). Only with marketing consent
+ * and outside internal browsers; otherwise undefined and neither side sends a Lead.
  */
-export function trackMetaLead(input: { form: string; region?: string | undefined }) {
+export function newMetaLeadEventId(): string | undefined {
+  try {
+    if (isInternalBrowser()) return undefined;
+    if (!readConsent()?.marketing) return undefined;
+    return crypto.randomUUID();
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Meta pixel "Lead" after a questionnaire request the server accepted. The Meta campaigns of the
+ * questionnaire optimise on this event (pixel LEAD). Only with marketing consent. With the
+ * visitor's e-mail, phone and name as advanced matching (the pixel hashes them before sending)
+ * and the hashed lead id as external_id, so Meta can match the Lead to a person.
+ */
+export function trackMetaLead(input: {
+  form: string;
+  region?: string | undefined;
+  eventId?: string | undefined;
+  user?: {
+    email?: string;
+    phone?: string;
+    firstName?: string;
+    lastName?: string;
+    externalId?: string | undefined;
+  };
+}) {
   try {
     if (isInternalBrowser()) return;
     if (!readConsent()?.marketing) return;
     const win = w();
     if (!win.fbq) return;
-    win.fbq("track", "Lead", {
-      content_name: input.form,
-      content_category: "vragenlijst",
-      ...(input.region ? { region: input.region } : {}),
-    });
+    const u = input.user;
+    if (u) {
+      const match: Record<string, string> = {};
+      if (u.email) match["em"] = u.email.trim().toLowerCase();
+      const phone = (u.phone ?? "").replace(/\D/g, "");
+      if (phone.length >= 8) match["ph"] = phone;
+      if (u.firstName) match["fn"] = u.firstName.trim().toLowerCase();
+      if (u.lastName) match["ln"] = u.lastName.trim().toLowerCase();
+      if (u.externalId) match["external_id"] = u.externalId;
+      if (Object.keys(match).length) {
+        win.fbq("init", TRACKING.metaPixel, match);
+        win.fbq("init", TRACKING.metaPixelAds, match);
+      }
+    }
+    win.fbq(
+      "track",
+      "Lead",
+      {
+        content_name: input.form,
+        content_category: "vragenlijst",
+        ...(input.region ? { region: input.region } : {}),
+      },
+      ...(input.eventId ? [{ eventID: input.eventId }] : []),
+    );
   } catch {
     // Tracking never breaks a form.
   }
