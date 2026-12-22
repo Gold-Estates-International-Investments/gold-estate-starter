@@ -152,6 +152,18 @@ export function ArticleView({ data }: { data: ArticleData }) {
         <figure className="article-hero wrap">
           <img {...largePhoto(post.image)} alt="" fetchPriority="high" />
         </figure>
+        {data.cta?.pillars?.length ? (
+          <nav className="kind-cta article-pillars wrap" aria-label={t.alert.cta.kopen}>
+            <p className="label">{t.alert.cta.kopen}</p>
+            <ul>
+              {data.cta.pillars.map((g) => (
+                <li key={g.href}>
+                  <a href={g.href}>{g.title}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
         {second ? (
           <>
             <div
