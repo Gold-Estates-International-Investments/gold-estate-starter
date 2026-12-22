@@ -1,0 +1,86 @@
+# Translation fix (22 Dec 2026, scripts/pms-import/translation-check.mjs): every night Claude
+# scores the language of 30 never-refreshed blog articles and refreshes the 3 worst (poor old
+# word-for-word translations) with blog-refresh.mjs: same address, every language newly
+# translated, old texts kept as an artifact for 90 days, published by Auto publish (06:47).
+# Runs on the Claude Max subscription (no API cost). Own GitHub schedule (not in PMS → Planning).
+name: Translation fix
+
+on:
+  schedule:
+    - cron: "57 2 * * *"
+  workflow_dispatch:
+    inputs:
+      check:
+        description: "How many articles to score"
+        default: "30"
+      fix:
+        description: "How many of the worst to refresh"
+        default: "3"
+
+concurrency:
+  group: blog-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Heavy job: only at night and once per night (night-gate.yml).
+  gate:
+    permissions:
+      actions: read
+    uses: ./.github/workflows/night-gate.yml
+    with:
+      workflow: translation-fix.yml
+
+  fix:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/pms-import/package-lock.json
+      - name: Install
+        working-directory: scripts/pms-import
+        run: npm ci
+      # What was checked and fixed before (kept between runs).
+      - name: Restore state
+        uses: actions/cache/restore@v4
+        with:
+          path: scripts/pms-import/translation-check.json
+          key: translation-check-${{ github.run_id }}
+          restore-keys: translation-check-
+      - name: Score and fix
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD || 'https://gold-estates.com' }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          LLM_BACKEND: ${{ vars.LLM_BACKEND }}
+          CLAUDE_TOKEN_EXPIRES: ${{ vars.CLAUDE_TOKEN_EXPIRES }}
+          CLAUDE_MONTH_CAP_USD: ${{ vars.CLAUDE_MONTH_CAP_USD }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
+          CHECK: ${{ inputs.check || '30' }}
+          FIX: ${{ inputs.fix || '3' }}
+          BACKUP_DIR: backups
+        run: node translation-check.mjs
+      - name: Save state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: scripts/pms-import/translation-check.json
+          key: translation-check-${{ github.run_id }}
+      - name: Keep the old texts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blog-backup-${{ github.run_id }}
+          path: scripts/pms-import/backups/
+          retention-days: 90
+          if-no-files-found: ignore

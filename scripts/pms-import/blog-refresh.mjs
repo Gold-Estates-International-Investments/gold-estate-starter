@@ -17,10 +17,11 @@
  * Env: SITE_URL, IMPORT_TOKEN, ANTHROPIC_API_KEY (opt. ANTHROPIC_WORKSPACE_ID), COUNT (10),
  *      SIGNAL_COUNT (4), BLOG_BUDGET_USD (60), BLOG_BUDGET_TOP50_USD (180).
  */
-import { appendFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
 import { trackUsage } from "./usage.mjs";
+import { subscriptionOn } from "./subscription.mjs";
 import { translatorFor } from "./translator.mjs";
 import { budgetLeft, COST_REFRESH, coveredOpportunities } from "./blog-match.mjs";
 
@@ -31,6 +32,16 @@ const MODEL = "claude-sonnet-5-5"; // Sonnet since 17 Dec 2026 (cost plan; was O
 const COUNT = Math.max(1, Math.min(20, Number(process.env.COUNT ?? 10)));
 // After the top 50: at most this many refreshes a week (each needs a reason).
 const SIGNAL_COUNT = Math.max(1, Math.min(10, Number(process.env.SIGNAL_COUNT ?? 4)));
+// Hand-picked articles (e.g. poor old translations, translation-check.mjs): these ids, in this
+// order, instead of the weekly choice. 22 Dec 2026.
+const FORCED = (process.env.IDS ?? "")
+  .split(/[\s,]+/)
+  .map(Number)
+  .filter((n) => Number.isInteger(n) && n > 0)
+  .slice(0, COUNT);
+// The texts as they were before the refresh, one JSON file per article (a GitHub artifact), so
+// an approved refresh can always be undone.
+const BACKUP_DIR = process.env.BACKUP_DIR ?? "";
 
 const anthropic = trackUsage(
   new Anthropic({
@@ -280,11 +291,13 @@ const top50 = candidates
   .sort((a, b) => a.rank - b.rank)
   .map((c) => c.id);
 const budget = await budgetLeft(api, top50.length);
-const affordable = Math.floor(budget.left / COST_REFRESH);
+// On the Max subscription a refresh costs nothing extra: the dollar budget does not apply, the
+// count per run (COUNT) keeps the night within the plan's limits (22 Dec 2026).
+const affordable = subscriptionOn() ? COUNT : Math.floor(budget.left / COST_REFRESH);
 console.log(
   `Blog budget this month: $${budget.spent.toFixed(2)} of $${budget.cap} used (old and new articles together).`,
 );
-if (affordable < 1) {
+if (!FORCED.length && affordable < 1) {
   console.log("The monthly blog budget is used up: nothing this week.");
   process.exit(0);
 }
@@ -292,7 +305,11 @@ const titles = new Map(candidates.map((c) => [c.id, c.title]));
 const focus = new Map(); // id → searches the refresh must answer (opportunities)
 const why = new Map(); // id → reason, for the log and the editor's note
 let ids = [];
-if (top50.length) {
+if (FORCED.length) {
+  ids = FORCED;
+  for (const id of ids) why.set(id, process.env.IDS_REASON || "met de hand gekozen");
+  console.log(`Hand-picked: ${ids.join(", ")}.`);
+} else if (top50.length) {
   ids = top50.slice(0, Math.min(COUNT, affordable));
   for (const id of top50) why.set(id, "Search Console top 50");
   // The mix Spain / Dubai (PMS → Blog, src/lib/content-mix.ts): over 4 weeks with the updates
@@ -382,6 +399,13 @@ let failed = 0;
 for (const id of ids) {
   try {
     const texts = await api({ action: "blog_refresh_source", post_id: id });
+    if (BACKUP_DIR) {
+      mkdirSync(BACKUP_DIR, { recursive: true });
+      writeFileSync(
+        `${BACKUP_DIR}/blog-${id}-${today}.json`,
+        JSON.stringify({ post_id: id, saved_at: new Date().toISOString(), texts }, null, 1),
+      );
+    }
     const src =
       texts.find((t) => t.locale === "nl") ?? texts.find((t) => t.locale === "en") ?? texts[0];
     console.log(`#${id} (${src.locale}) ${src.title}: researching…`);
