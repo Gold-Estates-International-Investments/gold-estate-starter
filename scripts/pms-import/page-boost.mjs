@@ -146,7 +146,7 @@ async function write(c, page, targets) {
     )
     .join("\n");
   const linkList = targets.map((t) => `- ${t.label}: ${t.href}`).join("\n");
-  const prompt = `Gold Estates (Belgian-run real estate company, offices in La Vila Joiosa, Spain, and Dubai) wants this page in Google's top 3 for the searches below. Google already shows it at positions 4–20 for them.
+  const prompt = `Gold Estates (Belgian-run real estate company, offices in La Vila Joiosa, Spain, and Dubai; it helps buyers from Belgium and the Netherlands, so never claim it serves other countries, regions or language areas such as "German-speaking" buyers, whatever the page language) wants this page in Google's top 3 for the searches below. Google already shows it at positions 4–20 for them.
 
 PAGE: ${PUBLIC_URL}${c.path} (${KIND[c.kind] ?? "a page"}, language: ${lang})
 Current title: ${page.title}

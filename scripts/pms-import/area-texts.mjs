@@ -207,7 +207,7 @@ STRICT RULES ON FACTS:
 
 async function translate(t, nlbe, lang) {
   const { check: _c, ...blocks } = nlbe;
-  const prompt = `Translate this editorial content of a real estate town page (${t.name}, ${t.regionName}) from Belgian Dutch into ${LANG[lang]}. Keep the structure, the meaning and every fact exactly; do not add or drop facts or numbers. Natural, idiomatic, commercial-professional tone for a buyer from that country; it must not read as a translation. Keep place names, road names and airport names in their official form. meta_description: max 150 characters, with the town name and the local words for "new build" / "buy a home". The questions (faq.q) are phrased the way people in that language search for them.
+  const prompt = `Translate this editorial content of a real estate town page (${t.name}, ${t.regionName}) from Belgian Dutch into ${LANG[lang]}. Keep the structure, the meaning and every fact exactly; do not add or drop facts or numbers. Natural, idiomatic, commercial-professional tone for a reader of that language; it must not read as a translation. Gold Estates helps buyers from Belgium and the Netherlands: never name other countries, regions or language areas (such as "German-speaking") as its customers or as the readers the text is for. Keep place names, road names and airport names in their official form. meta_description: max 150 characters, with the town name and the local words for "new build" / "buy a home". The questions (faq.q) are phrased the way people in that language search for them.
 
 ${JSON.stringify(blocks, null, 2)}`;
   const msg = await translator
