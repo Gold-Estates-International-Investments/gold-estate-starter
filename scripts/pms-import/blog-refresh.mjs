@@ -305,6 +305,28 @@ const titles = new Map(candidates.map((c) => [c.id, c.title]));
 const focus = new Map(); // id → searches the refresh must answer (opportunities)
 const why = new Map(); // id → reason, for the log and the editor's note
 let ids = [];
+// Hand-picked by title (a part of it, any case): the number in a blog address is often the old
+// (legacy) number, not the article's id.
+for (const part of (process.env.TITLES ?? "").split("|").map((x) => x.trim().toLowerCase())) {
+  if (!part) continue;
+  const hit = candidates.find((c) =>
+    String(c.title ?? "")
+      .toLowerCase()
+      .includes(part),
+  );
+  if (hit && !FORCED.includes(hit.id)) FORCED.push(hit.id);
+  else if (!hit) console.warn(`No article never refreshed with "${part}" in its title.`);
+}
+// Only real article ids that still wait for a refresh (an address number may be an old one).
+for (const id of [...FORCED]) {
+  if (candidates.some((c) => c.id === id)) continue;
+  console.warn(`#${id} is not an article waiting for a refresh (old address number?); skipped.`);
+  FORCED.splice(FORCED.indexOf(id), 1);
+}
+if (!FORCED.length && (process.env.IDS || process.env.TITLES)) {
+  console.log("None of the hand-picked articles waits for a refresh: nothing to do.");
+  process.exit(0);
+}
 if (FORCED.length) {
   ids = FORCED;
   for (const id of ids) why.set(id, process.env.IDS_REASON || "met de hand gekozen");

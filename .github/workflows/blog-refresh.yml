@@ -16,6 +16,9 @@ on:
       ids:
         description: "Only these article ids (comma list), e.g. poor old translations"
         default: ""
+      titles:
+        description: "Only articles whose title contains this (| between several)"
+        default: ""
       reason:
         description: "Reason shown with hand-picked ids"
         default: ""
@@ -87,6 +90,7 @@ jobs:
           COUNT: ${{ inputs.count || '10' }}
           IDS: ${{ inputs.ids }}
           IDS_REASON: ${{ inputs.reason }}
+          TITLES: ${{ inputs.titles }}
           BACKUP_DIR: backups
         run: node blog-refresh.mjs
       # The texts as they were before the refresh: to undo an approved refresh (90 days).
