@@ -22,6 +22,9 @@ export interface ArticleCta {
   /** The country's buying guide with a PDF, offered as a free download in every article
    *  (17 Dec 2026: more leads from the blog traffic); null when there is no PDF. */
   pdfGuide?: { id: number; pdf: string[]; title: string } | null;
+  /** The pillar guides of the country (Dutch pages only), linked high in every article so
+   *  Google sees which page answers the main search terms (21 Dec 2026). */
+  pillars?: Array<{ title: string; href: string }>;
 }
 
 interface TargetRow {
@@ -129,7 +132,31 @@ export async function articleCta(urlId: number, lang: string, title: string): Pr
     kind: target?.kind ?? (country === "ae" ? "investeren" : place ? "regio" : "levensstijl"),
     guides: await kopenGuides(country === "ae" ? "ae" : "es", want),
     pdfGuide: await pdfGuide(country === "ae" ? "ae" : "es", want),
+    pillars: await pillarGuides(country, want),
   };
+}
+
+/** The published pillar guides (cover guides/pillar-<key>.jpg) of the article's country. */
+async function pillarGuides(country: "es" | "ae" | "both", lang: string) {
+  if (lang !== "nl" && lang !== "nl-be") return [];
+  try {
+    const [{ guidesIndex }, { guidePath }] = await Promise.all([
+      import("./guides.server"),
+      import("@/i18n"),
+    ]);
+    const out: Array<{ title: string; href: string; ae: boolean }> = [];
+    for (const g of await guidesIndex()) {
+      const key = /\/guides\/pillar-([a-z-]+)\./.exec(g.image)?.[1];
+      if (!key) continue;
+      const ae = key.includes("dubai");
+      if (country !== "both" && ae !== (country === "ae")) continue;
+      const text = g.text[lang] ?? g.text[lang === "nl" ? "nl-be" : "nl"];
+      if (text) out.push({ title: text.title, href: guidePath(lang, text.slug), ae });
+    }
+    return out.slice(0, 4).map(({ title, href }) => ({ title, href }));
+  } catch {
+    return [];
+  }
 }
 
 /** The first of the country's buying and costs guides that has a PDF, for the download box. */

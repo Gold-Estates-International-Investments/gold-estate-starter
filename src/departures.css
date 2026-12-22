@@ -6495,6 +6495,11 @@
   .kind-cta li a:hover {
     color: var(--gold-ink);
   }
+  /* Pillar guides high in every Dutch article (src/components/blog/article-page.tsx). */
+  .article-pillars {
+    margin-top: 20px;
+    margin-bottom: 8px;
+  }
 
   /* Campaign landing page (src/components/landing/report-landing.tsx): light, white, black, gold. */
   .lp {
