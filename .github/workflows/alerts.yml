@@ -28,6 +28,7 @@ on:
       - Daily report
       - Link audit
       - Place pages
+      - Translation fix
     types: [completed]
   workflow_dispatch:
 

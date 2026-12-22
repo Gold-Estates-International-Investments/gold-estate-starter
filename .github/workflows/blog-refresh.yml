@@ -13,6 +13,12 @@ on:
       count:
         description: "How many articles"
         default: "10"
+      ids:
+        description: "Only these article ids (comma list), e.g. poor old translations"
+        default: ""
+      reason:
+        description: "Reason shown with hand-picked ids"
+        default: ""
       target:
         description: "Site (default: the IMPORT_TARGET variable, else gold-estates.com when live)"
         type: choice
@@ -79,4 +85,16 @@ jobs:
           CLAUDE_MONTH_CAP_USD: ${{ vars.CLAUDE_MONTH_CAP_USD }}
           ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
           COUNT: ${{ inputs.count || '10' }}
+          IDS: ${{ inputs.ids }}
+          IDS_REASON: ${{ inputs.reason }}
+          BACKUP_DIR: backups
         run: node blog-refresh.mjs
+      # The texts as they were before the refresh: to undo an approved refresh (90 days).
+      - name: Keep the old texts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blog-backup-${{ github.run_id }}
+          path: scripts/pms-import/backups/
+          retention-days: 90
+          if-no-files-found: ignore
