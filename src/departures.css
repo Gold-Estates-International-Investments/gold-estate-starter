@@ -8883,3 +8883,16 @@
     }
   }
 }
+
+/* Guide and WhatsApp right under the article photo (23 Dec 2026). */
+.article-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 18px;
+}
+.article-top-actions .btn {
+  white-space: normal;
+  text-align: left;
+}
