@@ -7,7 +7,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { leadTags } from "./lead-tags";
+import { leadTags, withVisitSource } from "./lead-tags";
 import { isTestLead } from "./lead-test";
 import { z } from "zod";
 import { guardSubmission, recordBlock } from "./bot-guard.server";
@@ -231,7 +231,14 @@ export const sendLead = createServerFn({ method: "POST" })
       tags,
       page,
       airport,
-      journey,
+      // The source of this visit, not of the first one ever (Facebook first, YouTube now).
+      journey: withVisitSource(journey, {
+        referrer,
+        utm_source,
+        utm_medium,
+        utm_campaign,
+        fbclid: meta?.fbclid,
+      }),
       origin: { ...meta, utm_source, utm_medium, utm_campaign, country },
     };
     const [id, download, visitor] = await Promise.all([
