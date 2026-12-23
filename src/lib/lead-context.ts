@@ -36,10 +36,18 @@ function read(): FirstTouch | null {
   }
 }
 
-/** Remembers the referrer and UTM parameters of the first page of this visit. */
+let checked = false;
+
+/**
+ * Remembers the referrer and UTM parameters of the first page of this visit. A new campaign link
+ * opened later in the same tab replaces them: the last tagged link is where the lead came from.
+ */
 function remember() {
-  if (typeof window === "undefined" || read()) return;
+  if (typeof window === "undefined") return;
   const q = new URLSearchParams(window.location.search);
+  const tagged = !checked && ["utm_source", "utm_campaign", "fbclid"].some((k) => q.get(k));
+  checked = true;
+  if (read() && !tagged) return;
   let referrer = "";
   try {
     const host = document.referrer ? new URL(document.referrer).hostname : "";

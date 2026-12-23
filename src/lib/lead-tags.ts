@@ -8,7 +8,7 @@
  *                                     is never sent)
  *   page-home / page-property / page-project / page-guide / page-blog / page-listings / page-other
  *   source-google / source-facebook / source-instagram / source-linkedin / source-bing /
- *   source-ai (ChatGPT, Perplexity, …) / source-email / source-other / source-direct
+ *   source-youtube / source-ai (ChatGPT, Perplexity, …) / source-email / source-other / source-direct
  *   utm-source-…, utm-medium-…, utm-campaign-…   when the visit came from a campaign link
  */
 const clean = (s: string) =>
@@ -37,9 +37,35 @@ function pageType(path: string): string {
   return "listings";
 }
 
+/** Readable names of the sources above and of utm_source values, for the PMS and the CRM note. */
+const SOURCE_NAMES: Record<string, string> = {
+  google: "Google",
+  bing: "Bing",
+  ai: "AI-assistent",
+  facebook: "Facebook",
+  fb: "Facebook",
+  instagram: "Instagram",
+  ig: "Instagram",
+  meta: "Meta",
+  youtube: "YouTube",
+  linkedin: "LinkedIn",
+  tiktok: "TikTok",
+  email: "E-mail",
+  direct: "Direct",
+  other: "Andere site",
+  campaign: "Campagne",
+};
+
+/** "youtube" → "YouTube"; an unknown source stays as it is, an empty one gives "". */
+export function sourceName(source: string | null | undefined): string {
+  const s = (source ?? "").trim();
+  return SOURCE_NAMES[s.toLowerCase()] ?? s;
+}
+
 function source(referrer: string): string {
   const h = referrer.toLowerCase();
   if (!h) return "direct";
+  if (/(^|\.)(youtube\.|youtu\.be)/.test(h)) return "youtube";
   if (/google\./.test(h)) return "google";
   if (/facebook\.|fb\.com|messenger/.test(h)) return "facebook";
   if (/instagram\./.test(h)) return "instagram";
@@ -76,4 +102,30 @@ export function leadTags(input: {
     if (v) tags.push(`${k.replace("_", "-")}-${v}`);
   }
   return [...new Set(tags)];
+}
+
+interface VisitSource {
+  referrer?: string | undefined;
+  utm_source?: string | undefined;
+  utm_medium?: string | undefined;
+  utm_campaign?: string | undefined;
+}
+
+/**
+ * The journey (src/lib/xms-journey.ts) remembers the visitor's FIRST source. When this visit
+ * came through a tagged link, that link is where the lead comes from: someone who once saw a
+ * Facebook ad and now clicks through from YouTube is a YouTube lead in WhatsApp and GOAT too.
+ */
+export function withVisitSource<J extends VisitSource>(
+  journey: J | undefined,
+  visit: VisitSource & { fbclid?: string | undefined },
+): J | VisitSource | undefined {
+  if (!visit.utm_source && !visit.utm_campaign && !visit.fbclid) return journey;
+  return {
+    ...journey,
+    referrer: visit.referrer || undefined,
+    utm_source: visit.utm_source || undefined,
+    utm_medium: visit.utm_medium || undefined,
+    utm_campaign: visit.utm_campaign || undefined,
+  };
 }

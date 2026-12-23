@@ -607,3 +607,11 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   matching (e-mail, telefoon, naam, external_id) en een event-ID; de server stuurt dezelfde Lead
   via de Conversions API met gehashte gegevens (zelfde event-ID, Meta ontdubbelt). Alleen met
   marketingtoestemming en niet voor tests. Nakijken in Events Manager: matchscore Lead (was 7,8).
+
+## YouTube-kanaal en leadbron (Bruno, 23 dec. 2026)
+
+- Kanaal: youtube.com/@GoldEstates. Links op het kanaal gebruiken utm_source=youtube,
+  utm_medium=social, utm_campaign=kanaal, ook naar de vragenlijst die op Meta draait.
+- Bron van een lead = de laatste campagnelink van dit bezoek. Wie eerst via Facebook kwam en nu via
+  YouTube, is overal een YouTube-lead (PMS-aanvragen, GHL, notitie in GOAT, WhatsApp-melding).
+- Gezichten op camera: Pieter, Brigitte, Rosanna en Vanessa. Charlie doet niet meer mee.

@@ -7,6 +7,7 @@ import { PageTabs } from "@/components/pms/ux";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { CLOUDFLARE_ACCOUNT_ID } from "@/lib/cloudflare";
+import { sourceName } from "@/lib/lead-tags";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { db, formatDate } from "@/lib/pms/db";
 import { SchemaHint } from "@/lib/pms/schema-hint";
@@ -122,25 +123,13 @@ const GOAT: Record<string, { label: string; cls: string }> = {
   missing: { label: "Niet in GOAT", cls: "bg-red-50 text-red-800" },
   error: { label: "GOAT: fout", cls: "bg-amber-50 text-amber-800" },
 };
-/** Over the abuse limit: stored for review, not sent to HighLevel or XMS Messenger. */
-const SOURCE: Record<string, string> = {
-  google: "Google",
-  bing: "Bing",
-  ai: "AI-assistent",
-  facebook: "Facebook",
-  instagram: "Instagram",
-  linkedin: "LinkedIn",
-  email: "E-mail",
-  direct: "Direct",
-  other: "Andere site",
-};
 const ORGANIC = new Set(["google", "bing", "ai"]);
 
 /** Where a lead came from: the visitor's source tag, the campaign and the landing page. */
 function leadSource(l: Lead): { label: string; organic: boolean; detail: string } {
   const tag = (l.tags ?? []).find((t) => t.startsWith("source-"))?.slice(7) ?? "";
   const campaign = l.utm_campaign || l.utm_source;
-  const label = campaign ? "Campagne" : (SOURCE[tag] ?? "Onbekend");
+  const label = sourceName(l.utm_source || (campaign ? "campaign" : tag)) || "Onbekend";
   const detail = [
     campaign && [l.utm_source, l.utm_medium, l.utm_campaign].filter(Boolean).join(" / "),
     l.page,
@@ -150,6 +139,7 @@ function leadSource(l: Lead): { label: string; organic: boolean; detail: string 
   return { label, organic: !campaign && ORGANIC.has(tag), detail };
 }
 
+/** Over the abuse limit: stored for review, not sent to HighLevel or XMS Messenger. */
 const limited = (l: Lead) => (l.tags ?? []).includes("limiet-bereikt");
 
 /** Really missed: not in HighLevel (sent or found) and not handled by hand. */

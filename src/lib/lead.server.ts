@@ -11,6 +11,7 @@
  * client bundle.
  */
 import { airportByCode, airportName } from "@/data/airports";
+import { sourceName } from "./lead-tags";
 
 const CRM_BASE = "https://services.leadconnectorhq.com";
 const API_VERSION = "2021-07-28";
@@ -197,7 +198,7 @@ export function leadNote(lead: LeadInput, tags: string[], formName?: string, pag
       : pick("page-")
         ? `Pagina: ${pick("page-")}`
         : "",
-    `Bron: ${pick("source-") || "?"}${pick("utm-campaign-") ? ` · campagne: ${pick("utm-campaign-")}` : ""}`,
+    `Bron: ${sourceName(pick("utm-source-") || pick("source-")) || "?"}${pick("utm-campaign-") ? ` · campagne: ${pick("utm-campaign-")}` : ""}`,
     `Interesse: ${INTEREST_LABEL[lead.interest]} · Taal: ${lead.language}${pick("country-") ? ` · Land: ${pick("country-").toUpperCase()}` : ""}`,
     lead.phone ? `Telefoon: ${lead.phone}` : "",
     airportLine(tags),
