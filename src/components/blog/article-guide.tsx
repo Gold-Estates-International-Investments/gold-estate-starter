@@ -53,8 +53,48 @@ export function ArticleGuideOffer({
           )}
         </div>
       </aside>
-      <DownloadBar onClick={() => setOpen(true)} watch="top" />
+      <DownloadBar onClick={() => setOpen(true)} watch="article-hero" />
       {open && <DownloadDialog guide={guide} title={guide.title} onClose={() => setOpen(false)} />}
     </>
+  );
+}
+
+/**
+ * The same offer right under the article photo (23 Dec 2026): most readers of the pages with
+ * the most Google impressions leave before the box after the text, so the guide and the
+ * WhatsApp question are offered before the first paragraph too.
+ */
+export function ArticleTopActions({
+  guide,
+  articleTitle,
+}: {
+  guide: { id: number; pdf: string[]; title: string } | null | undefined;
+  articleTitle: string;
+}) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  if (!guide && !BOT) return null;
+  const l = t.library;
+  return (
+    <div className="article-top-actions wrap">
+      {guide && (
+        <button type="button" className="btn btn-gold" onClick={() => setOpen(true)}>
+          {l.articleOffer}: {guide.title} <Icon name="arrow" />
+        </button>
+      )}
+      {BOT && (
+        <a
+          className="dl-more-wa"
+          href={`https://wa.me/${BOT}?text=${encodeURIComponent(l.articleWhatsappText(articleTitle))}`}
+          target="_blank"
+          rel="noopener"
+        >
+          {l.articleWhatsapp} <Icon name="arrow" />
+        </a>
+      )}
+      {open && guide && (
+        <DownloadDialog guide={guide} title={guide.title} onClose={() => setOpen(false)} />
+      )}
+    </div>
   );
 }

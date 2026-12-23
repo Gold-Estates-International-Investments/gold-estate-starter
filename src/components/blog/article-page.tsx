@@ -16,7 +16,7 @@ import { postLocale, postPath, postText, postVersions, type BlogPost } from "@/d
 import type { ArticleCta } from "@/lib/blog-cta.server";
 import { AskSection, splitArticle } from "@/components/blog/article-ask";
 import { AlertBox, KindCta } from "@/components/blog/article-alert";
-import { ArticleGuideOffer } from "@/components/blog/article-guide";
+import { ArticleGuideOffer, ArticleTopActions } from "@/components/blog/article-guide";
 import {
   blogPath,
   dictionaries,
@@ -149,9 +149,10 @@ export function ArticleView({ data }: { data: ArticleData }) {
             </p>
           )}
         </header>
-        <figure className="article-hero wrap">
+        <figure id="article-hero" className="article-hero wrap">
           <img {...largePhoto(post.image)} alt="" fetchPriority="high" />
         </figure>
+        <ArticleTopActions guide={data.cta?.pdfGuide} articleTitle={text.title} />
         {data.cta?.pillars?.length ? (
           <nav className="kind-cta article-pillars wrap" aria-label={t.alert.cta.kopen}>
             <p className="label">{t.alert.cta.kopen}</p>

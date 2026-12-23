@@ -992,6 +992,23 @@ export async function gsctrend() {
     lines.push(
       `  pillar ${p.keys[0].replace(/^https?:\/\/[^/]+/, "")}: ${p.clicks} kl, ${p.impressions} vert, pos ${p.position.toFixed(1)}`,
     );
+  // Index status of the pillar guides (URL Inspection API, free).
+  const { urls } = await sitemapUrls();
+  for (const u of urls.filter((x) => /\/nl(-be)?\/gidsen\/.*complete-gids/.test(x.url))) {
+    try {
+      const r = await json("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "content-type": "application/json" },
+        body: JSON.stringify({ inspectionUrl: u.url, siteUrl: GSC_PROPERTY, languageCode: "nl" }),
+      });
+      const st = r.inspectionResult?.indexStatusResult ?? {};
+      lines.push(
+        `  index ${u.url.replace(/^https?:\/\/[^/]+/, "")}: ${st.verdict ?? "?"} / ${st.coverageState ?? "?"} / crawl ${st.lastCrawlTime ?? "-"}`,
+      );
+    } catch (e) {
+      lines.push(`  index ${u.url}: ${String(e).slice(0, 100)}`);
+    }
+  }
   console.log(lines.join("\n"));
   return { items: lines.length, summary: lines.slice(0, 3).join(" / ").slice(0, 3000) };
 }
