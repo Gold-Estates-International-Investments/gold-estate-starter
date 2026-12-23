@@ -2,7 +2,8 @@
  * Before the first partner mail: is the place really what we call it in the mail ("law firm",
  * "notary", "hotel", …)? OpenStreetMap files tax advisers (asesorías) and even estate agencies
  * under lawyers, so we check the place's own website and, when a key is set, its Google
- * business profile (Places API (New), Text Search; within Google's free monthly use).
+ * business profile (Places API (New), Text Search Pro: 5,000 free requests a month per Google's
+ * pricing list, March 2025 model; we use at most 25 per run, about 300 a month).
  * In doubt we do not mail: the place goes to the list "Te contacteren" with the reason
  * (Bruno, 23 Dec 2026).
  */
@@ -102,17 +103,34 @@ export function classify(kind, text, google) {
   return { ok: false, why: `niet bevestigd als ${kind} (website${google ? " en Google" : ""})` };
 }
 
-const host = (u) => {
-  try {
-    return new URL(u).hostname.replace(/^www\./, "");
-  } catch {
-    return "";
-  }
+const km = (a, b, c, d) => {
+  const r = Math.PI / 180;
+  const x =
+    Math.sin(((c - a) * r) / 2) ** 2 +
+    Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(x));
 };
+const norm = (s) =>
+  String(s ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 
-/** The place on Google: same website first, else the nearest result within 300 m. */
+/** At most this many Google lookups per run; with 300 first mails a month this stays far
+ * below the 5,000 free Text Search Pro requests (shared with the place-pages photos). */
+const GOOGLE_PER_RUN = 25;
+let googleCalls = 0;
+
+/**
+ * The place on Google: the result within 300 m of our point, else (no point) a result with
+ * the same name. Only Pro fields (primaryType, types, location, displayName): no websiteUri,
+ * which would make it the Enterprise SKU with a free cap of only 1,000 a month.
+ */
 async function googleMatch(m, key) {
-  if (!key) return null;
+  if (!key || googleCalls >= GOOGLE_PER_RUN) return null;
+  googleCalls++;
   const body = { textQuery: `${m.name}, ${m.page_town ?? ""}`, maxResultCount: 3 };
   if (m.lat != null && m.lng != null)
     body.locationBias = {
@@ -123,15 +141,20 @@ async function googleMatch(m, key) {
     headers: {
       "Content-Type": "application/json",
       "X-Goog-Api-Key": key,
-      "X-Goog-FieldMask": "places.primaryType,places.types,places.websiteUri",
+      "X-Goog-FieldMask": "places.primaryType,places.types,places.location,places.displayName",
     },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(15000),
   });
   if (!r.ok) throw new Error(`Google ${r.status}`);
   const places = (await r.json()).places ?? [];
-  const site = host(m.url);
-  return (site && places.find((p) => host(p.websiteUri ?? "") === site)) || places[0] || null;
+  if (m.lat != null && m.lng != null)
+    return (
+      places.find(
+        (p) => p.location && km(m.lat, m.lng, p.location.latitude, p.location.longitude) <= 0.3,
+      ) ?? null
+    );
+  return places.find((p) => norm(p.displayName?.text) === norm(m.name)) ?? null;
 }
 
 /** Checks one place before its first mail. Never throws. */
