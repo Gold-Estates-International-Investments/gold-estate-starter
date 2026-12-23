@@ -4,12 +4,17 @@
  * replies and bounces, then sends today's mails (within 300 a month, weighted per area) from
  * bruno@gold-estates.com with the fixed template, one reminder after 7 days.
  *
- * Env: SITE_URL, IMPORT_TOKEN, GMAIL_APP_PASSWORD, MAX (mails this run, optional),
+ * Before a first mail, verify.mjs checks on the website and the Google profile that the place
+ * is what the mail calls it; in doubt it is not mailed but listed under "Te contacteren".
+ *
+ * Env: SITE_URL, IMPORT_TOKEN, GMAIL_APP_PASSWORD, GOOGLE_PLACES_API_KEY (optional),
+ *      MAX (mails this run, optional),
  *      DRY ("true": show the mails, send nothing), TEST_TO (send every mail to this address
  *      instead, nothing saved).
  */
 import { ImapFlow } from "imapflow";
 import { compose, transport } from "./mailer.mjs";
+import { verifyKind } from "./verify.mjs";
 
 const SITE = process.env.SITE_URL;
 const TOKEN = process.env.IMPORT_TOKEN;
@@ -171,6 +176,15 @@ for (const m of due.mails) {
     if (!TEST_TO) results.push({ id: m.id, step: m.step, ok: false, error: `skip: ${site.why}` });
     continue;
   }
+  if (m.step === 1) {
+    const v = await verifyKind(m, { key: process.env.GOOGLE_PLACES_API_KEY });
+    if (!v.ok) {
+      console.log(`  held, not mailed: ${v.why}`);
+      if (!TEST_TO) results.push({ id: m.id, step: m.step, ok: false, error: `hold: ${v.why}` });
+      continue;
+    }
+    console.log(`  checked: ${v.kind} (${v.by ?? "ok"})`);
+  }
   try {
     await smtp.sendMail(compose({ to, subject: mail.subject, html: mail.html, text: mail.text }));
     results.push({ id: m.id, step: m.step, ok: true });
@@ -187,5 +201,5 @@ for (const m of due.mails) {
 }
 if (!TEST_TO && results.length) await api({ action: "outreach_done", results });
 console.log(
-  `Sent ${results.filter((r) => r.ok).length}, failed ${results.filter((r) => !r.ok).length}${TEST_TO ? ` (test: all to ${TEST_TO}, nothing saved)` : ""}.`,
+  `Sent ${results.filter((r) => r.ok).length}, held for a check ${results.filter((r) => r.error?.startsWith("hold:")).length}, failed ${results.filter((r) => !r.ok && !r.error?.startsWith("hold:")).length}${TEST_TO ? ` (test: all to ${TEST_TO}, nothing saved)` : ""}.`,
 );

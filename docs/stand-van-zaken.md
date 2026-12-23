@@ -420,6 +420,12 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   Claude Code, lokaal, gsm) de SEO-, lead- en site-health-cijfers kan opvragen, ook als Bruno's
   computer uit staat. Na het dashboard.
 
+- **Partnermails: eerst het beroep controleren** (Bruno, 23 dec.): OpenStreetMap zette
+  asesorías (Castro Jurado, Germán Sáez) en een makelaar (Rosaleda) bij de advocaten, en de mail
+  noemde hen "law firm". Nu kijkt `scripts/outreach/verify.mjs` vóór de eerste mail de eigen
+  website en het Google-bedrijfsprofiel na (Places API (New), binnen de gratis hoeveelheid).
+  Bij twijfel geen mail: de plek komt in PMS → SEO → Links op "Te contacteren", met de reden.
+
 ## 6. Lopende zaken
 
 **Shortlinks op goldestat.es** (14 dec., Bruno): eigen shortlinkdienst in PMS → Shortlinks

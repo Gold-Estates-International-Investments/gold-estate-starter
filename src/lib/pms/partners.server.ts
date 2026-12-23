@@ -305,7 +305,7 @@ export async function outreachDue(site: string, max?: number) {
 
   const stop = await stopped(db);
   const cols =
-    "id, name, url, email, kind, place_type, market, page_region, page_town, page_slug, page_token, outreach_step, mailed_at, status";
+    "id, name, url, email, kind, place_type, market, page_region, page_town, page_slug, page_token, outreach_step, mailed_at, status, lat, lng";
   const remindBefore = new Date(Date.now() - REMINDER_DAYS * 86400e3).toISOString();
   const reminders = await db
     .from("link_prospects")
@@ -347,6 +347,8 @@ export async function outreachDue(site: string, max?: number) {
     page_token: string;
     outreach_step: number;
     mailed_at: string | null;
+    lat: number | null;
+    lng: number | null;
   };
   const seen = new Set<string>();
   const mails: Array<Row & { step: 1 | 2; preview: { en: string; es: string; nl: string } }> = [];
@@ -403,10 +405,14 @@ export async function outreachDone(
   const db = await admin();
   const now = new Date().toISOString();
   for (const r of results) {
+    // "hold:": the place is not (or not surely) what the mail would call it; Bruno checks it
+    // in PMS → SEO → Links under "Te contacteren" (23 Dec 2026).
     const patch = !r.ok
-      ? (r.error ?? "").startsWith("skip:")
-        ? { status: "afgewezen", outreach_error: (r.error ?? "").slice(0, 400) }
-        : { outreach_error: (r.error ?? "unknown").slice(0, 400) }
+      ? (r.error ?? "").startsWith("hold:")
+        ? { status: "te contacteren", outreach_error: (r.error ?? "").slice(0, 400) }
+        : (r.error ?? "").startsWith("skip:")
+          ? { status: "afgewezen", outreach_error: (r.error ?? "").slice(0, 400) }
+          : { outreach_error: (r.error ?? "unknown").slice(0, 400) }
       : r.step === 1
         ? { status: "gemaild", outreach_step: 1, mailed_at: now, outreach_error: null }
         : { outreach_step: 2, reminded_at: now, outreach_error: null };
