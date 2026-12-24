@@ -82,7 +82,8 @@
     width: 100%;
     max-width: 1240px;
     margin: 0 auto;
-    padding: 0 var(--pad) clamp(64px, 15vh, 190px);
+    /* The room above the title is the logo's: on a low screen the hero grows instead. */
+    padding: 92px var(--pad) clamp(64px, 15vh, 190px);
   }
   .pz-hero h1 {
     max-width: 14ch;
@@ -176,7 +177,8 @@
       "scenes plan" 1fr
       "hours hours" auto / minmax(0, 1fr) minmax(0, 46%);
     gap: 24px clamp(20px, 3vw, 48px);
-    padding: clamp(28px, 5vh, 56px) var(--pad);
+    /* The bar with the price covers the foot of the screen. */
+    padding: clamp(28px, 5vh, 56px) var(--pad) 96px;
   }
   .pz-day-head {
     grid-area: head;
@@ -1185,6 +1187,7 @@
   }
   @media (max-width: 760px) {
     .pz-hero-text {
+      padding-top: 84px;
       padding-bottom: 32px;
     }
     .pz-hero picture img {
@@ -1206,6 +1209,113 @@
     }
     .pz-actions .btn {
       width: 100%;
+    }
+  }
+  /* Very narrow: the cover of a foldable phone, or large system text. */
+  @media (max-width: 340px) {
+    .pz-hero h1 {
+      font-size: 32px;
+    }
+    .pz-bar {
+      gap: 8px;
+    }
+    .pz-bar strong {
+      font-size: 17px;
+    }
+    .pz-bar .btn {
+      padding: 8px;
+      font-size: 11px;
+      letter-spacing: 0;
+    }
+  }
+  /* Low: an opened foldable in an app's own browser, a small phone, a low laptop window. */
+  @media (max-height: 620px) {
+    .pz-hero h1 {
+      font-size: clamp(30px, min(9vw, 9vh), 60px);
+    }
+    .pz-price {
+      margin-top: 8px;
+    }
+    .pz-hero .pz-price strong {
+      font-size: clamp(34px, min(10vw, 9vh), 60px);
+    }
+    .pz-where,
+    .pz-lead {
+      margin-top: 8px;
+    }
+    .pz-hero .pz-lead {
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    .pz-actions {
+      gap: 4px 28px;
+      margin-top: 16px;
+    }
+    .pz-hero-text {
+      padding-bottom: 24px;
+    }
+    .pz-time {
+      font-size: clamp(36px, 9vh, 56px);
+    }
+    .pz-scenes h3 {
+      margin-top: 6px;
+      font-size: 21px;
+    }
+    .pz-scenes article p:last-child {
+      margin-top: 6px;
+      font-size: 16px;
+    }
+  }
+  @media (max-height: 620px) and (max-width: 900px) {
+    .pz-day-panel {
+      gap: 10px;
+      padding: 16px var(--pad) 78px;
+    }
+    /* The text reaches higher up the photo here, so the shade does too. */
+    .pz-hero::after {
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        var(--night) 34%,
+        rgba(16, 19, 21, 0.66) 66%,
+        rgba(16, 19, 21, 0.28)
+      );
+    }
+    .pz-day-photos::after {
+      background: linear-gradient(
+        to top,
+        var(--night) 20%,
+        rgba(16, 19, 21, 0.72) 62%,
+        transparent
+      );
+    }
+    .pz-talk:not(.is-talking),
+    .pz-bar.is-on ~ .pz-talk:not(.is-talking) {
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      max-height: calc(100dvh - 20px);
+    }
+  }
+  /* A phone on its side: no room for the floor plan next to the story. */
+  @media (max-height: 500px) {
+    .pz-plan,
+    .pz-day-head {
+      display: none;
+    }
+    .pz-day-panel {
+      grid-template:
+        "scenes" 1fr
+        "hours" auto / minmax(0, 1fr);
+    }
+  }
+  @media (max-height: 500px) and (min-width: 561px) {
+    .pz-actions .btn {
+      width: auto;
+    }
+    .pz-hero .pz-lead {
+      max-width: 80ch;
+    }
+    .pz-hero h1 {
+      max-width: none;
     }
   }
   .pz-retry {
