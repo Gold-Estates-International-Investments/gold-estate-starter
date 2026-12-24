@@ -1,0 +1,776 @@
+/**
+ * PMS → Drive-toegangen (Bruno, 24 Dec 2026): who can reach the files in his four Google accounts.
+ * Open links, people and a log of 90 days from which everything can be put back.
+ */
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ChevronDown, RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type {
+  DriveAccount,
+  DriveApi,
+  DriveItem,
+  DriveLink,
+  DriveOverview,
+  DrivePart,
+  DrivePerson,
+} from "@/lib/pms/drive-access";
+import { PageTabs } from "./ux";
+
+type Tab = "links" | "people" | "log";
+type Reading = Record<string, { count: number; error?: string }>;
+
+const KEY = ["pms", "drive-access"];
+const DAY = 86_400_000;
+const PAGE = 100;
+const PEOPLE_PARTS: DrivePart[] = ["personen", "drives"];
+const TEAM = /@(gold-estates\.(be|com)|xms-marketing\.com)$/i;
+
+const ROLES: Record<string, string> = {
+  reader: "Lezen",
+  commenter: "Reageren",
+  writer: "Bewerken",
+  fileOrganizer: "Inhoud beheren",
+  organizer: "Beheerder",
+  onbekend: "Niet te zien",
+};
+const role = (r: string) => ROLES[r] ?? r;
+const canEdit = (r: string) => ["writer", "fileOrganizer", "organizer"].includes(r);
+
+const KINDS: Array<[RegExp, string]> = [
+  [/spreadsheet|excel/, "Rekenblad"],
+  [/document|word/, "Document"],
+  [/presentation|powerpoint/, "Presentatie"],
+  [/pdf/, "Pdf"],
+  [/^image\//, "Afbeelding"],
+  [/^video\//, "Video"],
+  [/form/, "Formulier"],
+];
+const kind = (mime: string) => KINDS.find(([re]) => re.test(mime))?.[1] ?? "Bestand";
+
+const num = (n: number) => n.toLocaleString("nl-BE");
+const plural = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
+const date = (iso: string) =>
+  new Date(iso).toLocaleDateString("nl-BE", { day: "numeric", month: "short", year: "numeric" });
+const moment = (iso: string) =>
+  new Date(iso).toLocaleString("nl-BE", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+const message = (e: unknown) => (e instanceof Error ? e.message : "Er ging iets mis.");
+const itemKey = (i: DriveItem) => `${i.bestand_id}|${i.recht_id}`;
+const initials = (name: string) =>
+  name
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
+
+function what(x: { map: boolean; soort: string; eronder: number; drive?: boolean }) {
+  if (x.drive) return "Gedeelde drive";
+  if (!x.map) return kind(x.soort);
+  return x.eronder ? `Map, geldt ook voor ${num(x.eronder)} gedeelde items erin` : "Map";
+}
+
+export function DriveAccessPage({ api }: { api: DriveApi }) {
+  const client = useQueryClient();
+  const q = useQuery({ queryKey: KEY, queryFn: api.overview, refetchOnWindowFocus: false });
+  const [tab, setTab] = useState<Tab>("links");
+  const [account, setAccount] = useState("");
+  const [kept, setKept] = useState(false);
+  const [search, setSearch] = useState("");
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [limit, setLimit] = useState(PAGE);
+  const [reading, setReading] = useState<Reading>({});
+  const [busy, setBusy] = useState("");
+  const [toast, setToast] = useState<{ text: string; bad?: boolean; undo?: () => void } | null>(
+    null,
+  );
+
+  const reload = useCallback(() => client.invalidateQueries({ queryKey: KEY }), [client]);
+  const data = q.data;
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), toast.undo || toast.bad ? 12_000 : 5_000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  /** Reads one part of one account, page by page, until everything is in. */
+  const running = useRef(new Set<string>());
+  const readPart = useCallback(
+    async (alias: string, part: DrivePart) => {
+      const key = `${alias}:${part}`;
+      if (running.current.has(key)) return;
+      running.current.add(key);
+      setReading((r) => ({ ...r, [key]: { count: 0 } }));
+      try {
+        let step = await api.read(alias, part);
+        for (;;) {
+          const count = step.gelezen;
+          setReading((r) => ({ ...r, [key]: { count } }));
+          if (!step.volgende) break;
+          step = await api.read(alias, part, step.run, step.volgende);
+        }
+        setReading(({ [key]: _done, ...rest }) => rest);
+        await reload();
+      } catch (e) {
+        setReading((r) => ({ ...r, [key]: { count: r[key]?.count ?? 0, error: message(e) } }));
+      } finally {
+        running.current.delete(key);
+      }
+    },
+    [api, reload],
+  );
+  const readParts = useCallback(
+    (accounts: DriveAccount[], parts: DrivePart[]) => {
+      for (const a of accounts)
+        if (a.gekoppeld)
+          void (async () => {
+            for (const p of parts) await readPart(a.alias, p);
+          })();
+    },
+    [readPart],
+  );
+
+  // The links are read live each time the page opens; people once a day, when that tab opens.
+  const started = useRef({ links: false, people: false });
+  useEffect(() => {
+    if (!data) return;
+    if (!started.current.links) {
+      started.current.links = true;
+      readParts(data.accounts, ["links"]);
+    }
+    if (tab === "people" && !started.current.people) {
+      started.current.people = true;
+      readParts(
+        data.accounts.filter((a) =>
+          PEOPLE_PARTS.some((p) => Date.now() - Date.parse(a.gelezen[p] ?? "1970") > DAY),
+        ),
+        PEOPLE_PARTS,
+      );
+    }
+  }, [data, tab, readParts]);
+
+  const names = useMemo(() => new Map(data?.accounts.map((a) => [a.alias, a.email]) ?? []), [data]);
+  const inAccount = (x: { account: string }) => !account || x.account === account;
+  const term = search.trim().toLowerCase();
+  const hit = (...t: string[]) => t.join(" ").toLowerCase().includes(term);
+
+  const openLinks = (data?.links ?? []).filter((l) => !l.bewust);
+  const links = (data?.links ?? [])
+    .filter((l) => l.bewust === kept && inAccount(l) && hit(l.naam, l.eigenaar))
+    .sort(
+      (a, b) =>
+        Number(b.kan) - Number(a.kan) ||
+        Number(b.gevoelig) - Number(a.gevoelig) ||
+        Number(canEdit(b.rol)) - Number(canEdit(a.rol)) ||
+        a.naam.localeCompare(b.naam, "nl"),
+    );
+  const peopleIn = (data?.personen ?? [])
+    .map((p) => ({ ...p, plaatsen: p.plaatsen.filter(inAccount) }))
+    .filter((p) => p.plaatsen.length);
+  const people = peopleIn
+    .filter((p) => hit(p.naam, p.email, ...p.plaatsen.map((x) => x.naam)))
+    .sort((a, b) => b.plaatsen.length - a.plaatsen.length || a.naam.localeCompare(b.naam, "nl"));
+  const log = (data?.logboek ?? []).filter((l) => inAccount(l) && hit(l.naam, l.wie));
+
+  async function restore(ids: number[]) {
+    setToast(null);
+    const failed: string[] = [];
+    let note = "";
+    for (const [i, id] of ids.entries()) {
+      setBusy(ids.length > 1 ? `Terugzetten: ${i + 1} van ${ids.length}` : "Terugzetten");
+      try {
+        note = (await api.restore(id)).melding || note;
+      } catch (e) {
+        failed.push(message(e));
+      }
+    }
+    await reload();
+    setBusy("");
+    setToast(
+      failed.length
+        ? { text: `${num(failed.length)} niet teruggezet: ${failed[0]}`, bad: true }
+        : { text: note || "Teruggezet" },
+    );
+  }
+
+  /** Ten at a time: the log line is written before each change, so stopping halfway is safe. */
+  async function remove(items: DriveItem[], done: string) {
+    setToast(null);
+    const ids: number[] = [];
+    const failed: string[] = [];
+    try {
+      for (let i = 0; i < items.length; i += 10) {
+        setBusy(items.length > 10 ? `Weghalen: ${i} van ${items.length}` : "Weghalen");
+        for (const r of (await api.remove(items.slice(i, i + 10))).resultaat) {
+          if (r.log_id) ids.push(r.log_id);
+          if (!r.ok) failed.push(r.melding ?? "onbekende reden");
+        }
+      }
+    } catch (e) {
+      failed.push(message(e));
+    }
+    setPicked(new Set());
+    await reload();
+    setBusy("");
+    const undo = ids.length ? { undo: () => void restore(ids) } : {};
+    setToast(
+      failed.length
+        ? { text: `${num(failed.length)} niet gelukt: ${failed[0]}`, bad: true, ...undo }
+        : { text: done, ...undo },
+    );
+  }
+
+  async function keep(link: DriveLink, open: boolean) {
+    setBusy("Bewaren");
+    try {
+      await api.keepOpen(link.bestand_id, open ? link.rol : null);
+      await reload();
+      setToast({
+        text: open ? "Staat nu bij Bewust open" : "Staat weer bij Nog te bekijken",
+        ...(open ? { undo: () => void keep(link, false) } : {}),
+      });
+    } catch (e) {
+      setToast({ text: message(e), bad: true });
+    }
+    setBusy("");
+  }
+
+  const go = (next: () => void) => {
+    next();
+    setPicked(new Set());
+    setLimit(PAGE);
+  };
+  const selected = links.filter((l) => l.kan && picked.has(itemKey(l)));
+  const parts: DrivePart[] = tab === "people" ? PEOPLE_PARTS : ["links"];
+  const shownAccounts = (data?.accounts ?? []).filter((a) => !account || a.alias === account);
+
+  return (
+    <div className="wrap ap-page da">
+      <h1 className="ap-h1">Drive-toegangen</h1>
+      <p className="ap-intro">
+        Wie kan aan je bestanden, in je vier Google-accounts samen. Wat je weghaalt, kan je 90 dagen
+        lang terugzetten. Alleen jij ziet deze pagina.
+      </p>
+
+      {q.isError ? (
+        <div className="da-tile da-empty" role="alert">
+          <p>{message(q.error)}</p>
+          <button type="button" className="da-b" onClick={() => void q.refetch()}>
+            Probeer opnieuw
+          </button>
+        </div>
+      ) : !data ? (
+        <p className="da-tile da-empty" role="status">
+          Je toegangen worden opgehaald…
+        </p>
+      ) : (
+        <>
+          <div className="da-acc" role="group" aria-label="Kies een account">
+            {data.accounts.map((a) => (
+              <button
+                key={a.alias}
+                type="button"
+                aria-pressed={account === a.alias}
+                onClick={() => go(() => setAccount(account === a.alias ? "" : a.alias))}
+              >
+                <b>{a.email}</b>
+                <span>
+                  {a.gelezen.links
+                    ? plural(
+                        openLinks.filter((l) => l.account === a.alias).length,
+                        "open link",
+                        "open links",
+                      )
+                    : "Nog niet gelezen"}
+                </span>
+                <Coverage account={a} />
+              </button>
+            ))}
+          </div>
+
+          <PageTabs<Tab>
+            label="Soort toegang"
+            value={tab}
+            onChange={(t) =>
+              go(() => {
+                setTab(t);
+                setSearch("");
+              })
+            }
+            tabs={[
+              {
+                key: "links",
+                label: "Open links",
+                count: openLinks.filter(inAccount).length,
+                alert: true,
+              },
+              { key: "people", label: "Personen", count: peopleIn.length },
+              {
+                key: "log",
+                label: "Logboek",
+                count: data.logboek.filter((l) => l.status === "weg" && inAccount(l)).length,
+              },
+            ]}
+          />
+
+          <div className="da-bar">
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => go(() => setSearch(e.target.value))}
+              placeholder={
+                tab === "links"
+                  ? "Zoek een bestand"
+                  : tab === "people"
+                    ? "Zoek een persoon of bestand"
+                    : "Zoek in het logboek"
+              }
+              aria-label="Zoeken"
+            />
+            {tab === "links" ? (
+              <div className="da-seg" role="group" aria-label="Toon">
+                <button type="button" aria-pressed={!kept} onClick={() => go(() => setKept(false))}>
+                  Nog te bekijken
+                </button>
+                <button type="button" aria-pressed={kept} onClick={() => go(() => setKept(true))}>
+                  Bewust open
+                </button>
+              </div>
+            ) : null}
+          </div>
+          {tab !== "log" ? (
+            <ReadStatus
+              accounts={shownAccounts}
+              parts={parts}
+              reading={reading}
+              onRead={() => readParts(shownAccounts, parts)}
+            />
+          ) : null}
+
+          {tab === "links" ? (
+            <>
+              <LinkList
+                rows={links.slice(0, limit)}
+                names={names}
+                kept={kept}
+                picked={picked}
+                busy={Boolean(busy)}
+                empty={
+                  term
+                    ? "Niets gevonden voor deze zoekterm."
+                    : kept
+                      ? "Nog geen links die je bewust open laat."
+                      : shownAccounts.some((a) => a.gekoppeld && !a.gelezen.links)
+                        ? "Je open links worden gelezen…"
+                        : "Alles bekeken. Hier staat geen open link meer."
+                }
+                onPick={(key) => {
+                  setToast(null);
+                  setPicked((old) => {
+                    const next = new Set(old);
+                    if (!next.delete(key)) next.add(key);
+                    return next;
+                  });
+                }}
+                onKeep={(l) => void keep(l, !kept)}
+                onClose={(l) => void remove([l], "Link gesloten")}
+              />
+              <More total={links.length} limit={limit} onMore={() => setLimit(limit + PAGE)} />
+              <p className="da-note">
+                Sluit je een map, dan gaat de link ook dicht voor alles wat er die link van krijgt.
+                Wie met naam toegang heeft, houdt die.
+              </p>
+            </>
+          ) : null}
+
+          {tab === "people" ? (
+            <>
+              <PeopleList
+                rows={people.slice(0, limit)}
+                names={names}
+                busy={Boolean(busy)}
+                inOneAccount={Boolean(account)}
+                empty={
+                  term
+                    ? "Niemand gevonden voor deze zoekterm."
+                    : shownAccounts.some(
+                          (a) => a.gekoppeld && PEOPLE_PARTS.some((p) => !a.gelezen[p]),
+                        )
+                      ? "Wie toegang heeft, wordt gelezen. Dat kan de eerste keer enkele minuten duren."
+                      : "Niemand anders heeft toegang."
+                }
+                onRemove={(items, done) => void remove(items, done)}
+              />
+              <More total={people.length} limit={limit} onMore={() => setLimit(limit + PAGE)} />
+              <p className="da-note">
+                Hier staan je eigen bestanden en je gedeelde drives. Wat collega’s in hun eigen
+                Drive delen, is hier nog niet te zien.
+              </p>
+            </>
+          ) : null}
+
+          {tab === "log" ? (
+            <>
+              <LogList
+                rows={log.slice(0, limit)}
+                names={names}
+                busy={Boolean(busy)}
+                empty={term ? "Niets gevonden voor deze zoekterm." : "Nog niets weggehaald."}
+                onRestore={(id) => void restore([id])}
+              />
+              <More total={log.length} limit={limit} onMore={() => setLimit(limit + PAGE)} />
+              <p className="da-note">
+                Na 90 dagen verdwijnt een regel uit het logboek. Terugzetten geeft precies het recht
+                van vroeger, nooit meer.
+              </p>
+            </>
+          ) : null}
+        </>
+      )}
+
+      <div className="da-float" role="status" hidden={!busy && !toast && !selected.length}>
+        {busy ? (
+          <span>{busy}…</span>
+        ) : toast ? (
+          <>
+            <span>{toast.text}</span>
+            {toast.undo ? (
+              <button type="button" onClick={toast.undo}>
+                Zet terug
+              </button>
+            ) : null}
+          </>
+        ) : selected.length ? (
+          <>
+            <span>{num(selected.length)} gekozen</span>
+            <button
+              type="button"
+              onClick={() =>
+                void remove(
+                  selected,
+                  selected.length === 1
+                    ? "Link gesloten"
+                    : `${num(selected.length)} links gesloten`,
+                )
+              }
+            >
+              {selected.length === 1 ? "Sluit link" : "Sluit links"}
+            </button>
+          </>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function Coverage({ account }: { account: DriveAccount }) {
+  if (!account.gekoppeld) return <span className="is-red">Opnieuw koppelen nodig</span>;
+  // Colleagues share from their own Drive; only the company domain has those.
+  if (/@gold-estates\./i.test(account.email))
+    return <span className="is-part">Eigen Drives van collega’s nog niet</span>;
+  return <span className="is-ok">Eigen bestanden</span>;
+}
+
+function ReadStatus({
+  accounts,
+  parts,
+  reading,
+  onRead,
+}: {
+  accounts: DriveAccount[];
+  parts: DrivePart[];
+  reading: Reading;
+  onRead: () => void;
+}) {
+  const active = accounts.flatMap((a) =>
+    parts.map((p) => reading[`${a.alias}:${p}`]).filter((r) => r && !r.error),
+  );
+  const errors = accounts.flatMap((a) =>
+    parts.flatMap((p) => {
+      const error = reading[`${a.alias}:${p}`]?.error;
+      return error ? [`${a.email}: ${error}`] : [];
+    }),
+  );
+  const times = accounts
+    .filter((a) => a.gekoppeld)
+    .flatMap((a) => parts.map((p) => a.gelezen[p]))
+    .filter((t): t is string => Boolean(t))
+    .sort();
+  const count = active.reduce((n, r) => n + (r?.count ?? 0), 0);
+  return (
+    <div className="da-read" role="status">
+      {active.length ? (
+        <span>
+          <RefreshCw size={15} className="is-spin" aria-hidden />
+          {count ? `Live lezen: ${plural(count, "bestand", "bestanden")}` : "Live lezen"}
+        </span>
+      ) : (
+        <>
+          {times[0] ? <span>Gelezen op {moment(times[0])}</span> : <span>Nog niet gelezen</span>}
+          <button type="button" onClick={onRead}>
+            Lees opnieuw
+          </button>
+        </>
+      )}
+      {errors.map((e) => (
+        <p key={e} className="is-red">
+          Niet volledig gelezen. {e}
+        </p>
+      ))}
+    </div>
+  );
+}
+
+function More({ total, limit, onMore }: { total: number; limit: number; onMore: () => void }) {
+  if (total <= limit) return null;
+  return (
+    <button type="button" className="da-b da-more" onClick={onMore}>
+      Toon meer ({num(total - limit)})
+    </button>
+  );
+}
+
+function FileName({ x }: { x: { naam: string; link: string } }) {
+  return (
+    <a href={x.link} target="_blank" rel="noreferrer" title="Open in Drive">
+      {x.naam}
+    </a>
+  );
+}
+
+function LinkList({
+  rows,
+  names,
+  kept,
+  picked,
+  busy,
+  empty,
+  onPick,
+  onKeep,
+  onClose,
+}: {
+  rows: DriveLink[];
+  names: Map<string, string>;
+  kept: boolean;
+  picked: Set<string>;
+  busy: boolean;
+  empty: string;
+  onPick: (key: string) => void;
+  onKeep: (link: DriveLink) => void;
+  onClose: (link: DriveLink) => void;
+}) {
+  if (!rows.length) return <p className="da-tile da-empty">{empty}</p>;
+  return (
+    <div className="da-tile">
+      {rows.map((l) => {
+        const key = itemKey(l);
+        return (
+          <div key={key} className={`da-row${picked.has(key) ? " is-sel" : ""}`}>
+            {l.kan ? (
+              <input
+                type="checkbox"
+                checked={picked.has(key)}
+                onChange={() => onPick(key)}
+                aria-label={`Kies ${l.naam}`}
+              />
+            ) : (
+              <span />
+            )}
+            <div>
+              <FileName x={l} />
+              <small>
+                {what(l)}
+                {l.gevoelig ? <span className="is-red"> · lijkt gevoelig</span> : null}
+                {l.vindbaar ? <span className="is-red"> · vindbaar via zoeken</span> : null}
+              </small>
+            </div>
+            <div className="da-own">
+              {names.get(l.account)}
+              <small>Eigenaar: {l.van_mij ? "jij" : l.eigenaar || "onbekend"}</small>
+            </div>
+            <div>
+              <span className={`da-tag${canEdit(l.rol) ? " is-red" : ""}`}>{role(l.rol)}</span>
+            </div>
+            <div className="da-act">
+              {l.kan ? (
+                <>
+                  <button
+                    type="button"
+                    className="da-b is-quiet"
+                    disabled={busy}
+                    onClick={() => onKeep(l)}
+                  >
+                    {kept ? "Toch bekijken" : "Laat open"}
+                  </button>
+                  <button type="button" className="da-b" disabled={busy} onClick={() => onClose(l)}>
+                    Sluit link
+                  </button>
+                </>
+              ) : (
+                <small>Alleen de eigenaar kan dit sluiten</small>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function personKind(p: DrivePerson) {
+  if (p.soort === "domain") return "Heel het domein";
+  if (p.soort === "group") return "Groep";
+  return TEAM.test(p.email) ? "Collega" : "Extern";
+}
+
+function PeopleList({
+  rows,
+  names,
+  busy,
+  inOneAccount,
+  empty,
+  onRemove,
+}: {
+  rows: DrivePerson[];
+  names: Map<string, string>;
+  busy: boolean;
+  inOneAccount: boolean;
+  empty: string;
+  onRemove: (items: DriveItem[], done: string) => void;
+}) {
+  if (!rows.length) return <p className="da-tile da-empty">{empty}</p>;
+  return (
+    <div className="da-tile">
+      {rows.map((p) => {
+        const can = p.plaatsen.filter((x) => x.kan);
+        return (
+          <details key={p.sleutel}>
+            <summary>
+              <span className="da-av" aria-hidden>
+                {initials(p.naam)}
+              </span>
+              <div>
+                <b>{p.naam}</b>
+                {p.email && p.email !== p.naam ? <small>{p.email}</small> : null}
+              </div>
+              <span className="da-tag">
+                {personKind(p)} · {plural(p.plaatsen.length, "plaats", "plaatsen")}
+              </span>
+              <ChevronDown size={18} aria-hidden />
+            </summary>
+            <div className="da-sub">
+              {p.plaatsen.map((x) => (
+                <div key={itemKey(x)} className="da-it">
+                  <div>
+                    <FileName x={x} />
+                    <small>
+                      {what(x)} · {role(x.rol)} · {names.get(x.account)}
+                    </small>
+                  </div>
+                  {x.kan ? (
+                    <button
+                      type="button"
+                      className="da-b"
+                      disabled={busy}
+                      onClick={() => onRemove([x], `${p.naam} is hier weg`)}
+                    >
+                      Haal weg
+                    </button>
+                  ) : (
+                    <small>Alleen een beheerder kan dit</small>
+                  )}
+                </div>
+              ))}
+              {can.length > 1 ? (
+                <div className="da-all">
+                  <button
+                    type="button"
+                    className="da-b is-primary"
+                    disabled={busy}
+                    onClick={() =>
+                      onRemove(
+                        can,
+                        `${p.naam} is weg op ${num(can.length)} plaatsen${inOneAccount ? " in dit account" : ""}`,
+                      )
+                    }
+                  >
+                    Haal weg op {can.length === p.plaatsen.length ? "alle " : ""}
+                    {num(can.length)} plaatsen{inOneAccount ? " in dit account" : ""}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </details>
+        );
+      })}
+    </div>
+  );
+}
+
+function LogList({
+  rows,
+  names,
+  busy,
+  empty,
+  onRestore,
+}: {
+  rows: DriveOverview["logboek"];
+  names: Map<string, string>;
+  busy: boolean;
+  empty: string;
+  onRestore: (id: number) => void;
+}) {
+  if (!rows.length) return <p className="da-tile da-empty">{empty}</p>;
+  return (
+    <div className="da-tile">
+      {rows.map((l) => {
+        const days = Math.max(0, Math.ceil((Date.parse(l.terug_tot) - Date.now()) / DAY));
+        return (
+          <div key={l.id} className="da-row is-log">
+            <div>
+              <b>{l.naam}</b>
+              <small>
+                {l.wie} · {role(l.rol)}
+              </small>
+              {l.melding ? <small className="is-red">{l.melding}</small> : null}
+            </div>
+            <div className="da-own">
+              {names.get(l.account)}
+              <small>
+                {l.status === "mislukt" ? "Geprobeerd" : "Weg"} op {date(l.weg_op)}
+              </small>
+            </div>
+            <div>
+              {l.status === "terug" ? (
+                <span className="da-tag is-grn">Teruggezet</span>
+              ) : l.status === "mislukt" ? (
+                <span className="da-tag is-red">Niet gelukt</span>
+              ) : (
+                <span className={`da-tag${days < 30 ? " is-red" : ""}`}>
+                  nog {plural(days, "dag", "dagen")}
+                </span>
+              )}
+            </div>
+            <div className="da-act">
+              {l.status !== "terug" && l.status !== "mislukt" ? (
+                <button
+                  type="button"
+                  className="da-b"
+                  disabled={busy}
+                  onClick={() => onRestore(l.id)}
+                >
+                  Zet terug
+                </button>
+              ) : null}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

@@ -1,9 +1,11 @@
+import { isOwnerEmail } from "@/lib/pms/owner";
 import type { PermissionKey } from "@/lib/pms/permissions";
 import {
   Smartphone,
   Building2,
   CalendarClock,
   Coins,
+  FolderLock,
   Newspaper,
   Landmark,
   LayoutDashboard,
@@ -49,6 +51,8 @@ export interface PmsNavItem {
   adminOnly?: boolean;
   /** With adminOnly: also shown to someone with this right (PMS → Gebruikers → Rechten). */
   permission?: PermissionKey;
+  /** Only for the owner (src/lib/pms/owner.ts), not for other admins. */
+  ownerOnly?: boolean;
   /** Sub-pages, shown in a small drop-down in the bar and indented in the side panel. */
   children?: Array<{ to: string; label: string; icon: LucideIcon; exact?: boolean }>;
 }
@@ -200,6 +204,15 @@ export const PMS_NAV: PmsNavItem[] = [
     adminOnly: true,
   },
   {
+    key: "drive",
+    group: "admin",
+    to: "/pms-admin/drive-toegangen",
+    label: "Drive-toegangen",
+    icon: FolderLock,
+    motion: "pop",
+    ownerOnly: true,
+  },
+  {
     key: "account",
     group: "admin",
     to: "/pms-admin/account",
@@ -227,6 +240,7 @@ export function navGroup(items: PmsNavItem[], group: PmsGroup): PmsNavItem[] {
     "costs",
     "planning",
     "users",
+    "drive",
     "signatures",
     "account",
   ];
@@ -271,8 +285,13 @@ export function pushRecent(key: string): string[] {
 
 /** Nav items this user may see. */
 export function navAllowed(
-  auth: { isAdmin: boolean; can: (p: PermissionKey) => boolean },
+  auth: {
+    isAdmin: boolean;
+    can: (p: PermissionKey) => boolean;
+    session: { user: { email?: string | undefined } } | null;
+  },
   item: PmsNavItem,
 ): boolean {
+  if (item.ownerOnly) return isOwnerEmail(auth.session?.user.email);
   return !item.adminOnly || auth.isAdmin || (item.permission ? auth.can(item.permission) : false);
 }
