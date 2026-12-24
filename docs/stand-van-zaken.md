@@ -350,7 +350,9 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   personen van zijn vier Google-accounts, met een logboek van 90 dagen om alles terug te zetten.
   Lezen en wijzigen gebeurt in XMS Messenger (`src/server/drive-toegang.ts`, bestaande
   Google-koppeling); de browser krijgt daarvoor een toegangsbewijs van 10 minuten, getekend met
-  TEAM_ACCESS_TOKEN. Eigen Drives van collega's staan er nog niet in. Online zetten: wacht op Bruno.
+  TEAM_ACCESS_TOKEN. Eigen Drives van collega's staan er nog niet in. LIVE sinds 24 dec.
+  Tab Personen (Bruno, 24 dec.): meerdere personen aanvinken en samen overal weghalen, met één
+  overzicht; open links op dezelfde bestanden gaan standaard mee dicht.
 - **Uitnodigingslink eigenaar** (24 dec.): een link voor een nieuw wachtwoord op het account van de
   eigenaar kan alleen de eigenaar zelf nog maken.
 - **Grootte serverbundel** (7 dec.): 3,8 MB, gecomprimeerd 1,1 MB (Cloudflare-limiet 3 MB gratis,

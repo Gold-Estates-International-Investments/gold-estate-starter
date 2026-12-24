@@ -96,3 +96,40 @@ test("nobody else can make a new-password link for the owner's account", async (
   await teamInviteLink("someone", "S", "https://x.test", "owner");
   expect(created).toEqual(["team_invites:bruno", "team_invites:someone"]);
 });
+
+test("removing people everywhere: named access, closable links once, never the kept ones", async () => {
+  const { removalPlan } = await import("../../components/pms/drive-remove-people");
+  const place = (id: string, more = {}) => ({
+    bestand_id: id,
+    recht_id: "r",
+    kan: true,
+    open_links: [],
+    ...more,
+  });
+  const person = (sleutel: string, plaatsen: unknown[], soort = "user") => ({
+    sleutel,
+    naam: sleutel,
+    email: soort === "user" ? sleutel : "",
+    soort,
+    plaatsen,
+  });
+  const a = person("a@gold-estates.be", [
+    place("1", { open_links: ["1", "2", "3"] }),
+    place("9", { kan: false }),
+  ]);
+  const b = person("b@else.test", [place("1", { recht_id: "s", open_links: ["1"] })]);
+  const team = person("domain:gold-estates.be", [place("5")], "domain");
+  const other = person("domain:other.test", [place("6")], "domain");
+  const links = [
+    { bestand_id: "1", kan: true, bewust: false },
+    { bestand_id: "2", kan: true, bewust: true },
+    { bestand_id: "3", kan: false, bewust: false },
+    { bestand_id: "4", kan: true, bewust: false },
+  ];
+  const plan = removalPlan([a, b], [a, b, team, other], links);
+  expect(plan.named.map((x) => x.recht_id)).toEqual(["r", "s"]);
+  expect(plan.stuck.map((x) => x.bestand_id)).toEqual(["9"]);
+  expect(plan.links.map((x) => x.bestand_id)).toEqual(["1"]);
+  expect(plan.linksLeft.map((x) => x.bestand_id)).toEqual(["2", "3"]);
+  expect(plan.domains).toEqual([team]);
+});

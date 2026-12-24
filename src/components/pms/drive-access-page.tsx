@@ -3,7 +3,7 @@
  * Open links, people and a log of 90 days from which everything can be put back.
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, RefreshCw } from "lucide-react";
+import { ChevronDown, Link2, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   DriveAccount,
@@ -13,7 +13,23 @@ import type {
   DriveOverview,
   DrivePart,
   DrivePerson,
+  DrivePlace,
 } from "@/lib/pms/drive-access";
+import {
+  canEdit,
+  cannot,
+  date,
+  initials,
+  itemKey,
+  message,
+  moment,
+  num,
+  personKind,
+  plural,
+  role,
+  what,
+} from "./drive-access-format";
+import { DriveRemovePeople } from "./drive-remove-people";
 import { PageTabs } from "./ux";
 
 type Tab = "links" | "people" | "log";
@@ -23,57 +39,6 @@ const KEY = ["pms", "drive-access"];
 const DAY = 86_400_000;
 const PAGE = 100;
 const PEOPLE_PARTS: DrivePart[] = ["personen", "drives"];
-const TEAM = /@(gold-estates\.(be|com)|xms-marketing\.com)$/i;
-
-const ROLES: Record<string, string> = {
-  reader: "Lezen",
-  commenter: "Reageren",
-  writer: "Bewerken",
-  fileOrganizer: "Inhoud beheren",
-  organizer: "Beheerder",
-  onbekend: "Niet te zien",
-};
-const role = (r: string) => ROLES[r] ?? r;
-const canEdit = (r: string) => ["writer", "fileOrganizer", "organizer"].includes(r);
-
-const KINDS: Array<[RegExp, string]> = [
-  [/spreadsheet|excel/, "Rekenblad"],
-  [/document|word/, "Document"],
-  [/presentation|powerpoint/, "Presentatie"],
-  [/pdf/, "Pdf"],
-  [/^image\//, "Afbeelding"],
-  [/^video\//, "Video"],
-  [/form/, "Formulier"],
-];
-const kind = (mime: string) => KINDS.find(([re]) => re.test(mime))?.[1] ?? "Bestand";
-
-const num = (n: number) => n.toLocaleString("nl-BE");
-const plural = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
-const date = (iso: string) =>
-  new Date(iso).toLocaleDateString("nl-BE", { day: "numeric", month: "short", year: "numeric" });
-const moment = (iso: string) =>
-  new Date(iso).toLocaleString("nl-BE", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-const message = (e: unknown) => (e instanceof Error ? e.message : "Er ging iets mis.");
-const itemKey = (i: DriveItem) => `${i.bestand_id}|${i.recht_id}`;
-const initials = (name: string) =>
-  name
-    .split(/[\s@.]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join("");
-
-function what(x: { map: boolean; soort: string; eronder: number; drive?: boolean }) {
-  if (x.drive) return "Gedeelde drive";
-  if (!x.map) return kind(x.soort);
-  return x.eronder ? `Map, geldt ook voor ${num(x.eronder)} gedeelde items erin` : "Map";
-}
-
 export function DriveAccessPage({ api }: { api: DriveApi }) {
   const client = useQueryClient();
   const q = useQuery({ queryKey: KEY, queryFn: api.overview, refetchOnWindowFocus: false });
@@ -84,6 +49,8 @@ export function DriveAccessPage({ api }: { api: DriveApi }) {
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [limit, setLimit] = useState(PAGE);
   const [reading, setReading] = useState<Reading>({});
+  const [people, setPeople] = useState<Set<string>>(new Set());
+  const [review, setReview] = useState<string[]>([]);
   const [busy, setBusy] = useState("");
   const [toast, setToast] = useState<{ text: string; bad?: boolean; undo?: () => void } | null>(
     null,
@@ -172,7 +139,7 @@ export function DriveAccessPage({ api }: { api: DriveApi }) {
   const peopleIn = (data?.personen ?? [])
     .map((p) => ({ ...p, plaatsen: p.plaatsen.filter(inAccount) }))
     .filter((p) => p.plaatsen.length);
-  const people = peopleIn
+  const shownPeople = peopleIn
     .filter((p) => hit(p.naam, p.email, ...p.plaatsen.map((x) => x.naam)))
     .sort((a, b) => b.plaatsen.length - a.plaatsen.length || a.naam.localeCompare(b.naam, "nl"));
   const log = (data?.logboek ?? []).filter((l) => inAccount(l) && hit(l.naam, l.wie));
@@ -215,6 +182,7 @@ export function DriveAccessPage({ api }: { api: DriveApi }) {
       failed.push(message(e));
     }
     setPicked(new Set());
+    setPeople(new Set());
     await reload();
     setBusy("");
     const undo = ids.length ? { undo: () => void restore(ids) } : {};
@@ -243,9 +211,20 @@ export function DriveAccessPage({ api }: { api: DriveApi }) {
   const go = (next: () => void) => {
     next();
     setPicked(new Set());
+    setPeople(new Set());
     setLimit(PAGE);
   };
   const selected = links.filter((l) => l.kan && picked.has(itemKey(l)));
+  const chosen = (data?.personen ?? []).filter((p) => people.has(p.sleutel));
+  const reviewed = (data?.personen ?? []).filter((p) => review.includes(p.sleutel));
+  const peopleReading = (data?.accounts ?? []).some(
+    (a) => a.gekoppeld && PEOPLE_PARTS.some((p) => reading[`${a.alias}:${p}`] || !a.gelezen[p]),
+  );
+  const toggle = (old: Set<string>, key: string) => {
+    const next = new Set(old);
+    if (!next.delete(key)) next.add(key);
+    return next;
+  };
   const parts: DrivePart[] = tab === "people" ? PEOPLE_PARTS : ["links"];
   const shownAccounts = (data?.accounts ?? []).filter((a) => !account || a.alias === account);
 
@@ -371,11 +350,7 @@ export function DriveAccessPage({ api }: { api: DriveApi }) {
                 }
                 onPick={(key) => {
                   setToast(null);
-                  setPicked((old) => {
-                    const next = new Set(old);
-                    if (!next.delete(key)) next.add(key);
-                    return next;
-                  });
+                  setPicked((old) => toggle(old, key));
                 }}
                 onKeep={(l) => void keep(l, !kept)}
                 onClose={(l) => void remove([l], "Link gesloten")}
@@ -391,10 +366,16 @@ export function DriveAccessPage({ api }: { api: DriveApi }) {
           {tab === "people" ? (
             <>
               <PeopleList
-                rows={people.slice(0, limit)}
+                rows={shownPeople.slice(0, limit)}
                 names={names}
                 busy={Boolean(busy)}
-                inOneAccount={Boolean(account)}
+                links={data.links}
+                picked={people}
+                onPick={(key) => {
+                  setToast(null);
+                  setPeople((old) => toggle(old, key));
+                }}
+                onReview={(p) => setReview([p.sleutel])}
                 empty={
                   term
                     ? "Niemand gevonden voor deze zoekterm."
@@ -406,10 +387,15 @@ export function DriveAccessPage({ api }: { api: DriveApi }) {
                 }
                 onRemove={(items, done) => void remove(items, done)}
               />
-              <More total={people.length} limit={limit} onMore={() => setLimit(limit + PAGE)} />
+              <More
+                total={shownPeople.length}
+                limit={limit}
+                onMore={() => setLimit(limit + PAGE)}
+              />
               <p className="da-note">
-                Hier staan je eigen bestanden en je gedeelde drives. Wat collega’s in hun eigen
-                Drive delen, is hier nog niet te zien.
+                Een link-icoon wil zeggen dat iedereen met die link er nog binnen kan, ook wie je
+                weghaalt. Hier staan je eigen bestanden en je gedeelde drives. Wat collega’s in hun
+                eigen Drive delen, is hier nog niet te zien.
               </p>
             </>
           ) : null}
@@ -433,7 +419,11 @@ export function DriveAccessPage({ api }: { api: DriveApi }) {
         </>
       )}
 
-      <div className="da-float" role="status" hidden={!busy && !toast && !selected.length}>
+      <div
+        className="da-float"
+        role="status"
+        hidden={!busy && !toast && !selected.length && !chosen.length}
+      >
         {busy ? (
           <span>{busy}…</span>
         ) : toast ? (
@@ -444,6 +434,13 @@ export function DriveAccessPage({ api }: { api: DriveApi }) {
                 Zet terug
               </button>
             ) : null}
+          </>
+        ) : chosen.length ? (
+          <>
+            <span>{plural(chosen.length, "persoon", "personen")} gekozen</span>
+            <button type="button" onClick={() => setReview(chosen.map((p) => p.sleutel))}>
+              Haal overal weg
+            </button>
           </>
         ) : selected.length ? (
           <>
@@ -464,6 +461,20 @@ export function DriveAccessPage({ api }: { api: DriveApi }) {
           </>
         ) : null}
       </div>
+      {data && reviewed.length ? (
+        <DriveRemovePeople
+          people={reviewed}
+          all={data.personen}
+          links={data.links}
+          names={names}
+          reading={peopleReading}
+          onClose={() => setReview([])}
+          onConfirm={(items) => {
+            setReview([]);
+            void remove(items, `Weggehaald op ${plural(items.length, "plaats", "plaatsen")}`);
+          }}
+        />
+      ) : null}
     </div>
   );
 }
@@ -622,90 +633,124 @@ function LinkList({
   );
 }
 
-function personKind(p: DrivePerson) {
-  if (p.soort === "domain") return "Heel het domein";
-  if (p.soort === "group") return "Groep";
-  return TEAM.test(p.email) ? "Collega" : "Extern";
+/** The open links that still let anyone into this place. */
+function PlaceLinks({ place, links }: { place: DrivePlace; links: DriveLink[] }) {
+  const open = links.filter((l) => place.open_links.includes(l.bestand_id));
+  if (!open.length) return null;
+  const here = open.length === 1 && open[0]?.bestand_id === place.bestand_id;
+  return (
+    <small className="da-via">
+      <Link2 size={14} aria-hidden />
+      {here
+        ? "Staat ook open via een link"
+        : open.length === 1
+          ? `Ook open via de link op ${open[0]?.naam}`
+          : `Ook open via ${num(open.length)} links`}
+    </small>
+  );
 }
 
 function PeopleList({
   rows,
   names,
+  links,
+  picked,
   busy,
-  inOneAccount,
   empty,
+  onPick,
+  onReview,
   onRemove,
 }: {
   rows: DrivePerson[];
   names: Map<string, string>;
+  links: DriveLink[];
+  picked: Set<string>;
   busy: boolean;
-  inOneAccount: boolean;
   empty: string;
+  onPick: (key: string) => void;
+  onReview: (person: DrivePerson) => void;
   onRemove: (items: DriveItem[], done: string) => void;
 }) {
+  const [open, setOpen] = useState("");
   if (!rows.length) return <p className="da-tile da-empty">{empty}</p>;
   return (
     <div className="da-tile">
       {rows.map((p) => {
-        const can = p.plaatsen.filter((x) => x.kan);
+        const can = p.plaatsen.some((x) => x.kan);
+        const isOpen = open === p.sleutel;
+        const viaLink = p.plaatsen.some((x) => x.open_links.length);
         return (
-          <details key={p.sleutel}>
-            <summary>
-              <span className="da-av" aria-hidden>
-                {initials(p.naam)}
-              </span>
-              <div>
-                <b>{p.naam}</b>
-                {p.email && p.email !== p.naam ? <small>{p.email}</small> : null}
-              </div>
-              <span className="da-tag">
-                {personKind(p)} · {plural(p.plaatsen.length, "plaats", "plaatsen")}
-              </span>
-              <ChevronDown size={18} aria-hidden />
-            </summary>
-            <div className="da-sub">
-              {p.plaatsen.map((x) => (
-                <div key={itemKey(x)} className="da-it">
-                  <div>
-                    <FileName x={x} />
-                    <small>
-                      {what(x)} · {role(x.rol)} · {names.get(x.account)}
-                    </small>
-                  </div>
-                  {x.kan ? (
-                    <button
-                      type="button"
-                      className="da-b"
-                      disabled={busy}
-                      onClick={() => onRemove([x], `${p.naam} is hier weg`)}
-                    >
-                      Haal weg
-                    </button>
-                  ) : (
-                    <small>Alleen een beheerder kan dit</small>
-                  )}
-                </div>
-              ))}
-              {can.length > 1 ? (
-                <div className="da-all">
-                  <button
-                    type="button"
-                    className="da-b is-primary"
-                    disabled={busy}
-                    onClick={() =>
-                      onRemove(
-                        can,
-                        `${p.naam} is weg op ${num(can.length)} plaatsen${inOneAccount ? " in dit account" : ""}`,
-                      )
-                    }
-                  >
-                    Haal weg op {can.length === p.plaatsen.length ? "alle " : ""}
-                    {num(can.length)} plaatsen{inOneAccount ? " in dit account" : ""}
-                  </button>
-                </div>
-              ) : null}
+          <div key={p.sleutel} className={`da-person${picked.has(p.sleutel) ? " is-sel" : ""}`}>
+            <div className="da-person-h">
+              {can ? (
+                <input
+                  type="checkbox"
+                  checked={picked.has(p.sleutel)}
+                  onChange={() => onPick(p.sleutel)}
+                  aria-label={`Kies ${p.naam}`}
+                />
+              ) : (
+                <span />
+              )}
+              <button
+                type="button"
+                className="da-open"
+                aria-expanded={isOpen}
+                onClick={() => setOpen(isOpen ? "" : p.sleutel)}
+              >
+                <span className="da-av" aria-hidden>
+                  {initials(p.naam)}
+                </span>
+                <span>
+                  <b>{p.naam}</b>
+                  {p.email && p.email !== p.naam ? <small>{p.email}</small> : null}
+                </span>
+                <span className="da-tags">
+                  {viaLink ? (
+                    <Link2 size={16} aria-label="Kan ook binnen via een open link" />
+                  ) : null}
+                  <span className="da-tag">
+                    {personKind(p)} · {plural(p.plaatsen.length, "plaats", "plaatsen")}
+                  </span>
+                </span>
+                <ChevronDown size={18} aria-hidden />
+              </button>
+              {can ? (
+                <button type="button" className="da-b" disabled={busy} onClick={() => onReview(p)}>
+                  Haal overal weg
+                </button>
+              ) : (
+                <small>Niet door jou weg te halen</small>
+              )}
             </div>
-          </details>
+            {isOpen ? (
+              <div className="da-sub">
+                {p.plaatsen.map((x) => (
+                  <div key={itemKey(x)} className="da-it">
+                    <div>
+                      <FileName x={x} />
+                      <small>
+                        {what(x)} · {role(x.rol)} · {names.get(x.account)}
+                      </small>
+                      <PlaceLinks place={x} links={links} />
+                    </div>
+                    {x.kan ? (
+                      <button
+                        type="button"
+                        className="da-b"
+                        disabled={busy}
+                        onClick={() => onRemove([x], `${p.naam} is hier weg`)}
+                      >
+                        Haal weg
+                      </button>
+                    ) : (
+                      <small>{cannot(x)}</small>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
         );
       })}
     </div>
