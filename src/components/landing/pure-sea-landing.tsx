@@ -16,6 +16,7 @@ import {
   PURE_SEA_FORM,
   PURE_SEA_FORM_HIGHER,
   PURE_SEA_FORM_OTHER,
+  PURE_SEA_IMG,
   PURE_SEA_REF,
   type PureSeaLang,
 } from "@/data/pure-sea";
@@ -52,14 +53,8 @@ export function PureSeaLanding({ stock }: { stock: Stock | null }) {
     <div className="pz">
       <header className="pz-hero">
         <picture>
-          <source media="(max-width: 760px)" srcSet="/img/pure-sea/lp/hero-m.webp" />
-          <img
-            src="/img/pure-sea/lp/hero.webp"
-            alt=""
-            width={2000}
-            height={1500}
-            fetchPriority="high"
-          />
+          <source media="(max-width: 760px)" srcSet={PURE_SEA_IMG.heroMobile} />
+          <img src={PURE_SEA_IMG.hero} alt="" width={2000} height={1500} fetchPriority="high" />
         </picture>
         <a className="pz-logo" href={localeHome(locale.code)} aria-label="Gold Estates">
           <img src="/assets/logo-negative.svg" alt="" width={200} height={37} />

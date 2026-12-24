@@ -1,7 +1,7 @@
 /**
  * Campaign landing page of the Pure Sea penthouse 3.07 in Villajoyosa
  * (/nl-be/lp/pure-sea-penthouse, /en/lp/pure-sea-penthouse). Every fact comes from the dossier
- * (public/downloads/pure-sea-penthouse-*.pdf); the photos are real, not visualisations.
+ * (the brochures, see media() below); the photos are real, not visualisations.
  */
 import type { SocialStyle } from "@/components/pms/campaign-video";
 
@@ -17,30 +17,49 @@ export const PURE_SEA_PRICE = 2_200_000;
 
 export type PureSeaLang = "nl" | "en";
 
-const IMG = "/img/pure-sea/lp";
+/** The photos and brochures come from the media library: AI Studio takes over no binary files. */
+const media = (file: string) => `https://files.leadconnectorhq.com/file/${file}`;
+export const PURE_SEA_IMG = {
+  hero: media("6b2d09cf68321c455a65b6cb/pure-sea-307-lp-hero.webp"),
+  heroMobile: media("6b2d09cf39728eea0475c4e1/pure-sea-307-lp-hero-m.webp"),
+  suite: media("6b2d09d0666e5342579f8ec0/pure-sea-307-lp-suite.webp"),
+  keuken: media("6b2d09cf39728eea0475c4f1/pure-sea-307-lp-keuken.webp"),
+  strand: media("6b2d09d06ba147edf93df045/pure-sea-307-lp-strand.webp"),
+  terras: media("6b2d09d07a4d74967399f212/pure-sea-307-lp-terras.webp"),
+  sauna: media("6b2d09d064d9377c053b921c/pure-sea-307-lp-sauna.webp"),
+  solarium: media("6b2d09d049195ed203c8540a/pure-sea-307-lp-solarium.webp"),
+  living: media("6b2d09cf64d9377c053b9203/pure-sea-307-lp-living.webp"),
+  bad: media("6b2d09cf6ba147edf93deff5/pure-sea-307-lp-bad.webp"),
+  eethoek: media("6b2d09cf6ba147edf93df000/pure-sea-307-lp-eethoek.webp"),
+  dressing: media("6b2d09cf0d9ed86d4bfc885d/pure-sea-307-lp-dressing.webp"),
+  douche: media("6b2d09cf49195ed203c853f2/pure-sea-307-lp-douche.webp"),
+  gastenbad: media("6b2d09cf7a4d74967399f1da/pure-sea-307-lp-gastenbad.webp"),
+  zwembad: media("6b2d09d064d9377c053b9251/pure-sea-307-lp-zwembad.webp"),
+  og: media("6b2d09cf2af8f74da2ebcefe/pure-sea-307-lp-og.jpg"),
+};
 const LIVING = { src: "/img/pure-sea/plan-woonniveau.webp", w: 1140, h: 1303 };
 const UPPER = { src: "/img/pure-sea/plan-bovenniveau.webp", w: 1110, h: 1040 };
 
 /** One day in the penthouse: the photo, the room on the plan (in %) and the time. */
 export const DAY = [
-  { id: "suite", time: "07:30", img: `${IMG}/suite.webp`, plan: UPPER, x: 18.7, y: 27 },
-  { id: "keuken", time: "08:15", img: `${IMG}/keuken.webp`, plan: LIVING, x: 18, y: 61 },
-  { id: "strand", time: "10:00", img: `${IMG}/strand.webp`, plan: null, x: 0, y: 0 },
-  { id: "terras", time: "13:30", img: `${IMG}/terras.webp`, plan: LIVING, x: 30, y: 85 },
-  { id: "sauna", time: "17:00", img: `${IMG}/sauna.webp`, plan: LIVING, x: 35, y: 20.6 },
-  { id: "solarium", time: "19:30", img: `${IMG}/solarium.webp`, plan: UPPER, x: 73, y: 58 },
-  { id: "living", time: "22:00", img: `${IMG}/living.webp`, plan: LIVING, x: 60.5, y: 62 },
+  { id: "suite", time: "07:30", img: PURE_SEA_IMG.suite, plan: UPPER, x: 18.7, y: 27 },
+  { id: "keuken", time: "08:15", img: PURE_SEA_IMG.keuken, plan: LIVING, x: 18, y: 61 },
+  { id: "strand", time: "10:00", img: PURE_SEA_IMG.strand, plan: null, x: 0, y: 0 },
+  { id: "terras", time: "13:30", img: PURE_SEA_IMG.terras, plan: LIVING, x: 30, y: 85 },
+  { id: "sauna", time: "17:00", img: PURE_SEA_IMG.sauna, plan: LIVING, x: 35, y: 20.6 },
+  { id: "solarium", time: "19:30", img: PURE_SEA_IMG.solarium, plan: UPPER, x: 73, y: 58 },
+  { id: "living", time: "22:00", img: PURE_SEA_IMG.living, plan: LIVING, x: 60.5, y: 62 },
 ] as const;
 
 export type DayId = (typeof DAY)[number]["id"];
 
 export const FINISHES = [
-  { id: "bad", img: `${IMG}/bad.webp` },
-  { id: "eethoek", img: `${IMG}/eethoek.webp` },
-  { id: "dressing", img: `${IMG}/dressing.webp` },
-  { id: "douche", img: `${IMG}/douche.webp` },
-  { id: "gastenbad", img: `${IMG}/gastenbad.webp` },
-  { id: "zwembad", img: `${IMG}/zwembad.webp` },
+  { id: "bad", img: PURE_SEA_IMG.bad },
+  { id: "eethoek", img: PURE_SEA_IMG.eethoek },
+  { id: "dressing", img: PURE_SEA_IMG.dressing },
+  { id: "douche", img: PURE_SEA_IMG.douche },
+  { id: "gastenbad", img: PURE_SEA_IMG.gastenbad },
+  { id: "zwembad", img: PURE_SEA_IMG.zwembad },
 ] as const;
 
 export type FinishId = (typeof FINISHES)[number]["id"];
@@ -302,7 +321,7 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     visitWhatsapp: "Vraag mijn bezoek aan via WhatsApp",
     visitWhatsappText: (f) =>
       `Hallo, ik ben ${f}. Ik wil graag een bezoek plannen aan Pure Sea Penthouse 3.07 in Villajoyosa (€ 2.200.000). Wanneer kan dat?`,
-    pdf: "/downloads/pure-sea-penthouse-nl.pdf",
+    pdf: media("6b2d09cf6ba147edf93df029/pure-sea-307-lp-pure-sea-penthouse-nl.pdf"),
     rating: "4,8 op 5 op Google, uit meer dan 80 reviews",
     office: "Kantoor: Calle Valentia 7, La Vila Joiosa",
     licence: "Erkend: API RAICV 3400 (Spanje), BIV 509647 (België)",
@@ -481,7 +500,7 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     visitWhatsapp: "Request my visit on WhatsApp",
     visitWhatsappText: (f) =>
       `Hello, I am ${f}. I would like to plan a visit to Pure Sea Penthouse 3.07 in Villajoyosa (€2,200,000). When is that possible?`,
-    pdf: "/downloads/pure-sea-penthouse-en.pdf",
+    pdf: media("6b2d09cf7a4d74967399f1c6/pure-sea-307-lp-pure-sea-penthouse-en.pdf"),
     rating: "4.8 out of 5 on Google, from more than 80 reviews",
     office: "Office: Calle Valentia 7, La Vila Joiosa",
     licence: "Licensed: API RAICV 3400 (Spain), BIV 509647 (Belgium)",

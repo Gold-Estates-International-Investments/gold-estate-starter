@@ -626,7 +626,7 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
 
 - Landingspagina: /en/lp/pure-sea-penthouse en /nl-be/lp/pure-sea-penthouse (teksten in
   src/data/pure-sea.ts, scherm in src/components/landing/pure-sea-landing.tsx). De prijs staat overal
-  vooraan. Dossiers: public/downloads/pure-sea-penthouse-{nl,en}.pdf.
+  vooraan. Dossiers en foto's van de pagina staan in de GHL-mediabibliotheek (AI Studio neemt geen binaire bestanden over); adressen in src/data/pure-sea.ts. Eigen CSS: src/pure-sea.css.
 - Formulier (Bruno, 24 dec): budget is de eerste vraag, met drie routes. Past: form-vragenlijst-pure-sea,
   "PURE SEA-LEAD". Hoger: form-vragenlijst-pure-sea-hoger-budget, "PURE SEA-LEAD, HOGER BUDGET", ook Las
   Colinas en VAPF tonen. Lager: warme route, form-vragenlijst-pure-sea-ander-budget, "GEWONE LEAD".

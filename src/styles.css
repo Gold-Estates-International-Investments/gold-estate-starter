@@ -3,6 +3,7 @@
 @import "tw-animate-css";
 /* Design proposal B "Departures" — page styles (square edges, hairlines, one split-flap moment). */
 @import "./departures.css";
+@import "./pure-sea.css";
 @import "./pms.css";
 @import "./property-text.css";
 @import "./fonts.css";

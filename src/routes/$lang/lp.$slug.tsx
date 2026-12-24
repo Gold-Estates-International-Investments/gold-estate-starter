@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { PureSeaLanding } from "@/components/landing/pure-sea-landing";
 import { ReportLandingView } from "@/components/landing/report-landing";
-import { PURE_SEA, PURE_SEA_SLUG } from "@/data/pure-sea";
+import { PURE_SEA, PURE_SEA_IMG, PURE_SEA_SLUG } from "@/data/pure-sea";
 import { getGuide } from "@/lib/guides.functions";
 import { getListings } from "@/lib/listings.functions";
 
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/$lang/lp/$slug")({
           { name: "description", content: c.metaDescription },
           { property: "og:title", content: c.metaTitle },
           { property: "og:description", content: c.metaDescription },
-          { property: "og:image", content: "https://gold-estates.com/img/pure-sea/lp/og.jpg" },
+          { property: "og:image", content: PURE_SEA_IMG.og },
         ],
       };
     }
