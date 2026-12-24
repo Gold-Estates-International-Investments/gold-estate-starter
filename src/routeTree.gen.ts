@@ -69,6 +69,7 @@ import { Route as ApiPmsImportRouteImport } from './routes/api/pms/import'
 import { Route as ApiPmsTeamAccountRouteImport } from './routes/api/pms/team-account'
 import { Route as ApiPmsTeamApplicationsRouteImport } from './routes/api/pms/team-applications'
 import { Route as ApiPmsTeamCreateAccessRouteImport } from './routes/api/pms/team-create-access'
+import { Route as ApiPmsTeamLoginRouteImport } from './routes/api/pms/team-login'
 import { Route as PmsAdminBlogIndexRouteImport } from './routes/pms-admin/blog/index'
 import { Route as PmsAdminBlogPostIdRouteImport } from './routes/pms-admin/blog/$postId'
 import { Route as PmsAdminBlogNieuwRouteImport } from './routes/pms-admin/blog/nieuw'
@@ -392,6 +393,11 @@ const ApiPmsTeamCreateAccessRoute = ApiPmsTeamCreateAccessRouteImport.update({
   path: '/api/pms/team-create-access',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPmsTeamLoginRoute = ApiPmsTeamLoginRouteImport.update({
+  id: '/api/pms/team-login',
+  path: '/api/pms/team-login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PmsAdminBlogIndexRoute = PmsAdminBlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
@@ -570,6 +576,7 @@ export interface FileRoutesByFullPath {
   '/api/pms/team-account': typeof ApiPmsTeamAccountRoute
   '/api/pms/team-applications': typeof ApiPmsTeamApplicationsRouteWithChildren
   '/api/pms/team-create-access': typeof ApiPmsTeamCreateAccessRoute
+  '/api/pms/team-login': typeof ApiPmsTeamLoginRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/meta/campagnes': typeof PmsAdminMetaCampagnesRoute
@@ -653,6 +660,7 @@ export interface FileRoutesByTo {
   '/api/pms/team-account': typeof ApiPmsTeamAccountRoute
   '/api/pms/team-applications': typeof ApiPmsTeamApplicationsRouteWithChildren
   '/api/pms/team-create-access': typeof ApiPmsTeamCreateAccessRoute
+  '/api/pms/team-login': typeof ApiPmsTeamLoginRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/meta/campagnes': typeof PmsAdminMetaCampagnesRoute
@@ -738,6 +746,7 @@ export interface FileRoutesById {
   '/api/pms/team-account': typeof ApiPmsTeamAccountRoute
   '/api/pms/team-applications': typeof ApiPmsTeamApplicationsRouteWithChildren
   '/api/pms/team-create-access': typeof ApiPmsTeamCreateAccessRoute
+  '/api/pms/team-login': typeof ApiPmsTeamLoginRoute
   '/pms-admin/blog/$postId': typeof PmsAdminBlogPostIdRoute
   '/pms-admin/blog/nieuw': typeof PmsAdminBlogNieuwRoute
   '/pms-admin/meta_/campagnes': typeof PmsAdminMetaCampagnesRoute
@@ -824,6 +833,7 @@ export interface FileRouteTypes {
     | '/api/pms/team-account'
     | '/api/pms/team-applications'
     | '/api/pms/team-create-access'
+    | '/api/pms/team-login'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
     | '/pms-admin/meta/campagnes'
@@ -907,6 +917,7 @@ export interface FileRouteTypes {
     | '/api/pms/team-account'
     | '/api/pms/team-applications'
     | '/api/pms/team-create-access'
+    | '/api/pms/team-login'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
     | '/pms-admin/meta/campagnes'
@@ -991,6 +1002,7 @@ export interface FileRouteTypes {
     | '/api/pms/team-account'
     | '/api/pms/team-applications'
     | '/api/pms/team-create-access'
+    | '/api/pms/team-login'
     | '/pms-admin/blog/$postId'
     | '/pms-admin/blog/nieuw'
     | '/pms-admin/meta_/campagnes'
@@ -1061,6 +1073,7 @@ export interface RootRouteChildren {
   ApiPmsTeamAccountRoute: typeof ApiPmsTeamAccountRoute
   ApiPmsTeamApplicationsRoute: typeof ApiPmsTeamApplicationsRouteWithChildren
   ApiPmsTeamCreateAccessRoute: typeof ApiPmsTeamCreateAccessRoute
+  ApiPmsTeamLoginRoute: typeof ApiPmsTeamLoginRoute
   ProjectsSlugWordsRoute: typeof ProjectsSlugWordsRoute
   PropertiesSlugWordsRoute: typeof PropertiesSlugWordsRoute
   RegionsSlugTownRoute: typeof RegionsSlugTownRoute
@@ -1494,6 +1507,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPmsTeamCreateAccessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/pms/team-login': {
+      id: '/api/pms/team-login'
+      path: '/api/pms/team-login'
+      fullPath: '/api/pms/team-login'
+      preLoaderRoute: typeof ApiPmsTeamLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pms-admin/blog/': {
       id: '/pms-admin/blog/'
       path: '/blog'
@@ -1775,6 +1795,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPmsTeamAccountRoute: ApiPmsTeamAccountRoute,
   ApiPmsTeamApplicationsRoute: ApiPmsTeamApplicationsRouteWithChildren,
   ApiPmsTeamCreateAccessRoute: ApiPmsTeamCreateAccessRoute,
+  ApiPmsTeamLoginRoute: ApiPmsTeamLoginRoute,
   ProjectsSlugWordsRoute: ProjectsSlugWordsRoute,
   PropertiesSlugWordsRoute: PropertiesSlugWordsRoute,
   RegionsSlugTownRoute: RegionsSlugTownRoute,
