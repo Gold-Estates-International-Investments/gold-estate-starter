@@ -3,8 +3,8 @@
  * answers from the facts in pure-sea-assistant.ts. What it may cost is fixed: a budget per day
  * for all visitors together (counted in api_usage, PMS → Kosten) and a limit per visitor
  * (form_submissions, with its own hash so chat messages never count as sent forms). Over a
- * limit, without a key or with a failing database it answers "unavailable", and the chat offers
- * the contact form and WhatsApp.
+ * limit, without a key or with a failing database it answers "unavailable", and the chat goes on
+ * with prepared answers (pure-sea-script.ts).
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -19,8 +19,11 @@ const PRICE = { input: 4, cacheWrite: 5, cacheRead: 0.2, output: 20 };
 const TASK = "chat-pure-sea";
 /** All visitors together, per day (UTC). At most $31 in a month. */
 const DAY_BUDGET_USD = 1;
-/** Messages per visitor: normal use, and when Cloudflare could not confirm a person. */
-const PER_DAY = { person: 40, unsure: 12 };
+/**
+ * Messages per internet address: normal use, and when Cloudflare could not confirm a person.
+ * Phones and offices share an address, so this is for several visitors; the day budget caps cost.
+ */
+const PER_DAY = { person: 80, unsure: 40 };
 const PASS_MS = 2 * 3600_000;
 
 const Output = z.object({
@@ -112,7 +115,15 @@ export async function answerChat(input: ChatInput): Promise<ChatResult> {
     const counted = await db.from("form_submissions").insert({ form: "chat", ip_hash: visitor });
     if (counted.error) throw counted.error;
 
-    const client = new Anthropic({ apiKey: key, timeout: 25_000, maxRetries: 1 });
+    const client = new Anthropic({
+      apiKey: key,
+      timeout: 25_000,
+      maxRetries: 1,
+      // A key for the whole organization must name the workspace, or every call is refused.
+      ...(process.env["ANTHROPIC_WORKSPACE_ID"]
+        ? { defaultHeaders: { "anthropic-workspace-id": process.env["ANTHROPIC_WORKSPACE_ID"] } }
+        : {}),
+    });
     // The conversation must open with the visitor; our own first question goes in front of it.
     const [opening, ...rest] = input.messages;
     const messages = opening?.role === "assistant" ? rest : input.messages;
@@ -127,7 +138,11 @@ export async function answerChat(input: ChatInput): Promise<ChatResult> {
         {
           type: "text",
           text: [
-            assistantContext(input.lang, input.style),
+            assistantContext(
+              input.lang,
+              input.style,
+              input.messages.filter((m) => m.role === "user").length,
+            ),
             opening?.role === "assistant" ? `You opened the chat with: "${opening.text}"` : "",
           ]
             .filter(Boolean)

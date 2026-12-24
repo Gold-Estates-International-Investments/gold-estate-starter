@@ -967,7 +967,14 @@
     font-size: 13px;
     line-height: 1.4;
   }
-  .pz-talk-foot a {
+  .pz-talk-foot button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+  .pz-talk-foot :is(a, button) {
     color: var(--ink);
     text-decoration: underline;
     text-underline-offset: 2px;
@@ -1002,35 +1009,6 @@
   }
   .pz-talk-contact .form-status:empty {
     display: none;
-  }
-  .pz-talk-contact fieldset {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  .pz-talk-contact legend {
-    margin-bottom: 6px;
-    color: var(--ink-2);
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .pz-talk-contact fieldset button {
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid var(--line);
-    background: none;
-    color: var(--ink);
-    font: inherit;
-    font-size: 15px;
-    cursor: pointer;
-  }
-  .pz-talk-contact fieldset button[aria-pressed="true"] {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--white);
   }
   .pz-talk-contact .btn {
     justify-self: stretch;
