@@ -621,3 +621,16 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
 - Bron van een lead = de laatste campagnelink van dit bezoek. Wie eerst via Facebook kwam en nu via
   YouTube, is overal een YouTube-lead (PMS-aanvragen, GHL, notitie in GOAT, WhatsApp-melding).
 - Gezichten op camera: Pieter, Brigitte, Rosanna en Vanessa. Charlie doet niet meer mee.
+
+## Campagne Pure Sea Penthouse 3.07 (Bruno, 24 dec. 2026)
+
+- Landingspagina: /en/lp/pure-sea-penthouse en /nl-be/lp/pure-sea-penthouse (teksten in
+  src/data/pure-sea.ts, scherm in src/components/landing/pure-sea-landing.tsx). De prijs staat overal
+  vooraan. Dossiers: public/downloads/pure-sea-penthouse-{nl,en}.pdf.
+- Formulier: past de prijs, dan form-vragenlijst-pure-sea en "PURE SEA-LEAD" als eerste regel. Een ander
+  budget krijgt een warme route naar de rest van het aanbod: form-vragenlijst-pure-sea-ander-budget en
+  "GEWONE LEAD via de Pure Sea-campagne", met het budget erbij.
+- Meta: elke lead stuurt Lead; past het budget, dan ook PureSeaQualifiedLead (eigen gebeurtenis, om
+  later op te sturen als er genoeg volume is).
+- Advertenties in het Engels, 4 stijlen met elk 10 video's, 5 teksten, koppen, beschrijvingen en knoppen.
+  Niets live zonder Bruno's akkoord.
