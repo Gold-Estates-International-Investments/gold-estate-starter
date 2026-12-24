@@ -69,7 +69,8 @@
     position: absolute;
     z-index: 2;
     top: 26px;
-    left: var(--pad);
+    /* In line with the text column below, also on a very wide screen. */
+    left: max(var(--pad), calc((100% - 1240px) / 2 + var(--pad)));
   }
   .pz-logo img {
     height: 34px;
@@ -81,7 +82,7 @@
     width: 100%;
     max-width: 1240px;
     margin: 0 auto;
-    padding: 0 var(--pad) clamp(28px, 6vh, 64px);
+    padding: 0 var(--pad) clamp(64px, 15vh, 190px);
   }
   .pz-hero h1 {
     max-width: 14ch;
@@ -625,7 +626,77 @@
     white-space: nowrap;
   }
 
+  .pz-chat {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 56px;
+    padding: 0 18px;
+    border-radius: 28px;
+    background: #1d7a46;
+    color: var(--white);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.25s var(--ease);
+  }
+  .pz-chat:hover {
+    background: #166339;
+  }
+  .pz-chat svg {
+    width: 28px;
+    height: 28px;
+    fill: currentColor;
+  }
+  .pz-chat.is-float {
+    position: fixed;
+    z-index: 19;
+    right: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transition:
+      background 0.25s var(--ease),
+      transform 0.5s var(--ease);
+  }
+  .pz-bar.is-on + .pz-chat.is-float {
+    transform: translateY(-72px);
+  }
+  .pz-chat.is-hero,
+  .pz-chat.is-bar {
+    display: none;
+  }
+
+  @media (max-width: 1700px) {
+    .pz-chat.is-float {
+      right: 16px;
+      width: 56px;
+      padding: 0;
+    }
+    .pz-chat.is-float span {
+      display: none;
+    }
+  }
   @media (max-width: 900px) {
+    .pz-chat.is-float,
+    .pz-chat.is-hero span,
+    .pz-chat.is-bar span {
+      display: none;
+    }
+    .pz-chat.is-hero,
+    .pz-chat.is-bar {
+      display: inline-flex;
+      flex: none;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+    }
+    .pz-chat.is-hero {
+      position: absolute;
+      z-index: 2;
+      top: 16px;
+      right: var(--pad);
+    }
     .pz-day-stick {
       display: block;
     }
@@ -696,9 +767,16 @@
       padding: 8px 14px;
       gap: 10px;
       font-size: 12.5px;
+      white-space: nowrap;
+    }
+    .pz-bar .btn svg {
+      display: none;
     }
   }
   @media (max-width: 760px) {
+    .pz-hero-text {
+      padding-bottom: 32px;
+    }
     .pz-hero picture img {
       top: -30%;
       height: 118%;
@@ -719,6 +797,20 @@
     .pz-actions .btn {
       width: 100%;
     }
+  }
+  .pz-retry {
+    padding: 12px 16px;
+    border: 1px solid currentColor;
+  }
+  .pz-retry button {
+    font: inherit;
+    font-weight: 700;
+    color: inherit;
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    padding: 8px 4px;
+    cursor: pointer;
   }
   @media (prefers-reduced-motion: reduce) {
     .pz * {

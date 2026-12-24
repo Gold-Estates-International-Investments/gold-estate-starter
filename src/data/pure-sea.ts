@@ -80,6 +80,8 @@ interface Copy {
   lead: Record<SocialStyle | "default", string>;
   priceNote: string;
   ctaDossier: string;
+  /** Same button in the narrow bar at the bottom. */
+  ctaBar: string;
   ctaVisit: string;
   dayTitle: string;
   dayText: string;
@@ -129,6 +131,11 @@ interface Copy {
   download: string;
   whatsapp: string;
   whatsappText: string;
+  /** The chat bubble; the name of the penthouse in the message marks it as a Pure Sea lead. */
+  notSent: string;
+  sendAgain: string;
+  chatLabel: string;
+  chatText: string;
   /** Whoever chose a private viewing goes on to the WhatsApp assistant to ask for the visit. */
   visitDoneTitle: (first: string) => string;
   visitDoneText: string;
@@ -163,6 +170,7 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     },
     priceNote: "Vraagprijs, meubels en inrichting inbegrepen",
     ctaDossier: "Ontvang het volledige dossier",
+    ctaBar: "Bekijk dossier",
     ctaVisit: "Plan een privébezichtiging",
     dayTitle: "Een dag in 3.07",
     dayText: "Scrol van de eerste koffie tot de laatste film, kamer per kamer.",
@@ -312,6 +320,10 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     doneText:
       "Een adviseur van Gold Estates neemt binnen 1 werkdag contact op. Liever meteen een moment kiezen? Stuur ons een bericht.",
     download: "Download het dossier (pdf)",
+    notSent: "Je aanvraag kwam niet bij ons aan.",
+    sendAgain: "Verstuur opnieuw",
+    chatLabel: "Vragen? Chat via WhatsApp",
+    chatText: "Hallo, ik heb een vraag over Pure Sea Penthouse 3.07 in Villajoyosa (€ 2.200.000).",
     whatsapp: "Kies een moment via WhatsApp",
     whatsappText:
       "Hallo, ik wil graag een bezichtiging van Pure Sea Penthouse 3.07 in Villajoyosa plannen.",
@@ -349,6 +361,7 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     },
     priceNote: "Asking price, furniture and interior included",
     ctaDossier: "Get the full dossier",
+    ctaBar: "Get the dossier",
     ctaVisit: "Arrange a private viewing",
     dayTitle: "A day in 3.07",
     dayText: "Scroll from the first coffee to the last film, room by room.",
@@ -491,6 +504,10 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     doneText:
       "A Gold Estates adviser will contact you within 1 working day. Prefer to pick a time right now? Send us a message.",
     download: "Download the dossier (PDF)",
+    notSent: "Your request did not reach us.",
+    sendAgain: "Send it again",
+    chatLabel: "Questions? Chat on WhatsApp",
+    chatText: "Hello, I have a question about Pure Sea Penthouse 3.07 in Villajoyosa (€2,200,000).",
     whatsapp: "Pick a time on WhatsApp",
     whatsappText:
       "Hello, I would like to arrange a viewing of Pure Sea Penthouse 3.07 in Villajoyosa.",
