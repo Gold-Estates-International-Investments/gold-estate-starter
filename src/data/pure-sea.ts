@@ -512,8 +512,7 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     whatsappText:
       "Hello, I would like to arrange a viewing of Pure Sea Penthouse 3.07 in Villajoyosa.",
     visitDoneTitle: (f) => `Thank you, ${f}. One last step for your visit.`,
-    visitDoneText:
-      "Plan your visit on WhatsApp. Your message is ready, all you do is send it.",
+    visitDoneText: "Plan your visit on WhatsApp. Your message is ready, all you do is send it.",
     visitWhatsapp: "Plan my visit on WhatsApp",
     visitWhatsappText: (f) =>
       `Hello, I am ${f}. I would like to plan a visit to Pure Sea Penthouse 3.07 in Villajoyosa (€2,200,000). When is that possible?`,
