@@ -73,8 +73,8 @@ const media = (file: string) => `https://files.leadconnectorhq.com/file/${file}`
 export const TOUR_POSTER = media("6b2d147549195ed203c96009/pure-sea-307-lp-brigitte.webp");
 /** Brigitte speaks Dutch; the English file carries English subtitles. */
 export const TOUR_VIDEO: Record<PureSeaLang, string> = {
-  nl: media("6b2d1476666e534257a0988f/pure-sea-307-lp-brigitte-nl.mp4"),
-  en: media("6b2d1477aa436869efc8a9a6/pure-sea-307-lp-brigitte-en.mp4"),
+  nl: media("6b2d1acc64d9377c053d2ff4/pure-sea-307-lp-brigitte-nl-v2.mp4"),
+  en: media("6b2d1acd64d9377c053d3064/pure-sea-307-lp-brigitte-en-v2.mp4"),
 };
 /** The chapter where the video starts for each ad style (index in tour.chapters). */
 export const TOUR_START: Record<StyleKey, number> = {

@@ -654,6 +654,6 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   plafond toont de chat het contactformulier en WhatsApp.
 - De GOAT-bot kan niet op onze pagina antwoorden zolang Goat Marketing geen functie opent om berichten te sturen en te lezen.
 - Video van Brigitte op de pagina: titel en startpunt volgen de gedragsstijl van de advertentie. De Engelse versie heeft
-  Engelse ondertitels. De andere negen presentatievideo's (FINAL_SCRIPT 1-9) gaan niet over 3.07.
+  Engelse ondertitels. Slotbeeld met het huidige logo (het oude eindigde op "Sun Investments | Spain"). De andere negen presentatievideo's (FINAL_SCRIPT 1-9) gaan niet over 3.07.
 - Dossier-pdf v3 (Bruno): op elke pagina een subtiele, klikbare uitnodiging naar de WhatsApp-bot; bellen
   staat er enkel klein bij. Bouwscript: /mnt/project-files/campagnes/pure-sea-307/folder/cta.py.
