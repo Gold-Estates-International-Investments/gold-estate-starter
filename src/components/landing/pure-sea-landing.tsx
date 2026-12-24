@@ -3,16 +3,12 @@ import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ConsentText } from "@/components/consent-text";
 import { Icon } from "@/components/icons";
-import {
-  BrigitteTour,
-  ChatCard,
-  NextSteps,
-  WhatsappMark,
-} from "@/components/landing/pure-sea-chat";
+import { BrigitteTour, NextSteps } from "@/components/landing/pure-sea-chat";
+import { ChatMark, PureSeaTalk } from "@/components/landing/pure-sea-talk";
 import { Stars } from "@/components/stars";
 import type { SocialStyle } from "@/components/pms/campaign-video";
 import { googleProfile } from "@/data/gold-estates";
-import { chatUrl } from "@/data/pure-sea-chat";
+import { chatUrl, openTalk, PURE_SEA_CHAT } from "@/data/pure-sea-chat";
 import {
   ABOVE_PRICE,
   BELOW_PRICE,
@@ -66,7 +62,7 @@ export function PureSeaLanding({ stock }: { stock: Stock | null }) {
         <a className="pz-logo" href={localeHome(locale.code)} aria-label="Gold Estates">
           <img src="/assets/logo-negative.svg" alt="" width={200} height={37} />
         </a>
-        <ChatBubble c={c} className="is-hero" />
+        <ChatBubble lang={lang} className="is-hero" />
         <div className="pz-hero-text">
           <h1>{c.title}</h1>
           <p className="pz-where">{c.where}</p>
@@ -189,9 +185,9 @@ export function PureSeaLanding({ stock }: { stock: Stock | null }) {
         </div>
       </footer>
 
-      <StickyBar c={c} price={c.price} label={c.ctaBar} />
-      <ChatBubble c={c} className="is-float" />
-      <ChatCard lang={lang} style={style} />
+      <StickyBar c={c} lang={lang} price={c.price} label={c.ctaBar} />
+      <ChatBubble lang={lang} className="is-float" />
+      <PureSeaTalk lang={lang} style={style} />
     </div>
   );
 }
@@ -635,7 +631,17 @@ function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock 
 }
 
 /** Price and button at the bottom, from below the first screen until the form is in view. */
-function StickyBar({ c, price, label }: { c: Copy; price: string; label: string }) {
+function StickyBar({
+  c,
+  lang,
+  price,
+  label,
+}: {
+  c: Copy;
+  lang: PureSeaLang;
+  price: string;
+  label: string;
+}) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     const form = document.getElementById("dossier");
@@ -653,28 +659,26 @@ function StickyBar({ c, price, label }: { c: Copy; price: string; label: string 
       <a className="btn btn-gold" href="#dossier">
         {label} <Icon name="arrow" />
       </a>
-      <ChatBubble c={c} className="is-bar" />
+      <ChatBubble lang={lang} className="is-bar" />
     </div>
   );
 }
 
 /**
- * Opens a WhatsApp chat with the assistant (contact.botWhatsapp), with the penthouse in the message.
- * Floats at the bottom right on a wide screen; on a phone it sits next to the logo and in the bar,
- * so it never covers a button or the form.
+ * Opens the chat on the page. Floats at the bottom right on a wide screen; on a phone it sits next
+ * to the logo and in the bar, so it never covers a button or the form.
  */
-function ChatBubble({ c, className }: { c: Copy; className: string }) {
+function ChatBubble({ lang, className }: { lang: PureSeaLang; className: string }) {
+  const label = PURE_SEA_CHAT[lang].talk.label;
   return (
-    <a
+    <button
+      type="button"
       className={`pz-chat ${className}`}
-      href={chatUrl(c.chatText)}
-      target="_blank"
-      rel="noopener"
-      onClick={() => trackChat("bubble")}
-      aria-label={c.chatLabel}
+      onClick={() => openTalk({ source: "bubble" })}
+      aria-label={label}
     >
-      <span>{c.chatLabel}</span>
-      <WhatsappMark />
-    </a>
+      <span>{label}</span>
+      <ChatMark />
+    </button>
   );
 }

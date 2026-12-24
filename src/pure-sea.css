@@ -633,16 +633,19 @@
     gap: 10px;
     height: 56px;
     padding: 0 18px;
+    border: 0;
     border-radius: 28px;
-    background: #1d7a46;
-    color: var(--white);
+    background: var(--gold);
+    color: var(--ink);
+    font-family: inherit;
+    cursor: pointer;
     font-size: 15px;
     font-weight: 600;
     white-space: nowrap;
     transition: background 0.25s var(--ease);
   }
   .pz-chat:hover {
-    background: #166339;
+    background: var(--gold-hi);
   }
   .pz-chat svg {
     width: 28px;
@@ -757,31 +760,30 @@
     margin-bottom: 14px;
     font-size: clamp(23px, 2.2vw, 29px);
   }
-  .pz-tour-text > .pz-tour-note {
-    margin-top: 10px;
-    font-size: 14px;
-  }
 
   /* Answers that open WhatsApp */
   .pz-answers {
     display: grid;
     gap: 8px;
   }
-  .pz-answers a {
+  .pz-answers button {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     min-height: 48px;
     padding: 10px 16px;
+    border: 0;
     background: var(--white);
     color: var(--ink);
+    font: inherit;
     font-size: 16px;
     line-height: 1.3;
-    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
     transition: background-color 0.25s var(--ease);
   }
-  .pz-answers a:hover {
+  .pz-answers button:hover {
     background: var(--gold);
   }
   .pz-answers .icon {
@@ -792,71 +794,143 @@
     max-width: 520px;
   }
 
-  /* The card that opens by itself */
-  .pz-ask {
+  /* The chat: a question first, a conversation once the visitor answers */
+  .pz-talk {
     position: fixed;
     z-index: 21;
     right: 24px;
     bottom: calc(96px + env(safe-area-inset-bottom));
-    width: 360px;
-    padding: 8px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    width: 384px;
+    max-height: min(680px, calc(100dvh - 120px));
     background: #f3f0e7;
     color: var(--ink);
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
-    animation: pz-ask-in 0.6s var(--ease) both;
+    animation: pz-talk-in 0.6s var(--ease) both;
   }
-  @keyframes pz-ask-in {
+  .pz-talk.is-talking {
+    height: min(680px, calc(100dvh - 120px));
+  }
+  @keyframes pz-talk-in {
     from {
       opacity: 0;
       transform: translateY(24px);
     }
   }
-  .pz-bar.is-on ~ .pz-ask-live .pz-ask {
+  .pz-bar.is-on ~ .pz-talk {
     bottom: calc(168px + env(safe-area-inset-bottom));
+    max-height: min(680px, calc(100dvh - 192px));
   }
-  .pz-ask-top {
+  .pz-talk-top {
     display: flex;
+    flex: none;
     align-items: center;
-    gap: 8px;
-    color: #166339;
+    gap: 10px;
+    padding: 6px 6px 6px 20px;
+    background: var(--ink);
+    color: var(--white);
     font-size: 14px;
-    font-weight: 600;
   }
-  .pz-ask-top > svg {
+  .pz-talk-top strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .pz-talk-top svg {
+    flex: none;
     width: 22px;
     height: 22px;
-    fill: currentColor;
   }
-  .pz-ask button {
+  .pz-talk-top > svg {
+    fill: var(--gold);
+  }
+  .pz-talk-top button,
+  .pz-talk-write button {
     display: grid;
     flex: none;
     place-items: center;
     width: 48px;
     height: 48px;
+    margin-left: auto;
     border: 0;
     background: none;
-    color: var(--ink);
+    color: inherit;
     cursor: pointer;
   }
-  .pz-ask-top button {
-    margin: 0 -14px 0 auto;
+  .pz-talk-log {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 0;
+    padding: 18px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
-  .pz-ask h2 {
-    margin: 2px 0 14px;
-    font-size: 23px;
-    font-weight: 400;
-    line-height: 1.22;
+  .pz-talk-log > p {
+    max-width: 88%;
+    font-size: 16px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+  .pz-talk-log > .is-user {
+    align-self: flex-end;
+    padding: 9px 14px;
+    background: var(--ink);
+    color: var(--white);
+  }
+  .pz-talk:not(.is-talking) .pz-talk-log > p {
+    max-width: none;
+    margin-bottom: 4px;
+    font-size: 22px;
+    line-height: 1.24;
     letter-spacing: -0.01em;
   }
-  .pz-ask form {
-    display: flex;
-    margin-top: 8px;
-    border-bottom: 1px solid var(--ink);
+  .pz-talk .pz-answers {
+    align-self: stretch;
   }
-  .pz-ask input {
+  .pz-talk .btn {
+    align-self: flex-start;
+  }
+  .is-busy {
+    display: flex;
+    gap: 5px;
+    padding: 8px 0;
+  }
+  .is-busy i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold-ink);
+    animation: pz-busy 1.2s ease-in-out infinite;
+  }
+  .is-busy i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .is-busy i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  @keyframes pz-busy {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  .pz-talk-write {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    margin: 0 20px;
+    border-top: 1px solid var(--ink);
+  }
+  .pz-talk-write > input {
     flex: 1;
     min-width: 0;
-    height: 48px;
+    height: 52px;
     padding: 0 4px;
     border: 0;
     background: none;
@@ -864,19 +938,74 @@
     font: inherit;
     font-size: 16px;
   }
-  .pz-ask input::placeholder {
+  .pz-talk:focus,
+  .pz-talk-write > input:focus {
+    outline: none;
+  }
+  .pz-talk-write:has(> input:focus) {
+    box-shadow: 0 -1px 0 var(--ink);
+  }
+  .pz-talk-write > input::placeholder {
     color: var(--ink-2);
     opacity: 1;
   }
-  .pz-ask form button {
-    color: #166339;
+  .pz-talk-write button {
+    height: 52px;
+    margin-right: -12px;
   }
-  .pz-ask > p {
-    margin-top: 10px;
+  .pz-talk-write button:disabled {
+    color: var(--ink-3);
+    cursor: default;
+  }
+  .pz-talk-write .bot-guard {
+    flex-basis: 100%;
+  }
+  .pz-talk-foot {
+    flex: none;
+    padding: 0 20px 14px;
     color: var(--ink-2);
     font-size: 13px;
+    line-height: 1.4;
   }
-
+  .pz-talk-foot a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .pz-talk-contact {
+    align-self: stretch;
+    padding: 16px;
+    background: var(--white);
+  }
+  .pz-talk-contact label {
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .pz-talk-contact .dl-check {
+    font-size: 13px;
+    font-weight: 400;
+  }
+  .pz-talk-contact input:not([type="checkbox"]) {
+    min-height: 48px;
+    font-size: 16px;
+    font-weight: 400;
+  }
+  .pz-talk-contact [aria-invalid="true"] {
+    outline: 2px solid #a5321f;
+  }
+  .pz-talk-contact .form-status {
+    color: #a5321f;
+    font-size: 14px;
+  }
+  .pz-talk-contact .form-status:empty {
+    display: none;
+  }
+  .pz-talk-contact .btn {
+    justify-self: stretch;
+  }
   .pz-next {
     margin-top: 40px;
   }
@@ -1024,25 +1153,27 @@
     .pz-next {
       order: 1;
     }
-    .pz-ask,
-    .pz-bar.is-on ~ .pz-ask-live .pz-ask {
+    .pz-talk,
+    .pz-bar.is-on ~ .pz-talk {
       right: 10px;
       bottom: calc(78px + env(safe-area-inset-bottom));
       left: 10px;
       width: auto;
       max-width: 440px;
       margin-left: auto;
-      padding: 2px 16px 10px;
     }
-    .pz-ask h2 {
-      margin-bottom: 10px;
+    /* A conversation takes the foot of the screen; the page stays in sight above it. */
+    .pz-talk.is-talking,
+    .pz-bar.is-on ~ .pz-talk.is-talking {
+      right: 0;
+      bottom: var(--keys, 0px);
+      left: 0;
+      height: min(86dvh, calc(var(--view, 100dvh) - 12px));
+      max-width: none;
+      max-height: none;
+    }
+    .pz-talk:not(.is-talking) .pz-talk-log > p {
       font-size: 20px;
-    }
-    .pz-ask .pz-answers {
-      gap: 6px;
-    }
-    .pz-ask > p {
-      display: none;
     }
   }
   @media (max-width: 760px) {

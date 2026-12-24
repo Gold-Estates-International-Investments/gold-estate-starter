@@ -218,7 +218,10 @@ export function trackGenerateLead(input: {
  * A click that opens WhatsApp from a campaign page: "whatsapp_click" in the dataLayer and Meta's
  * "Contact" event. Only with consent, and never what the visitor wrote or picked.
  */
-export function trackChat(source: string) {
+export function trackChat(
+  source: string,
+  event: "whatsapp_click" | "chat_start" = "whatsapp_click",
+) {
   try {
     if (isInternalBrowser()) return;
     const consent = readConsent();
@@ -226,7 +229,7 @@ export function trackChat(source: string) {
     if (consent?.analytics) {
       win.dataLayer = win.dataLayer || [];
       win.dataLayer.push({
-        event: "whatsapp_click",
+        event,
         source,
         page_type: pageType(window.location.pathname),
       });

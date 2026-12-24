@@ -1,8 +1,8 @@
 /**
- * The questions that start a conversation on the Pure Sea page: the WhatsApp card that opens by
+ * The questions that start a conversation on the Pure Sea page: the chat that opens by
  * itself, the question under Brigitte's video and what happens after a request. A question is
- * never answered with yes or no: the visitor picks or tells. Every message opens with the name of
- * the penthouse (intro), because that is how our team recognises a Pure Sea lead in WhatsApp.
+ * never answered with yes or no: the visitor picks or tells. Who goes on to WhatsApp opens with
+ * the name of the penthouse (intro): that is how our team recognises a Pure Sea lead there.
  */
 import type { SocialStyle } from "@/components/pms/campaign-video";
 import { contact } from "@/data/gold-estates";
@@ -18,11 +18,7 @@ export interface Question {
 
 interface ChatCopy {
   intro: string;
-  from: string;
   close: string;
-  own: string;
-  send: string;
-  note: string;
   ask: Record<StyleKey, Question>;
   /** For someone who left the tab and comes back. */
   back: Question;
@@ -34,11 +30,44 @@ interface ChatCopy {
     ask: Question;
   };
   next: { title: string; steps: string[] };
+  /** The conversation on the page with the digital assistant. */
+  talk: {
+    label: string;
+    who: string;
+    role: string;
+    placeholder: string;
+    send: string;
+    thinking: string;
+    note: string;
+    privacy: string;
+    whatsapp: string;
+    failed: string;
+    full: string;
+    dossier: string;
+    contact: string;
+    contactNote: string;
+    first: string;
+    last: string;
+    submit: string;
+    thanks: (first: string) => string;
+    notSent: string;
+  };
 }
 
 /** WhatsApp chat with the assistant (contact.botWhatsapp), with the message filled in. */
 export const chatUrl = (text: string) =>
   `https://wa.me/${contact.botWhatsapp}?text=${encodeURIComponent(text)}`;
+
+export interface TalkStart {
+  /** The question the visitor answered, and the answer. Without them the chat simply opens. */
+  q?: string;
+  say?: string;
+  source: string;
+}
+export const TALK_EVENT = "pz-talk";
+/** Opens the chat (pure-sea-talk.tsx) from anywhere on the page. */
+export const openTalk = (start: TalkStart) =>
+  window.dispatchEvent(new CustomEvent<TalkStart>(TALK_EVENT, { detail: start }));
 
 const media = (file: string) => `https://files.leadconnectorhq.com/file/${file}`;
 export const TOUR_POSTER = media("6b2d147549195ed203c96009/pure-sea-307-lp-brigitte.webp");
@@ -59,11 +88,7 @@ export const TOUR_START: Record<StyleKey, number> = {
 export const PURE_SEA_CHAT: Record<PureSeaLang, ChatCopy> = {
   nl: {
     intro: "Hallo, ik bekijk Pure Sea Penthouse 3.07 in Villajoyosa (€ 2.200.000).",
-    from: "Gold Estates op WhatsApp",
-    close: "Sluit deze vraag",
-    own: "Of vertel het zelf",
-    send: "Verstuur via WhatsApp",
-    note: "Je antwoord opent in WhatsApp.",
+    close: "Sluit de chat",
     ask: {
       default: {
         q: "Wat zou jij hier als eerste doen?",
@@ -177,6 +202,29 @@ export const PURE_SEA_CHAT: Record<PureSeaLang, ChatCopy> = {
         ],
       },
     },
+    talk: {
+      label: "Stel je vraag",
+      who: "Gold Estates",
+      role: "Digitale assistent",
+      placeholder: "Typ je vraag of antwoord",
+      send: "Verstuur",
+      thinking: "De assistent typt",
+      note: "Je chat met een digitale assistent. Die kan zich vergissen; een adviseur bevestigt alles.",
+      privacy: "Privacy",
+      whatsapp: "Liever via WhatsApp",
+      failed:
+        "Ik kan nu even niet antwoorden. Laat je gegevens achter, dan antwoordt een adviseur je persoonlijk.",
+      full: "We hebben al veel besproken. Een adviseur neemt het graag persoonlijk van me over. Waar mag die je bereiken?",
+      dossier: "Open het dossier",
+      contact: "Waar mogen we je bereiken?",
+      contactNote: "Een adviseur leest dit gesprek en neemt binnen 1 werkdag contact op.",
+      first: "Voornaam",
+      last: "Naam",
+      submit: "Neem contact met me op",
+      thanks: (first) =>
+        `Dank je, ${first}. Een adviseur leest ons gesprek en neemt binnen 1 werkdag contact met je op. Wat wil je intussen nog weten?`,
+      notSent: "Dat is niet aangekomen. Probeer het nog eens.",
+    },
     next: {
       title: "Zo gaat het verder",
       steps: [
@@ -188,11 +236,7 @@ export const PURE_SEA_CHAT: Record<PureSeaLang, ChatCopy> = {
   },
   en: {
     intro: "Hello, I am looking at Pure Sea Penthouse 3.07 in Villajoyosa (€2,200,000).",
-    from: "Gold Estates on WhatsApp",
-    close: "Close this question",
-    own: "Or tell us yourself",
-    send: "Send on WhatsApp",
-    note: "Your answer opens in WhatsApp.",
+    close: "Close the chat",
     ask: {
       default: {
         q: "What would you do here first?",
@@ -308,6 +352,29 @@ export const PURE_SEA_CHAT: Record<PureSeaLang, ChatCopy> = {
           { label: "The solarium", say: "The first place I would sit is the solarium." },
         ],
       },
+    },
+    talk: {
+      label: "Ask your question",
+      who: "Gold Estates",
+      role: "Digital assistant",
+      placeholder: "Type your question or answer",
+      send: "Send",
+      thinking: "The assistant is typing",
+      note: "You are chatting with a digital assistant. It can make mistakes; an adviser confirms everything.",
+      privacy: "Privacy",
+      whatsapp: "Prefer WhatsApp",
+      failed:
+        "I cannot answer right now. Leave your details and an adviser will reply to you personally.",
+      full: "We have covered a lot. An adviser will gladly take over from me in person. Where can they reach you?",
+      dossier: "Open the dossier",
+      contact: "Where can we reach you?",
+      contactNote: "An adviser reads this conversation and contacts you within 1 working day.",
+      first: "First name",
+      last: "Last name",
+      submit: "Contact me",
+      thanks: (first) =>
+        `Thank you, ${first}. An adviser will read our conversation and contact you within 1 working day. What else would you like to know in the meantime?`,
+      notSent: "That did not arrive. Please try again.",
     },
     next: {
       title: "What happens next",
