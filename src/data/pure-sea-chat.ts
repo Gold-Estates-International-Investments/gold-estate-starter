@@ -41,7 +41,6 @@ interface ChatCopy {
     note: string;
     privacy: string;
     whatsapp: string;
-    failed: string;
     full: string;
     dossier: string;
     contact: string;
@@ -49,21 +48,12 @@ interface ChatCopy {
     first: string;
     last: string;
     submit: string;
-    /** The visitor's preference for an appointment; an adviser or the WhatsApp assistant books. */
-    plan: {
-      title: string;
-      kind: string;
-      kinds: { video: string; visit: string };
-      day: string;
-      part: string;
-      parts: { morning: string; afternoon: string; evening: string };
-      note: string;
-      next: string;
-      book: string;
-      say: (wish: string, first: string) => string;
-    };
-    /** After sending; the wish is "" for someone who chose no preference. */
-    thanks: (first: string, wish: string) => string;
+    /** To the WhatsApp assistant (Aisha), who knows the free moments; only after the details. */
+    book: string;
+    bookText: (first: string) => string;
+    /** Above the form for someone who prefers WhatsApp. */
+    whatsappFirst: string;
+    thanks: (first: string) => string;
     notSent: string;
   };
 }
@@ -226,8 +216,6 @@ export const PURE_SEA_CHAT: Record<PureSeaLang, ChatCopy> = {
       note: "Je chat met een digitale assistent. Die kan zich vergissen; een adviseur bevestigt alles.",
       privacy: "Privacy",
       whatsapp: "Liever via WhatsApp",
-      failed:
-        "Ik kan nu even niet antwoorden. Laat je gegevens achter, dan antwoordt een adviseur je persoonlijk.",
       full: "We hebben al veel besproken. Een adviseur neemt het graag persoonlijk van me over. Waar mag die je bereiken?",
       dossier: "Open het dossier",
       contact: "Waar mogen we je bereiken?",
@@ -235,21 +223,12 @@ export const PURE_SEA_CHAT: Record<PureSeaLang, ChatCopy> = {
       first: "Voornaam",
       last: "Naam",
       submit: "Neem contact met me op",
-      plan: {
-        title: "Wat past jou het best?",
-        kind: "Soort afspraak",
-        kinds: { video: "Videogesprek", visit: "Bezichtiging ter plaatse" },
-        day: "Voorkeursdag",
-        part: "Moment",
-        parts: { morning: "Voormiddag", afternoon: "Namiddag", evening: "Avond" },
-        note: "Dit is je voorkeur. Het juiste uur leg je daarna vast.",
-        next: "Verder",
-        book: "Leg mijn afspraak meteen vast",
-        say: (wish, first) =>
-          `Ik wil graag een afspraak vastleggen${wish && `: ${wish}`}. Mijn naam is ${first}.`,
-      },
-      thanks: (first, wish) =>
-        `Dank je, ${first}. Nog één stap: leg je afspraak meteen vast via WhatsApp. ${wish ? `Je voorkeur staat al klaar in het bericht: ${wish}.` : "Je bericht staat al klaar."} Doe je dat liever niet, dan neemt een adviseur binnen 1 werkdag contact met je op.`,
+      book: "Kies je moment via WhatsApp",
+      bookText: (first) => `Ik wil graag een afspraak inplannen. Mijn naam is ${first}.`,
+      whatsappFirst:
+        "Dat kan. Laat eerst je gegevens hier achter, dan verliezen we elkaar niet. Daarna ga je meteen verder op WhatsApp.",
+      thanks: (first) =>
+        `Dank je, ${first}. Nog één stap: kies je moment via WhatsApp. Onze assistent Aisha toont je de vrije uren en plant je afspraak in. Komt dat nu niet uit, dan neemt een adviseur binnen 1 werkdag contact met je op.`,
       notSent: "Dat is niet aangekomen. Probeer het nog eens.",
     },
     next: {
@@ -390,8 +369,6 @@ export const PURE_SEA_CHAT: Record<PureSeaLang, ChatCopy> = {
       note: "You are chatting with a digital assistant. It can make mistakes; an adviser confirms everything.",
       privacy: "Privacy",
       whatsapp: "Prefer WhatsApp",
-      failed:
-        "I cannot answer right now. Leave your details and an adviser will reply to you personally.",
       full: "We have covered a lot. An adviser will gladly take over from me in person. Where can they reach you?",
       dossier: "Open the dossier",
       contact: "Where can we reach you?",
@@ -399,21 +376,12 @@ export const PURE_SEA_CHAT: Record<PureSeaLang, ChatCopy> = {
       first: "First name",
       last: "Last name",
       submit: "Contact me",
-      plan: {
-        title: "What suits you best?",
-        kind: "Type of appointment",
-        kinds: { video: "Video call", visit: "Viewing in person" },
-        day: "Preferred day",
-        part: "Time of day",
-        parts: { morning: "Morning", afternoon: "Afternoon", evening: "Evening" },
-        note: "This is your preference. You set the exact time in the next step.",
-        next: "Continue",
-        book: "Set my appointment now",
-        say: (wish, first) =>
-          `I would like to set an appointment${wish && `: ${wish}`}. My name is ${first}.`,
-      },
-      thanks: (first, wish) =>
-        `Thank you, ${first}. One step left: set your appointment now on WhatsApp. ${wish ? `Your preference is already in the message: ${wish}.` : "Your message is ready."} If you would rather not, an adviser contacts you within 1 working day.`,
+      book: "Pick your time on WhatsApp",
+      bookText: (first) => `I would like to plan an appointment. My name is ${first}.`,
+      whatsappFirst:
+        "Of course. Leave your details here first, so we do not lose touch. After that you go straight on to WhatsApp.",
+      thanks: (first) =>
+        `Thank you, ${first}. One step left: pick your time on WhatsApp. Our assistant Aisha shows you the available times and plans your appointment. If now does not suit you, an adviser contacts you within 1 working day.`,
       notSent: "That did not arrive. Please try again.",
     },
     next: {
