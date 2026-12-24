@@ -345,6 +345,14 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   `POST /api/pms/team-login` (zelfde sleutel; niets wordt verwijderd, een eigenaar kan nooit uit).
   Beslist: wat gratis is blijft 90 dagen terug te zetten, het betalende Google-account gaat weg na
   een apart ja per persoon. Uitvoering en logboek staan in xms-messenger (`src/server/vertrek.ts`).
+- **Drive-toegangen** (24 dec., Bruno: "Ja, bouw de pagina"): PMS → Beheer → Drive-toegangen, alleen
+  voor de eigenaar (`src/lib/pms/owner.ts`, ook andere beheerders zien ze niet). Open links en
+  personen van zijn vier Google-accounts, met een logboek van 90 dagen om alles terug te zetten.
+  Lezen en wijzigen gebeurt in XMS Messenger (`src/server/drive-toegang.ts`, bestaande
+  Google-koppeling); de browser krijgt daarvoor een toegangsbewijs van 10 minuten, getekend met
+  TEAM_ACCESS_TOKEN. Eigen Drives van collega's staan er nog niet in. Online zetten: wacht op Bruno.
+- **Uitnodigingslink eigenaar** (24 dec.): een link voor een nieuw wachtwoord op het account van de
+  eigenaar kan alleen de eigenaar zelf nog maken.
 - **Grootte serverbundel** (7 dec.): 3,8 MB, gecomprimeerd 1,1 MB (Cloudflare-limiet 3 MB gratis,
   10 MB betaald). Grootste delen zijn de gemeenteteksten in src/data/areas (dubai 240 KB,
   costa-blanca-south 186 KB …); die verhuizen later naar de database (area_texts).

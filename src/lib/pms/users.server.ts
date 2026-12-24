@@ -5,6 +5,7 @@
  */
 import type { AppRole } from "./db";
 import { forgetAccess, userAccess } from "./access.server";
+import { isOwnerEmail } from "./owner";
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -109,6 +110,9 @@ export async function teamInviteLink(
   const local = localPart.trim().toLowerCase();
   let found = await findTeamProfile(local);
   const existing = Boolean(found);
+  // Such a link sets a new password: nobody but the owner can make one for the owner's account.
+  if (TEAM_DOMAINS.some((d) => isOwnerEmail(`${local}@${d}`)) && createdBy !== found?.id)
+    throw new Error("Een link voor het account van de eigenaar kan alleen de eigenaar zelf maken.");
 
   if (!found) {
     // New team member: create the login now (no e-mail is sent; the generated link is not
