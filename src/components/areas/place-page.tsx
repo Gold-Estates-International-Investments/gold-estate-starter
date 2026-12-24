@@ -154,7 +154,7 @@ export function placeHead(code: Locale, r: Region, town: string, d: PlacePageDat
           { name: t.regions, path: areasPath(code) },
           { name: r.name[code], path: regionPath(code, r) },
           { name: town, path: townPath(code, r, town) },
-          { name: listTitle, path: rubricPath(code, r, town, d.rubric) },
+          ...(d.hasList ? [{ name: listTitle, path: rubricPath(code, r, town, d.rubric) }] : []),
           { name: d.name, path },
         ]),
       ),
@@ -238,7 +238,9 @@ export function PlaceView({
               { name: t.areas.regions, href: areasPath(code) },
               { name: r.name[code], href: regionPath(code, r) },
               { name: town, href: townPath(code, r, town) },
-              { name: listTitle, href: rubricPath(code, r, town, d.rubric) },
+              ...(d.hasList
+                ? [{ name: listTitle, href: rubricPath(code, r, town, d.rubric) }]
+                : []),
               { name: d.name },
             ].map((it, i) => (
               <span key={it.name}>
@@ -350,9 +352,11 @@ export function PlaceView({
                 {o.name}
               </Link>
             ))}
-            <Link to={rubricPath(code, r, town, d.rubric) as never}>
-              {listTitle} <Icon name="arrow" />
-            </Link>
+            {d.hasList && (
+              <Link to={rubricPath(code, r, town, d.rubric) as never}>
+                {listTitle} <Icon name="arrow" />
+              </Link>
+            )}
           </nav>
         )}
       </main>
