@@ -11,6 +11,7 @@ export const PURE_SEA_FORM = "vragenlijst-pure-sea";
 /** A buyer with more to spend: a Pure Sea lead who can also be shown larger villas. */
 export const PURE_SEA_FORM_HIGHER = "vragenlijst-pure-sea-hoger-budget";
 /** Visitors of the page with a lower budget: an ordinary lead, clearly marked (src/lib/forms.ts). */
+export const PURE_SEA_FORM_CHAT = "vragenlijst-pure-sea-chat";
 export const PURE_SEA_FORM_OTHER = "vragenlijst-pure-sea-ander-budget";
 export const PURE_SEA_REF = "GE_PEN_ALICA_I7383";
 export const PURE_SEA_PRICE = 2_200_000;
@@ -134,8 +135,6 @@ interface Copy {
   /** The chat bubble; the name of the penthouse in the message marks it as a Pure Sea lead. */
   notSent: string;
   sendAgain: string;
-  chatLabel: string;
-  chatText: string;
   /** Whoever chose a private viewing goes on to the WhatsApp assistant to plan the visit. */
   visitDoneTitle: (first: string) => string;
   visitDoneText: string;
@@ -322,8 +321,6 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     download: "Download het dossier (pdf)",
     notSent: "Je aanvraag kwam niet bij ons aan.",
     sendAgain: "Verstuur opnieuw",
-    chatLabel: "Vragen? Chat via WhatsApp",
-    chatText: "Hallo, ik heb een vraag over Pure Sea Penthouse 3.07 in Villajoyosa (€ 2.200.000).",
     whatsapp: "Kies een moment via WhatsApp",
     whatsappText:
       "Hallo, ik wil graag een bezichtiging van Pure Sea Penthouse 3.07 in Villajoyosa plannen.",
@@ -506,8 +503,6 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     download: "Download the dossier (PDF)",
     notSent: "Your request did not reach us.",
     sendAgain: "Send it again",
-    chatLabel: "Questions? Chat on WhatsApp",
-    chatText: "Hello, I have a question about Pure Sea Penthouse 3.07 in Villajoyosa (€2,200,000).",
     whatsapp: "Pick a time on WhatsApp",
     whatsappText:
       "Hello, I would like to arrange a viewing of Pure Sea Penthouse 3.07 in Villajoyosa.",

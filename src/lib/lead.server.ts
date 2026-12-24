@@ -168,6 +168,7 @@ const LINE_EMOJI: Array<[RegExp, string]> = [
   [/^Slaapkamers:/, "🛏️"],
   [/^Budget:/, "💶"],
   [/^Termijn:/, "⏳"],
+  [/^Voorkeur afspraak:/, "📅"],
   [/^Betaling:/, "🏦"],
   [/^Passende woningen/, "🔎"],
   [/^Herkomst:/, "↩️"],

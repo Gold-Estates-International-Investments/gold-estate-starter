@@ -20,6 +20,10 @@ const KNOWN: Record<string, { id: string; name: string }> = {
     id: "gold-estates-vragenlijst-pure-sea-hoger-budget",
     name: "Gold Estates — PURE SEA Penthouse 3.07, hoger budget",
   },
+  "vragenlijst-pure-sea-chat": {
+    id: "gold-estates-vragenlijst-pure-sea-chat",
+    name: "Gold Estates — PURE SEA Penthouse 3.07, via chat",
+  },
   "vragenlijst-pure-sea-ander-budget": {
     id: "gold-estates-vragenlijst-pure-sea-ander-budget",
     name: "Gold Estates — Gewone lead via Pure Sea-campagne",

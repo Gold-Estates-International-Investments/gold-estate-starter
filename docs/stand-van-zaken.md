@@ -643,5 +643,20 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   daar zelf een Expresformulier voor, en dan lopen leads niet via onze pagina.
 - Formulier: het dossier opent meteen na verzenden, de aanvraag gaat intussen naar GHL en GOAT ("Verstuur
   opnieuw" als het misgaat). WhatsApp-bubbel naar de GOAT-bot op de pagina.
+- Chat op de pagina zelf (Bruno, 24 dec: bezoekers mogen de pagina niet verlaten). Gebouwd in PR 100, live pas na Bruno's ja.
+  De chat springt na 25 seconden één keer per bezoek open met een keuzevraag of open vraag per gedragsstijl, nooit ja/nee en
+  nooit over het formulier (src/data/pure-sea-chat.ts, scherm pure-sea-talk.tsx). Een digitale assistent (Claude) antwoordt
+  enkel met de feiten in src/lib/pure-sea-assistant.ts. Contactgegevens in de chat worden een lead met het hele gesprek:
+  form-vragenlijst-pure-sea-chat, "PURE SEA-LEAD via de chat". WhatsApp blijft een keuze; dat bericht begint altijd met Pure
+  Sea Penthouse 3.07 (enkel daaraan zijn die leads in GOAT te herkennen).
+- Afspraak in de chat: de klant kiest een voorkeur (videogesprek of bezichtiging, dag, moment). Die staat bovenaan de lead als
+  "Voorkeur afspraak" en een adviseur bevestigt. Echt boeken in de GOAT-agenda kan enkel Aisha: Bruno wil zoveel mogelijk automatisch geboekt (24 dec): na verzenden is de hoofdknop
+  "Leg mijn afspraak meteen vast", naar Aisha op WhatsApp met die voorkeur ingevuld. De lead is dan al bij de verkoper. Rechtstreeks boeken vraagt twee functies van Goat Marketing (docs/goat-booking-api.md).
+- Kosten van de chat: vast plafond van $ 1 per dag voor alle bezoekers samen (DAY_BUDGET_USD in src/lib/site-chat.server.ts),
+  taak "chat-pure-sea" in PMS → Kosten; 40 berichten per bezoeker per dag. Zonder sleutel ANTHROPIC_API_KEY of boven het
+  plafond toont de chat het contactformulier en WhatsApp.
+- De GOAT-bot kan niet op onze pagina antwoorden zolang Goat Marketing geen functie opent om berichten te sturen en te lezen.
+- Video van Brigitte op de pagina: titel en startpunt volgen de gedragsstijl van de advertentie. De Engelse versie heeft
+  Engelse ondertitels. Slotbeeld met het huidige logo (het oude eindigde op "Sun Investments | Spain"). De andere negen presentatievideo's (FINAL_SCRIPT 1-9) gaan niet over 3.07.
 - Dossier-pdf v3 (Bruno): op elke pagina een subtiele, klikbare uitnodiging naar de WhatsApp-bot; bellen
   staat er enkel klein bij. Bouwscript: /mnt/project-files/campagnes/pure-sea-307/folder/cta.py.

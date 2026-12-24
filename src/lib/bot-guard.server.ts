@@ -131,6 +131,16 @@ export async function recordBlock(form: string, layer: BlockLayer, ipHash?: stri
   }
 }
 
+/** The visitor's hash for a counter of its own (the chat), apart from the forms. */
+export async function visitorKey(counter: string) {
+  return sha256(`${counter}:${await visitorHash()}`);
+}
+
+/** Turnstile alone: true = a person, false = not confirmed, null = could not be checked. */
+export async function checkVisitor(token: string | undefined) {
+  return verifyTurnstile(token, clientIp());
+}
+
 async function remember(form: string, ipHash: string) {
   try {
     const client = await db();

@@ -633,16 +633,19 @@
     gap: 10px;
     height: 56px;
     padding: 0 18px;
+    border: 0;
     border-radius: 28px;
-    background: #1d7a46;
-    color: var(--white);
+    background: var(--gold);
+    color: var(--ink);
+    font-family: inherit;
+    cursor: pointer;
     font-size: 15px;
     font-weight: 600;
     white-space: nowrap;
     transition: background 0.25s var(--ease);
   }
   .pz-chat:hover {
-    background: #166339;
+    background: var(--gold-hi);
   }
   .pz-chat svg {
     width: 28px;
@@ -665,6 +668,391 @@
   .pz-chat.is-hero,
   .pz-chat.is-bar {
     display: none;
+  }
+
+  /* Brigitte's tour */
+  .pz-tour {
+    padding: clamp(72px, 11vw, 150px) 0 0;
+  }
+  .pz-tour-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    align-items: center;
+    gap: 32px clamp(32px, 7vw, 110px);
+  }
+  .pz-tour-video {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    background: var(--night-2);
+  }
+  .pz-tour-video video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pz-tour-video button {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: end start;
+    width: 100%;
+    padding: 22px;
+    border: 0;
+    background: linear-gradient(to top, rgba(16, 19, 21, 0.6), transparent 40%);
+    cursor: pointer;
+  }
+  .pz-tour-video button svg {
+    width: 76px;
+    height: 76px;
+    padding: 18px;
+    border-radius: 50%;
+    background: var(--gold);
+    fill: var(--ink);
+    transition: background-color 0.25s var(--ease);
+  }
+  .pz-tour-video button:hover svg {
+    background: var(--white);
+  }
+  .pz-tour-video button:focus-visible {
+    outline-offset: -4px;
+  }
+  .pz-tour-text > p {
+    margin-top: 18px;
+    max-width: 48ch;
+    color: var(--mist);
+    font-size: 17px;
+  }
+  .pz-tour ol {
+    margin: 24px 0 40px;
+    padding: 0;
+    list-style: none;
+  }
+  .pz-tour ol button {
+    display: grid;
+    grid-template-columns: 5ch 1fr;
+    align-items: center;
+    width: 100%;
+    min-height: 52px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    background: none;
+    color: var(--white);
+    font-size: 17px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pz-tour ol span {
+    color: var(--mist);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  .pz-tour ol button:hover,
+  .pz-tour ol [aria-current],
+  .pz-tour ol [aria-current] span {
+    color: var(--gold-hi);
+  }
+  .pz-tour ol [aria-current] {
+    border-color: var(--gold);
+  }
+  .pz-tour h3 {
+    margin-bottom: 14px;
+    font-size: clamp(23px, 2.2vw, 29px);
+  }
+
+  /* Answers that open WhatsApp */
+  .pz-answers {
+    display: grid;
+    gap: 8px;
+  }
+  .pz-answers button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 16px;
+    border: 0;
+    background: var(--white);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.25s var(--ease);
+  }
+  .pz-answers button:hover {
+    background: var(--gold);
+  }
+  .pz-answers .icon {
+    flex: none;
+  }
+  .pz-tour .pz-answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 520px;
+  }
+
+  /* The chat: a question first, a conversation once the visitor answers */
+  .pz-talk {
+    position: fixed;
+    z-index: 21;
+    right: 24px;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    width: 384px;
+    max-height: min(680px, calc(100dvh - 120px));
+    background: #f3f0e7;
+    color: var(--ink);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    animation: pz-talk-in 0.6s var(--ease) both;
+  }
+  .pz-talk.is-talking {
+    height: min(680px, calc(100dvh - 120px));
+  }
+  @keyframes pz-talk-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+  .pz-bar.is-on ~ .pz-talk {
+    bottom: calc(168px + env(safe-area-inset-bottom));
+    max-height: min(680px, calc(100dvh - 192px));
+  }
+  .pz-talk-top {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 6px 6px 20px;
+    background: var(--ink);
+    color: var(--white);
+    font-size: 14px;
+  }
+  .pz-talk-top strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .pz-talk-top svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+  }
+  .pz-talk-top > svg {
+    fill: var(--gold);
+  }
+  .pz-talk-top button,
+  .pz-talk-write button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-left: auto;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .pz-talk-log {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 0;
+    padding: 18px 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .pz-talk-log > p {
+    max-width: 88%;
+    font-size: 16px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+  .pz-talk-log > .is-user {
+    align-self: flex-end;
+    padding: 9px 14px;
+    background: var(--ink);
+    color: var(--white);
+  }
+  .pz-talk:not(.is-talking) .pz-talk-log > p {
+    max-width: none;
+    margin-bottom: 4px;
+    font-size: 22px;
+    line-height: 1.24;
+    letter-spacing: -0.01em;
+  }
+  .pz-talk .pz-answers {
+    align-self: stretch;
+  }
+  .pz-talk .btn {
+    align-self: flex-start;
+  }
+  .is-busy {
+    display: flex;
+    gap: 5px;
+    padding: 8px 0;
+  }
+  .is-busy i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold-ink);
+    animation: pz-busy 1.2s ease-in-out infinite;
+  }
+  .is-busy i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .is-busy i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  @keyframes pz-busy {
+    50% {
+      opacity: 0.25;
+    }
+  }
+  .pz-talk-write {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    margin: 0 20px;
+    border-top: 1px solid var(--ink);
+  }
+  .pz-talk-write > input {
+    flex: 1;
+    min-width: 0;
+    height: 52px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+  }
+  .pz-talk:focus,
+  .pz-talk-write > input:focus {
+    outline: none;
+  }
+  .pz-talk-write:has(> input:focus) {
+    box-shadow: 0 -1px 0 var(--ink);
+  }
+  .pz-talk-write > input::placeholder {
+    color: var(--ink-2);
+    opacity: 1;
+  }
+  .pz-talk-write button {
+    height: 52px;
+    margin-right: -12px;
+  }
+  .pz-talk-write button:disabled {
+    color: var(--ink-3);
+    cursor: default;
+  }
+  .pz-talk-write .bot-guard {
+    flex-basis: 100%;
+  }
+  .pz-talk-foot {
+    flex: none;
+    padding: 0 20px 14px;
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .pz-talk-foot a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .pz-talk-contact {
+    align-self: stretch;
+    padding: 16px;
+    background: var(--white);
+  }
+  .pz-talk-contact label {
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .pz-talk-contact .dl-check {
+    font-size: 13px;
+    font-weight: 400;
+  }
+  .pz-talk-contact input:not([type="checkbox"]) {
+    min-height: 48px;
+    font-size: 16px;
+    font-weight: 400;
+  }
+  .pz-talk-contact [aria-invalid="true"] {
+    outline: 2px solid #a5321f;
+  }
+  .pz-talk-contact .form-status {
+    color: #a5321f;
+    font-size: 14px;
+  }
+  .pz-talk-contact .form-status:empty {
+    display: none;
+  }
+  .pz-talk-contact fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .pz-talk-contact legend {
+    margin-bottom: 6px;
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .pz-talk-contact fieldset button {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .pz-talk-contact fieldset button[aria-pressed="true"] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--white);
+  }
+  .pz-talk-contact .btn {
+    justify-self: stretch;
+  }
+  .pz-next {
+    margin-top: 40px;
+  }
+  .pz-next h3 {
+    font-size: 21px;
+  }
+  .pz-next ol {
+    margin: 12px 0 0;
+    padding-left: 1.3em;
+    list-style: decimal;
+    color: var(--mist);
+    font-size: 17px;
+  }
+  .pz-next li {
+    padding: 5px 0;
+  }
+  .pz-next li::marker {
+    color: var(--gold-hi);
   }
 
   @media (max-width: 1700px) {
@@ -771,6 +1159,50 @@
     }
     .pz-bar .btn svg {
       display: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .pz-tour-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pz-tour-video {
+      width: 100%;
+      max-width: 400px;
+    }
+    /* The form comes before what happens next. */
+    .pz-form-grid {
+      gap: 0;
+    }
+    .pz-form-side {
+      display: contents;
+    }
+    .pz-form .pz-card {
+      margin-top: 32px;
+    }
+    .pz-next {
+      order: 1;
+    }
+    .pz-talk,
+    .pz-bar.is-on ~ .pz-talk {
+      right: 10px;
+      bottom: calc(78px + env(safe-area-inset-bottom));
+      left: 10px;
+      width: auto;
+      max-width: 440px;
+      margin-left: auto;
+    }
+    /* A conversation takes the foot of the screen; the page stays in sight above it. */
+    .pz-talk.is-talking,
+    .pz-bar.is-on ~ .pz-talk.is-talking {
+      right: 0;
+      bottom: var(--keys, 0px);
+      left: 0;
+      height: min(86dvh, calc(var(--view, 100dvh) - 12px));
+      max-width: none;
+      max-height: none;
+    }
+    .pz-talk:not(.is-talking) .pz-talk-log > p {
+      font-size: 20px;
     }
   }
   @media (max-width: 760px) {

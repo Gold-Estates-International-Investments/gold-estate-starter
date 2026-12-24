@@ -215,6 +215,32 @@ export function trackGenerateLead(input: {
 }
 
 /**
+ * A click that opens WhatsApp from a campaign page: "whatsapp_click" in the dataLayer and Meta's
+ * "Contact" event. Only with consent, and never what the visitor wrote or picked.
+ */
+export function trackChat(
+  source: string,
+  event: "whatsapp_click" | "chat_start" = "whatsapp_click",
+) {
+  try {
+    if (isInternalBrowser()) return;
+    const consent = readConsent();
+    const win = w();
+    if (consent?.analytics) {
+      win.dataLayer = win.dataLayer || [];
+      win.dataLayer.push({
+        event,
+        source,
+        page_type: pageType(window.location.pathname),
+      });
+    }
+    if (consent?.marketing) win.fbq?.("track", "Contact", { content_name: source });
+  } catch {
+    // Tracking never blocks the chat.
+  }
+}
+
+/**
  * Event id for the questionnaire's Lead, shared by the pixel and the Conversions API (sendLead
  * sends the same Lead with hashed customer data; Meta keeps one). Only with marketing consent
  * and outside internal browsers; otherwise undefined and neither side sends a Lead.
