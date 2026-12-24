@@ -8,7 +8,9 @@ import type { SocialStyle } from "@/components/pms/campaign-video";
 export const PURE_SEA_SLUG = "pure-sea-penthouse";
 /** Starts with "vragenlijst": the server then also sends the Lead to Meta (lead.functions.ts). */
 export const PURE_SEA_FORM = "vragenlijst-pure-sea";
-/** Visitors of the page with another budget: an ordinary lead, clearly marked (src/lib/forms.ts). */
+/** A buyer with more to spend: a Pure Sea lead who can also be shown larger villas. */
+export const PURE_SEA_FORM_HIGHER = "vragenlijst-pure-sea-hoger-budget";
+/** Visitors of the page with a lower budget: an ordinary lead, clearly marked (src/lib/forms.ts). */
 export const PURE_SEA_FORM_OTHER = "vragenlijst-pure-sea-ander-budget";
 export const PURE_SEA_REF = "GE_PEN_ALICA_I7383";
 export const PURE_SEA_PRICE = 2_200_000;
@@ -45,8 +47,9 @@ export type FinishId = (typeof FINISHES)[number]["id"];
 
 /** Upper limits of the other budgets, for the search on the site and the lead. */
 export const OTHER_BUDGETS = [300_000, 500_000, 750_000, 1_500_000, 2_200_000];
-/** The answer to the budget question that leads to the other homes. */
-export const BELOW_PRICE = 2;
+/** The answers to the budget question that open another route. */
+export const ABOVE_PRICE = 2;
+export const BELOW_PRICE = 3;
 
 interface Copy {
   price: string;
@@ -80,7 +83,9 @@ interface Copy {
   wish: { q: string; options: string[] };
   when: { q: string; options: string[] };
   budget: { q: string; options: string[] };
-  /** Another budget: a warm way on to the rest of our homes (stock: live number and lowest price). */
+  /** More to spend: the penthouse stays on the list and we may show larger villas too. */
+  higher: { title: string; text: string; q: string; options: string[]; doneText: string };
+  /** A lower budget: a warm way on to the rest of our homes (stock: live number and lowest price). */
   other: {
     title: string;
     text: (stock: string, from: string) => string;
@@ -105,6 +110,11 @@ interface Copy {
   download: string;
   whatsapp: string;
   whatsappText: string;
+  /** Whoever chose a private viewing goes on to the WhatsApp assistant to pick the day. */
+  visitDoneTitle: (first: string) => string;
+  visitDoneText: string;
+  visitWhatsapp: string;
+  visitWhatsappText: (first: string) => string;
   pdf: string;
   rating: string;
   office: string;
@@ -165,8 +175,8 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
         text: "80 m² privé onder de open hemel, met buitenluidsprekers van Bowers & Wilkins.",
       },
       living: {
-        title: "Film uit het plafond",
-        text: "De Sony OLED van 65 inch zakt uit het plafond, met Dolby Atmos rondom. Licht, zonwering en temperatuur regel je met één tik.",
+        title: "Film met de zee achter het glas",
+        text: "Een grote Sony-tv van 65 inch schuift uit het plafond, met Dolby Atmos rondom. Licht, zonwering en temperatuur regel je met één tik.",
       },
     },
     finishTitle: "Op maat gemaakt, tot in de kast",
@@ -209,7 +219,7 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     ],
     formTitle: "Zie het eerst zelf",
     formText:
-      "Drie korte vragen. Daarna open je meteen het volledige dossier met plannen, en belt een adviseur je voor een privébezichtiging als je dat wil.",
+      "We beginnen met je budget, zodat je meteen ziet wat bij je past. Daarna open je meteen het volledige dossier met plannen, en belt een adviseur je voor een privébezichtiging als je dat wil.",
     step: (n, of) => `Stap ${n} van ${of}`,
     back: "Terug",
     wish: {
@@ -234,16 +244,30 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
       options: [
         "Ja, met eigen middelen",
         "Ja, deels met een lening",
-        "Ik heb een ander budget in gedachten",
+        "Mijn budget ligt hoger",
+        "Mijn budget ligt lager",
       ],
     },
+    higher: {
+      title: "Mooi. Dan kunnen we je nog meer tonen.",
+      text: "Pure Sea 3.07 blijft op je lijst staan. Daarnaast begeleiden we je graag naar ruimere villa's, zoals in Las Colinas en aan de noordelijke Costa Blanca.",
+      q: "Tot welk budget mogen we meekijken?",
+      options: [
+        "€ 2.200.000 tot € 3.000.000",
+        "€ 3.000.000 tot € 5.000.000",
+        "€ 5.000.000 tot € 10.000.000",
+        "Meer dan € 10.000.000",
+      ],
+      doneText:
+        "Het dossier van Pure Sea kan je nu openen. Een adviseur neemt binnen 1 werkdag contact op, met ook enkele ruimere villa's binnen je budget.",
+    },
     other: {
-      title: "Fijn dat je het zegt. Dan zoeken we met jou verder.",
+      title: "Jammer, deze past net niet. We zoeken graag met je verder.",
       text: (n, from) =>
         `Pure Sea is één van de ruim ${n} woningen in ons aanbod, en die beginnen vanaf ${from}. Dezelfde zon, dezelfde begeleiding, met een prijs die bij jou past.`,
       textNoStock:
         "Pure Sea is maar één van de vele woningen in ons aanbod. Dezelfde zon, dezelfde begeleiding, met een prijs die bij jou past.",
-      q: "Welk budget voelt goed voor jou?",
+      q: "Welk budget voelt wel goed?",
       options: [
         "Tot € 300.000",
         "€ 300.000 tot € 500.000",
@@ -272,6 +296,12 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     whatsapp: "Kies een moment via WhatsApp",
     whatsappText:
       "Hallo, ik wil graag een bezichtiging van Pure Sea Penthouse 3.07 in Villajoyosa plannen.",
+    visitDoneTitle: (f) => `Bedankt, ${f}. Nu nog je bezoekmoment.`,
+    visitDoneText:
+      "Kies je dag via WhatsApp. Je bericht staat al klaar, je hoeft het alleen te versturen. Het dossier kan je intussen openen.",
+    visitWhatsapp: "Plan mijn bezoek via WhatsApp",
+    visitWhatsappText: (f) =>
+      `Hallo, ik ben ${f}. Ik wil graag een bezoek plannen aan Pure Sea Penthouse 3.07 in Villajoyosa (€ 2.200.000). Wanneer kan dat?`,
     pdf: "/downloads/pure-sea-penthouse-nl.pdf",
     rating: "4,8 op 5 op Google, uit meer dan 80 reviews",
     office: "Kantoor: Calle Valentia 7, La Vila Joiosa",
@@ -331,8 +361,8 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
         text: "80 m² of private open sky, with Bowers & Wilkins outdoor speakers.",
       },
       living: {
-        title: "Cinema from the ceiling",
-        text: "The 65-inch Sony OLED comes down from the ceiling, with Dolby Atmos all around. Lights, shutters and temperature follow one tap.",
+        title: "Film night by the sea",
+        text: "A 65-inch Sony TV glides out of the ceiling, with Dolby Atmos all around. Lights, shutters and temperature follow one tap.",
       },
     },
     finishTitle: "Made to measure, down to the wardrobe",
@@ -372,7 +402,7 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     ],
     formTitle: "See it for yourself first",
     formText:
-      "Three short questions. Then you open the full dossier with floor plans straight away, and an adviser calls you to arrange a private viewing if you want one.",
+      "We start with your budget, so you see straight away what fits. Then you open the full dossier with floor plans straight away, and an adviser calls you to arrange a private viewing if you want one.",
     step: (n, of) => `Step ${n} of ${of}`,
     back: "Back",
     wish: {
@@ -393,11 +423,25 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
       options: [
         "Yes, with my own funds",
         "Yes, partly with a mortgage",
-        "I have a different budget in mind",
+        "My budget is higher",
+        "My budget is lower",
       ],
     },
+    higher: {
+      title: "Wonderful. Then there is more to show you.",
+      text: "Pure Sea 3.07 stays on your list. We can also guide you to larger villas, for example in Las Colinas and on the northern Costa Blanca.",
+      q: "Up to which budget may we look?",
+      options: [
+        "€2,200,000 to €3,000,000",
+        "€3,000,000 to €5,000,000",
+        "€5,000,000 to €10,000,000",
+        "More than €10,000,000",
+      ],
+      doneText:
+        "You can open the Pure Sea dossier now. An adviser contacts you within 1 working day, with a few larger villas within your budget as well.",
+    },
     other: {
-      title: "Good to know. Let's find the home that fits you.",
+      title: "A pity this one is just out of reach. Let's find the one that fits.",
       text: (n, from) =>
         `Pure Sea is one of more than ${n} homes we offer, and they start from ${from}. The same sun and the same guidance, at a price that suits you.`,
       textNoStock:
@@ -431,6 +475,12 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     whatsapp: "Pick a time on WhatsApp",
     whatsappText:
       "Hello, I would like to arrange a viewing of Pure Sea Penthouse 3.07 in Villajoyosa.",
+    visitDoneTitle: (f) => `Thank you, ${f}. Now pick your visit.`,
+    visitDoneText:
+      "Choose your day on WhatsApp. Your message is ready, all you do is send it. You can open the dossier in the meantime.",
+    visitWhatsapp: "Plan my visit on WhatsApp",
+    visitWhatsappText: (f) =>
+      `Hello, I am ${f}. I would like to plan a visit to Pure Sea Penthouse 3.07 in Villajoyosa (€2,200,000). When is that possible?`,
     pdf: "/downloads/pure-sea-penthouse-en.pdf",
     rating: "4.8 out of 5 on Google, from more than 80 reviews",
     office: "Office: Calle Valentia 7, La Vila Joiosa",

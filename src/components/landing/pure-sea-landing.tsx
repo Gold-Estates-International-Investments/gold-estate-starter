@@ -7,12 +7,14 @@ import { Stars } from "@/components/stars";
 import type { SocialStyle } from "@/components/pms/campaign-video";
 import { contact, googleProfile } from "@/data/gold-estates";
 import {
+  ABOVE_PRICE,
   BELOW_PRICE,
   DAY,
   FINISHES,
   OTHER_BUDGETS,
   PURE_SEA,
   PURE_SEA_FORM,
+  PURE_SEA_FORM_HIGHER,
   PURE_SEA_FORM_OTHER,
   PURE_SEA_REF,
   type PureSeaLang,
@@ -285,14 +287,19 @@ function Day({ c }: { c: Copy }) {
   );
 }
 
+type QuestionId = "budget" | "higher" | "other" | "wish" | "when";
+/** The answer to the wish question that asks for a private viewing. */
+const VIEWING = 1;
+
 /**
- * Three taps (wish, timing, budget), then the contact details; the dossier opens at once.
- * With another budget there is one more question and the visitor gets a selection instead.
+ * The budget comes first and picks the route. It fits: wish, timing, contact details, and the
+ * dossier opens at once. Higher: the same, plus the range for larger villas. Lower: a warm way
+ * on to the rest of our homes, as an ordinary lead.
  */
 function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock | null }) {
   const { t, locale, formatPrice } = useI18n();
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState<number[]>([]);
+  const [answers, setAnswers] = useState<Partial<Record<QuestionId, number>>>({});
   const [first, setFirst] = useState("");
   const [status, setStatus] = useState("");
   const [bad, setBad] = useState("");
@@ -300,33 +307,41 @@ function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock 
   const head = useRef<HTMLHeadingElement>(null);
   const sendLead = useServerFn(sendLeadFn);
   const guard = useBotGuard();
-  const other = answers[2] === BELOW_PRICE;
-  const questions = [c.wish, c.when, c.budget, ...(other ? [c.other] : [])];
+  const other = answers.budget === BELOW_PRICE;
+  const higher = answers.budget === ABOVE_PRICE;
+  const questions: QuestionId[] = other
+    ? ["budget", "other", "when"]
+    : higher
+      ? ["budget", "higher", "wish", "when"]
+      : ["budget", "wish", "when"];
   const STEPS = questions.length + 1;
-  const formKey = other ? PURE_SEA_FORM_OTHER : PURE_SEA_FORM;
-  const max = OTHER_BUDGETS[answers[3] ?? 0] ?? OTHER_BUDGETS[0]!;
+  const formKey = other ? PURE_SEA_FORM_OTHER : higher ? PURE_SEA_FORM_HIGHER : PURE_SEA_FORM;
+  const max = OTHER_BUDGETS[answers.other ?? 0] ?? OTHER_BUDGETS[0]!;
+  const visit = !other && answers.wish === VIEWING;
 
   const move = (n: number) => {
     setStep(n);
     // The next question is read out and stays in view; not on first load.
     requestAnimationFrame(() => head.current?.focus({ preventScroll: true }));
   };
-  const pick = (v: number) => {
-    setAnswers((a) => [...a.slice(0, step), v]);
+  const pick = (id: QuestionId, v: number) => {
+    setAnswers((a) => ({ ...a, [id]: v }));
     move(step + 1);
   };
 
   /** For our own team (HighLevel, WhatsApp, GOAT): always in Dutch, the kind of lead first. */
   const summary = () => {
     const nl = PURE_SEA.nl;
-    const said = (q: { options: string[] }, i: number) => q.options[answers[i] ?? -1] ?? "?";
+    const said = (id: QuestionId) => nl[id].options[answers[id] ?? -1] ?? "?";
     return [
       other
         ? "GEWONE LEAD via de Pure Sea-campagne: zoekt een andere woning"
-        : `PURE SEA-LEAD: Penthouse 3.07, Villajoyosa (${nl.price}), budget past`,
-      `Wens: ${said(nl.wish, 0)}`,
-      `Termijn: ${said(nl.when, 1)}`,
-      `Budget: ${other ? said(nl.other, 3) : said(nl.budget, 2)}`,
+        : higher
+          ? `PURE SEA-LEAD, HOGER BUDGET: Penthouse 3.07, Villajoyosa (${nl.price}). Toon ook Las Colinas en VAPF`
+          : `PURE SEA-LEAD: Penthouse 3.07, Villajoyosa (${nl.price}), budget past`,
+      `Budget: ${said(other ? "other" : higher ? "higher" : "budget")}`,
+      ...(other ? [] : [`Wens: ${said("wish")}`]),
+      `Termijn: ${said("when")}`,
       `Taal van de lead: ${lang === "nl" ? "Nederlands" : "Engels"}`,
     ].join("\n");
   };
@@ -434,14 +449,41 @@ function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock 
     }
   };
 
-  const q = questions[step];
+  const id = questions[step];
+  const q = id && c[id];
+  const route = id === "other" ? c.other : id === "higher" ? c.higher : null;
+  // The WhatsApp assistant (contact.botWhatsapp) takes it from here, with the home in the message.
+  const message = other
+    ? c.other.whatsappText
+    : visit
+      ? c.visitWhatsappText(first)
+      : c.whatsappText;
+  const whatsapp = (
+    <a
+      className={`btn ${visit ? "btn-gold" : "btn-line"}`}
+      href={`https://wa.me/${contact.botWhatsapp}?text=${encodeURIComponent(message)}`}
+      target="_blank"
+      rel="noopener"
+    >
+      {visit ? c.visitWhatsapp : c.whatsapp} <Icon name="phone" />
+    </a>
+  );
   if (step === STEPS)
     return (
       <div className="pz-card" role="status">
         <h3 ref={head} tabIndex={-1}>
-          {other ? c.other.doneTitle(first) : c.doneTitle(first)}
+          {other ? c.other.doneTitle(first) : visit ? c.visitDoneTitle(first) : c.doneTitle(first)}
         </h3>
-        <p>{other ? c.other.doneText : c.doneText}</p>
+        <p>
+          {other
+            ? c.other.doneText
+            : visit
+              ? c.visitDoneText
+              : higher
+                ? c.higher.doneText
+                : c.doneText}
+        </p>
+        {visit && whatsapp}
         {other ? (
           <a
             className="btn btn-gold"
@@ -450,18 +492,16 @@ function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock 
             {c.other.see} <Icon name="arrow" />
           </a>
         ) : (
-          <a className="btn btn-gold" href={c.pdf} target="_blank" rel="noopener">
+          <a
+            className={`btn ${visit ? "btn-line" : "btn-gold"}`}
+            href={c.pdf}
+            target="_blank"
+            rel="noopener"
+          >
             {c.download} <Icon name="arrow" />
           </a>
         )}
-        <a
-          className="btn btn-line"
-          href={`https://wa.me/${contact.botWhatsapp}?text=${encodeURIComponent(other ? c.other.whatsappText : c.whatsappText)}`}
-          target="_blank"
-          rel="noopener"
-        >
-          {c.whatsapp} <Icon name="phone" />
-        </a>
+        {!visit && whatsapp}
       </div>
     );
   return (
@@ -476,21 +516,23 @@ function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock 
         <i style={{ transform: `scaleX(${(step + 1) / STEPS})` }} aria-hidden="true" />
       </div>
       {q ? (
-        <div key={step} className="pz-step">
+        <div key={id} className="pz-step">
           <h3 ref={head} tabIndex={-1}>
-            {step === 3 ? c.other.title : q.q}
+            {route ? route.title : q.q}
           </h3>
-          {step === 3 && (
+          {route && (
             <>
               <p>
-                {stock
-                  ? c.other.text(
-                      (Math.floor(stock.total / 100) * 100).toLocaleString(
-                        lang === "nl" ? "nl-BE" : "en-GB",
-                      ),
-                      formatPrice(stock.from),
-                    )
-                  : c.other.textNoStock}
+                {id === "higher"
+                  ? c.higher.text
+                  : stock
+                    ? c.other.text(
+                        (Math.floor(stock.total / 100) * 100).toLocaleString(
+                          lang === "nl" ? "nl-BE" : "en-GB",
+                        ),
+                        formatPrice(stock.from),
+                      )
+                    : c.other.textNoStock}
               </p>
               <p className="pz-q">{q.q}</p>
             </>
@@ -500,8 +542,8 @@ function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock 
               key={o}
               type="button"
               className="pz-opt"
-              aria-pressed={answers[step] === i}
-              onClick={() => pick(i)}
+              aria-pressed={answers[id] === i}
+              onClick={() => pick(id, i)}
             >
               {o} <Icon name="arrow" />
             </button>
