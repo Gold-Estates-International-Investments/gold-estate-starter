@@ -109,6 +109,8 @@ export interface PlacePageData {
   written_at: string | null;
   /** Other places of the same kind in the town with a page of their own. */
   others: Array<{ name: string; slug: string }>;
+  /** Whether the town has a list page of this kind (MIN_PLACES); else no link to it. */
+  hasList: boolean;
 }
 
 export async function placePage(
@@ -117,10 +119,18 @@ export async function placePage(
   place: string,
 ): Promise<PlacePageData | null> {
   const list = (await index()).get(slug) ?? [];
-  const town = list.find((x) => x.rubric === rubric)?.town;
+  // A live page whose town has fewer than MIN_PLACES of its kind has no town list, but the
+  // sitemap lists it (liveGuides), so look the town up there too (24 Dec 2026: Dénia museum
+  // redirected to the town page and showed up as 8 broken links).
+  const own = list.find((x) => x.rubric === rubric);
+  const town =
+    own?.town ??
+    (await liveGuides()).find(
+      (g) => g.rubric === rubric && g.slug === place && townSlug(g.town) === slug,
+    )?.town;
   if (!town) return null;
   const [rows, all] = await Promise.all([
-    rpc<Array<Omit<PlacePageData, "rubric" | "slug" | "others">>>("guide_place", {
+    rpc<Array<Omit<PlacePageData, "rubric" | "slug" | "others" | "hasList">>>("guide_place", {
       _town: town,
       _type: rubric,
       _slug: place,
@@ -135,6 +145,7 @@ export async function placePage(
     ...row,
     rubric,
     slug: place,
+    hasList: !!own,
     others: all
       .filter((p) => p.guide_slug && p.guide_slug !== place)
       .slice(0, 8)
