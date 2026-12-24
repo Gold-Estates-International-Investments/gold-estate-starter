@@ -21,6 +21,8 @@ interface Line {
   text: string;
   choices?: { label: string; say: string }[];
   show?: AssistantAnswer["show"];
+  /** WhatsApp message of someone who wants to set a time right away. */
+  book?: string;
 }
 const ASKED = "pz-asked";
 const SAVED = "pz-talk";
@@ -266,9 +268,14 @@ export function PureSeaTalk({
     void say(text, `card-${style ?? "default"}-own`);
   };
   const mine = lines.filter((l) => l.role === "user").map((l) => l.text);
-  const onSent = (name: string) => {
+  const onSent = (name: string, wish: string) => {
     setSent(true);
-    setLines((l) => [...l, { role: "assistant", text: c.thanks(name) }]);
+    setLines((l) => [
+      ...l,
+      wish
+        ? { role: "assistant", text: c.thanksPlan(name, wish), book: c.plan.say(wish, name) }
+        : { role: "assistant", text: c.thanks(name) },
+    ]);
     stay();
   };
 
@@ -318,6 +325,17 @@ export function PureSeaTalk({
                 {c.dossier} <Icon name="arrow" />
               </a>
             )}
+            {last.book && (
+              <a
+                className="btn btn-ink"
+                href={chatUrl(`${copy.intro} ${last.book}`)}
+                target="_blank"
+                rel="noopener"
+                onClick={() => trackChat("chat-book")}
+              >
+                {c.plan.book} <Icon name="arrow" />
+              </a>
+            )}
             {last.show === "contact" && !sent && (
               <Contact lang={lang} style={style} lines={lines} onSent={onSent} />
             )}
@@ -359,7 +377,34 @@ export function PureSeaTalk({
   );
 }
 
-/** Contact details inside the chat: a lead for HighLevel and GOAT, with the conversation. */
+interface Plan {
+  kind?: "video" | "visit";
+  day: string;
+  part?: "morning" | "afternoon" | "evening";
+}
+
+/** "Bezichtiging ter plaatse, vrijdag 2 januari, namiddag"; "" without a preference. */
+function planText(plan: Plan, lang: PureSeaLang): string {
+  const c = PURE_SEA_CHAT[lang].talk.plan;
+  return [
+    plan.kind && c.kinds[plan.kind],
+    plan.day &&
+      new Date(`${plan.day}T12:00:00`).toLocaleDateString(lang === "nl" ? "nl-BE" : "en-GB", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      }),
+    plan.part && c.parts[plan.part].toLowerCase(),
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/**
+ * In the chat: first the preferred appointment, then the contact details. Together with the
+ * conversation they become a lead for HighLevel and GOAT. GOAT has no way to read or book its
+ * calendar from here (docs/goat-booking-api.md), so this never promises a time.
+ */
 function Contact({
   lang,
   style,
@@ -369,10 +414,13 @@ function Contact({
   lang: PureSeaLang;
   style: SocialStyle | undefined;
   lines: Line[];
-  onSent: (firstName: string) => void;
+  /** With the preferred appointment in the visitor's language, or "". */
+  onSent: (firstName: string, wish: string) => void;
 }) {
   const { t, locale } = useI18n();
   const c = PURE_SEA_CHAT[lang].talk;
+  const [plan, setPlan] = useState<Plan>({ day: "" });
+  const [planned, setPlanned] = useState(false);
   const [bad, setBad] = useState("");
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
@@ -384,6 +432,9 @@ function Contact({
     const head = [
       `PURE SEA-LEAD via de chat: Penthouse 3.07, Villajoyosa (${PURE_SEA.nl.price})`,
       `Taal van de lead: ${lang === "nl" ? "Nederlands" : "Engels"}`,
+      ...(planText(plan, "nl")
+        ? [`Voorkeur afspraak: ${planText(plan, "nl")} (nog te bevestigen)`]
+        : []),
       ...(style ? [`Stijl van de advertentie: ${style}`] : []),
       "",
       "Gesprek met de digitale assistent:",
@@ -470,7 +521,7 @@ function Contact({
           externalId: result.metaExternalId,
         },
       });
-      onSent(lead.firstName);
+      onSent(lead.firstName, planText(plan, lang));
     } catch {
       setStatus(c.notSent);
       setSending(false);
@@ -484,6 +535,57 @@ function Contact({
       <input name={name} type={type} autoComplete={auto} aria-invalid={bad === name} />
     </label>
   );
+  const p = c.plan;
+  const choose = <K extends "kind" | "part">(
+    name: K,
+    label: string,
+    all: Record<string, string>,
+  ) => (
+    <fieldset>
+      <legend>{label}</legend>
+      {Object.entries(all).map(([key, text]) => (
+        <button
+          key={key}
+          type="button"
+          aria-pressed={plan[name] === key}
+          onClick={() =>
+            setPlan((was) => ({ ...was, [name]: was[name] === key ? undefined : key }))
+          }
+        >
+          {text}
+        </button>
+      ))}
+    </fieldset>
+  );
+  if (!planned) {
+    const soonest = new Date(Date.now() + 24 * 3600_000).toLocaleDateString("sv-SE");
+    return (
+      <form
+        className="dl-form pz-talk-contact"
+        aria-label={p.title}
+        onSubmit={(e) => {
+          e.preventDefault();
+          setPlanned(true);
+        }}
+      >
+        {choose("kind", p.kind, p.kinds)}
+        <label>
+          <span>{p.day}</span>
+          <input
+            type="date"
+            min={soonest}
+            value={plan.day}
+            onChange={(e) => setPlan((was) => ({ ...was, day: e.target.value }))}
+          />
+        </label>
+        {choose("part", p.part, p.parts)}
+        <button className="btn btn-gold" type="submit">
+          {p.next} <Icon name="arrow" />
+        </button>
+        <p className="pz-note">{p.note}</p>
+      </form>
+    );
+  }
   return (
     <form
       className="dl-form pz-talk-contact"
