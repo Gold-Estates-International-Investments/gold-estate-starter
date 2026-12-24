@@ -239,6 +239,8 @@ export function trackMetaLead(input: {
   form: string;
   region?: string | undefined;
   eventId?: string | undefined;
+  /** Name of the extra event for a lead whose budget fits (to steer the ads on later). */
+  qualified?: string | undefined;
   user?: {
     email?: string;
     phone?: string;
@@ -276,6 +278,13 @@ export function trackMetaLead(input: {
       },
       ...(input.eventId ? [{ eventID: input.eventId }] : []),
     );
+    if (input.qualified)
+      win.fbq(
+        "trackCustom",
+        input.qualified,
+        { content_name: input.form },
+        ...(input.eventId ? [{ eventID: `${input.eventId}-q` }] : []),
+      );
   } catch {
     // Tracking never breaks a form.
   }

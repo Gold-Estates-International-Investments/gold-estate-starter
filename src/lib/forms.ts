@@ -4,13 +4,22 @@
  * (source, data.form_id, data.form_name, data.tags), which handles WhatsApp, tags and GOAT.
  *
  * Nothing to register: any form key sent with sendLead({ form: "<key>" }) automatically gets
- * its own ID "gold-estates-<key>" and name "Gold Estates — <Key>". The three forms below keep the
- * IDs they already had, so nothing changes for them.
+ * its own ID "gold-estates-<key>" and name "Gold Estates — <Key>". The first three forms below keep
+ * the IDs they already had, so nothing changes for them.
  */
 const KNOWN: Record<string, { id: string; name: string }> = {
   contact: { id: "gold-estates-talk", name: "Gold Estates — Let's talk" },
   viewing: { id: "gold-estates-viewing", name: "Gold Estates — Viewing request" },
   favorites: { id: "gold-estates-favorites", name: "Gold Estates — Favourites" },
+  // Campaign page of the penthouse: a buyer for it, or an ordinary lead with another budget.
+  "vragenlijst-pure-sea": {
+    id: "gold-estates-vragenlijst-pure-sea",
+    name: "Gold Estates — PURE SEA Penthouse 3.07",
+  },
+  "vragenlijst-pure-sea-ander-budget": {
+    id: "gold-estates-vragenlijst-pure-sea-ander-budget",
+    name: "Gold Estates — Gewone lead via Pure Sea-campagne",
+  },
 };
 
 /** "newsletter-dubai" → "Newsletter dubai" */
