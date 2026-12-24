@@ -19,8 +19,11 @@ const PRICE = { input: 4, cacheWrite: 5, cacheRead: 0.2, output: 20 };
 const TASK = "chat-pure-sea";
 /** All visitors together, per day (UTC). At most $31 in a month. */
 const DAY_BUDGET_USD = 1;
-/** Messages per visitor: normal use, and when Cloudflare could not confirm a person. */
-const PER_DAY = { person: 40, unsure: 12 };
+/**
+ * Messages per internet address: normal use, and when Cloudflare could not confirm a person.
+ * Phones and offices share an address, so this is for several visitors; the day budget caps cost.
+ */
+const PER_DAY = { person: 80, unsure: 40 };
 const PASS_MS = 2 * 3600_000;
 
 const Output = z.object({
