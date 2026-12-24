@@ -27,13 +27,13 @@ interface DrivePlaceBase {
   rol: string;
   /** Shared items below this folder that get the same access from it. */
   eronder: number;
+  eigenaar: string;
+  van_mij: boolean;
   /** False when only the file's owner can change it. */
   kan: boolean;
 }
 
 export interface DriveLink extends DrivePlaceBase {
-  eigenaar: string;
-  van_mij: boolean;
   vindbaar: boolean;
   gewijzigd: string;
   gevoelig: boolean;
@@ -42,6 +42,8 @@ export interface DriveLink extends DrivePlaceBase {
 
 export interface DrivePlace extends DrivePlaceBase {
   drive: boolean;
+  /** Files (bestand_id in `links`) whose open link still lets anyone in here. */
+  open_links: string[];
 }
 
 export interface DrivePerson {
