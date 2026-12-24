@@ -192,6 +192,9 @@ type Copy = (typeof PURE_SEA)[PureSeaLang];
 function Day({ c }: { c: Copy }) {
   const box = useRef<HTMLElement>(null);
   const [on, setOn] = useState(0);
+  // All photos load as soon as the visitor starts to scroll, so a scene never shows the
+  // photo of the one before it.
+  const [load, setLoad] = useState(false);
   useEffect(() => {
     let id = 0;
     const read = () => {
@@ -204,6 +207,7 @@ function Day({ c }: { c: Copy }) {
       setOn(Math.floor(p * DAY.length));
     };
     const onScroll = () => {
+      setLoad(true);
       id ||= requestAnimationFrame(read);
     };
     read();
@@ -236,7 +240,7 @@ function Day({ c }: { c: Copy }) {
               alt=""
               width={1080}
               height={1920}
-              loading={i < 2 ? "eager" : "lazy"}
+              loading={load || i < 2 ? "eager" : "lazy"}
               className={i === on ? "is-on" : i < on ? "is-past" : ""}
             />
           ))}
