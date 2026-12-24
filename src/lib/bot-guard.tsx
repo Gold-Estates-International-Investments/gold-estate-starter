@@ -60,7 +60,14 @@ const LANG: Record<string, string> = {
  */
 export function useBotGuard() {
   const { locale } = useI18n();
+  // State as well as a ref: a form that opens later (last step of the questions) still gets its
+  // check, because the effect below runs again once the box is on the page.
   const box = useRef<HTMLDivElement | null>(null);
+  const [mounted, setMounted] = useState<HTMLDivElement | null>(null);
+  const place = useCallback((el: HTMLDivElement | null) => {
+    box.current = el;
+    setMounted(el);
+  }, []);
   const widget = useRef<string | null>(null);
   const token = useRef<string>("");
   const waiters = useRef<Array<(t: string) => void>>([]);
@@ -71,7 +78,10 @@ export function useBotGuard() {
 
   useEffect(() => {
     openedAt.current = Date.now();
-    const el = box.current;
+  }, [locale.code, generation]);
+
+  useEffect(() => {
+    const el = mounted;
     if (!SITE_KEY || !el) return;
     let cancelled = false;
     const start = () => {
@@ -148,9 +158,9 @@ export function useBotGuard() {
         // Already gone.
       }
       widget.current = null;
-      box.current?.classList.remove("is-interactive");
+      el.classList.remove("is-interactive");
     };
-  }, [locale.code, generation]);
+  }, [locale.code, generation, mounted]);
 
   /**
    * Token (waits at most 1.5 s for Turnstile, normally it is ready already) and the time the
@@ -185,6 +195,6 @@ export function useBotGuard() {
     setGeneration((g) => g + 1);
   }, []);
 
-  const widgetEl = <div ref={box} className="bot-guard" />;
+  const widgetEl = <div ref={place} className="bot-guard" />;
   return { widget: widgetEl, proof, reset, debugCode };
 }

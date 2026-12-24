@@ -59,6 +59,7 @@ export function PureSeaLanding({ stock }: { stock: Stock | null }) {
         <a className="pz-logo" href={localeHome(locale.code)} aria-label="Gold Estates">
           <img src="/assets/logo-negative.svg" alt="" width={200} height={37} />
         </a>
+        <ChatBubble c={c} className="is-hero" />
         <div className="pz-hero-text">
           <h1>{c.title}</h1>
           <p className="pz-where">{c.where}</p>
@@ -178,7 +179,8 @@ export function PureSeaLanding({ stock }: { stock: Stock | null }) {
         </div>
       </footer>
 
-      <StickyBar price={c.price} label={c.ctaDossier} />
+      <StickyBar c={c} price={c.price} label={c.ctaBar} />
+      <ChatBubble c={c} className="is-float" />
     </div>
   );
 }
@@ -286,6 +288,13 @@ type QuestionId = "budget" | "higher" | "other" | "wish" | "when";
 /** The answer to the wish question that asks for a private viewing. */
 const VIEWING = 1;
 
+/** Lets the request finish when the visitor leaves the page (browsers allow this up to 64 KB). */
+const outliveThePage: typeof fetch = (url, init) =>
+  fetch(url, {
+    ...init,
+    keepalive: typeof init?.body === "string" && new Blob([init.body]).size < 60_000,
+  });
+
 /**
  * The budget comes first and picks the route. It fits: wish, timing, contact details, and the
  * dossier opens at once. Higher: the same, plus the range for larger villas. Lower: a warm way
@@ -299,6 +308,8 @@ function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock 
   const [status, setStatus] = useState("");
   const [bad, setBad] = useState("");
   const [sending, setSending] = useState(false);
+  // Set when a request did not arrive after all: sends the same request again.
+  const [retry, setRetry] = useState<(() => void) | null>(null);
   const head = useRef<HTMLHeadingElement>(null);
   const sendLead = useServerFn(sendLeadFn);
   const guard = useBotGuard();
@@ -388,60 +399,68 @@ function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock 
     }
     setSending(true);
     setStatus(t.talk.sending);
-    try {
-      const proof = await guard.proof();
-      const context = leadContext();
-      // Everyone counts as a Lead; a fitting budget is reported on top (trackMetaLead,
-      // "qualified"), so the ads can later be steered to people with the right budget.
-      const eventId = newMetaLeadEventId();
-      const result = (await sendLead({
-        data: {
-          ...lead,
-          ...proof,
+    const proof = await guard.proof();
+    const context = leadContext();
+    // The board's automatic airport says nothing about this visitor; only a chosen one goes along.
+    const { airport, ...behaviour } = behaviourFields();
+    // Everyone counts as a Lead; a fitting budget is reported on top (trackMetaLead,
+    // "qualified"), so the ads can later be steered to people with the right budget.
+    const eventId = newMetaLeadEventId();
+    const request = {
+      ...lead,
+      ...proof,
+      form: formKey,
+      ...context,
+      ...(eventId
+        ? {
+            meta: {
+              ...("meta" in context && context.meta ? context.meta : {}),
+              event_id: eventId,
+            },
+          }
+        : {}),
+      ...behaviour,
+      ...(airport?.chosen ? { airport } : {}),
+      ...(other
+        ? {}
+        : { property: { title: "Pure Sea Penthouse 3.07, Villajoyosa", ref: PURE_SEA_REF } }),
+    };
+    const send = async (data: typeof request) => {
+      setRetry(null);
+      try {
+        const result = (await sendLead({ data, fetch: outliveThePage })) as {
+          ok: boolean;
+          visitor?: string;
+          metaExternalId?: string;
+        };
+        if (!result.ok) throw new Error("not stored");
+        rememberVisitor(result.visitor);
+        const stored = withStoredPhone(lead, result);
+        trackLeadSubmission(stored, formKey);
+        trackGenerateLead({ form: formKey, language: locale.code });
+        trackMetaLead({
           form: formKey,
-          ...context,
-          ...(eventId
-            ? {
-                meta: {
-                  ...("meta" in context && context.meta ? context.meta : {}),
-                  event_id: eventId,
-                },
-              }
-            : {}),
-          ...behaviourFields(),
-          ...(other
-            ? {}
-            : { property: { title: "Pure Sea Penthouse 3.07, Villajoyosa", ref: PURE_SEA_REF } }),
-        },
-      })) as { ok: boolean; visitor?: string; metaExternalId?: string };
-      guard.reset();
-      if (!result.ok) {
-        setStatus(t.talk.errSend);
-        return;
+          ...(other ? {} : { qualified: "PureSeaQualifiedLead" }),
+          region: "Pure Sea Villajoyosa",
+          eventId,
+          user: {
+            email: stored.email,
+            phone: stored.phone,
+            firstName: stored.firstName,
+            lastName: stored.lastName,
+            externalId: result.metaExternalId,
+          },
+        });
+      } catch {
+        // A security token works once, so the second try goes without it.
+        setRetry(() => () => void send({ ...data, token: undefined }));
       }
-      rememberVisitor(result.visitor);
-      const stored = withStoredPhone(lead, result);
-      trackLeadSubmission(stored, formKey);
-      trackGenerateLead({ form: formKey, language: locale.code });
-      trackMetaLead({
-        form: formKey,
-        ...(other ? {} : { qualified: "PureSeaQualifiedLead" }),
-        region: "Pure Sea Villajoyosa",
-        eventId,
-        user: {
-          email: stored.email,
-          phone: stored.phone,
-          firstName: stored.firstName,
-          lastName: stored.lastName,
-          externalId: result.metaExternalId,
-        },
-      });
-      done();
-    } catch {
-      setStatus(t.talk.errSend);
-    } finally {
-      setSending(false);
-    }
+    };
+    // The dossier opens at once; the request goes to our CRM meanwhile (that takes seconds).
+    void send(request);
+    setSending(false);
+    guard.reset();
+    done();
   };
 
   const id = questions[step];
@@ -478,6 +497,14 @@ function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock 
                 ? c.higher.doneText
                 : c.doneText}
         </p>
+        {retry && (
+          <p className="pz-retry" role="alert">
+            {c.notSent}{" "}
+            <button type="button" onClick={retry}>
+              {c.sendAgain}
+            </button>
+          </p>
+        )}
         {visit && whatsapp}
         {other ? (
           <a
@@ -596,7 +623,7 @@ function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock 
 }
 
 /** Price and button at the bottom, from below the first screen until the form is in view. */
-function StickyBar({ price, label }: { price: string; label: string }) {
+function StickyBar({ c, price, label }: { c: Copy; price: string; label: string }) {
   const [show, setShow] = useState(false);
   useEffect(() => {
     const form = document.getElementById("dossier");
@@ -614,6 +641,29 @@ function StickyBar({ price, label }: { price: string; label: string }) {
       <a className="btn btn-gold" href="#dossier">
         {label} <Icon name="arrow" />
       </a>
+      <ChatBubble c={c} className="is-bar" />
     </div>
+  );
+}
+
+/**
+ * Opens a WhatsApp chat with the assistant (contact.botWhatsapp), with the penthouse in the message.
+ * Floats at the bottom right on a wide screen; on a phone it sits next to the logo and in the bar,
+ * so it never covers a button or the form.
+ */
+function ChatBubble({ c, className }: { c: Copy; className: string }) {
+  return (
+    <a
+      className={`pz-chat ${className}`}
+      href={`https://wa.me/${contact.botWhatsapp}?text=${encodeURIComponent(c.chatText)}`}
+      target="_blank"
+      rel="noopener"
+      aria-label={c.chatLabel}
+    >
+      <span>{c.chatLabel}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.2 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2Zm0 17.8a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20Zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.6.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.6-1.3a.4.4 0 0 0 0-.4l-.7-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9.9-.9 2.2s1 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.7.5-.1 1.4-.6 1.6-1.2.2-.6.2-1 .1-1.1l-.5-.3Z" />
+      </svg>
+    </a>
   );
 }

@@ -246,35 +246,35 @@ export const sendLead = createServerFn({ method: "POST" })
       guideLink(),
       knownVisitor(lead.email),
     ]);
-    if (id == null) {
-      // Not stored (database down): send it on now, before answering, so it is not lost.
-      const result = await deliverLead(null, delivery);
-      if (!result.ok) return { ok: false, error: "server" };
-    } else if (!guard.limited) {
-      // HighLevel (with the tags) and XMS Messenger (which hands the lead to GOAT) are sent
-      // BEFORE answering. Sent "in the background" (4 Dec) they were cut off on the live host
-      // once the answer had gone: only the browser's own HighLevel submission arrived, without
-      // tags and never in GOAT (5 and 7 Dec). A failed send is still retried at night.
-      try {
-        await deliverLead(id, delivery);
-      } catch (err) {
-        console.error("deliver lead failed", err);
-      }
-    }
+    // The visitor waits for this, so the CRM send, the Meta Lead and the mails run side by side.
+    // HighLevel (with the tags) and XMS Messenger (which hands the lead to GOAT) are sent BEFORE
+    // answering. Sent "in the background" (4 Dec) they were cut off on the live host once the
+    // answer had gone: only the browser's own HighLevel submission arrived, without tags and
+    // never in GOAT (5 and 7 Dec). A failed send is still retried at night.
+    const deliver = async () => {
+      // Not stored (database down): send it on now, so it is not lost.
+      if (id == null) return (await deliverLead(null, delivery)).ok;
+      if (!guard.limited)
+        await deliverLead(id, delivery).catch((err: unknown) =>
+          console.error("deliver lead failed", err),
+        );
+      return true;
+    };
     // The questionnaire's Lead for the Conversions API, with the same event id as the pixel Lead
     // and the hashed customer data the pixel lacks (docs/meta-ads.md §6). Only with marketing
     // consent (the browser only sends an event id then), never for tests or held-back leads.
-    let metaExternalId: string | null = null;
-    if (meta?.event_id && track && !guard.limited && form.startsWith("vragenlijst")) {
+    const metaLead = async (): Promise<string | null> => {
+      if (!(meta?.event_id && track && !guard.limited && form.startsWith("vragenlijst")))
+        return null;
       const { leadExternalId } = await import("./meta/capi");
       const { sendWebLead } = await import("./meta/capi.server");
-      metaExternalId = id != null ? await leadExternalId(id) : null;
+      const externalId = id != null ? await leadExternalId(id) : null;
       const req = getRequest();
       await sendWebLead({
         eventId: meta.event_id,
         at: new Date(),
         form,
-        externalId: metaExternalId,
+        externalId,
         lead: { ...lead, country: country?.toLowerCase() ?? null },
         url: page ? `${(await import("./site-url.server")).siteUrl()}${page}` : null,
         ip: req?.headers.get("cf-connecting-ip") ?? null,
@@ -282,14 +282,27 @@ export const sendLead = createServerFn({ method: "POST" })
         fbc: meta.fbc ?? null,
         fbp: meta.fbp ?? null,
       });
-    }
-    if (!guard.limited) {
+      return externalId;
+    };
+    const mails = async () => {
+      if (guard.limited) return;
       const after = () =>
         afterLead({ lead, form, page, property, guide, download, alert, behaviour, country });
       // Mails and the weekly list may follow the answer only where the host keeps the work alive.
       if (canRunInBackground()) runInBackground("after lead", after);
       else await after().catch((err: unknown) => console.error("after lead failed", err));
-    }
+    };
+    // Lost in both places (not stored, not in HighLevel): the visitor must try again, so no
+    // confirmation mail and no Lead for Meta either.
+    if (id == null && !(await deliver())) return { ok: false, error: "server" };
+    const [, metaExternalId] = await Promise.all([
+      id == null ? true : deliver(),
+      metaLead().catch((err: unknown) => {
+        console.error("meta lead failed", err);
+        return null;
+      }),
+      mails(),
+    ]);
     return {
       ok: true,
       track: track && !guard.limited,
