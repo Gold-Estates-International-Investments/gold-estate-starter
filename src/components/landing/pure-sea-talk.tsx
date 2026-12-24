@@ -86,6 +86,8 @@ export function PureSeaTalk({
   const ask = useServerFn(askAssistant);
   const talking = lines.some((l) => l.role === "user");
   const last = lines.at(-1);
+  // Stays under every later answer: the more appointments book themselves, the better.
+  const book = lines.find((l) => l.book)?.book;
 
   const first = (which: "ask" | "back"): Line => {
     const question = which === "back" ? copy.back : copy.ask[style ?? "default"];
@@ -272,9 +274,7 @@ export function PureSeaTalk({
     setSent(true);
     setLines((l) => [
       ...l,
-      wish
-        ? { role: "assistant", text: c.thanksPlan(name, wish), book: c.plan.say(wish, name) }
-        : { role: "assistant", text: c.thanks(name) },
+      { role: "assistant", text: c.thanks(name, wish), book: c.plan.say(wish, name) },
     ]);
     stay();
   };
@@ -325,10 +325,10 @@ export function PureSeaTalk({
                 {c.dossier} <Icon name="arrow" />
               </a>
             )}
-            {last.book && (
+            {book && (
               <a
-                className="btn btn-ink"
-                href={chatUrl(`${copy.intro} ${last.book}`)}
+                className="btn btn-gold"
+                href={chatUrl(`${copy.intro} ${book}`)}
                 target="_blank"
                 rel="noopener"
                 onClick={() => trackChat("chat-book")}
@@ -435,6 +435,7 @@ function Contact({
       ...(planText(plan, "nl")
         ? [`Voorkeur afspraak: ${planText(plan, "nl")} (nog te bevestigen)`]
         : []),
+      "Kreeg na het versturen de knop om meteen te boeken via WhatsApp: kijk eerst in GOAT of er al een afspraak staat.",
       ...(style ? [`Stijl van de advertentie: ${style}`] : []),
       "",
       "Gesprek met de digitale assistent:",

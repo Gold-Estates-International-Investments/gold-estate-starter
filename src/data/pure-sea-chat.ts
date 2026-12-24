@@ -62,8 +62,8 @@ interface ChatCopy {
       book: string;
       say: (wish: string, first: string) => string;
     };
-    thanks: (first: string) => string;
-    thanksPlan: (first: string, wish: string) => string;
+    /** After sending; the wish is "" for someone who chose no preference. */
+    thanks: (first: string, wish: string) => string;
     notSent: string;
   };
 }
@@ -242,15 +242,14 @@ export const PURE_SEA_CHAT: Record<PureSeaLang, ChatCopy> = {
         day: "Voorkeursdag",
         part: "Moment",
         parts: { morning: "Voormiddag", afternoon: "Namiddag", evening: "Avond" },
-        note: "Dit is je voorkeur. Een adviseur bevestigt het juiste uur.",
+        note: "Dit is je voorkeur. Het juiste uur leg je daarna vast.",
         next: "Verder",
-        book: "Leg meteen een uur vast via WhatsApp",
-        say: (wish, first) => `Ik wil graag een afspraak: ${wish}. Mijn naam is ${first}.`,
+        book: "Leg mijn afspraak meteen vast",
+        say: (wish, first) =>
+          `Ik wil graag een afspraak vastleggen${wish && `: ${wish}`}. Mijn naam is ${first}.`,
       },
-      thanks: (first) =>
-        `Dank je, ${first}. Een adviseur leest ons gesprek en neemt binnen 1 werkdag contact met je op. Wat wil je intussen nog weten?`,
-      thanksPlan: (first, wish) =>
-        `Dank je, ${first}. Je voorkeur: ${wish}. Een adviseur neemt binnen 1 werkdag contact op en bevestigt het uur. Wil je het nu al vastleggen, dan kan dat via WhatsApp.`,
+      thanks: (first, wish) =>
+        `Dank je, ${first}. Nog één stap: leg je afspraak meteen vast via WhatsApp. ${wish ? `Je voorkeur staat al klaar in het bericht: ${wish}.` : "Je bericht staat al klaar."} Doe je dat liever niet, dan neemt een adviseur binnen 1 werkdag contact met je op.`,
       notSent: "Dat is niet aangekomen. Probeer het nog eens.",
     },
     next: {
@@ -407,15 +406,14 @@ export const PURE_SEA_CHAT: Record<PureSeaLang, ChatCopy> = {
         day: "Preferred day",
         part: "Time of day",
         parts: { morning: "Morning", afternoon: "Afternoon", evening: "Evening" },
-        note: "This is your preference. An adviser confirms the exact time.",
+        note: "This is your preference. You set the exact time in the next step.",
         next: "Continue",
-        book: "Set a time now on WhatsApp",
-        say: (wish, first) => `I would like an appointment: ${wish}. My name is ${first}.`,
+        book: "Set my appointment now",
+        say: (wish, first) =>
+          `I would like to set an appointment${wish && `: ${wish}`}. My name is ${first}.`,
       },
-      thanks: (first) =>
-        `Thank you, ${first}. An adviser will read our conversation and contact you within 1 working day. What else would you like to know in the meantime?`,
-      thanksPlan: (first, wish) =>
-        `Thank you, ${first}. Your preference: ${wish}. An adviser contacts you within 1 working day and confirms the time. If you would rather set it now, you can do so on WhatsApp.`,
+      thanks: (first, wish) =>
+        `Thank you, ${first}. One step left: set your appointment now on WhatsApp. ${wish ? `Your preference is already in the message: ${wish}.` : "Your message is ready."} If you would rather not, an adviser contacts you within 1 working day.`,
       notSent: "That did not arrive. Please try again.",
     },
     next: {

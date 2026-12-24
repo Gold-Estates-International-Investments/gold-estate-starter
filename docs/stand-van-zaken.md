@@ -650,8 +650,8 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   form-vragenlijst-pure-sea-chat, "PURE SEA-LEAD via de chat". WhatsApp blijft een keuze; dat bericht begint altijd met Pure
   Sea Penthouse 3.07 (enkel daaraan zijn die leads in GOAT te herkennen).
 - Afspraak in de chat: de klant kiest een voorkeur (videogesprek of bezichtiging, dag, moment). Die staat bovenaan de lead als
-  "Voorkeur afspraak" en een adviseur bevestigt. Echt boeken in de GOAT-agenda kan enkel Aisha: na verzenden staat er een knop naar
-  WhatsApp met die voorkeur ingevuld. Rechtstreeks boeken vraagt twee functies van Goat Marketing (docs/goat-booking-api.md).
+  "Voorkeur afspraak" en een adviseur bevestigt. Echt boeken in de GOAT-agenda kan enkel Aisha: Bruno wil zoveel mogelijk automatisch geboekt (24 dec): na verzenden is de hoofdknop
+  "Leg mijn afspraak meteen vast", naar Aisha op WhatsApp met die voorkeur ingevuld. De lead is dan al bij de verkoper. Rechtstreeks boeken vraagt twee functies van Goat Marketing (docs/goat-booking-api.md).
 - Kosten van de chat: vast plafond van $ 1 per dag voor alle bezoekers samen (DAY_BUDGET_USD in src/lib/site-chat.server.ts),
   taak "chat-pure-sea" in PMS → Kosten; 40 berichten per bezoeker per dag. Zonder sleutel ANTHROPIC_API_KEY of boven het
   plafond toont de chat het contactformulier en WhatsApp.
