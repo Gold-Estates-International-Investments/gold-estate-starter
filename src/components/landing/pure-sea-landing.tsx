@@ -3,9 +3,16 @@ import { useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ConsentText } from "@/components/consent-text";
 import { Icon } from "@/components/icons";
+import {
+  BrigitteTour,
+  ChatCard,
+  NextSteps,
+  WhatsappMark,
+} from "@/components/landing/pure-sea-chat";
 import { Stars } from "@/components/stars";
 import type { SocialStyle } from "@/components/pms/campaign-video";
-import { contact, googleProfile } from "@/data/gold-estates";
+import { googleProfile } from "@/data/gold-estates";
+import { chatUrl } from "@/data/pure-sea-chat";
 import {
   ABOVE_PRICE,
   BELOW_PRICE,
@@ -26,7 +33,7 @@ import { behaviourFields, rememberVisitor } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
 import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
-import { newMetaLeadEventId, trackGenerateLead, trackMetaLead } from "@/lib/trackers";
+import { newMetaLeadEventId, trackChat, trackGenerateLead, trackMetaLead } from "@/lib/trackers";
 
 interface Stock {
   total: number;
@@ -81,6 +88,8 @@ export function PureSeaLanding({ stock }: { stock: Stock | null }) {
 
       <main>
         <Day c={c} />
+
+        <BrigitteTour lang={lang} style={style} />
 
         <section className="pz-finish">
           <div className="pz-wrap pz-finish-head">
@@ -160,6 +169,7 @@ export function PureSeaLanding({ stock }: { stock: Stock | null }) {
               <a href={googleProfile} target="_blank" rel="noopener">
                 <Stars /> {c.rating}
               </a>
+              <NextSteps lang={lang} />
             </div>
             <Request c={c} lang={lang} stock={stock} />
           </div>
@@ -181,6 +191,7 @@ export function PureSeaLanding({ stock }: { stock: Stock | null }) {
 
       <StickyBar c={c} price={c.price} label={c.ctaBar} />
       <ChatBubble c={c} className="is-float" />
+      <ChatCard lang={lang} style={style} />
     </div>
   );
 }
@@ -475,9 +486,10 @@ function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock 
   const whatsapp = (
     <a
       className={`btn ${visit ? "btn-gold" : "btn-line"}`}
-      href={`https://wa.me/${contact.botWhatsapp}?text=${encodeURIComponent(message)}`}
+      href={chatUrl(message)}
       target="_blank"
       rel="noopener"
+      onClick={() => trackChat(visit ? "visit" : "done")}
     >
       {visit ? c.visitWhatsapp : c.whatsapp} <Icon name="phone" />
     </a>
@@ -655,15 +667,14 @@ function ChatBubble({ c, className }: { c: Copy; className: string }) {
   return (
     <a
       className={`pz-chat ${className}`}
-      href={`https://wa.me/${contact.botWhatsapp}?text=${encodeURIComponent(c.chatText)}`}
+      href={chatUrl(c.chatText)}
       target="_blank"
       rel="noopener"
+      onClick={() => trackChat("bubble")}
       aria-label={c.chatLabel}
     >
       <span>{c.chatLabel}</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 2.2a9.8 9.8 0 0 0-8.4 14.8L2.2 21.8l4.9-1.3A9.8 9.8 0 1 0 12 2.2Zm0 17.8a8 8 0 0 1-4.1-1.1l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 1 1 12 20Zm4.4-6c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.6.1l-.7.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.6-1.3a.4.4 0 0 0 0-.4l-.7-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3c-.2.3-.9.9-.9 2.2s1 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 1.7.7 2.4.8 3.2.7.5-.1 1.4-.6 1.6-1.2.2-.6.2-1 .1-1.1l-.5-.3Z" />
-      </svg>
+      <WhatsappMark />
     </a>
   );
 }

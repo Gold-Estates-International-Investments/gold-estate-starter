@@ -667,6 +667,236 @@
     display: none;
   }
 
+  /* Brigitte's tour */
+  .pz-tour {
+    padding: clamp(72px, 11vw, 150px) 0 0;
+  }
+  .pz-tour-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    align-items: center;
+    gap: 32px clamp(32px, 7vw, 110px);
+  }
+  .pz-tour-video {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    background: var(--night-2);
+  }
+  .pz-tour-video video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pz-tour-video button {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: end start;
+    width: 100%;
+    padding: 22px;
+    border: 0;
+    background: linear-gradient(to top, rgba(16, 19, 21, 0.6), transparent 40%);
+    cursor: pointer;
+  }
+  .pz-tour-video button svg {
+    width: 76px;
+    height: 76px;
+    padding: 18px;
+    border-radius: 50%;
+    background: var(--gold);
+    fill: var(--ink);
+    transition: background-color 0.25s var(--ease);
+  }
+  .pz-tour-video button:hover svg {
+    background: var(--white);
+  }
+  .pz-tour-video button:focus-visible {
+    outline-offset: -4px;
+  }
+  .pz-tour-text > p {
+    margin-top: 18px;
+    max-width: 48ch;
+    color: var(--mist);
+    font-size: 17px;
+  }
+  .pz-tour ol {
+    margin: 24px 0 40px;
+    padding: 0;
+    list-style: none;
+  }
+  .pz-tour ol button {
+    display: grid;
+    grid-template-columns: 5ch 1fr;
+    align-items: center;
+    width: 100%;
+    min-height: 52px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    background: none;
+    color: var(--white);
+    font-size: 17px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pz-tour ol span {
+    color: var(--mist);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  .pz-tour ol button:hover,
+  .pz-tour ol [aria-current],
+  .pz-tour ol [aria-current] span {
+    color: var(--gold-hi);
+  }
+  .pz-tour ol [aria-current] {
+    border-color: var(--gold);
+  }
+  .pz-tour h3 {
+    margin-bottom: 14px;
+    font-size: clamp(23px, 2.2vw, 29px);
+  }
+  .pz-tour-text > .pz-tour-note {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+
+  /* Answers that open WhatsApp */
+  .pz-answers {
+    display: grid;
+    gap: 8px;
+  }
+  .pz-answers a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 16px;
+    background: var(--white);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: background-color 0.25s var(--ease);
+  }
+  .pz-answers a:hover {
+    background: var(--gold);
+  }
+  .pz-answers .icon {
+    flex: none;
+  }
+  .pz-tour .pz-answers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 520px;
+  }
+
+  /* The card that opens by itself */
+  .pz-ask {
+    position: fixed;
+    z-index: 21;
+    right: 24px;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    width: 360px;
+    padding: 8px 20px 16px;
+    background: #f3f0e7;
+    color: var(--ink);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+    animation: pz-ask-in 0.6s var(--ease) both;
+  }
+  @keyframes pz-ask-in {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+  .pz-bar.is-on ~ .pz-ask-live .pz-ask {
+    bottom: calc(168px + env(safe-area-inset-bottom));
+  }
+  .pz-ask-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #166339;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .pz-ask-top > svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+  }
+  .pz-ask button {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .pz-ask-top button {
+    margin: 0 -14px 0 auto;
+  }
+  .pz-ask h2 {
+    margin: 2px 0 14px;
+    font-size: 23px;
+    font-weight: 400;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+  }
+  .pz-ask form {
+    display: flex;
+    margin-top: 8px;
+    border-bottom: 1px solid var(--ink);
+  }
+  .pz-ask input {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+  }
+  .pz-ask input::placeholder {
+    color: var(--ink-2);
+    opacity: 1;
+  }
+  .pz-ask form button {
+    color: #166339;
+  }
+  .pz-ask > p {
+    margin-top: 10px;
+    color: var(--ink-2);
+    font-size: 13px;
+  }
+
+  .pz-next {
+    margin-top: 40px;
+  }
+  .pz-next h3 {
+    font-size: 21px;
+  }
+  .pz-next ol {
+    margin: 12px 0 0;
+    padding-left: 1.3em;
+    list-style: decimal;
+    color: var(--mist);
+    font-size: 17px;
+  }
+  .pz-next li {
+    padding: 5px 0;
+  }
+  .pz-next li::marker {
+    color: var(--gold-hi);
+  }
+
   @media (max-width: 1700px) {
     .pz-chat.is-float {
       right: 16px;
@@ -770,6 +1000,48 @@
       white-space: nowrap;
     }
     .pz-bar .btn svg {
+      display: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .pz-tour-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pz-tour-video {
+      width: 100%;
+      max-width: 400px;
+    }
+    /* The form comes before what happens next. */
+    .pz-form-grid {
+      gap: 0;
+    }
+    .pz-form-side {
+      display: contents;
+    }
+    .pz-form .pz-card {
+      margin-top: 32px;
+    }
+    .pz-next {
+      order: 1;
+    }
+    .pz-ask,
+    .pz-bar.is-on ~ .pz-ask-live .pz-ask {
+      right: 10px;
+      bottom: calc(78px + env(safe-area-inset-bottom));
+      left: 10px;
+      width: auto;
+      max-width: 440px;
+      margin-left: auto;
+      padding: 2px 16px 10px;
+    }
+    .pz-ask h2 {
+      margin-bottom: 10px;
+      font-size: 20px;
+    }
+    .pz-ask .pz-answers {
+      gap: 6px;
+    }
+    .pz-ask > p {
       display: none;
     }
   }

@@ -643,5 +643,10 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   daar zelf een Expresformulier voor, en dan lopen leads niet via onze pagina.
 - Formulier: het dossier opent meteen na verzenden, de aanvraag gaat intussen naar GHL en GOAT ("Verstuur
   opnieuw" als het misgaat). WhatsApp-bubbel naar de GOAT-bot op de pagina.
+- Openingsvragen (Bruno, 24 dec): de bubbel springt na 25 seconden één keer per bezoek open met een keuzevraag of
+  open vraag per gedragsstijl, nooit ja/nee; nooit over het formulier. Teksten in src/data/pure-sea-chat.ts. Elk bericht
+  begint met Pure Sea Penthouse 3.07. Klikken naar WhatsApp: dataLayer whatsapp_click en Meta Contact.
+- Video van Brigitte op de pagina: titel en startpunt volgen de gedragsstijl van de advertentie. De Engelse versie heeft
+  Engelse ondertitels. De andere negen presentatievideo's (FINAL_SCRIPT 1-9) gaan niet over 3.07.
 - Dossier-pdf v3 (Bruno): op elke pagina een subtiele, klikbare uitnodiging naar de WhatsApp-bot; bellen
   staat er enkel klein bij. Bouwscript: /mnt/project-files/campagnes/pure-sea-307/folder/cta.py.
