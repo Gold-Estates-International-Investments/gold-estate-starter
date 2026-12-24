@@ -647,15 +647,18 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   daar zelf een Expresformulier voor, en dan lopen leads niet via onze pagina.
 - Formulier: het dossier opent meteen na verzenden, de aanvraag gaat intussen naar GHL en GOAT ("Verstuur
   opnieuw" als het misgaat). WhatsApp-bubbel naar de GOAT-bot op de pagina.
-- Chat op de pagina zelf (Bruno, 24 dec: bezoekers mogen de pagina niet verlaten). Gebouwd in PR 100, live pas na Bruno's ja.
+- Chat op de pagina zelf (Bruno, 24 dec: bezoekers mogen de pagina niet verlaten). Live sinds 24 dec (PR 100).
   De chat springt na 25 seconden één keer per bezoek open met een keuzevraag of open vraag per gedragsstijl, nooit ja/nee en
   nooit over het formulier (src/data/pure-sea-chat.ts, scherm pure-sea-talk.tsx). Een digitale assistent (Claude) antwoordt
   enkel met de feiten in src/lib/pure-sea-assistant.ts. Contactgegevens in de chat worden een lead met het hele gesprek:
   form-vragenlijst-pure-sea-chat, "PURE SEA-LEAD via de chat". WhatsApp blijft een keuze; dat bericht begint altijd met Pure
   Sea Penthouse 3.07 (enkel daaraan zijn die leads in GOAT te herkennen).
-- Afspraak in de chat: de klant kiest een voorkeur (videogesprek of bezichtiging, dag, moment). Die staat bovenaan de lead als
-  "Voorkeur afspraak" en een adviseur bevestigt. Echt boeken in de GOAT-agenda kan enkel Aisha: Bruno wil zoveel mogelijk automatisch geboekt (24 dec): na verzenden is de hoofdknop
-  "Leg mijn afspraak meteen vast", naar Aisha op WhatsApp met die voorkeur ingevuld. De lead is dan al bij de verkoper. Rechtstreeks boeken vraagt twee functies van Goat Marketing (docs/goat-booking-api.md).
+- Opbouw van het gesprek (Bruno, 24 dec): eerst 2 tot 3 keer heen en weer (erkennen in de woorden van de klant, één beeld of
+  feit, een vraag die verder gaat), dan pas de gegevens. Vraagt iemand zelf een bezoek, dan meteen. Overtuigen gebeurt eerlijk.
+  Antwoordt Claude niet, dan neemt src/lib/pure-sea-script.ts over met vaste antwoorden volgens dezelfde opbouw.
+- Afspraak in de chat (Bruno, 24 dec): de klant kiest GEEN dag of uur; Aisha bepaalt wanneer en met wie. Altijd eerst de
+  contactgegevens als lead (ook voor WhatsApp en het dossier), daarna de knop naar Aisha. Boekt zij niet, dan plant de verkoper.
+- De Claude-sleutel van de website geldt voor de hele organisatie: ANTHROPIC_WORKSPACE_ID moet in de Secrets van AI Studio staan.
 - Kosten van de chat: vast plafond van $ 1 per dag voor alle bezoekers samen (DAY_BUDGET_USD in src/lib/site-chat.server.ts),
   taak "chat-pure-sea" in PMS → Kosten; 40 berichten per bezoeker per dag. Zonder sleutel ANTHROPIC_API_KEY of boven het
   plafond toont de chat het contactformulier en WhatsApp.
