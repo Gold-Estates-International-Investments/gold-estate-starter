@@ -110,7 +110,7 @@ interface Copy {
   download: string;
   whatsapp: string;
   whatsappText: string;
-  /** Whoever chose a private viewing goes on to the WhatsApp assistant to pick the day. */
+  /** Whoever chose a private viewing goes on to the WhatsApp assistant to ask for the visit. */
   visitDoneTitle: (first: string) => string;
   visitDoneText: string;
   visitWhatsapp: string;
@@ -296,10 +296,10 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     whatsapp: "Kies een moment via WhatsApp",
     whatsappText:
       "Hallo, ik wil graag een bezichtiging van Pure Sea Penthouse 3.07 in Villajoyosa plannen.",
-    visitDoneTitle: (f) => `Bedankt, ${f}. Nu nog je bezoekmoment.`,
+    visitDoneTitle: (f) => `Bedankt, ${f}. Nog één stap voor je bezoek.`,
     visitDoneText:
-      "Kies je dag via WhatsApp. Je bericht staat al klaar, je hoeft het alleen te versturen. Het dossier kan je intussen openen.",
-    visitWhatsapp: "Plan mijn bezoek via WhatsApp",
+      "Vraag je bezoek aan via WhatsApp. Je bericht staat al klaar, je hoeft het alleen te versturen. Een adviseur spreekt de dag met je af.",
+    visitWhatsapp: "Vraag mijn bezoek aan via WhatsApp",
     visitWhatsappText: (f) =>
       `Hallo, ik ben ${f}. Ik wil graag een bezoek plannen aan Pure Sea Penthouse 3.07 in Villajoyosa (€ 2.200.000). Wanneer kan dat?`,
     pdf: "/downloads/pure-sea-penthouse-nl.pdf",
@@ -475,10 +475,10 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     whatsapp: "Pick a time on WhatsApp",
     whatsappText:
       "Hello, I would like to arrange a viewing of Pure Sea Penthouse 3.07 in Villajoyosa.",
-    visitDoneTitle: (f) => `Thank you, ${f}. Now pick your visit.`,
+    visitDoneTitle: (f) => `Thank you, ${f}. One last step for your visit.`,
     visitDoneText:
-      "Choose your day on WhatsApp. Your message is ready, all you do is send it. You can open the dossier in the meantime.",
-    visitWhatsapp: "Plan my visit on WhatsApp",
+      "Request your visit on WhatsApp. Your message is ready, all you do is send it. An adviser agrees the day with you.",
+    visitWhatsapp: "Request my visit on WhatsApp",
     visitWhatsappText: (f) =>
       `Hello, I am ${f}. I would like to plan a visit to Pure Sea Penthouse 3.07 in Villajoyosa (€2,200,000). When is that possible?`,
     pdf: "/downloads/pure-sea-penthouse-en.pdf",
