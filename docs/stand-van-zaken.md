@@ -630,7 +630,8 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
 - Formulier (Bruno, 24 dec): budget is de eerste vraag, met drie routes. Past: form-vragenlijst-pure-sea,
   "PURE SEA-LEAD". Hoger: form-vragenlijst-pure-sea-hoger-budget, "PURE SEA-LEAD, HOGER BUDGET", ook Las
   Colinas en VAPF tonen. Lager: warme route, form-vragenlijst-pure-sea-ander-budget, "GEWONE LEAD".
-- Wie een bezichtiging kiest, gaat naar de WhatsApp-bot met Pure Sea Penthouse 3.07 in het bericht.
+- Wie een bezichtiging kiest, gaat naar de WhatsApp-bot met Pure Sea Penthouse 3.07 in het bericht. Knop: "Plan mijn bezoek via WhatsApp"
+  (Bruno, 24 dec: de bot stuurt zelf op een bezoek).
 - Nooit "home cinema" schrijven (Bruno): het is een tv van 65 inch die uit het plafond schuift.
 - Meta: elke lead stuurt Lead; past het budget, dan ook PureSeaQualifiedLead (eigen gebeurtenis, om
   later op te sturen als er genoeg volume is).
