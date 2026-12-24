@@ -333,7 +333,7 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     visitWhatsapp: "Vraag mijn bezoek aan via WhatsApp",
     visitWhatsappText: (f) =>
       `Hallo, ik ben ${f}. Ik wil graag een bezoek plannen aan Pure Sea Penthouse 3.07 in Villajoyosa (€ 2.200.000). Wanneer kan dat?`,
-    pdf: media("6b2d09cf6ba147edf93df029/pure-sea-307-lp-pure-sea-penthouse-nl.pdf"),
+    pdf: media("6b2d0e9b7a4d7496739a6ae1/pure-sea-307-lp-pure-sea-penthouse-nl-v3.pdf"),
     rating: "4,8 op 5 op Google, uit meer dan 80 reviews",
     office: "Kantoor: Calle Valentia 7, La Vila Joiosa",
     licence: "Erkend: API RAICV 3400 (Spanje), BIV 509647 (België)",
@@ -517,7 +517,7 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
     visitWhatsapp: "Request my visit on WhatsApp",
     visitWhatsappText: (f) =>
       `Hello, I am ${f}. I would like to plan a visit to Pure Sea Penthouse 3.07 in Villajoyosa (€2,200,000). When is that possible?`,
-    pdf: media("6b2d09cf7a4d74967399f1c6/pure-sea-307-lp-pure-sea-penthouse-en.pdf"),
+    pdf: media("6b2d0e9b0d9ed86d4bfcfe77/pure-sea-307-lp-pure-sea-penthouse-en-v3.pdf"),
     rating: "4.8 out of 5 on Google, from more than 80 reviews",
     office: "Office: Calle Valentia 7, La Vila Joiosa",
     licence: "Licensed: API RAICV 3400 (Spain), BIV 509647 (Belgium)",

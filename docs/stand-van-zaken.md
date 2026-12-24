@@ -636,3 +636,11 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   later op te sturen als er genoeg volume is).
 - Advertenties in het Engels, 4 stijlen met elk 10 video's, 5 teksten, koppen, beschrijvingen en knoppen.
   Niets live zonder Bruno's akkoord.
+- LIVE sinds 24 dec 2026, 13:20 (Bruno: "Ztt de campagne maar live"): Meta-campagne 120253585298580389, 4 adsets van
+  € 12,50 per dag (PIONEER, DRIVER, HARMONIZER, ANALYST), EU + VK, Zwitserland, Noorwegen, IJsland, tot 3 jan 2027 14:00,
+  speciale categorie HOUSING, enkel feed. In Ads Manager de browser-add-on op "Geen" laten: Meta stelt
+  daar zelf een Expresformulier voor, en dan lopen leads niet via onze pagina.
+- Formulier: het dossier opent meteen na verzenden, de aanvraag gaat intussen naar GHL en GOAT ("Verstuur
+  opnieuw" als het misgaat). WhatsApp-bubbel naar de GOAT-bot op de pagina.
+- Dossier-pdf v3 (Bruno): op elke pagina een subtiele, klikbare uitnodiging naar de WhatsApp-bot; bellen
+  staat er enkel klein bij. Bouwscript: /mnt/project-files/campagnes/pure-sea-307/folder/cta.py.
