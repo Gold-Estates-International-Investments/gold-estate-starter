@@ -136,7 +136,7 @@ interface Copy {
   sendAgain: string;
   chatLabel: string;
   chatText: string;
-  /** Whoever chose a private viewing goes on to the WhatsApp assistant to ask for the visit. */
+  /** Whoever chose a private viewing goes on to the WhatsApp assistant to plan the visit. */
   visitDoneTitle: (first: string) => string;
   visitDoneText: string;
   visitWhatsapp: string;
@@ -329,8 +329,8 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
       "Hallo, ik wil graag een bezichtiging van Pure Sea Penthouse 3.07 in Villajoyosa plannen.",
     visitDoneTitle: (f) => `Bedankt, ${f}. Nog één stap voor je bezoek.`,
     visitDoneText:
-      "Vraag je bezoek aan via WhatsApp. Je bericht staat al klaar, je hoeft het alleen te versturen. Een adviseur spreekt de dag met je af.",
-    visitWhatsapp: "Vraag mijn bezoek aan via WhatsApp",
+      "Plan je bezoek via WhatsApp. Je bericht staat al klaar, je hoeft het alleen te versturen.",
+    visitWhatsapp: "Plan mijn bezoek via WhatsApp",
     visitWhatsappText: (f) =>
       `Hallo, ik ben ${f}. Ik wil graag een bezoek plannen aan Pure Sea Penthouse 3.07 in Villajoyosa (€ 2.200.000). Wanneer kan dat?`,
     pdf: media("6b2d0e9b7a4d7496739a6ae1/pure-sea-307-lp-pure-sea-penthouse-nl-v3.pdf"),
@@ -513,8 +513,8 @@ export const PURE_SEA: Record<PureSeaLang, Copy> = {
       "Hello, I would like to arrange a viewing of Pure Sea Penthouse 3.07 in Villajoyosa.",
     visitDoneTitle: (f) => `Thank you, ${f}. One last step for your visit.`,
     visitDoneText:
-      "Request your visit on WhatsApp. Your message is ready, all you do is send it. An adviser agrees the day with you.",
-    visitWhatsapp: "Request my visit on WhatsApp",
+      "Plan your visit on WhatsApp. Your message is ready, all you do is send it.",
+    visitWhatsapp: "Plan my visit on WhatsApp",
     visitWhatsappText: (f) =>
       `Hello, I am ${f}. I would like to plan a visit to Pure Sea Penthouse 3.07 in Villajoyosa (€2,200,000). When is that possible?`,
     pdf: media("6b2d0e9b0d9ed86d4bfcfe77/pure-sea-307-lp-pure-sea-penthouse-en-v3.pdf"),
