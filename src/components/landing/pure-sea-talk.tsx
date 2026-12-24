@@ -131,10 +131,10 @@ export function PureSeaTalk({
           choices: result.answer.choices.map((x) => ({ label: x, say: x })),
           show: result.answer.show,
         };
-      } else if (result.reason === "limit")
-        answer = { role: "assistant", text: c.full, show: sent ? "none" : "contact" };
+      }
+      // Unavailable or over the limit: the script below goes on with the talk.
     } catch {
-      // Offline or a server error: the script below answers.
+      // Offline or a server error: the script answers.
     }
     if (!answer) {
       const said = next.filter((l) => l.role === "user").map((l) => l.text);
