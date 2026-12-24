@@ -341,6 +341,10 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   Messenger leest wie teamleden mag aanmaken via `GET /api/pms/team-create-access` en maakt
   een PMS-login zonder rol via `POST /api/pms/team-account` (sleutel TEAM_ACCESS_TOKEN in
   beide projecten).
+- **Vertrek van een teamlid** (24 dec.): XMS Messenger zet een PMS-login uit en weer aan via
+  `POST /api/pms/team-login` (zelfde sleutel; niets wordt verwijderd, een eigenaar kan nooit uit).
+  Beslist: wat gratis is blijft 90 dagen terug te zetten, het betalende Google-account gaat weg na
+  een apart ja per persoon. Uitvoering en logboek staan in xms-messenger (`src/server/vertrek.ts`).
 - **Grootte serverbundel** (7 dec.): 3,8 MB, gecomprimeerd 1,1 MB (Cloudflare-limiet 3 MB gratis,
   10 MB betaald). Grootste delen zijn de gemeenteteksten in src/data/areas (dubai 240 KB,
   costa-blanca-south 186 KB …); die verhuizen later naar de database (area_texts).
