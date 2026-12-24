@@ -39,6 +39,27 @@ const KEY = ["pms", "drive-access"];
 const DAY = 86_400_000;
 const PAGE = 100;
 const PEOPLE_PARTS: DrivePart[] = ["personen", "drives"];
+
+/** Where a long read stopped, so it goes on after the page was closed. Half a day at most. */
+const positionKey = (key: string) => `pms-drive-read:${key}`;
+function readPosition(key: string): { run: string; next: string } | null {
+  try {
+    const p = JSON.parse(localStorage.getItem(positionKey(key)) ?? "null");
+    return p && Date.now() - p.at < DAY / 2 ? p : null;
+  } catch {
+    return null;
+  }
+}
+function savePosition(key: string, position: { run: string; next: string } | null) {
+  try {
+    if (position)
+      localStorage.setItem(positionKey(key), JSON.stringify({ ...position, at: Date.now() }));
+    else localStorage.removeItem(positionKey(key));
+  } catch {
+    // Private window or full storage: the read simply starts over next time.
+  }
+}
+
 export function DriveAccessPage({ api }: { api: DriveApi }) {
   const client = useQueryClient();
   const q = useQuery({ queryKey: KEY, queryFn: api.overview, refetchOnWindowFocus: false });
@@ -74,10 +95,17 @@ export function DriveAccessPage({ api }: { api: DriveApi }) {
       running.current.add(key);
       setReading((r) => ({ ...r, [key]: { count: 0 } }));
       try {
-        let step = await api.read(alias, part);
+        // Links are read afresh each time: that list has to be of now.
+        const saved = part === "links" ? null : readPosition(key);
+        let step = saved
+          ? await api.read(alias, part, saved.run, saved.next).catch(() => null)
+          : null;
+        // Nothing to resume, or it has expired: start over.
+        step ??= await api.read(alias, part);
         for (;;) {
           const count = step.gelezen;
           setReading((r) => ({ ...r, [key]: { count } }));
+          savePosition(key, step.volgende ? { run: step.run, next: step.volgende } : null);
           if (!step.volgende) break;
           step = await api.read(alias, part, step.run, step.volgende);
         }
