@@ -1308,6 +1308,12 @@
     }
   }
   @media (max-height: 500px) and (min-width: 561px) {
+    /* The sea in view instead of the garden chairs. */
+    .pz-hero picture img {
+      top: 0;
+      height: 100%;
+      object-position: 50% 62%;
+    }
     .pz-actions .btn {
       width: auto;
     }
