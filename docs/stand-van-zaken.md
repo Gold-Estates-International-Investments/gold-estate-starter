@@ -627,9 +627,11 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
 - Landingspagina: /en/lp/pure-sea-penthouse en /nl-be/lp/pure-sea-penthouse (teksten in
   src/data/pure-sea.ts, scherm in src/components/landing/pure-sea-landing.tsx). De prijs staat overal
   vooraan. Dossiers: public/downloads/pure-sea-penthouse-{nl,en}.pdf.
-- Formulier: past de prijs, dan form-vragenlijst-pure-sea en "PURE SEA-LEAD" als eerste regel. Een ander
-  budget krijgt een warme route naar de rest van het aanbod: form-vragenlijst-pure-sea-ander-budget en
-  "GEWONE LEAD via de Pure Sea-campagne", met het budget erbij.
+- Formulier (Bruno, 24 dec): budget is de eerste vraag, met drie routes. Past: form-vragenlijst-pure-sea,
+  "PURE SEA-LEAD". Hoger: form-vragenlijst-pure-sea-hoger-budget, "PURE SEA-LEAD, HOGER BUDGET", ook Las
+  Colinas en VAPF tonen. Lager: warme route, form-vragenlijst-pure-sea-ander-budget, "GEWONE LEAD".
+- Wie een bezichtiging kiest, gaat naar de WhatsApp-bot met Pure Sea Penthouse 3.07 in het bericht.
+- Nooit "home cinema" schrijven (Bruno): het is een tv van 65 inch die uit het plafond schuift.
 - Meta: elke lead stuurt Lead; past het budget, dan ook PureSeaQualifiedLead (eigen gebeurtenis, om
   later op te sturen als er genoeg volume is).
 - Advertenties in het Engels, 4 stijlen met elk 10 video's, 5 teksten, koppen, beschrijvingen en knoppen.
