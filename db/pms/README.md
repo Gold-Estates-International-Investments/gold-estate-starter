@@ -94,6 +94,7 @@ records it under `supabase/migrations/` and regenerates
 | `104_short_links.sql` | Shortlinks on goldestat.es (PMS → Shortlinks): `short_links` (code, target, UTM, tags, expiry), `short_link_clicks` (country, region, city, device, OS, browser, social app, referrer, language, QR, unique or repeat, bot; no IP), `short_link_history` (Rebrandly clicks per month, country, device, OS, language), right `shortlinks`, `short_link_daily()`, the goldestat.es links from Rebrandly | no |
 | `105_iconic_availability_dec_2026.sql` | ICONIC Tenerife availability on 15 Dec 2026: 13 units available as on iconic-tenerife.eu (4.01–4.04, 7.04–7.06, 7.12, 7.15, 7.16, 6.05, 6.06, 7.11), all other ICONIC units sold | no |
 | `107_short_links_rebrandly_last_click.sql` | Shortlinks: last Rebrandly click per goldestat.es link in `last_click_at`, test clicks of 18 Dec 2026 (13:10-13:25) removed, own counters recounted | no |
+| `108_partner_conversations.sql` | Partner conversations on `link_prospects`: who answered, what they want, Bruno's last mail, drafts and follow-ups (needs 096) | no |
 
 ## Notes
 

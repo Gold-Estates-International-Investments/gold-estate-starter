@@ -492,7 +492,8 @@ function Today() {
         </div>
         {p && p.openReplies.length === 0 ? (
           <p className="ap-empty">
-            Nog geen antwoorden. Een antwoord komt in je mailbox én meteen op WhatsApp.
+            Nog geen antwoorden. Elke werkdag om 09:40 zoekt het PMS nieuwe antwoorden en zet het
+            een antwoord klaar in Gmail.
           </p>
         ) : null}
         {(p?.openReplies ?? []).map((r) => (

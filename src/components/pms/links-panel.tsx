@@ -52,6 +52,33 @@ interface Prospect {
   page_video_url?: string | null;
   page_video_soon?: boolean;
   page_photos?: Array<{ url?: string | null; alt: string }> | null;
+  // Conversation (db/pms/108); absent before 108.
+  replied_at?: string | null;
+  reply_kind?: string | null;
+  reply_summary?: string | null;
+  reply_todo?: string | null;
+  answered_at?: string | null;
+  draft_at?: string | null;
+  followups?: number;
+}
+
+const REPLY_KINDS: Record<string, string> = {
+  ja: "Wil meedoen",
+  vraag: "Heeft een vraag",
+  later: "Later misschien",
+  neen: "Wil niet",
+  overig: "Antwoordde",
+};
+
+/** Where the conversation stands, in one line. */
+function conversationState(p: Prospect): string {
+  const t = (s?: string | null) => (s ? Date.parse(s) : 0);
+  if (t(p.draft_at) > Math.max(t(p.answered_at), t(p.replied_at)))
+    return t(p.answered_at) > t(p.replied_at)
+      ? `opvolging ${p.followups} van 3 staat klaar in Gmail`
+      : "antwoord staat klaar in Gmail";
+  if (t(p.answered_at) > t(p.replied_at)) return "jij antwoordde, wacht op hen";
+  return "nog te beantwoorden";
 }
 
 const PLACE_TYPES: Record<string, string> = {
@@ -269,6 +296,16 @@ export function LinksPanel() {
                       {p.language ? ` · ${p.language}` : ""}
                       {p.contact ? ` · ${p.contact}` : ""}
                     </div>
+                    {p.replied_at && "reply_kind" in p && (
+                      <div className="mt-1 max-w-[320px] text-xs">
+                        <strong>{REPLY_KINDS[p.reply_kind ?? "overig"]}</strong>:{" "}
+                        {conversationState(p)}
+                        {p.reply_summary && <div>{p.reply_summary}</div>}
+                        {p.reply_todo && (
+                          <div className="text-gold-ink">Te doen: {p.reply_todo}</div>
+                        )}
+                      </div>
+                    )}
                   </td>
                   <td className="px-3 py-2 text-xs">{KINDS[p.kind] ?? p.kind}</td>
                   <td className="px-3 py-2 text-xs">{MARKET[p.market] ?? p.market}</td>

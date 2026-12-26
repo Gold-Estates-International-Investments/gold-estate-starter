@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Daily partner outreach (src/lib/pms/partners.server.ts): first checks Bruno's inbox for
- * replies and bounces, then sends today's mails (within 300 a month, weighted per area) from
+ * Daily partner outreach (src/lib/pms/partners.server.ts): first checks Bruno's mailbox for
+ * bounces and answers (conversations.mjs: who answered gets no reminder but an answer, put ready
+ * as a draft in Gmail), then sends today's mails (within 300 a month, weighted per area) from
  * bruno@gold-estates.com with the fixed template, one reminder after 7 days.
  *
  * Before a first mail, verify.mjs checks on the website and the Google profile that the place
@@ -16,6 +17,7 @@ import { ImapFlow } from "imapflow";
 import { compose, transport } from "./mailer.mjs";
 import { verifyKind } from "./verify.mjs";
 import { isBounce, placeholderEmail } from "./checks.mjs";
+import { readHeaders, runConversations } from "./conversations.mjs";
 
 const SITE = process.env.SITE_URL;
 const TOKEN = process.env.IMPORT_TOKEN;
@@ -111,10 +113,9 @@ async function siteAlive(url) {
   }
 }
 
-/** Replies and bounces of the last 30 days in Bruno's inbox. */
-async function checkInbox() {
-  const { emails } = await api({ action: "outreach_mailed", days: 30 });
-  if (!emails.length) return;
+/** Bounces and answers in Bruno's mailbox. Any failure here stops the run: no mail goes out. */
+async function checkMailbox() {
+  const { emails } = await api({ action: "outreach_mailed", days: 90 });
   const mailed = new Set(emails.map((e) => e.toLowerCase()));
   const client = new ImapFlow({
     host: "imap.gmail.com",
@@ -127,34 +128,33 @@ async function checkInbox() {
     logger: false,
   });
   await client.connect();
-  const replied = new Set();
-  const bounced = new Set();
-  const lock = await client.getMailboxLock("INBOX");
   try {
-    const since = new Date(Date.now() - 30 * 86400e3);
-    const bounceUids = [];
-    for await (const msg of client.fetch({ since }, { envelope: true, uid: true })) {
-      const from = msg.envelope?.from?.[0]?.address?.toLowerCase() ?? "";
-      const subject = msg.envelope?.subject ?? "";
-      if (isBounce(from, subject)) bounceUids.push(msg.uid);
-      else if (mailed.has(from)) replied.add(from);
-    }
-    if (bounceUids.length) {
-      for await (const msg of client.fetch(bounceUids, { source: true }, { uid: true })) {
-        const src = msg.source.toString("utf8").toLowerCase();
-        for (const e of mailed) if (src.includes(e)) bounced.add(e);
+    const { messages, drafts } = await readHeaders(client);
+    const bounced = new Set();
+    for (const box of new Set(messages.map((m) => m.box))) {
+      const uids = messages
+        .filter((m) => m.box === box && isBounce(m.from, m.subject))
+        .map((m) => m.uid);
+      if (!uids.length) continue;
+      const lock = await client.getMailboxLock(box);
+      try {
+        for await (const msg of client.fetch(uids, { source: true }, { uid: true })) {
+          const src = msg.source.toString("utf8").toLowerCase();
+          for (const e of mailed) if (src.includes(e)) bounced.add(e);
+        }
+      } finally {
+        lock.release();
       }
     }
+    console.log(`Mailbox: ${messages.length} messages read, ${bounced.size} bounces`);
+    if (bounced.size) await api({ action: "outreach_bounced", emails: [...bounced] });
+    await runConversations({ client, api, messages, drafts });
   } finally {
-    lock.release();
     await client.logout();
   }
-  console.log(`Inbox: ${replied.size} replies, ${bounced.size} bounces`);
-  if (!DRY && !TEST_TO && (replied.size || bounced.size))
-    await api({ action: "outreach_replied", emails: [...replied], bounced: [...bounced] });
 }
 
-if (!DRY && !TEST_TO) await checkInbox();
+if (!DRY && !TEST_TO) await checkMailbox();
 
 const due = await api({ action: "outreach_due", site: SITE, ...(MAX != null ? { max: MAX } : {}) });
 console.log(
