@@ -23,6 +23,8 @@ snelheid).
   in AI Studio met de prompt "Run the SQL file db/pms/0XX_….sql, unchanged.", daarna klikt hij
   **Publish**. Geef die prompt altijd letterlijk. Wat de site nodig heeft (nieuwe import-acties,
   pagina's), werkt pas na Publish: houd daar rekening mee bij de volgorde.
+- **Bestandsgrootte** (26 dec.): AI Studio kan geen bestand boven ±800 regels / 30 KB wijzigen. Nieuwe
+  code dus in eigen, kleine bestanden zetten; `import.server.ts` (2.750 regels) niet meer aanpassen.
 - **Nooit gepubliceerde git-geschiedenis herschrijven** (geen force push, rebase, amend).
 - **Volautomatisch publiceren (Bruno, 7 dec.; vervangt "niets online zonder goedkeuring")**:
   automatisch gemaakte teksten (blogs, gidsen, vernieuwingen, Top 3, gemeenteteksten, FAQ)

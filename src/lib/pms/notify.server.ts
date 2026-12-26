@@ -402,7 +402,9 @@ export async function dailyReport(now = new Date()) {
   // On the 1st: last month's partner mails, answers and links.
   const first = now.toLocaleDateString("en-GB", { timeZone: TZ, day: "numeric" }) === "1";
   const partners = first
-    ? await import("./partners.server").then((m) => m.partnerMonthLine(now)).catch(() => "")
+    ? await import("./partner-conversations.server")
+        .then((m) => m.partnerMonthLine(now))
+        .catch(() => "")
     : "";
   const sent = await notify(
     `Gold Estates dagrapport ${day}`,
