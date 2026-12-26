@@ -3,7 +3,7 @@
  * Messenger (postbus kind "notice", template xms_melding_nl) to the staff named in pms_settings
  * "notify_staff" (default Bruno), and kept in pms_settings "notices" (last 50) for the PMS
  * dashboard. Three kinds:
- *  - right away: a partner answered a partner mail (outreachReplied);
+ *  - right away: a partner answered a partner mail (conversationNotice);
  *  - right away: a scheduled task failed (alerts.server, once per problem per day);
  *  - the daily report at 18:00 (workflow daily-report.yml on the clock): partner mails, replies,
  *    website requests and open problems of today.

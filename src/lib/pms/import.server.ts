@@ -416,9 +416,46 @@ export const importRequestSchema = z.discriminatedUnion("action", [
       .max(100),
   }),
   z.object({
-    action: z.literal("outreach_replied"),
+    action: z.literal("outreach_bounced"),
     emails: z.array(z.string().max(200)).max(500),
-    bounced: z.array(z.string().max(200)).max(500).optional(),
+  }),
+  z.object({ action: z.literal("outreach_conversations") }),
+  z.object({
+    action: z.literal("outreach_conversation_save"),
+    seen: z
+      .array(
+        z.object({
+          id: z.number().int(),
+          replyFrom: z.string().max(200),
+          repliedAt: z.string().datetime(),
+          answeredAt: z.string().datetime().nullable(),
+        }),
+      )
+      .max(500)
+      .optional(),
+    drafts: z
+      .array(
+        z.object({
+          id: z.number().int(),
+          step: z.enum(["answer", "followup"]),
+          kind: z.enum(["ja", "vraag", "later", "neen", "overig"]).optional(),
+          summary: z.string().max(600).optional(),
+          todo: z.string().max(600).optional(),
+          followups: z.number().int().min(0).max(3),
+          sent: z.boolean(),
+        }),
+      )
+      .max(100)
+      .optional(),
+    links: z
+      .array(z.object({ id: z.number().int(), linkUrl: z.string().url().max(500) }))
+      .max(100)
+      .optional(),
+  }),
+  z.object({
+    action: z.literal("outreach_conversation_notice"),
+    ids: z.array(z.number().int()).max(500),
+    failed: z.number().int().min(0),
   }),
   z.object({ action: z.literal("outreach_mailed"), days: z.number().int().max(90).optional() }),
   z.object({ action: z.literal("daily_report") }),
@@ -1235,9 +1272,21 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
       const { outreachDone } = await import("@/lib/pms/partners.server");
       return outreachDone(req.results);
     }
-    case "outreach_replied": {
-      const { outreachReplied } = await import("@/lib/pms/partners.server");
-      return outreachReplied(req.emails, req.bounced ?? []);
+    case "outreach_bounced": {
+      const { outreachBounced } = await import("@/lib/pms/partners.server");
+      return outreachBounced(req.emails);
+    }
+    case "outreach_conversations": {
+      const { outreachConversations } = await import("@/lib/pms/partners.server");
+      return outreachConversations();
+    }
+    case "outreach_conversation_save": {
+      const { conversationSave } = await import("@/lib/pms/partners.server");
+      return conversationSave(req);
+    }
+    case "outreach_conversation_notice": {
+      const { conversationNotice } = await import("@/lib/pms/partners.server");
+      return conversationNotice(req.ids, req.failed);
     }
     case "link_audit_paths": {
       const { linkAuditPaths } = await import("@/lib/pms/link-audit.server");

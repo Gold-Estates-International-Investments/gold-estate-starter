@@ -1,6 +1,7 @@
 name: Partner outreach
 
-# Workdays 09:40 Brussels: replies/bounces from the inbox, then today's partner mails from
+# Workdays 09:40 Brussels: bounces and answers from the mailbox (answers are put ready as
+# drafts in Bruno's Gmail, follow-ups on his answers are sent), then today's partner mails from
 # bruno@gold-estates.com (300 a month, weighted per area, one reminder after 7 days).
 on:
   # Started on the minute by the cron-job.org clock (workdays 09:40 Brussels; PMS → Planning, docs/planning.md),
@@ -46,6 +47,7 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           OUTREACH_PHONE: ${{ secrets.OUTREACH_PHONE }}
           GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           MAX: ${{ inputs.max }}
           DRY: ${{ inputs.dry_run == 'yes' && 'true' || 'false' }}
           TEST_TO: ${{ inputs.test_to }}
