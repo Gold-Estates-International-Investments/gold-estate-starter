@@ -1,5 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { handleImport, importRequestSchema, isAuthorized } from "@/lib/pms/import.server";
+import type { z } from "zod";
+import {
+  handleImport,
+  importRequestSchema,
+  isAuthorized,
+  type ImportRequest,
+} from "@/lib/pms/import.server";
+import {
+  handlePartnerRequest,
+  PARTNER_ACTIONS,
+  partnerRequestSchema,
+} from "@/lib/pms/partner-conversations.server";
 
 /**
  * POST /api/pms/import — receives small batches from the importer
@@ -19,7 +30,12 @@ export const Route = createFileRoute("/api/pms/import")({
         } catch {
           return Response.json({ error: "Invalid JSON" }, { status: 400 });
         }
-        const parsed = importRequestSchema.safeParse(body);
+        // The partner conversations have their own schema and file.
+        const action = String((body as { action?: unknown } | null)?.action ?? "");
+        const partner = PARTNER_ACTIONS.has(action);
+        const parsed = partner
+          ? partnerRequestSchema.safeParse(body)
+          : importRequestSchema.safeParse(body);
         if (!parsed.success) {
           return Response.json(
             { error: "Invalid request", issues: parsed.error.issues.slice(0, 5) },
@@ -27,7 +43,11 @@ export const Route = createFileRoute("/api/pms/import")({
           );
         }
         try {
-          return Response.json(await handleImport(parsed.data));
+          return Response.json(
+            partner
+              ? await handlePartnerRequest(parsed.data as z.infer<typeof partnerRequestSchema>)
+              : await handleImport(parsed.data as ImportRequest),
+          );
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err);
           console.error("[pms-import]", parsed.data.action, message);

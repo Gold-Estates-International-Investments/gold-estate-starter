@@ -23,6 +23,8 @@ snelheid).
   in AI Studio met de prompt "Run the SQL file db/pms/0XX_….sql, unchanged.", daarna klikt hij
   **Publish**. Geef die prompt altijd letterlijk. Wat de site nodig heeft (nieuwe import-acties,
   pagina's), werkt pas na Publish: houd daar rekening mee bij de volgorde.
+- **Bestandsgrootte** (26 dec.): AI Studio kan geen bestand boven ±800 regels / 30 KB wijzigen. Nieuwe
+  code dus in eigen, kleine bestanden zetten; `import.server.ts` (2.750 regels) niet meer aanpassen.
 - **Nooit gepubliceerde git-geschiedenis herschrijven** (geen force push, rebase, amend).
 - **Volautomatisch publiceren (Bruno, 7 dec.; vervangt "niets online zonder goedkeuring")**:
   automatisch gemaakte teksten (blogs, gidsen, vernieuwingen, Top 3, gemeenteteksten, FAQ)
@@ -447,6 +449,13 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   antwoord komt als concept in Gmail en Bruno verstuurt het zelf; de opvolgmails vertrekken
   automatisch (keuze van Bruno, 26 dec.), behalve naar wie op de stoplijst staat. Code:
   `scripts/outreach/conversations.mjs` en `replies.mjs`, tabel `db/pms/108`.
+
+- **Partnerlinks: doel en kortingen** (Bruno, 26 dec.): minstens 1 link per 10 tot 20 mails, ongeveer
+  5 nieuwe links per maand; anders sturen we de strategie bij. De mails vragen één makkelijke
+  actie: een kant-en-klare zin met onze link plakken (`scripts/outreach/texts.mjs`, Spaans voor
+  Spanje, Engels voor Dubai). PMS → SEO → Links toont de stand per maand en per soort; op de 1e
+  staat die in het dagrapport. Kortingen van partners staan in `partner_benefits` (db/pms/109),
+  voor de Goldcard; pas promoten als de partner dat goedvindt.
 
 ## 6. Lopende zaken
 

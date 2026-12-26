@@ -15,6 +15,7 @@
  */
 import { ImapFlow } from "imapflow";
 import { compose, transport } from "./mailer.mjs";
+import { mailFor } from "./texts.mjs";
 import { verifyKind } from "./verify.mjs";
 import { isBounce, placeholderEmail } from "./checks.mjs";
 import { readHeaders, runConversations } from "./conversations.mjs";
@@ -37,55 +38,6 @@ async function api(body) {
   const t = await r.text();
   if (!r.ok) throw new Error(`${body.action}: ${r.status} ${t.slice(0, 300)}`);
   return JSON.parse(t);
-}
-
-const esc = (s) =>
-  String(s).replace(
-    /[&<>"]/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
-  );
-
-const WHAT = {
-  hotel: "hotel",
-  restaurant: "restaurant",
-  attractie: "place to visit",
-  notaris: "notary",
-  advocaat: "law firm",
-};
-
-/** The fixed template, after Bruno's mail to H10 Estepona Palace (12 Dec 2026). */
-export function mailFor(m) {
-  const kind = m.place_type ?? m.kind;
-  const what = WHAT[kind] ?? "business";
-  const town = m.page_town ?? "your town";
-  const en = m.preview.en.replace(SITE, PUBLIC);
-  const es = m.preview.es.replace(SITE, PUBLIC);
-  const spanish = m.market !== "ae";
-  const pro = kind === "notaris" || kind === "advocaat";
-  const why = pro
-    ? `Many of our clients buy a home in ${town} and ask us for a trusted local ${what}.`
-    : `Our clients often spend a few days in ${town} to view homes, and they ask us where to stay, eat and what to see.`;
-  if (m.step === 2) {
-    return {
-      subject: `Re: ${m.name} on gold-estates.com`,
-      html: `<p style="margin:0 0 12px;">Dear ${esc(m.name)} team,</p>
-<p style="margin:0 0 12px;">A short follow-up on my mail of last week. The preview page we prepared for ${esc(m.name)} is still waiting for you: <a href="${en}" style="color:#73643a;">${esc(en)}</a>${spanish ? ` (en español: <a href="${es}" style="color:#73643a;">${esc(es)}</a>)` : ""}.</p>
-<p style="margin:0 0 12px;">If you like the idea of linking to each other, a short reply is enough and we put the page online. If not, no problem: you will not hear from us again about this.</p>
-<p style="margin:0 0 4px;">Thank you very much in advance.</p>`,
-      text: `Dear ${m.name} team,\n\nA short follow-up on my mail of last week. The preview page we prepared for ${m.name} is still waiting for you: ${en}${spanish ? ` (en español: ${es})` : ""}.\n\nIf you like the idea of linking to each other, a short reply is enough and we put the page online. If not, no problem: you will not hear from us again about this.\n\nThank you very much in advance.`,
-    };
-  }
-  return {
-    subject: `${m.name} on gold-estates.com`,
-    html: `<p style="margin:0 0 12px;">Dear ${esc(m.name)} team,</p>
-<p style="margin:0 0 12px;">My name is Bruno De Troch, founder of Gold Estates | International Investments, a Belgian real estate agency with a team in Belgium, Spain and Dubai. ${esc(why)}</p>
-<p style="margin:0 0 12px;">That is why we would like to recommend ${esc(m.name)} on our website. We have already prepared a preview of how we could feature you: <a href="${en}" style="color:#73643a;">${esc(en)}</a>${spanish ? `, or in Spanish: <a href="${es}" style="color:#73643a;">${esc(es)}</a>` : ""}. The page links to your own website.</p>
-<p style="margin:0 0 12px;">In return, we would be grateful if you could refer to Gold Estates | International Investments on your website, for example on a page with recommendations or partners. Linking to each other is very valuable today for SEO, AIO and GEO: search engines and AI assistants see both of us as trusted local addresses.</p>
-<p style="margin:0 0 12px;">Would you like changes to the text, or your own photos or video on the page? Just reply to this mail.</p>
-<p style="margin:0 0 4px;">Thank you very much in advance.</p>
-<p style="margin:16px 0 0;font-size:11px;color:#6a6d72;">Not interested? Reply "stop" and we will not contact you again.</p>`,
-    text: `Dear ${m.name} team,\n\nMy name is Bruno De Troch, founder of Gold Estates | International Investments, a Belgian real estate agency with a team in Belgium, Spain and Dubai. ${why}\n\nThat is why we would like to recommend ${m.name} on our website. We have already prepared a preview of how we could feature you: ${en}${spanish ? `, or in Spanish: ${es}` : ""}. The page links to your own website.\n\nIn return, we would be grateful if you could refer to Gold Estates | International Investments on your website, for example on a page with recommendations or partners. Linking to each other is very valuable today for SEO, AIO and GEO: search engines and AI assistants see both of us as trusted local addresses.\n\nWould you like changes to the text, or your own photos or video on the page? Just reply to this mail.\n\nThank you very much in advance.\n\nNot interested? Reply "stop" and we will not contact you again.`,
-  };
 }
 
 const PARKED =
@@ -164,7 +116,7 @@ console.log(
 const smtp = DRY ? null : transport();
 const results = [];
 for (const m of due.mails) {
-  const mail = mailFor(m);
+  const mail = mailFor(m, (u) => u.replace(SITE, PUBLIC));
   const to = TEST_TO || m.email;
   console.log(
     `${m.step === 2 ? "reminder" : "first   "} ${m.page_region ?? m.market} · ${m.page_town} · ${m.name} → ${DRY ? m.email : to}`,

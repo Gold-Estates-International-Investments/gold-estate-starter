@@ -7,6 +7,7 @@ import {
   nextStep,
   strangeLinks,
 } from "../../../scripts/outreach/replies.mjs";
+import { mailFor } from "../../../scripts/outreach/texts.mjs";
 
 const ME = "bruno@gold-estates.com";
 const place = (id, name, email, extra = {}) => ({
@@ -140,4 +141,25 @@ test("links to other sites are refused in a draft", () => {
     strangeLinks("See https://gold-estates.com/x and https://barsol.example", ["barsol.example"]),
   ).toEqual([]);
   expect(strangeLinks("See https://evil.example/a")).toEqual(["https://evil.example/a"]);
+});
+
+test("the fixed mails: Spanish for Spain, English for Dubai, one sentence with our link", () => {
+  const m = {
+    name: "Bar Sol",
+    market: "es",
+    kind: "partner",
+    place_type: "restaurant",
+    page_town: "Calpe",
+    step: 1,
+    preview: { es: "https://dev.example/es/p", en: "https://dev.example/p" },
+  };
+  const pub = (u) => u.replace("https://dev.example", "https://gold-estates.com");
+  const es = mailFor(m, pub);
+  expect(nameInSubject(`RE: ${es.subject}`)).toBe("bar sol");
+  expect(es.text).toContain("https://gold-estates.com/es/p");
+  expect(es.html).toContain('<a href="https://gold-estates.com"');
+  expect(es.text).toContain("¿Busca una vivienda en Calpe?");
+  const en = mailFor({ ...m, market: "ae", step: 2 }, pub);
+  expect(en.subject).toBe("Re: Bar Sol on gold-estates.com");
+  expect(en.text).not.toContain("dev.example");
 });

@@ -25,7 +25,9 @@ const plain = (s) =>
 
 /** The place name in "RE: Hotel Mar on gold-estates.com", or null. */
 export function nameInSubject(subject) {
-  const m = plain(String(subject ?? "").replace(PREFIX, "")).match(/^(.+) on gold-estates\.com$/);
+  const m = plain(String(subject ?? "").replace(PREFIX, "")).match(
+    /^(.+) (?:on|en) gold-estates\.com$/,
+  );
   return m ? m[1] : null;
 }
 

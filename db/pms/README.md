@@ -95,6 +95,7 @@ records it under `supabase/migrations/` and regenerates
 | `105_iconic_availability_dec_2026.sql` | ICONIC Tenerife availability on 15 Dec 2026: 13 units available as on iconic-tenerife.eu (4.01–4.04, 7.04–7.06, 7.12, 7.15, 7.16, 6.05, 6.06, 7.11), all other ICONIC units sold | no |
 | `107_short_links_rebrandly_last_click.sql` | Shortlinks: last Rebrandly click per goldestat.es link in `last_click_at`, test clicks of 18 Dec 2026 (13:10-13:25) removed, own counters recounted | no |
 | `108_partner_conversations.sql` | Partner conversations on `link_prospects`: who answered, what they want, Bruno's last mail, drafts and follow-ups (needs 096) | no |
+| `109_partner_benefits.sql` | Partner results per month (`link_found_at` on `link_prospects`, set by a trigger) and partner discounts for the Goldcard: `partner_benefits` (needs 108) | no |
 
 ## Notes
 

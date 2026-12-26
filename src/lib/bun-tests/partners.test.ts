@@ -1,6 +1,8 @@
 // @ts-nocheck
 import { describe, expect, test } from "bun:test";
+import { PARTNER_ACTIONS, partnerRequestSchema } from "../pms/partner-conversations.server";
 import { areaOf, nextArea, slugify, templatePage } from "../pms/partners.server";
+import { byKind, byMonth } from "../pms/partner-stats";
 
 describe("partner engine", () => {
   test("areas from market and region", () => {
@@ -54,4 +56,45 @@ describe("partner engine", () => {
     expect(p.translations.es.body).toContain("Viviendas en Estepona");
     expect(slugify("Hôtel & Spa Jávea")).toBe("hotel-and-spa-javea");
   });
+});
+
+test("results per month and per kind", () => {
+  const r = (
+    place_type,
+    mailed_at,
+    replied_at = null,
+    reply_kind = null,
+    link_found_at = null,
+  ) => ({
+    kind: "partner",
+    place_type,
+    mailed_at,
+    replied_at,
+    reply_kind,
+    link_found_at,
+  });
+  const rows = [
+    r("hotel", "2026-12-12T10:00:00Z", "2026-12-20T10:00:00Z", "ja", "2027-01-05T10:00:00Z"),
+    r("hotel", "2026-12-31T23:30:00Z"),
+    r("restaurant", "2026-12-12T10:00:00Z", "2026-12-13T10:00:00Z", "neen"),
+  ];
+  expect(byMonth(rows)).toEqual([
+    { key: "2027-01", mailed: 1, replied: 0, yes: 0, links: 1 }, // 23:30 UTC is January in Brussels
+    { key: "2026-12", mailed: 2, replied: 2, yes: 1, links: 0 },
+  ]);
+  expect(byKind(rows).map((x) => x.key)).toEqual(["restaurant", "hotel"]);
+});
+
+test("the conversation actions have their own schema", () => {
+  expect([...PARTNER_ACTIONS].sort()).toEqual([
+    "outreach_bounced",
+    "outreach_conversation_notice",
+    "outreach_conversation_save",
+    "outreach_conversations",
+  ]);
+  expect(partnerRequestSchema.safeParse({ action: "outreach_conversations" }).success).toBe(true);
+  expect(partnerRequestSchema.safeParse({ action: "outreach_conversation_save" }).success).toBe(
+    true,
+  );
+  expect(partnerRequestSchema.safeParse({ action: "outreach_bounced" }).success).toBe(false);
 });

@@ -399,9 +399,16 @@ export async function dailyReport(now = new Date()) {
   // Mondays: the weekly growth figures after the daily lines (never breaks the daily report).
   const monday = now.toLocaleDateString("en-GB", { timeZone: TZ, weekday: "short" }) === "Mon";
   const week = monday ? await weeklyGrowth(now).catch(() => "") : "";
+  // On the 1st: last month's partner mails, answers and links.
+  const first = now.toLocaleDateString("en-GB", { timeZone: TZ, day: "numeric" }) === "1";
+  const partners = first
+    ? await import("./partner-conversations.server")
+        .then((m) => m.partnerMonthLine(now))
+        .catch(() => "")
+    : "";
   const sent = await notify(
     `Gold Estates dagrapport ${day}`,
-    week ? `${reportText(d)}\n\n${week}` : reportText(d),
+    [partners, reportText(d), week].filter(Boolean).join("\n\n"),
   );
   return { sent, digest: d };
 }
