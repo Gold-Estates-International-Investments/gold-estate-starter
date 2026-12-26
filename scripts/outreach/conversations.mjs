@@ -115,10 +115,12 @@ Rules for the mail:
 - In the language of their last mail. Warm, professional, short (at most 150 words), addressed to the person by first or last name as they signed.
 - Answer every question and point they raised. If the answer is not in the facts below, say Bruno will come back to it; never invent a fact, price, date or promise.
 - Do not say something has been done unless the facts say so. Say that we will do it.
+- Unless they said no or later, the mutual link is the main point of every mail, follow-ups too: our link on their website and theirs on ours, which helps both websites to be found. Say so plainly and kindly.
+- If they offer our clients a discount or another benefit, thank them and say we will gladly mention it on their page and to our clients, exactly as they described it. It comes on top of the link, never instead of it.
 - One clear, easy next step: for a yes, ask on which page they can mention us and give the link https://gold-estates.com, and ask them to approve their page on our site; offer a logo and a short ready-made text.
 - A no: thank them, confirm we will not write again about this, no new proposal. If they ask to remove something, say we will do so and confirm it.
 - "Maybe later" or closed: thank them and leave the door open, no pressure.
-- No legal, tax or financing advice, no returns, no claims about rankings.
+- No legal, tax or financing advice, no returns, no promised position in Google.
 - A follow-up: short, refers to the last mail, adds something useful instead of repeating, and makes it easy to say no.
 - Always write the name in full: Gold Estates | International Investments. No em dashes. Plain text, blank line between paragraphs.
 - No closing greeting, name or contact details: the signature is added automatically.
@@ -126,7 +128,7 @@ Rules for the mail:
 Also give for Bruno, in Dutch:
 - kind: "ja" (wants to take part), "vraag" (asks something first), "later" (not now, closed), "neen" (declines or asks to stop or remove), "overig".
 - summary: one or two sentences on what they say.
-- todo: what Bruno has to do or decide himself (a correction on their page, a phone call with the number, a removal), or an empty string.`;
+- todo: what Bruno has to do or decide himself (a correction or a discount to add on their page, a phone call with the number, a removal), or an empty string.`;
 
 const SCHEMA = {
   type: "object",
