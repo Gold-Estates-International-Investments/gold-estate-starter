@@ -36,7 +36,13 @@ const TOKEN = process.env.IMPORT_TOKEN ?? "";
 if (!SITE_URL || TOKEN.length < 24) throw new Error("SITE_URL and IMPORT_TOKEN are required.");
 // Pillar pages on Sonnet (Bruno, 17 Dec 2026: own budget of ~$50 for the eight pages); the
 // regular guides stay on Opus.
-const MODEL = process.argv.slice(2).includes("pillar") ? "claude-sonnet-5-5" : "claude-opus-5-5";
+const PILLAR = process.argv.slice(2).includes("pillar");
+const MODEL = PILLAR ? "claude-sonnet-5-5" : "claude-opus-5-5";
+// Pillar pages compete for the main search terms and run longer (25 Dec 2026: three drafts of
+// 9.8-12.9k characters were refused at the 9.5k limit of a normal guide).
+const HTML_MIN = 5000;
+const HTML_MAX = PILLAR ? 13000 : 9500;
+const HTML_ASK = PILLAR ? "7000-11000" : "5000-8000";
 const DRY = process.env.DRY_RUN === "1";
 
 const anthropic = trackUsage(
@@ -310,8 +316,8 @@ function problems(nl) {
   if (nl.seo_title.length > 60) bad.push(`seo_title is ${nl.seo_title.length} characters (max 60)`);
   if (nl.seo_description.length > 155)
     bad.push(`seo_description is ${nl.seo_description.length} characters (max 155)`);
-  if (nl.html.length < 5000 || nl.html.length > 9500)
-    bad.push(`html is ${nl.html.length} characters (5000-9000 wanted)`);
+  if (nl.html.length < HTML_MIN || nl.html.length > HTML_MAX)
+    bad.push(`html is ${nl.html.length} characters (${HTML_ASK} wanted)`);
   if (!/<h2>Bronnen<\/h2>/.test(nl.html)) bad.push("no <h2>Bronnen</h2> section");
   if (!/<h2>Hoe Gold Estates je helpt<\/h2>/.test(nl.html))
     bad.push("no <h2>Hoe Gold Estates je helpt</h2> section");
@@ -338,7 +344,7 @@ Planned sections: ${t.outline.join(" | ")}
 What buyers asked (from search and messages): ${t.evidence.join(" | ")}
 
 Format:
-- html: an intro <p>, then <h2> sections with <p>, <h3>, <ul><li>, <strong> and <a href> (sources only); 5000-8000 characters. Answer the buyers' real questions directly, with examples where they help.
+- html: an intro <p>, then <h2> sections with <p>, <h3>, <ul><li>, <strong> and <a href> (sources only); ${HTML_ASK} characters. Answer the buyers' real questions directly, with examples where they help.
 - The second-last section is <h2>Hoe Gold Estates je helpt</h2>: short and factual, like the example.
 - The last section is <h2>Bronnen</h2> with a <ul> of the sources you used (<a href="URL">title</a>), then <p>De informatie in deze gids geeft de situatie weer van ${STAND}. Regels en tarieven kunnen wijzigen.</p>
 - Use ONLY the facts and figures in the research notes; leave out anything the notes could not verify (or say it must be checked).
@@ -454,7 +460,7 @@ It is the main page for that term: answer the searcher's question in the first p
 4. Run \`node write-guide.mjs --check ${pillar.key}\` and fix until it says OK.
 
 ## Format of nl
-- html: an intro <p>, then <h2> sections with <p>, <h3>, <ul><li>, <strong> and <a href> (sources only); 5000-8000 characters (the check allows 5000-9500). Answer the buyers' real questions directly, with examples where they help. No script, style, iframe, img or h1.
+- html: an intro <p>, then <h2> sections with <p>, <h3>, <ul><li>, <strong> and <a href> (sources only); ${HTML_ASK} characters (the check allows ${HTML_MIN}-${HTML_MAX}). Answer the buyers' real questions directly, with examples where they help. No script, style, iframe, img or h1.
 - The second-last section is <h2>Hoe Gold Estates je helpt</h2>: short and factual, like the example.
 - The last section is <h2>Bronnen</h2> with a <ul> of the sources you used (<a href="URL">title</a>), then <p>De informatie in deze gids geeft de situatie weer van ${STAND}. Regels en tarieven kunnen wijzigen.</p>
 - title: clear and searchable; slug: lowercase-words-with-hyphens of the title; excerpt: 1-2 sentences; seo_title: max 60 characters, ends with "| Gold Estates"; seo_description: max 155 characters.
