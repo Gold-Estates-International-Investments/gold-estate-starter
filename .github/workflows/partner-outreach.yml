@@ -1,7 +1,7 @@
 name: Partner outreach
 
-# Workdays 09:40 Brussels: bounces and answers from the mailbox (answers and follow-ups are put
-# ready as drafts in Bruno's Gmail, never sent), then today's partner mails from
+# Workdays 09:40 Brussels: bounces and answers from the mailbox (answers are put ready as
+# drafts in Bruno's Gmail, follow-ups on his answers are sent), then today's partner mails from
 # bruno@gold-estates.com (300 a month, weighted per area, one reminder after 7 days).
 on:
   # Started on the minute by the cron-job.org clock (workdays 09:40 Brussels; PMS → Planning, docs/planning.md),

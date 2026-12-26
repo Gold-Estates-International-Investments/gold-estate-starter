@@ -74,10 +74,11 @@ const REPLY_KINDS: Record<string, string> = {
 function conversationState(p: Prospect): string {
   const t = (s?: string | null) => (s ? Date.parse(s) : 0);
   if (t(p.draft_at) > Math.max(t(p.answered_at), t(p.replied_at)))
-    return t(p.answered_at) > t(p.replied_at)
-      ? `opvolging ${p.followups} van 3 staat klaar in Gmail`
-      : "antwoord staat klaar in Gmail";
-  if (t(p.answered_at) > t(p.replied_at)) return "jij antwoordde, wacht op hen";
+    return "antwoord staat klaar in Gmail";
+  if (t(p.answered_at) > t(p.replied_at))
+    return p.followups
+      ? `opvolging ${p.followups} van 3 verstuurd`
+      : "jij antwoordde, wacht op hen";
   return "nog te beantwoorden";
 }
 

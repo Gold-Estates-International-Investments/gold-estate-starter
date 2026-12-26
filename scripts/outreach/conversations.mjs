@@ -6,9 +6,11 @@
  *     report the answers, so no reminder goes to someone who answered.
  *  2. Per new answer: Claude (Bruno's subscription, no tools) says in Dutch what they want and
  *     writes the answer in their language. It is saved as a DRAFT in Gmail, in the same
- *     conversation. Nothing is sent here: Bruno reads it and presses Send.
- *  3. 7, 14 and 30 days after Bruno's last mail without a reaction: a follow-up, also a draft.
- *     Not after "no" or "maybe later", and not once our link is on their site.
+ *     conversation. It is not sent: Bruno reads it and presses Send.
+ *  3. 7, 14 and 30 days after Bruno's last mail without a reaction: a follow-up.
+ *     This one IS sent automatically (Bruno, 26 Dec 2026: "opvolgmails voortaan automatisch").
+ *     Not after "no" or "maybe later", not to the stop list, and not once our link is on their
+ *     site. A first answer always waits for Bruno.
  *
  * The repository and its logs are public: never log a name, an address or text of an answer.
  */
@@ -19,6 +21,8 @@ import { conversations, nextStep, strangeLinks } from "./replies.mjs";
 
 const PUBLIC = "https://gold-estates.com";
 const MODEL = "claude-opus-5-5";
+/** At most this many automatic follow-ups in one run. */
+const MAX_FOLLOWUPS = 10;
 const WINDOW_DAYS = 90; // the last follow-up comes about 51 days after an answer
 const HEADERS = [
   "auto-submitted",
@@ -121,7 +125,7 @@ Rules for the mail:
 - A no: thank them, confirm we will not write again about this, no new proposal. If they ask to remove something, say we will do so and confirm it.
 - "Maybe later" or closed: thank them and leave the door open, no pressure.
 - No legal, tax or financing advice, no returns, no promised position in Google.
-- A follow-up: short, refers to the last mail, adds something useful instead of repeating, and makes it easy to say no.
+- A follow-up is sent without Bruno reading it first: stay strictly within the facts and the conversation. It is short, refers to the last mail, adds something useful instead of repeating, and makes it easy to say no.
 - Always write the name in full: Gold Estates | International Investments. No em dashes. Plain text, blank line between paragraphs.
 - No closing greeting, name or contact details: the signature is added automatically.
 
@@ -189,20 +193,21 @@ const toHtml = (text) =>
     })
     .join("\n");
 
-/** The draft as a raw mail, in the conversation of `last`. */
-export function draftMime({ to, last, text }) {
+/** The mail in the conversation of `last`. */
+function replyMail({ to, last, text }) {
   const refs = (last.headers.match(/^references:([\s\S]*?)(?=^\S|$(?![\s\S]))/im)?.[1] ?? "")
     .split(/\s+/)
     .filter((x) => /^<.+>$/.test(x));
   const subject = /^\s*re\s*:/i.test(last.subject) ? last.subject : `Re: ${last.subject}`;
-  return new MailComposer({
+  return {
     ...compose({ to, subject, html: toHtml(text), text: text.trim() }),
     inReplyTo: last.messageId ?? undefined,
     references: [...new Set([...refs, last.messageId].filter(Boolean))],
-  })
-    .compile()
-    .build();
+  };
 }
+
+/** The same as a raw mail, to save as a draft. */
+export const draftMime = (x) => new MailComposer(replyMail(x)).compile().build();
 
 const OUR_LINK = /href=["']https?:\/\/(www\.)?gold-estates\.com/i;
 /** Is our link already on their site (the page we know, or the homepage)? */
@@ -223,7 +228,7 @@ async function linkOnSite(p) {
 }
 
 /** The whole round. `api` is the PMS call of outreach.mjs. */
-export async function runConversations({ client, api, messages, drafts }) {
+export async function runConversations({ client, api, messages, drafts, smtp }) {
   const { prospects } = await api({ action: "outreach_conversations" });
   const found = conversations(messages, prospects);
 
@@ -247,6 +252,7 @@ export async function runConversations({ client, api, messages, drafts }) {
   const saved = [];
   let failed = 0;
   let limit = false;
+  let sent = 0;
   for (const c of found.values()) {
     const p = {
       ...c.prospect,
@@ -262,6 +268,7 @@ export async function runConversations({ client, api, messages, drafts }) {
     }
     const step = nextStep(p);
     if (!step || limit) continue;
+    if (step === "followup" && (p.stopped || sent >= MAX_FOLLOWUPS)) continue;
     if (!subscriptionOn() || !drafts) {
       failed++;
       continue;
@@ -286,22 +293,31 @@ export async function runConversations({ client, api, messages, drafts }) {
         });
       const r = await write(step, p, thread, new Date().toISOString().slice(0, 10));
       const last = step === "answer" ? c.reply : c.answer;
-      const mime = await draftMime({ to: c.reply.from, last, text: r.mail });
-      await client.append(drafts, mime, ["\\Draft", "\\Seen"]);
+      const mail = { to: c.reply.from, last, text: r.mail };
+      // Bruno may have answered a "no" himself, before we ever judged it: then no follow-up.
+      const stop = step === "followup" && ["neen", "later"].includes(r.kind);
+      if (step === "answer")
+        await client.append(drafts, await draftMime(mail), ["\\Draft", "\\Seen"]);
+      else if (!stop) {
+        if (sent++) await new Promise((r) => setTimeout(r, 20000 + Math.random() * 40000));
+        await smtp.sendMail(replyMail(mail));
+      }
       saved.push({
         id: p.id,
         step,
-        // A follow-up does not change what they said.
-        ...(step === "answer"
-          ? { kind: r.kind, summary: r.summary.slice(0, 600), todo: r.todo.slice(0, 600) }
-          : {}),
-        followups: step === "followup" ? (p.followups ?? 0) + 1 : 0,
+        kind: r.kind,
+        summary: r.summary.slice(0, 600),
+        todo: r.todo.slice(0, 600),
+        followups: step === "answer" ? 0 : (p.followups ?? 0) + (stop ? 0 : 1),
+        sent: step === "followup" && !stop,
       });
-      console.log(`  ${step} draft ready (prospect ${p.id})`);
+      console.log(
+        `  ${step} ${step === "answer" ? "draft ready" : stop ? "not needed" : "sent"} (prospect ${p.id})`,
+      );
     } catch (e) {
       failed++;
       limit = !!e.planned;
-      console.log(`  no draft (prospect ${p.id}): ${e.name}`);
+      console.log(`  not done (prospect ${p.id}): ${e.name}`);
     }
     // Per draft, so a stop halfway never makes the same draft twice.
     if (saved.at(-1)?.id === p.id)

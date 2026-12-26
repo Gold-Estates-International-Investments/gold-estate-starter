@@ -443,8 +443,9 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
 - **Partnermails: wie antwoordt, krijgt een antwoord** (Bruno, 26 dec.): geen standaardherinnering
   meer, maar een antwoord op maat en daarna een opvolging (7, 14 en 30 dagen na onze laatste mail),
   tot de link er staat. Bij "neen" of "later" geen opvolging. Het script leest nu de hele mailbox
-  (ook archief en prullenbak) en herkent ook antwoorden vanaf een ander adres. Antwoorden en
-  opvolgingen komen als concept in Gmail; Bruno verstuurt zelf. Code:
+  (ook archief en prullenbak) en herkent ook antwoorden vanaf een ander adres. Het
+  antwoord komt als concept in Gmail en Bruno verstuurt het zelf; de opvolgmails vertrekken
+  automatisch (keuze van Bruno, 26 dec.), behalve naar wie op de stoplijst staat. Code:
   `scripts/outreach/conversations.mjs` en `replies.mjs`, tabel `db/pms/108`.
 
 ## 6. Lopende zaken

@@ -12,7 +12,7 @@
  *     "afgewezen" stops all mail to that place.
  *  3. Conversations (db/pms/108): the outreach script reads Bruno's mailbox over IMAP and
  *     reports who answered, so the reminder never goes to someone who replied. It puts an answer
- *     ready as a draft in Gmail, and a follow-up 7, 14 and 30 days after Bruno's last mail.
+ *     ready as a draft in Gmail, and sends a follow-up 7, 14 and 30 days after Bruno's last mail.
  *
  * Public pages only show public facts (name, address, website, phone), never an e-mail.
  */
@@ -457,7 +457,16 @@ export async function outreachConversations() {
     prospects.push(...(r.data ?? []));
     if ((r.data ?? []).length < 1000) break;
   }
-  return { prospects };
+  // On the stop list: answers are still seen, but no automatic follow-up goes out.
+  const stop = await stopped(db);
+  return {
+    prospects: (prospects as Array<{ email: string | null; reply_from: string | null }>).map(
+      (p) => ({
+        ...p,
+        stopped: [p.email, p.reply_from].some((e) => !!e && isStopped(stop, e)),
+      }),
+    ),
+  };
 }
 
 interface ConversationSave {
@@ -472,6 +481,8 @@ interface ConversationSave {
         summary?: string | undefined;
         todo?: string | undefined;
         followups: number;
+        /** An automatic follow-up that was sent. */
+        sent: boolean;
       }>
     | undefined;
   links?: Array<{ id: number; linkUrl: string }> | undefined;
@@ -504,15 +515,13 @@ export async function conversationSave(x: ConversationSave) {
   }
   for (const d of x.drafts ?? [])
     await save(d.id, {
-      draft_at: now,
       followups: d.followups,
-      ...(d.step === "answer"
-        ? {
-            reply_kind: d.kind ?? "overig",
-            reply_summary: d.summary ?? null,
-            reply_todo: d.todo || null,
-          }
-        : {}),
+      reply_kind: d.kind ?? "overig",
+      reply_summary: d.summary ?? null,
+      reply_todo: d.todo || null,
+      ...(d.step === "answer" ? { draft_at: now } : {}),
+      // The next follow-up counts from this one.
+      ...(d.sent ? { answered_at: now } : {}),
     });
   for (const l of x.links ?? [])
     await save(l.id, {
@@ -552,7 +561,7 @@ export async function conversationNotice(ids: number[], failed: number) {
   }>;
   const lines = rows.map((x) => {
     if (x.status === "online") return `${x.name}: onze link staat online.`;
-    if (x.followups > 0) return `${x.name}: opvolging ${x.followups} van 3 staat klaar.`;
+    if (x.followups > 0) return `${x.name}: opvolging ${x.followups} van 3 is verstuurd.`;
     return `${x.name} ${KIND_NL[x.reply_kind ?? "overig"]}. ${x.reply_todo ? `Te doen: ${x.reply_todo}` : ""}`.trim();
   });
   if (failed)
@@ -562,7 +571,7 @@ export async function conversationNotice(ids: number[], failed: number) {
   const { notify } = await import("./notify.server");
   await notify(
     "nieuws van je partners",
-    `${lines.join("\n")}\nDe concepten staan in Gmail (bruno@gold-estates.be) bij Concepten. Er is niets verstuurd.`,
+    `${lines.join("\n")}\nAntwoorden staan klaar in Gmail (bruno@gold-estates.be) bij Concepten: die verstuur je zelf.`,
   );
   return { notified: true };
 }

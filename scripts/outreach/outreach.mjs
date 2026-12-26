@@ -2,7 +2,7 @@
 /**
  * Daily partner outreach (src/lib/pms/partners.server.ts): first checks Bruno's mailbox for
  * bounces and answers (conversations.mjs: who answered gets no reminder but an answer, put ready
- * as a draft in Gmail), then sends today's mails (within 300 a month, weighted per area) from
+ * as a draft in Gmail, and later an automatic follow-up on it), then sends today's mails (within 300 a month, weighted per area) from
  * bruno@gold-estates.com with the fixed template, one reminder after 7 days.
  *
  * Before a first mail, verify.mjs checks on the website and the Google profile that the place
@@ -148,7 +148,7 @@ async function checkMailbox() {
     }
     console.log(`Mailbox: ${messages.length} messages read, ${bounced.size} bounces`);
     if (bounced.size) await api({ action: "outreach_bounced", emails: [...bounced] });
-    await runConversations({ client, api, messages, drafts });
+    await runConversations({ client, api, messages, drafts, smtp: transport() });
   } finally {
     await client.logout();
   }

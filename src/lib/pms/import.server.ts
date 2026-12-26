@@ -442,6 +442,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
           summary: z.string().max(600).optional(),
           todo: z.string().max(600).optional(),
           followups: z.number().int().min(0).max(3),
+          sent: z.boolean(),
         }),
       )
       .max(100)

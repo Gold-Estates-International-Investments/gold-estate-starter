@@ -1,7 +1,7 @@
 -- 108: partner conversations (Bruno, 26 Dec 2026). Whoever answers a partner mail gets no
 -- standard reminder any more but an answer, and later a friendly follow-up on that answer, until
--- the link is online or they decline. scripts/outreach/conversations.mjs prepares both as a
--- draft in Bruno's Gmail; he reads and sends them himself. Needs 096. Safe to run more than once.
+-- the link is online or they decline. scripts/outreach/conversations.mjs puts the answer ready as
+-- a draft in Bruno's Gmail (he sends it himself) and sends the follow-ups automatically. Needs 096. Safe to run more than once.
 
 alter table public.link_prospects
   add column if not exists reply_from text,            -- the address that answered (often not the one we mailed)
