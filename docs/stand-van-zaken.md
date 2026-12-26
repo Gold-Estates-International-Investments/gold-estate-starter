@@ -448,6 +448,13 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   automatisch (keuze van Bruno, 26 dec.), behalve naar wie op de stoplijst staat. Code:
   `scripts/outreach/conversations.mjs` en `replies.mjs`, tabel `db/pms/108`.
 
+- **Partnerlinks: doel en kortingen** (Bruno, 26 dec.): minstens 1 link per 10 tot 20 mails, ongeveer
+  5 nieuwe links per maand; anders sturen we de strategie bij. De mails vragen één makkelijke
+  actie: een kant-en-klare zin met onze link plakken (`scripts/outreach/texts.mjs`, Spaans voor
+  Spanje, Engels voor Dubai). PMS → SEO → Links toont de stand per maand en per soort; op de 1e
+  staat die in het dagrapport. Kortingen van partners staan in `partner_benefits` (db/pms/109),
+  voor de Goldcard; pas promoten als de partner dat goedvindt.
+
 ## 6. Lopende zaken
 
 **Shortlinks op goldestat.es** (14 dec., Bruno): eigen shortlinkdienst in PMS → Shortlinks

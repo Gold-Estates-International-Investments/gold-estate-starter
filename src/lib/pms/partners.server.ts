@@ -576,6 +576,26 @@ export async function conversationNotice(ids: number[], failed: number) {
   return { notified: true };
 }
 
+/** Last month's results in one line, for the report on the 1st. */
+export async function partnerMonthLine(now = new Date()): Promise<string> {
+  const { byMonth, monthLine, monthOf } = await import("./partner-stats");
+  const db = await admin();
+  const since = new Date(now.getTime() - 40 * 86400e3).toISOString();
+  const r = await db
+    .from("link_prospects")
+    .select("kind, place_type, mailed_at, replied_at, reply_kind, link_found_at")
+    .or(`mailed_at.gte.${since},replied_at.gte.${since},link_found_at.gte.${since}`)
+    .limit(1000);
+  if (r.error) fail(r.error.message);
+  const last = new Date(now.getTime() - 5 * 86400e3);
+  const key = monthOf(last.toISOString());
+  const name = last.toLocaleDateString("nl-BE", { timeZone: "Europe/Brussels", month: "long" });
+  return monthLine(
+    byMonth((r.data ?? []) as Parameters<typeof byMonth>[0]).find((c) => c.key === key),
+    name,
+  );
+}
+
 /** Recently mailed addresses (for the reply check). */
 export async function outreachMailed(days = 30) {
   const db = await admin();

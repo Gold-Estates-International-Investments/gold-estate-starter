@@ -9,6 +9,7 @@ import { SchemaHint } from "@/lib/pms/schema-hint";
 import { checkProspectLinks } from "@/lib/pms/security.functions";
 import { defaultPage, partnerUrl, proposal, theirText } from "@/lib/pms/partner-texts";
 import { REGIONS } from "@/lib/areas";
+import { PartnerBenefits, PartnerResults } from "@/components/pms/partner-results";
 
 /**
  * PMS → SEO & Content → Links: sites that could link to gold-estates.com, where each one
@@ -265,6 +266,9 @@ export function LinksPanel() {
       )}
       {adding && <AddForm onAdd={(p) => add.mutate(p)} busy={add.isPending} />}
       {(add.error || update.error) && <SchemaHint error={(add.error ?? update.error)!} />}
+
+      <PartnerResults />
+      <PartnerBenefits />
 
       <div className="overflow-x-auto bg-white">
         <table className="w-full min-w-[900px] text-sm">

@@ -17,6 +17,7 @@
 import MailComposer from "nodemailer/lib/mail-composer/index.js";
 import { callSubscription, subscriptionOn } from "../pms-import/subscription.mjs";
 import { compose } from "./mailer.mjs";
+import { sentence } from "./texts.mjs";
 import { conversations, nextStep, strangeLinks } from "./replies.mjs";
 
 const PUBLIC = "https://gold-estates.com";
@@ -121,7 +122,9 @@ Rules for the mail:
 - Do not say something has been done unless the facts say so. Say that we will do it.
 - Unless they said no or later, the mutual link is the main point of every mail, follow-ups too: our link on their website and theirs on ours, which helps both websites to be found. Say so plainly and kindly.
 - If they offer our clients a discount or another benefit, thank them and say we will gladly mention it on their page and to our clients, exactly as they described it. It comes on top of the link, never instead of it.
-- One clear, easy next step: for a yes, ask on which page they can mention us and give the link https://gold-estates.com, and ask them to approve their page on our site; offer a logo and a short ready-made text.
+- One clear, easy next step. For a yes: ask them to paste one ready-made sentence, in their language and with the link https://gold-estates.com, on a page they already have, and to approve their page on our site. A link in a sentence is best, a short mention elsewhere is fine too. The sentence: "${sentence("es", "TOWN").before}Gold Estates | International Investments${sentence("es", "TOWN").after}" or "${sentence("en", "TOWN").before}Gold Estates | International Investments${sentence("en", "TOWN").after}", with their town.
+- If they see it as advertising: explain briefly that it is not. It is a free, mutual recommendation that helps both websites to be found. Once, without pressure.
+- A discount for clients we introduce may be mentioned as a possible extra, never as a condition or the main point.
 - A no: thank them, confirm we will not write again about this, no new proposal. If they ask to remove something, say we will do so and confirm it.
 - "Maybe later" or closed: thank them and leave the door open, no pressure.
 - No legal, tax or financing advice, no returns, no promised position in Google.
