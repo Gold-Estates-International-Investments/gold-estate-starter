@@ -15,6 +15,7 @@
 import { ImapFlow } from "imapflow";
 import { compose, transport } from "./mailer.mjs";
 import { verifyKind } from "./verify.mjs";
+import { isBounce, placeholderEmail } from "./checks.mjs";
 
 const SITE = process.env.SITE_URL;
 const TOKEN = process.env.IMPORT_TOKEN;
@@ -131,13 +132,15 @@ async function checkInbox() {
   const lock = await client.getMailboxLock("INBOX");
   try {
     const since = new Date(Date.now() - 30 * 86400e3);
-    for await (const msg of client.fetch({ since }, { envelope: true })) {
+    const bounceUids = [];
+    for await (const msg of client.fetch({ since }, { envelope: true, uid: true })) {
       const from = msg.envelope?.from?.[0]?.address?.toLowerCase() ?? "";
-      if (mailed.has(from)) replied.add(from);
+      const subject = msg.envelope?.subject ?? "";
+      if (isBounce(from, subject)) bounceUids.push(msg.uid);
+      else if (mailed.has(from)) replied.add(from);
     }
-    const daemons = await client.search({ since, from: "mailer-daemon" });
-    if (daemons?.length) {
-      for await (const msg of client.fetch(daemons, { source: true })) {
+    if (bounceUids.length) {
+      for await (const msg of client.fetch(bounceUids, { source: true }, { uid: true })) {
         const src = msg.source.toString("utf8").toLowerCase();
         for (const e of mailed) if (src.includes(e)) bounced.add(e);
       }
@@ -168,6 +171,12 @@ for (const m of due.mails) {
   );
   if (DRY) {
     if (m === due.mails[0]) console.log(`\n--- ${mail.subject} ---\n${mail.text}\n---\n`);
+    continue;
+  }
+  if (placeholderEmail(m.email)) {
+    console.log("  skipped: placeholder address from a website template");
+    if (!TEST_TO)
+      results.push({ id: m.id, step: m.step, ok: false, error: "skip: placeholder address" });
     continue;
   }
   const site = await siteAlive(m.url);
