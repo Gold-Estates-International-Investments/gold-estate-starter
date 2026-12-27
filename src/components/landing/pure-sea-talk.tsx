@@ -11,6 +11,7 @@ import { readConsent } from "@/lib/consent";
 import { behaviourFields, rememberVisitor } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
+import { askCountryCode } from "@/lib/phone-ask";
 import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
 import { CHAT_MAX_CHARS, CHAT_MAX_TURNS, type AssistantAnswer } from "@/lib/pure-sea-assistant";
 import { scriptedAnswer } from "@/lib/pure-sea-script";
@@ -473,6 +474,14 @@ function Contact({
       timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       website: v("website"),
     };
+    const ask = await askCountryCode(lead.phone, locale.code);
+    if (ask) {
+      setSending(false);
+      setBad("phone");
+      setStatus(ask);
+      form.querySelector<HTMLInputElement>("input[type=tel]")?.focus();
+      return;
+    }
     const context = leadContext();
     // The board's automatic airport says nothing about this visitor; only a chosen one goes along.
     const { airport, ...behaviour } = behaviourFields();

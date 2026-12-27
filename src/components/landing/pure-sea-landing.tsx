@@ -28,6 +28,7 @@ import { useBotGuard } from "@/lib/bot-guard";
 import { behaviourFields, rememberVisitor } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
+import { askCountryCode } from "@/lib/phone-ask";
 import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
 import { newMetaLeadEventId, trackChat, trackGenerateLead, trackMetaLead } from "@/lib/trackers";
 
@@ -406,6 +407,14 @@ function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock 
     }
     setSending(true);
     setStatus(t.talk.sending);
+    const ask = await askCountryCode(lead.phone, locale.code);
+    if (ask) {
+      setSending(false);
+      setBad("phone");
+      setStatus(ask);
+      form.querySelector<HTMLInputElement>("input[type=tel]")?.focus();
+      return;
+    }
     const proof = await guard.proof();
     const context = leadContext();
     // The board's automatic airport says nothing about this visitor; only a chosen one goes along.

@@ -245,7 +245,10 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   20/10 min en 50/dag, niet bevestigd 10/10 min; daarboven toch "Bedankt", bewaard met label
   **Limiet bereikt** (tag `limiet-bereikt`), niet naar CRM/XMS, nakijken in PMS → Aanvragen.
   Zelfde e-mail + formulier + pagina binnen 2 min = stil overgeslagen. Telefoon altijd E.164
-  (src/lib/phone-e164.ts). GA4: `generate_lead` via dataLayer (alleen met toestemming
+  (src/lib/phone-e164.ts): land herkend aan cijfers en lengte, voor heel Europa + VAE
+  (phone-countries.ts), samen met land van de bezoeker en taal. Lukt dat niet, dan vraagt het
+  formulier één keer de landcode (phone-ask.ts); hetzelfde nummer opnieuw sturen gaat wel door.
+  Reden: HighLevel zet +32 voor elk nummer zonder "+" (Roemeense lead, 25 dec.). GA4: `generate_lead` via dataLayer (alleen met toestemming
   statistieken; form, page_type, property_ref, language). GOAT-controle: eerst e-mail, dan
   telefoon; lege body = niet gevonden; verkoper staat in goat_note. Meetscript:
   scripts/forms/measure-forms.cjs (4G, headless): vóór ±5 s, na 1,74–2,25 s (21/21 gelukt);
