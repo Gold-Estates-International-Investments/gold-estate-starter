@@ -122,5 +122,8 @@ export function strangeLinks(text, allowed = []) {
       return false;
     }
   };
-  return (String(text).match(/https?:\/\/[^\s)<>"]+/g) ?? []).filter((u) => !ok(u));
+  // "https://gold-estates.com." and «https://gold-estates.com» are our site too.
+  return (String(text).match(/https?:\/\/[^\s)\]<>"“”„«»‘’*]+/g) ?? [])
+    .map((u) => u.replace(/[.,;:!?'…]+$/, ""))
+    .filter((u) => !ok(u));
 }
