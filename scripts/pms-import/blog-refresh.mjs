@@ -56,14 +56,23 @@ const anthropic = trackUsage(
 const translator = translatorFor(anthropic);
 
 async function api(body) {
-  const res = await fetch(`${SITE_URL}/api/pms/import`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`${body.action} failed (${res.status}): ${text.slice(0, 300)}`);
-  return JSON.parse(text);
+  // A database statement timeout means another night task keeps the database busy (28 Dec
+  // 2026: blog_signal_candidates at 00:33): wait a minute or two and try again.
+  for (let i = 0; ; i++) {
+    const res = await fetch(`${SITE_URL}/api/pms/import`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${TOKEN}`, "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const text = await res.text();
+    if (res.ok) return JSON.parse(text);
+    if (i < 2 && /statement timeout/i.test(text)) {
+      console.log(`  ${body.action}: database busy, retrying in ${i + 1} min…`);
+      await new Promise((r) => setTimeout(r, 60000 * (i + 1)));
+      continue;
+    }
+    throw new Error(`${body.action} failed (${res.status}): ${text.slice(0, 300)}`);
+  }
 }
 
 const text = (msg) =>
