@@ -5,6 +5,7 @@ import {
   isAuto,
   nameInSubject,
   nextStep,
+  isDraft,
   strangeLinks,
 } from "../../../scripts/outreach/replies.mjs";
 import { mailFor } from "../../../scripts/outreach/texts.mjs";
@@ -167,4 +168,17 @@ test("the fixed mails: Spanish for Spain, English for Dubai, one sentence with o
   const en = mailFor({ ...m, market: "ae", step: 2 }, pub);
   expect(en.subject).toBe("Re: Bar Sol on gold-estates.com");
   expect(en.text).not.toContain("dev.example");
+});
+
+test("an unsent draft is never Bruno's answer", () => {
+  const m = (extra = {}) => ({
+    flags: new Set(["\\Seen"]),
+    envelope: { messageId: "<a>" },
+    ...extra,
+  });
+  expect(isDraft(m())).toBe(false);
+  expect(isDraft(m({ flags: new Set(["\\Draft"]) }))).toBe(true);
+  expect(isDraft(m({ labels: new Set(["\\Draft"]) }))).toBe(true);
+  expect(isDraft(m(), new Set(["<a>"]))).toBe(true);
+  expect(isDraft({ envelope: {} }, new Set(["<a>"]))).toBe(false);
 });
