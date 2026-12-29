@@ -704,4 +704,4 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   mislukten of niet startten. Tellingen komen uit de database, taken uit GitHub (`src/lib/pms/day-overview.server.ts`).
 - Het WhatsApp-dagrapport van 18:00 begint met twee regels over de laatste 24 uur: content en panden.
 - "Slechte vertalingen herschrijven" draait op de klok (01:27). Een taak die GitHub zelf te laat start, slaat zichzelf over en meldt
-  toch "gelukt": nieuwe nachttaken dus altijd in `TASKS` (PMS → Planning) zetten.
+  toch "gelukt": nieuwe nachttaken dus altijd in `TASKS` (`src/lib/pms/planning-tasks.ts`) zetten.
