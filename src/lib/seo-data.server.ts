@@ -349,7 +349,7 @@ export async function gscSaveRows(input: {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The weekly top 10 actions (Monday), aimed at 50 leads a month.
+// The weekly top 10 actions (Monday), aimed at LEAD_GOAL organic leads a month.
 
 /** Google's usual click share per position 1–10 (a rough curve, only used to rank actions). */
 const EXPECTED_CTR = [0.28, 0.15, 0.1, 0.07, 0.05, 0.04, 0.03, 0.025, 0.02, 0.018];
@@ -371,6 +371,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export async function seoActionsBuild() {
   const client = await db();
+  const { LEAD_GOAL } = await import("@/lib/pms/notify.server");
   const from = daysAgo(30);
   const to = daysAgo(2);
   const summary = await client.rpc("seo_leads_summary_admin");
@@ -558,7 +559,7 @@ export async function seoActionsBuild() {
   monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
   const week = monday.toISOString().slice(0, 10);
   const stats = {
-    target: 50,
+    target: LEAD_GOAL,
     leads_summary: summary.data,
     conversion_per_click: round2(conv * 100) / 100,
     clicks_90d: clicks90,

@@ -6,7 +6,9 @@
  */
 import type { Locale } from "@/i18n/locales";
 
-export const MIN_HOMES = 3;
+// 2 since 29 Dec 2026 (was 3): more towns where we have homes get a text and, once the text is
+// approved, a page of their own (areas.server.ts: no page without an approved text).
+export const MIN_HOMES = 2;
 
 /** The word for "regions" in the address, per language. */
 export const AREAS_WORD: Record<Locale, string> = {

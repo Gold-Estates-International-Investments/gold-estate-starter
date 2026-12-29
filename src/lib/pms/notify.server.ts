@@ -155,8 +155,8 @@ export interface Digest {
   problems: Array<{ title: string; detail: string }>;
 }
 
-export const LEAD_GOAL = 60;
-export const LEAD_GOAL_DEADLINE = "2027-03-14";
+export { LEAD_GOAL, LEAD_GOAL_DEADLINE, ORGANIC_TAGS } from "@/lib/lead-goal";
+import { LEAD_GOAL, LEAD_GOAL_DEADLINE, ORGANIC_TAGS } from "@/lib/lead-goal";
 
 /** What happened today: the daily report and the PMS dashboard use the same figures. */
 export async function digest(now = new Date()): Promise<Digest> {
@@ -230,8 +230,10 @@ export async function digest(now = new Date()): Promise<Digest> {
       .order("created_at", { ascending: false })
       .limit(20),
     import("./alerts.server").then((m) => m.openAlerts()).catch(() => []),
-    count(site().gte("created_at", month)),
-    count(site().gte("created_at", prevMonth).lt("created_at", month)),
+    count(site().overlaps("tags", ORGANIC_TAGS).gte("created_at", month)),
+    count(
+      site().overlaps("tags", ORGANIC_TAGS).gte("created_at", prevMonth).lt("created_at", month),
+    ),
     count(
       db
         .from("leads")
@@ -295,7 +297,7 @@ export function reportText(d: Digest): string {
       ? `Websiteaanvragen: ${d.requestsToday.length} (${d.requestsToday.map((r) => firstName(r.name)).join(", ")})`
       : "Websiteaanvragen: geen",
     d.metaToday ? `Meta-formulieren: ${d.metaToday}` : "",
-    `Doel websiteleads: ${d.goal.month}/${d.goal.target} deze maand, op koers voor ${d.goal.projected}`,
+    `Doel organische leads: ${d.goal.month}/${d.goal.target} deze maand, op koers voor ${d.goal.projected}`,
     d.links
       ? d.links.broken
         ? `Links: ${d.links.broken} kapot van ${d.links.checked} (zie PMS)`

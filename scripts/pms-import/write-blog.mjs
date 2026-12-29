@@ -25,6 +25,7 @@ import { HOUSE_STYLE } from "./house-style.mjs";
 import Anthropic from "@anthropic-ai/sdk";
 import { trackUsage } from "./usage.mjs";
 import { budgetLeft, COST_NEW, coveredOpportunities } from "./blog-match.mjs";
+import { subscriptionOn } from "./subscription.mjs";
 import {
   blogSlots,
   brusselsDay,
@@ -391,7 +392,9 @@ const budget = await budgetLeft(api, top50Left);
 console.log(
   `Blog budget this month: $${budget.spent.toFixed(2)} of $${budget.cap} used (old and new articles together).`,
 );
-if (MODE !== "batch" && !DRY) {
+// On the Max subscription an article costs nothing extra (as in blog-refresh.mjs): no budget
+// stop (29 Dec 2026, Bruno: the content machine may never stand still).
+if (MODE !== "batch" && !DRY && !subscriptionOn()) {
   const affordable = Math.floor(budget.left / COST_NEW);
   if (affordable < slots.length) {
     console.log(`Budget: ${affordable} of ${slots.length} free day(s) get an article this week.`);
