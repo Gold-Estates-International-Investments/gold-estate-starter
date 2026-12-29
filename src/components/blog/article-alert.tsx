@@ -13,6 +13,7 @@ import { useBotGuard } from "@/lib/bot-guard";
 import { behaviourFields, rememberVisitor } from "@/lib/interest";
 import { leadContext } from "@/lib/lead-context";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
+import { askCountryCode } from "@/lib/phone-ask";
 import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
 import { trackGenerateLead } from "@/lib/trackers";
 import type { ArticleCta } from "@/lib/blog-cta.server";
@@ -79,6 +80,13 @@ export function AlertBox({ cta, end }: { cta: ArticleCta | null | undefined; end
     }
     setSending(true);
     setStatus(t.talk.sending);
+    const ask = await askCountryCode(lead.phone, locale.code);
+    if (ask) {
+      setSending(false);
+      setStatus(ask);
+      form.querySelector<HTMLInputElement>("input[type=tel]")?.focus();
+      return;
+    }
     try {
       const proof = await guard.proof();
       const result = (await sendLead({

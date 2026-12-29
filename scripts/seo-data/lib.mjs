@@ -42,7 +42,9 @@ export async function api(body) {
     last = `${res.status} ${text.slice(0, 300)}`;
     // A 400 is a wrong request (or the site was not published yet): retrying does not help.
     if (res.status === 400 || res.status === 401) break;
-    await sleep(5000 * (i + 1));
+    // A database statement timeout means the database is busy with another night task
+    // (28 Dec 2026: seo_actions_build failed 3 times in 15 s at 01:23, fine at 10:30): wait longer.
+    await sleep(/statement timeout/i.test(text) ? 60000 * (i + 1) : 5000 * (i + 1));
   }
   throw new Error(`${body.action} failed: ${last}`);
 }

@@ -166,7 +166,7 @@ export async function index() {
   });
   const token = await googleToken(SCOPE.gscRead);
   let quota = false;
-  const results = await pool(todo, 4, async (u) => {
+  const inspect = async (u) => {
     if (quota) return null;
     try {
       const r = await json(
@@ -192,14 +192,26 @@ export async function index() {
       console.log(`  ${u.url}: ${String(e).slice(0, 160)}`);
       return null;
     }
-  });
+  };
+  const results = await pool(todo, 4, inspect);
   const done = results.filter(Boolean);
   for (let i = 0; i < done.length; i += 500)
     await api({ action: "seo_urls_save", rows: done.slice(i, i + 500) });
   const indexed = done.filter((r) => r.indexed).length;
   // Alert: blog articles and guides that Google has not indexed for 7 days or more.
   const { urls: late } = await api({ action: "seo_not_indexed", limit: 200 });
-  const content = late.filter((u) => u.kind === "blog" || u.kind === "guide");
+  let content = late.filter((u) => u.kind === "blog" || u.kind === "guide");
+  // Check those again now before raising the alert: the saved status can be days old (29 Dec
+  // 2026: /blog/343 and /de/blog/300 were indexed long before the alert named them).
+  const fresh = new Set(done.map((r) => r.url));
+  const again = (
+    await pool(content.filter((u) => !fresh.has(u.url)).slice(0, 25), 4, inspect)
+  ).filter(Boolean);
+  if (again.length) {
+    await api({ action: "seo_urls_save", rows: again });
+    const nowIndexed = new Set(again.filter((r) => r.indexed).map((r) => r.url));
+    content = content.filter((u) => !nowIndexed.has(u.url));
+  }
   if (IS_PROD) {
     if (content.length)
       await api({
