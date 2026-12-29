@@ -65,9 +65,9 @@ export function BlockersPage({ api }: { api: BlockersApi }) {
     <div className="wrap ap-page da">
       <h1 className="ap-h1">Wie mag blokkeren</h1>
       <p className="ap-intro">
-        Kies wie via Claude de toegangen van een vertrekkende collega mag stopzetten en 90 dagen lang
-        terugzetten. Een wijziging werkt meteen. Een Google-account verwijderen of iemand met dit
-        recht blokkeren kan alleen jij. Alleen jij ziet deze pagina.
+        Kies wie via Claude de toegangen van een vertrekkende collega mag stopzetten en 90 dagen
+        lang terugzetten. Een wijziging werkt meteen. Een Google-account verwijderen of iemand met
+        dit recht blokkeren kan alleen jij. Alleen jij ziet deze pagina.
       </p>
 
       {q.isError ? (
