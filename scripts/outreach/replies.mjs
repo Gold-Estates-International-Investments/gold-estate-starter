@@ -44,6 +44,14 @@ export function isAuto(msg) {
   return AUTO_SUBJECT.test(msg.subject ?? "");
 }
 
+/** Is this fetched message still a draft? `unsent`: the Message-IDs in the Drafts folder. */
+export const isDraft = (m, unsent = new Set()) =>
+  !!(
+    m.flags?.has("\\Draft") ||
+    [...(m.labels ?? [])].some((l) => /^\\Drafts?$/i.test(l)) ||
+    unsent.has(m.envelope?.messageId)
+  );
+
 /** An answer within this time of our mail is a machine (a booking desk's standard text). */
 const MACHINE_MS = 90_000;
 

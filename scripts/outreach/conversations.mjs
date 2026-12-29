@@ -18,7 +18,7 @@ import MailComposer from "nodemailer/lib/mail-composer/index.js";
 import { callSubscription, subscriptionOn } from "../pms-import/subscription.mjs";
 import { compose } from "./mailer.mjs";
 import { sentence } from "./texts.mjs";
-import { conversations, nextStep, strangeLinks } from "./replies.mjs";
+import { conversations, isDraft, nextStep, strangeLinks } from "./replies.mjs";
 
 const PUBLIC = "https://gold-estates.com";
 const MODEL = "claude-opus-5-5";
@@ -52,15 +52,35 @@ export async function readHeaders(client) {
   const since = new Date(Date.now() - WINDOW_DAYS * 86400e3);
   const { read, drafts } = await folders(client);
   const messages = [];
+  // A draft is not an answer yet. A draft made through the Gmail API has no \Draft flag in "All
+  // Mail" (28 Dec 2026: one counted as sent), so also go by what is in the Drafts folder.
+  const unsent = new Set();
+  if (drafts) {
+    const lock = await client.getMailboxLock(drafts);
+    try {
+      if (client.mailbox.exists)
+        for await (const m of client.fetch("1:*", { envelope: true, uid: true }))
+          if (m.envelope?.messageId) unsent.add(m.envelope.messageId);
+    } finally {
+      lock.release();
+    }
+  }
   for (const box of read) {
     const lock = await client.getMailboxLock(box);
     try {
       for await (const m of client.fetch(
         { since },
-        { envelope: true, uid: true, flags: true, internalDate: true, headers: HEADERS },
+        {
+          envelope: true,
+          uid: true,
+          flags: true,
+          labels: true,
+          internalDate: true,
+          headers: HEADERS,
+        },
       )) {
         const e = m.envelope ?? {};
-        if (m.flags?.has("\\Draft")) continue; // a draft is not an answer yet
+        if (isDraft(m, unsent)) continue;
         messages.push({
           uid: m.uid,
           box,
