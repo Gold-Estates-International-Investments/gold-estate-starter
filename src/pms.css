@@ -1917,6 +1917,29 @@ a.ap-row:hover {
   accent-color: var(--da-gold);
   cursor: pointer;
 }
+.da-row.is-who {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.da-h2 {
+  margin: 22px 0 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.da-said {
+  min-height: 24px;
+  margin-top: 16px;
+  font-weight: 600;
+}
+.da-out {
+  margin-top: 18px;
+}
+.da-out summary {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 600;
+  color: var(--da-gold);
+  cursor: pointer;
+}
 .da-own {
   overflow-wrap: anywhere;
 }
@@ -2194,6 +2217,9 @@ a.ap-row:hover {
   }
   .da-row.is-log {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .da-row.is-who .da-act {
+    grid-column: auto;
   }
   .da-row.is-log :is(.da-own, .da-act) {
     grid-column: 1 / -1;
