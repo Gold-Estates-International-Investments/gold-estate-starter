@@ -1,0 +1,33 @@
+/**
+ * Asks for the country code when we cannot tell the country of a phone number, for every lead
+ * form. Asked once per number: sent again unchanged, the lead goes through as typed, so nobody
+ * gets stuck. A slow or failed check never holds up a lead either.
+ */
+import { checkPhone } from "./phone-check.functions";
+import { placePhone } from "./phone-e164";
+
+const TEXT: Record<string, string> = {
+  nl: "We herkennen dit nummer niet. Zet je landcode ervoor, bijvoorbeeld +31 of +32, en kijk de cijfers even na.",
+  en: "We don't recognise this number. Please add your country code, for example +44 or +40, and check the digits.",
+  fr: "Nous ne reconnaissons pas ce numéro. Ajoutez l'indicatif de votre pays, par exemple +33 ou +32, et vérifiez les chiffres.",
+  de: "Wir erkennen diese Nummer nicht. Bitte ergänzen Sie die Landesvorwahl, zum Beispiel +49 oder +43, und prüfen Sie die Ziffern.",
+  es: "No reconocemos este número. Añada el prefijo de su país, por ejemplo +34 o +32, y compruebe las cifras.",
+  pl: "Nie rozpoznajemy tego numeru. Proszę dodać numer kierunkowy kraju, na przykład +48 lub +32, i sprawdzić cyfry.",
+};
+
+const asked = new Set<string>();
+
+/** The question to show under the form, or null when the number is fine. */
+export async function askCountryCode(phone: string, language: string): Promise<string | null> {
+  const key = phone.replace(/[^\d+]/g, "");
+  if (!key || asked.has(key)) return null;
+  // Typed with a country code we recognise: no need to ask the server.
+  if (/^(\+|00)/.test(key) && placePhone(phone).sure) return null;
+  const answer = await Promise.race([
+    checkPhone({ data: { phone, language } }).catch(() => null),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), 2500)),
+  ]);
+  if (!answer || answer.sure) return null;
+  asked.add(key);
+  return TEXT[language.slice(0, 2)] ?? TEXT["en"]!;
+}

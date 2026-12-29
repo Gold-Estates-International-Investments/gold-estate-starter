@@ -9,6 +9,7 @@ import { usePhone } from "@/lib/phone";
 import { useI18n } from "@/i18n";
 import { useBotGuard } from "@/lib/bot-guard";
 import { sendLead as sendLeadFn } from "@/lib/lead.functions";
+import { askCountryCode } from "@/lib/phone-ask";
 import { trackLeadSubmission, withStoredPhone } from "@/lib/lead-tracking";
 import { trackGenerateLead } from "@/lib/trackers";
 
@@ -69,6 +70,13 @@ export function ViewingForm({ title, reference }: { title: string; reference: st
     }
     setSending(true);
     setStatus(t.talk.sending);
+    const ask = await askCountryCode(lead.phone, locale.code);
+    if (ask) {
+      setSending(false);
+      setStatus(ask);
+      form.querySelector<HTMLInputElement>("input[type=tel]")?.focus();
+      return;
+    }
     try {
       const proof = await guard.proof();
       const result = await sendLead({
