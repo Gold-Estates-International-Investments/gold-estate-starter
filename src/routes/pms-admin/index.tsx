@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertCircle, Clock, TrendingUp, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { usePmsAuth } from "@/lib/pms/auth";
+import { DayOverview } from "@/lib/pms/day-overview";
 import { db, formatDate } from "@/lib/pms/db";
 import { costSpike, usePulse, type Pulse } from "@/lib/pms/pulse";
 import { SchemaHint } from "@/lib/pms/schema-hint";
@@ -268,6 +269,7 @@ function Overview() {
         )}
       </section>
 
+      {auth.isAdmin ? <DayOverview /> : null}
       {auth.isAdmin ? <Today /> : null}
 
       <div className="ap-grid">

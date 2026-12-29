@@ -697,3 +697,11 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   Engelse ondertitels. Slotbeeld met het huidige logo (het oude eindigde op "Sun Investments | Spain"). De andere negen presentatievideo's (FINAL_SCRIPT 1-9) gaan niet over 3.07.
 - Dossier-pdf v3 (Bruno): op elke pagina een subtiele, klikbare uitnodiging naar de WhatsApp-bot; bellen
   staat er enkel klein bij. Bouwscript: /mnt/project-files/campagnes/pure-sea-307/folder/cta.py.
+
+## Dagoverzicht (Bruno, 29 dec 2026)
+
+- PMS-dashboard, blok "Per dag": per kalenderdag (0 tot 24 uur, 7 dagen) wat online ging, de woningimport per dag en welke taken
+  mislukten of niet startten. Tellingen komen uit de database, taken uit GitHub (`src/lib/pms/day-overview.server.ts`).
+- Het WhatsApp-dagrapport van 18:00 begint met twee regels over de laatste 24 uur: content en panden.
+- "Slechte vertalingen herschrijven" draait op de klok (01:27). Een taak die GitHub zelf te laat start, slaat zichzelf over en meldt
+  toch "gelukt": nieuwe nachttaken dus altijd in `TASKS` (PMS → Planning) zetten.

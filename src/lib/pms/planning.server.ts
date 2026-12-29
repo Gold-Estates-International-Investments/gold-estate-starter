@@ -259,6 +259,18 @@ export const TASKS: PlannedTask[] = [
     mdays: [-1],
     when: "werkdagen 09:40",
   },
+  {
+    // On the clock since 29 Dec 2026: GitHub's own schedule started it hours late every day, so
+    // the night gate skipped it from 23 to 28 December. Done well before Auto publish (06:47).
+    key: "translation-fix",
+    label: "Slechte vertalingen herschrijven",
+    workflow: "translation-fix.yml",
+    hour: 1,
+    minute: 27,
+    wdays: [-1],
+    mdays: [-1],
+    when: "elke nacht",
+  },
 ];
 export const TEST_WORKFLOW = "clock-test.yml";
 /** Warn this many days before the GitHub token expires (only when it has an expiry date). */

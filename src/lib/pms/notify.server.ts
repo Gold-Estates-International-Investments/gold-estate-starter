@@ -153,6 +153,8 @@ export interface Digest {
   /** Guide pages per place (db/pms/098): live in all, refused, still to write. */
   places?: { live: number; refused: number; waiting: number } | null;
   problems: Array<{ title: string; detail: string }>;
+  /** What went online and the property import in the last 24 hours (./day-overview.server). */
+  day?: string[] | undefined;
 }
 
 export { LEAD_GOAL, LEAD_GOAL_DEADLINE, ORGANIC_TAGS } from "@/lib/lead-goal";
@@ -287,6 +289,7 @@ const firstName = (n: string) => n.trim().split(/\s+/)[0] ?? n;
 export function reportText(d: Digest): string {
   const p = d.partners;
   const lines = [
+    ...(d.day ?? []),
     `Partner-mails: ${p.mailedToday} verstuurd${p.remindedToday ? `, ${p.remindedToday} herinneringen` : ""} (deze maand ${p.mailedMonth}/${p.monthTarget})`,
     p.repliesToday.length
       ? `Antwoorden: ${p.repliesToday.map((r) => `${r.name}${r.town ? ` (${r.town})` : ""}`).join(", ")}`
@@ -298,12 +301,8 @@ export function reportText(d: Digest): string {
       : "Websiteaanvragen: geen",
     d.metaToday ? `Meta-formulieren: ${d.metaToday}` : "",
     `Doel organische leads: ${d.goal.month}/${d.goal.target} deze maand, op koers voor ${d.goal.projected}`,
-    d.links
-      ? d.links.broken
-        ? `Links: ${d.links.broken} kapot van ${d.links.checked} (zie PMS)`
-        : `Links: alle ${d.links.checked} in orde`
-      : "",
-    d.places ? `Bedrijfspagina's: ${d.places.live} live, ${d.places.waiting} te schrijven` : "",
+    // Only when something is wrong: a notice is cut at 900 characters.
+    d.links?.broken ? `Links: ${d.links.broken} kapot van ${d.links.checked} (zie PMS)` : "",
     d.problems.length
       ? `Problemen: ${d.problems.map((x) => x.title).join("; ")}`
       : "Taken: alles in orde",
@@ -397,6 +396,10 @@ export async function weeklyGrowth(now = new Date()): Promise<string> {
 
 export async function dailyReport(now = new Date()) {
   const d = await digest(now);
+  // Never breaks the report: without these two lines the rest still goes out.
+  d.day = await import("./day-overview.server")
+    .then((m) => m.last24h(now))
+    .catch((e) => (console.error("[day-overview]", e), []));
   const day = now.toLocaleDateString("nl-BE", { timeZone: TZ, day: "numeric", month: "long" });
   // Mondays: the weekly growth figures after the daily lines (never breaks the daily report).
   const monday = now.toLocaleDateString("en-GB", { timeZone: TZ, weekday: "short" }) === "Mon";

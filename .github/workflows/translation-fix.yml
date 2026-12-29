@@ -2,12 +2,11 @@
 # scores the language of 30 never-refreshed blog articles and refreshes the 3 worst (poor old
 # word-for-word translations) with blog-refresh.mjs: same address, every language newly
 # translated, old texts kept as an artifact for 90 days, published by Auto publish (06:47).
-# Runs on the Claude Max subscription (no API cost). Own GitHub schedule (not in PMS → Planning).
+# Runs on the Claude Max subscription (no API cost). Started on the minute by the cron-job.org
+# clock (01:27 Brussels; PMS → Planning, docs/planning.md); GitHub's own schedule came hours late.
 name: Translation fix
 
 on:
-  schedule:
-    - cron: "57 2 * * *"
   workflow_dispatch:
     inputs:
       check:
