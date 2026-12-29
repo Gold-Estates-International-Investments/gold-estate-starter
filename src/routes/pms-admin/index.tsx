@@ -435,8 +435,10 @@ function Today() {
       </div>
 
       <div className="ap-grid mt-5">
-        <section className="ap-tile ap-span6" aria-label="Doel websiteleads">
-          <div className="ap-tile-h">Doel: {d?.goal.target ?? 60} websiteleads per maand</div>
+        <section className="ap-tile ap-span6" aria-label="Doel organische leads">
+          <div className="ap-tile-h">
+            Doel: {d?.goal.target ?? 60} organische leads per maand (zonder advertenties)
+          </div>
           <div className="ap-v">{d ? `${nf(d.goal.month)} / ${d.goal.target}` : "…"}</div>
           <div
             className={`ap-s${d ? (d.goal.projected >= d.goal.target ? " is-grn" : " is-red") : ""}`}

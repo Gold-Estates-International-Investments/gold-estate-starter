@@ -403,7 +403,9 @@ export const nl: Dict = {
     overviewIntro:
       "Kies een regio aan de Spaanse kust en bekijk elke gemeente waar we nu woningen te koop hebben, met actuele prijzen.",
     regionTitle: (name: string) => `Nieuwbouw en woningen te koop aan de ${name}`,
-    townTitle: (name: string) => `Nieuwbouw en woningen te koop in ${name}`,
+    // "huis kopen <plaats>" is how Dutch and Flemish buyers search (SE Ranking NL, Dec 2026:
+    // Estepona 590, Denia 390, Altea 390, Calpe 260 a month); "nieuwbouw" stays in the title.
+    townTitle: (name: string) => `Huis kopen in ${name}: nieuwbouw te koop`,
     homes: (n: number) => `${n} woningen te koop`,
     from: (price: string) => `vanaf ${price}`,
     towns: (n: number) => `${n} gemeenten`,

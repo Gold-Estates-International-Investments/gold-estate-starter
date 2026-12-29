@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
+import { LEAD_GOAL, LEAD_GOAL_DEADLINE } from "@/lib/lead-goal";
 import type { ReactNode } from "react";
 import { db } from "@/lib/pms/db";
 
 /**
  * PMS → SEO → Dashboard (db/pms/092): the SEO & Site Health dashboard. Reads only the database;
  * the nightly GitHub task "SEO data" (scripts/seo-data/run.mjs) fills it. Leads per page and per
- * search term, the weekly top 10 actions (aimed at 50 leads a month) and every source with the
+ * search term, the weekly top 10 actions (aimed at the organic lead goal) and every source with the
  * link to its last run.
  */
 const iso = (d: Date) => d.toISOString().slice(0, 10);
@@ -345,7 +346,10 @@ export function SeoHealthPanel() {
 
   const s = d.summary;
   const thisMonth = s?.months.at(-1);
-  const leadsNow = thisMonth?.month === iso(new Date()).slice(0, 7) ? thisMonth.leads : 0;
+  const isNow = thisMonth?.month === iso(new Date()).slice(0, 7);
+  // The goal counts organic leads only (lead-goal.ts); all website leads stay visible below.
+  const leadsNow = isNow ? Number(thisMonth.organic ?? 0) : 0;
+  const allNow = isNow ? thisMonth.leads : 0;
   const pace = s ? Math.round((leadsNow / Math.max(s.day_of_month, 1)) * s.days_in_month) : 0;
   const bing = d.bingDays[0]?.vals ?? {};
   const phoneCrux = d.crux.find((c) => c.sub === "PHONE");
@@ -356,23 +360,26 @@ export function SeoHealthPanel() {
     <div>
       <Box
         open
-        title={`Doel: ${s?.target ?? 50} leads per maand`}
-        note="Websiteleads zonder testleads. Organisch = de lead kwam via Google, Bing of een AI-assistent (bron van de bezoeker)."
+        title={`Doel: ${LEAD_GOAL} organische leads per maand tegen ${formatGoalDate(LEAD_GOAL_DEADLINE)}`}
+        note="Organisch = de lead kwam via Google, Bing of een AI-assistent (bron van de bezoeker). Advertenties tellen niet mee. Zonder testleads."
       >
         <div className="flex flex-wrap gap-8">
           <div>
             <p className="text-4xl font-light">{leadsNow}</p>
-            <p className="text-xs text-muted-foreground">deze maand tot nu</p>
+            <p className="text-xs text-muted-foreground">organisch deze maand tot nu</p>
           </div>
           <div>
             <p
-              className={`text-4xl font-light ${pace >= (s?.target ?? 50) ? "text-green-700" : "text-gold-ink"}`}
+              className={`text-4xl font-light ${pace >= LEAD_GOAL ? "text-green-700" : "text-gold-ink"}`}
             >
               {pace}
             </p>
             <p className="text-xs text-muted-foreground">verwacht aan dit tempo</p>
           </div>
           <div className="text-sm">
+            <span className="mr-3 inline-block">
+              alle websiteleads: <b>{allNow}</b>
+            </span>
             {Object.entries(s?.this_month_by_source ?? {})
               .sort((a, b) => b[1] - a[1])
               .map(([k, v]) => (
@@ -718,4 +725,12 @@ export function SeoHealthPanel() {
       </Box>
     </div>
   );
+}
+
+function formatGoalDate(d: string) {
+  return new Date(`${d}T12:00:00Z`).toLocaleDateString("nl-BE", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 }

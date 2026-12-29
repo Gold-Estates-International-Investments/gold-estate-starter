@@ -37,7 +37,7 @@ describe("notify", () => {
       "Nog op te volgen: 1",
       "Websiteaanvragen: 1 (Jan)",
       "Meta-formulieren: 3",
-      "Doel websiteleads: 12/60 deze maand, op koers voor 26",
+      "Doel organische leads: 12/60 deze maand, op koers voor 26",
       "Links: 2 kapot van 1200 (zie PMS)",
       "Taken: alles in orde",
     ]);

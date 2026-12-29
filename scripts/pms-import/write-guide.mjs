@@ -152,7 +152,93 @@ export const PILLARS = [
     market: "es",
     topic: "living",
   },
+  // Second series (29 Dec 2026): search volume a month in the Netherlands, SE Ranking, Dec 2026,
+  // only where we have homes for sale. Bruno: the machine may never stand still.
+  // huis kopen tenerife 480 + appartement kopen tenerife 140
+  {
+    key: "pillar-huis-kopen-tenerife",
+    term: "huis kopen tenerife",
+    market: "es",
+    topic: "regions",
+  },
+  // huis kopen dubai 480 (villas and townhouses; "appartement kopen dubai" has its own page)
+  { key: "pillar-huis-kopen-dubai", term: "huis kopen dubai", market: "ae", topic: "dubai" },
+  // huis kopen costa del sol 320 + appartement kopen costa del sol 140
+  {
+    key: "pillar-huis-kopen-costa-del-sol",
+    term: "huis kopen costa del sol",
+    market: "es",
+    topic: "regions",
+  },
+  // golden visa dubai 320: only what official sources say, never a promise
+  { key: "pillar-golden-visa-dubai", term: "golden visa dubai", market: "ae", topic: "dubai" },
+  // wonen in dubai 260
+  { key: "pillar-wonen-in-dubai", term: "wonen in dubai", market: "ae", topic: "dubai" },
+  // huis kopen murcia 170 + huis kopen costa calida 70
+  {
+    key: "pillar-huis-kopen-costa-calida",
+    term: "huis kopen murcia costa calida",
+    market: "es",
+    topic: "regions",
+  },
+  // pensioen in spanje 170
+  { key: "pillar-pensioen-in-spanje", term: "pensioen in spanje", market: "es", topic: "living" },
+  // appartement kopen costa blanca 110
+  {
+    key: "pillar-appartement-kopen-costa-blanca",
+    term: "appartement kopen costa blanca",
+    market: "es",
+    topic: "regions",
+  },
 ];
+
+const slugOf = (q) =>
+  String(q)
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 50);
+
+/**
+ * When the list above is done, the next pillar comes from Search Console itself: the search
+ * with the most impressions on positions 8-15 (guide_brief opportunities) that no pillar or
+ * guide covers yet. So the job never runs out of work (29 Dec 2026).
+ */
+function nextFromSearch(brief, taken) {
+  const words = (s) =>
+    new Set(
+      slugOf(s)
+        .split("-")
+        .filter((w) => w.length > 2),
+    );
+  const covered = [
+    ...PILLARS.map((p) => p.term),
+    ...brief.existingGuides.map((g) => g.title ?? g.key ?? ""),
+  ].map(words);
+  const brand = /gold ?estates?|goldestat/i;
+  const all = ["es", "ae"].flatMap((m) =>
+    (brief.opportunities?.[m] ?? []).map((o) => ({ ...o, market: m })),
+  );
+  all.sort((a, b) => (b.impressions ?? 0) - (a.impressions ?? 0));
+  for (const o of all) {
+    if (!o?.q || brand.test(o.q) || o.q.split(/\s+/).length < 2) continue;
+    const w = words(o.q);
+    // Covered when an existing pillar or guide holds every word of the search.
+    if (covered.some((c) => [...w].every((x) => c.has(x)))) continue;
+    const key = `pillar-${slugOf(o.q)}`;
+    if (taken.has(key)) continue;
+    return {
+      key,
+      term: o.q,
+      market: o.market,
+      topic: o.market === "ae" ? "dubai" : "buying",
+      auto: `${o.impressions} vertoningen, positie ${Number(o.position).toFixed(1)} (Search Console)`,
+    };
+  }
+  return null;
+}
 
 // ── step 1: pick the topic ────────────────────────────────────────────────────────────────
 
@@ -519,12 +605,27 @@ const taken = new Set([
 ]);
 // Pillar mode: the first pillar page that does not exist yet, one per run.
 const PILLAR_MODE = process.argv.slice(2).includes("pillar");
-const pillar = PILLAR_MODE ? PILLARS.find((p) => !taken.has(p.key)) : undefined;
+const listLeft = PILLARS.filter((p) => !taken.has(p.key));
+const pillar = PILLAR_MODE ? (listLeft[0] ?? nextFromSearch(brief, taken)) : undefined;
 if (PILLAR_MODE) {
+  // Warn in the PMS while there is still work, so the list is topped up before it runs dry.
+  if (!DRY && listLeft.length <= 2)
+    await api({
+      action: "alert_raise",
+      key: "content:pillars-low",
+      title: `Nog ${listLeft.length} hoofdtermen in de lijst`,
+      detail:
+        "Daarna kiest de nachttaak zelf zoektermen uit Search Console. Vul de lijst aan met zoekvolume (scripts/pms-import/write-guide.mjs, PILLARS).",
+      url: `${SITE_URL}/pms-admin/planning`,
+    }).catch(() => {});
+  else if (!DRY) await api({ action: "alert_resolve", key: "content:pillars-low" }).catch(() => {});
   if (!pillar) {
-    console.log("All pillar pages exist; nothing to write.");
+    console.log(
+      "All pillar pages exist and Search Console has no uncovered search: nothing to write.",
+    );
     process.exit(0);
   }
+  if (pillar.auto) console.log(`  chosen from Search Console: ${pillar.auto}`);
   markets = [pillar.market];
   console.log(`Pillar page: "${pillar.term}" (${pillar.key}).`);
   if (process.argv.includes("--task")) {
