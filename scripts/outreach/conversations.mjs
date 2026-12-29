@@ -173,9 +173,10 @@ ${thread.map((x) => `[${x.who}, ${x.date}]\n${x.text}`).join("\n\n---\n\n")}
   });
   const r = JSON.parse(msg.content[0].text);
   if (!SCHEMA.properties.kind.enum.includes(r.kind) || !r.mail?.trim())
-    throw new Error("unusable answer from Claude");
+    throw Object.assign(new Error("unusable answer from Claude"), { own: true });
   const strange = strangeLinks(r.mail, [new URL(p.url).hostname.replace(/^www\./, "")]);
-  if (strange.length) throw new Error("the draft had a link to another site");
+  if (strange.length)
+    throw Object.assign(new Error("the draft had a link to another site"), { own: true });
   return r;
 }
 
@@ -189,7 +190,7 @@ const toHtml = (text) =>
       const h = esc(x)
         .replace(/\n/g, "<br>")
         .replace(
-          /https?:\/\/[^\s<]+[^\s<.,;:)]/g,
+          /https?:\/\/(?:(?!&quot;)[^\s<“”„«»‘’])+(?<![.,;:!?)])/g,
           (u) => `<a href="${u}" style="color:#73643a;">${u}</a>`,
         );
       return `<p style="margin:0 0 12px;">${h}</p>`;
@@ -320,7 +321,8 @@ export async function runConversations({ client, api, messages, drafts, smtp }) 
     } catch (e) {
       failed++;
       limit = !!e.planned;
-      console.log(`  not done (prospect ${p.id}): ${e.name}`);
+      // Only our own fixed texts: the log is public.
+      console.log(`  not done (prospect ${p.id}): ${e.own ? e.message : e.name}`);
     }
     // Per draft, so a stop halfway never makes the same draft twice.
     if (saved.at(-1)?.id === p.id)

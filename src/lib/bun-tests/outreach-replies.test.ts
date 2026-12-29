@@ -140,6 +140,11 @@ test("links to other sites are refused in a draft", () => {
   expect(
     strangeLinks("See https://gold-estates.com/x and https://barsol.example", ["barsol.example"]),
   ).toEqual([]);
+  expect(
+    strangeLinks(
+      "«https://gold-estates.com», “https://gold-estates.com”. O https://gold-estates.com.",
+    ),
+  ).toEqual([]);
   expect(strangeLinks("See https://evil.example/a")).toEqual(["https://evil.example/a"]);
 });
 
