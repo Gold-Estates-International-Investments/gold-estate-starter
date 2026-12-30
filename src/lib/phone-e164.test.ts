@@ -1,7 +1,7 @@
 // Tests for phone numbers in E.164. Run: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { isImpossiblePhone, placePhone, toE164 } from "./phone-e164.ts";
+import { isImpossiblePhone, phoneForCrm, placePhone, toE164 } from "./phone-e164.ts";
 
 test("numbers with a country code stay the same, without spaces", () => {
   assert.equal(toE164("+34 605 90 08 09"), "+34605900809");
@@ -104,4 +104,10 @@ test("numbers nobody can have are refused, real ones never", () => {
     assert.equal(isImpossiblePhone(p), true, p);
   for (const p of ["0477777777", "+32470123456", "0032470123456", "052123456", "+34600000123"])
     assert.equal(isImpossiblePhone(p), false, p);
+});
+
+test("HighLevel never gets a number nobody can have, so two people are not merged", () => {
+  assert.equal(phoneForCrm("00000000"), "");
+  assert.equal(phoneForCrm(undefined), "");
+  assert.equal(phoneForCrm("+32470123456"), "+32470123456");
 });
