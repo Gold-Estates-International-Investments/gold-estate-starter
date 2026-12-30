@@ -118,11 +118,11 @@ const results = [];
 for (const m of due.mails) {
   const mail = mailFor(m, (u) => u.replace(SITE, PUBLIC));
   const to = TEST_TO || m.email;
+  // This log is public: the prospect's id only, never a name or an address.
   console.log(
-    `${m.step === 2 ? "reminder" : "first   "} ${m.page_region ?? m.market} · ${m.page_town} · ${m.name} → ${DRY ? m.email : to}`,
+    `${m.step === 2 ? "reminder" : "first   "} ${m.page_region ?? m.market} · prospect ${m.id}`,
   );
   if (DRY) {
-    if (m === due.mails[0]) console.log(`\n--- ${mail.subject} ---\n${mail.text}\n---\n`);
     continue;
   }
   if (placeholderEmail(m.email)) {
@@ -156,11 +156,12 @@ for (const m of due.mails) {
       ok: false,
       error: String(e.message ?? e).slice(0, 300),
     });
-    console.log(`  failed: ${e.message}`);
+    // The mail server's answer can hold the address; the full error is saved in the PMS.
+    console.log(`  failed: ${e.code ?? e.name} ${e.responseCode ?? ""}`);
   }
   await sleep(20000 + Math.random() * 40000); // spread like a person, not a blast
 }
 if (!TEST_TO && results.length) await api({ action: "outreach_done", results });
 console.log(
-  `Sent ${results.filter((r) => r.ok).length}, held for a check ${results.filter((r) => r.error?.startsWith("hold:")).length}, failed ${results.filter((r) => !r.ok && !r.error?.startsWith("hold:")).length}${TEST_TO ? ` (test: all to ${TEST_TO}, nothing saved)` : ""}.`,
+  `Sent ${results.filter((r) => r.ok).length}, held for a check ${results.filter((r) => r.error?.startsWith("hold:")).length}, failed ${results.filter((r) => !r.ok && !r.error?.startsWith("hold:")).length}${TEST_TO ? ` (test: all to the test address, nothing saved)` : ""}.`,
 );

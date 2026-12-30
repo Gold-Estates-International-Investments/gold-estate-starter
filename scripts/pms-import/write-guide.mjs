@@ -190,6 +190,86 @@ export const PILLARS = [
     market: "es",
     topic: "regions",
   },
+  // Third series (30 Dec 2026), so the stock lasts well past January while Bruno is away for three
+  // weeks. Same source: SE Ranking, Netherlands, Dec 2026; only where we have homes for sale.
+  // jumeirah village circle 590 (we sell off-plan projects there)
+  {
+    key: "pillar-jumeirah-village-circle",
+    term: "jumeirah village circle",
+    market: "ae",
+    topic: "dubai",
+  },
+  // huis kopen aan zee spanje 480
+  {
+    key: "pillar-huis-kopen-aan-zee-spanje",
+    term: "huis kopen aan zee spanje",
+    market: "es",
+    topic: "buying",
+  },
+  // huis kopen in het buitenland 480: Spain and Dubai side by side
+  {
+    key: "pillar-huis-kopen-in-het-buitenland",
+    term: "huis kopen in het buitenland",
+    market: "es",
+    topic: "buying",
+  },
+  // appartement kopen alicante 390
+  {
+    key: "pillar-appartement-kopen-alicante",
+    term: "appartement kopen alicante",
+    market: "es",
+    topic: "regions",
+  },
+  // vakantiewoning kopen spanje 320
+  {
+    key: "pillar-vakantiewoning-kopen-spanje",
+    term: "vakantiewoning kopen spanje",
+    market: "es",
+    topic: "buying",
+  },
+  // appartement kopen torrevieja 320
+  {
+    key: "pillar-appartement-kopen-torrevieja",
+    term: "appartement kopen torrevieja",
+    market: "es",
+    topic: "regions",
+  },
+  // appartement kopen marbella 320
+  {
+    key: "pillar-appartement-kopen-marbella",
+    term: "appartement kopen marbella",
+    market: "es",
+    topic: "regions",
+  },
+  // overwinteren spanje 320
+  { key: "pillar-overwinteren-spanje", term: "overwinteren spanje", market: "es", topic: "living" },
+  // dubai hills estate 170
+  { key: "pillar-dubai-hills-estate", term: "dubai hills estate", market: "ae", topic: "dubai" },
+  // vastgoed spanje 260
+  { key: "pillar-vastgoed-spanje", term: "vastgoed spanje", market: "es", topic: "buying" },
+  // huis kopen andalusie 260 (Costa del Sol and Almería)
+  {
+    key: "pillar-huis-kopen-andalusie",
+    term: "huis kopen andalusie",
+    market: "es",
+    topic: "regions",
+  },
+  // appartement kopen benidorm 260
+  {
+    key: "pillar-appartement-kopen-benidorm",
+    term: "appartement kopen benidorm",
+    market: "es",
+    topic: "regions",
+  },
+  // business bay dubai 140
+  { key: "pillar-business-bay-dubai", term: "business bay dubai", market: "ae", topic: "dubai" },
+  // appartement kopen calpe 140
+  {
+    key: "pillar-appartement-kopen-calpe",
+    term: "appartement kopen calpe",
+    market: "es",
+    topic: "regions",
+  },
 ];
 
 const slugOf = (q) =>

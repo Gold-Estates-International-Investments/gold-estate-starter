@@ -3,7 +3,9 @@
  * where the visitor came from (referrer) and the UTM campaign of the first page of the visit.
  * Also the Meta ad the visit came from (campaign, ad set, ad, fbclid; docs/meta-ads.md §4).
  */
+import { readConsent } from "./consent";
 import { attributionFromParams, isMetaTraffic, type MetaAttribution } from "./meta/attribution";
+import { isInternalBrowser, newMetaLeadEventId } from "./trackers";
 
 const KEY = "ge-first-touch";
 
@@ -74,7 +76,11 @@ function remember() {
 }
 remember();
 
-/** Extra fields for sendLead: page, referrer and UTM (all optional). */
+/**
+ * Extra fields for sendLead: page, referrer and UTM (all optional). The Meta fields hold the event
+ * id of the Lead, so every form that spreads this reports its lead to Meta, not only the
+ * questionnaires.
+ */
 export function leadContext() {
   if (typeof window === "undefined") return {};
   remember();
@@ -95,6 +101,7 @@ function metaContext(t: FirstTouch | null) {
   const fbp = metaCookie("_fbp");
   const fbc = metaCookie("_fbc");
   if (!m && !fbp && !fbc) return {};
+  const consent = readConsent();
   const pick = (v: string | null | undefined) => v ?? undefined;
   return {
     meta: {
@@ -107,6 +114,15 @@ function metaContext(t: FirstTouch | null) {
       utm_term: pick(m?.utm_term),
       fbp,
       fbc,
+      event_id: newMetaLeadEventId(),
+      // Why a lead is missing in Ads Manager: becomes a tag on the lead (lead.functions.ts).
+      consent: isInternalBrowser()
+        ? undefined
+        : consent?.marketing
+          ? ("yes" as const)
+          : consent
+            ? ("refused" as const)
+            : ("none" as const),
     },
   };
 }

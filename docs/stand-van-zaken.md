@@ -652,6 +652,14 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   matching (e-mail, telefoon, naam, external_id) en een event-ID; de server stuurt dezelfde Lead
   via de Conversions API met gehashte gegevens (zelfde event-ID, Meta ontdubbelt). Alleen met
   marketingtoestemming en niet voor tests. Nakijken in Events Manager: matchscore Lead (was 7,8).
+- Meta telt minder leads dan GHL/GOAT (Bruno, 30 dec): wie de marketingcookies niet aanvaardt, wordt
+  niet aan Meta gemeld, in de vragenlijst, het Pure Sea-formulier én de chat. Nu: Lead vanuit elk
+  formulier na een Meta-advertentie, en een tag per lead met de reden (docs/meta-ads.md §6). Echte
+  aantallen altijd uit GHL/GOAT/PMS halen.
+- Eén verplicht vakje per formulier, nooit een tweede (Bruno, 30 dec). Of dat vakje ook volstaat om
+  de lead aan Meta te melden, hangt af van de nieuwe tekst: pas live na Bruno's akkoord.
+- Een lead met een fout gsm-nummer (00000000) moet altijd in GOAT komen, want mailen kan nog (Bruno,
+  30 dec). De formulieren vragen één keer om het nummer na te kijken en laten de lead daarna door.
 
 ## YouTube-kanaal en leadbron (Bruno, 23 dec. 2026)
 
@@ -702,6 +710,11 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   Engelse ondertitels. Slotbeeld met het huidige logo (het oude eindigde op "Sun Investments | Spain"). De andere negen presentatievideo's (FINAL_SCRIPT 1-9) gaan niet over 3.07.
 - Dossier-pdf v3 (Bruno): op elke pagina een subtiele, klikbare uitnodiging naar de WhatsApp-bot; bellen
   staat er enkel klein bij. Bouwscript: /mnt/project-files/campagnes/pure-sea-307/folder/cta.py.
+
+## Openbare logboeken en verzendlogboek (30 dec 2026)
+
+- De repo is openbaar, dus de logboeken van de taken ook: daar komen nooit namen of mailadressen in, alleen aantallen en id's (PR 122). De 38 oude logboeken van dagrapport, partnermails en testmail zijn gewist (akkoord Bruno).
+- Wie welke partnermail kreeg, staat in het PMS achter de login: SEO & Content → Links → "Verzendlogboek van de partnermails".
 
 ## Dagoverzicht (Bruno, 29 dec 2026)
 
