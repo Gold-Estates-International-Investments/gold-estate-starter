@@ -706,6 +706,11 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
 - Dossier-pdf v3 (Bruno): op elke pagina een subtiele, klikbare uitnodiging naar de WhatsApp-bot; bellen
   staat er enkel klein bij. Bouwscript: /mnt/project-files/campagnes/pure-sea-307/folder/cta.py.
 
+## Openbare logboeken en verzendlogboek (30 dec 2026)
+
+- De repo is openbaar, dus de logboeken van de taken ook: daar komen nooit namen of mailadressen in, alleen aantallen en id's (PR 122). De 38 oude logboeken van dagrapport, partnermails en testmail zijn gewist (akkoord Bruno).
+- Wie welke partnermail kreeg, staat in het PMS achter de login: SEO & Content → Links → "Verzendlogboek van de partnermails".
+
 ## Dagoverzicht (Bruno, 29 dec 2026)
 
 - PMS-dashboard, blok "Per dag": per kalenderdag (0 tot 24 uur, 7 dagen) wat online ging, de woningimport per dag en welke taken
