@@ -63,6 +63,15 @@ export function isImpossiblePhone(phone: string | null | undefined): boolean {
   return digits.length < 8 || digits.length > 15 || /^(\d)\1+$/.test(digits) || /0{7}/.test(digits);
 }
 
+/**
+ * The number for HighLevel: empty when nobody can have it. HighLevel finds a contact by e-mail or
+ * phone, so two people who both typed "00000000" would overwrite each other (30 Dec 2026). The
+ * typed number stays in the note.
+ */
+export function phoneForCrm(phone: string | null | undefined): string {
+  return isImpossiblePhone(phone) ? "" : (phone ?? "");
+}
+
 export function placePhone(
   phone: string | null | undefined,
   hint: PhoneHint = {},

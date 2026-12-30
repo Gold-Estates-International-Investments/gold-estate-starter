@@ -12,6 +12,7 @@
  */
 import { airportByCode, airportName } from "@/data/airports";
 import { sourceName } from "./lead-tags";
+import { phoneForCrm } from "./phone-e164";
 
 const CRM_BASE = "https://services.leadconnectorhq.com";
 const API_VERSION = "2021-07-28";
@@ -94,7 +95,7 @@ async function upsertContact(
     firstName: lead.firstName || (lead.name.trim().split(/\s+/)[0] ?? lead.name),
     lastName: lead.lastName || lead.name.trim().split(/\s+/).slice(1).join(" ") || undefined,
     email: lead.email,
-    phone: lead.phone || undefined,
+    phone: phoneForCrm(lead.phone) || undefined,
     tags: ["website-lead", ...extraTags],
     customFields: [
       { id: CUSTOM_FIELD_IDS.interest, field_value: INTEREST_LABEL[lead.interest] },

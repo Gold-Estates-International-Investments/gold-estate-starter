@@ -1,4 +1,5 @@
 import { formInfo } from "./forms";
+import { phoneForCrm } from "./phone-e164";
 import { markMetaLeadSent } from "./trackers";
 /**
  * Form-tracking helper for the Gold Estates "Let's talk" lead form.
@@ -155,7 +156,7 @@ export function trackLeadSubmission(values: LeadFormValues, form: string = "cont
       last_name: values.lastName || lastName(values.name),
       full_name: values.name,
       email: values.email,
-      phone: values.phone,
+      phone: phoneForCrm(values.phone),
       calendar_notes: values.message,
     },
     formLabels: {
