@@ -261,14 +261,13 @@ function metaLeadSent(): boolean {
 
 /**
  * Event id for a Lead, shared by the pixel and the Conversions API (sendLead sends the same Lead
- * with hashed customer data; Meta keeps one). Only with marketing consent, or when the visitor
- * ticked the box of the form for this one message (src/components/meta-consent.tsx, `asked`),
- * once per visit and outside internal browsers; otherwise undefined and no Lead is sent.
+ * with hashed customer data; Meta keeps one). Only with marketing consent, once per visit and
+ * outside internal browsers; otherwise undefined and no Lead is sent.
  */
-export function newMetaLeadEventId(asked = false): string | undefined {
+export function newMetaLeadEventId(): string | undefined {
   try {
     if (isInternalBrowser() || metaLeadSent()) return undefined;
-    if (!asked && !readConsent()?.marketing) return undefined;
+    if (!readConsent()?.marketing) return undefined;
     return crypto.randomUUID();
   } catch {
     return undefined;

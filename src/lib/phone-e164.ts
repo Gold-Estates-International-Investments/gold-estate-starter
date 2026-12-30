@@ -55,8 +55,8 @@ const first = <T>(list: T[], find: (item: T) => string | null): string | null =>
 };
 
 /**
- * A number nobody can have ("00000000", "00123456"). XMS Messenger refuses it, so the lead would
- * stay in HighLevel and never reach GOAT or a seller (23 Dec 2026).
+ * A number nobody can have ("00000000", "00123456"). The form asks once to check it
+ * (phone-ask.ts); sent again, the lead goes through, because an e-mail still reaches it.
  */
 export function isImpossiblePhone(phone: string | null | undefined): boolean {
   const digits = (phone ?? "").replace(/\D/g, "").replace(/^00/, "");

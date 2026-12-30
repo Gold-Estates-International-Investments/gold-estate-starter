@@ -3,7 +3,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { ConsentText } from "@/components/consent-text";
 import { Icon } from "@/components/icons";
 import type { SocialStyle } from "@/components/pms/campaign-video";
-import { META_OK, MetaConsent } from "@/components/meta-consent";
 import { PURE_SEA, PURE_SEA_FORM_CHAT, PURE_SEA_REF, type PureSeaLang } from "@/data/pure-sea";
 import { chatUrl, PURE_SEA_CHAT, TALK_EVENT, type TalkStart } from "@/data/pure-sea-chat";
 import { privacyPath, useI18n } from "@/i18n";
@@ -483,11 +482,10 @@ function Contact({
       form.querySelector<HTMLInputElement>("input[type=tel]")?.focus();
       return;
     }
-    const askedMeta = !!form.querySelector<HTMLInputElement>(`input[name=${META_OK}]`)?.checked;
-    const context = leadContext(askedMeta);
+    const context = leadContext();
     // The board's automatic airport says nothing about this visitor; only a chosen one goes along.
     const { airport, ...behaviour } = behaviourFields();
-    const eventId = newMetaLeadEventId(askedMeta);
+    const eventId = newMetaLeadEventId();
     try {
       const result = (await sendLead({
         data: {
@@ -562,7 +560,6 @@ function Contact({
       <label className="dl-check">
         <input name="consent" type="checkbox" aria-invalid={bad === "consent"} /> <ConsentText />
       </label>
-      <MetaConsent />
       {guard.widget}
       <p className="form-status" role="status">
         {status}

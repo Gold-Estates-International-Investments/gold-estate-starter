@@ -1,8 +1,8 @@
 /**
  * Asks for the country code when we cannot tell the country of a phone number, for every lead
  * form. Asked once per number: sent again unchanged, the lead goes through as typed, so nobody
- * gets stuck. A slow or failed check never holds up a lead either. Only a number that cannot exist
- * (all zeros, too short) is refused every time: GOAT would never get that lead.
+ * gets stuck. A slow or failed check never holds up a lead either. A number that cannot exist (all
+ * zeros) is asked once too: with an e-mail address the team can still reach the lead.
  */
 import { checkPhone } from "./phone-check.functions";
 import { isImpossiblePhone, placePhone } from "./phone-e164";
@@ -31,8 +31,11 @@ const asked = new Set<string>();
 export async function askCountryCode(phone: string, language: string): Promise<string | null> {
   const key = phone.replace(/[^\d+]/g, "");
   if (!key) return null;
-  if (isImpossiblePhone(phone)) return IMPOSSIBLE[language.slice(0, 2)] ?? IMPOSSIBLE["en"]!;
   if (asked.has(key)) return null;
+  if (isImpossiblePhone(phone)) {
+    asked.add(key);
+    return IMPOSSIBLE[language.slice(0, 2)] ?? IMPOSSIBLE["en"]!;
+  }
   // Typed with a country code we recognise: no need to ask the server.
   if (/^(\+|00)/.test(key) && placePhone(phone).sure) return null;
   const answer = await Promise.race([

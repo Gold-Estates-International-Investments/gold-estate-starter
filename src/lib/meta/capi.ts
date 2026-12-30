@@ -121,7 +121,7 @@ export const isEventId = (v: unknown): v is string =>
  * The website "Lead" for the Conversions API: the same event_id as the pixel Lead of the
  * questionnaires in the browser (Meta keeps one of the two), but with the hashed e-mail, phone,
  * first and last name, country and external_id the pixel event lacks. Only sent when the
- * visitor agreed (marketing cookies or the box in the form; the browser only makes an event id
+ * visitor agreed to marketing cookies (the browser only makes an event id
  * then).
  */
 export async function buildWebLeadEvent(input: {

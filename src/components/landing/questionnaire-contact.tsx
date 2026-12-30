@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { ConsentText } from "@/components/consent-text";
 import { Icon } from "@/components/icons";
 import { rememberAdviser } from "@/components/listings/cta-cards";
-import { META_OK, MetaConsent } from "@/components/meta-consent";
 import { team } from "@/data/gold-estates";
 import {
   Q_TYPES,
@@ -162,9 +161,8 @@ export function ContactStep({
     }
     try {
       const proof = await guard.proof();
-      const askedMeta = !!form.querySelector<HTMLInputElement>(`input[name=${META_OK}]`)?.checked;
-      const context = leadContext(askedMeta);
-      const metaEventId = newMetaLeadEventId(askedMeta);
+      const context = leadContext();
+      const metaEventId = newMetaLeadEventId();
       const result = (await sendLead({
         data: {
           ...lead,
@@ -275,7 +273,6 @@ export function ContactStep({
         <label className="dl-check">
           <input type="checkbox" required /> <ConsentText />
         </label>
-        <MetaConsent />
         {guard.widget}
         <p className="form-status" role="status">
           {status}
