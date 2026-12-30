@@ -157,8 +157,8 @@ export interface Digest {
   day?: string[] | undefined;
 }
 
-export { LEAD_GOAL, LEAD_GOAL_DEADLINE, ORGANIC_TAGS } from "@/lib/lead-goal";
-import { LEAD_GOAL, LEAD_GOAL_DEADLINE, ORGANIC_TAGS } from "@/lib/lead-goal";
+export { LEAD_GOAL, LEAD_GOAL_DEADLINE, ORGANIC_TAGS, goalFor } from "@/lib/lead-goal";
+import { LEAD_GOAL_DEADLINE, ORGANIC_TAGS, goalFor } from "@/lib/lead-goal";
 
 /** What happened today: the daily report and the PMS dashboard use the same figures. */
 export async function digest(now = new Date()): Promise<Digest> {
@@ -269,7 +269,7 @@ export async function digest(now = new Date()): Promise<Digest> {
     ),
     metaToday,
     goal: {
-      target: LEAD_GOAL,
+      target: goalFor(now),
       deadline: LEAD_GOAL_DEADLINE,
       month: goalMonth,
       lastMonth: goalLast,

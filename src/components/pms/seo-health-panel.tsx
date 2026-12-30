@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { LEAD_GOAL, LEAD_GOAL_DEADLINE } from "@/lib/lead-goal";
+import { LEAD_GOAL_LADDER, goalFor } from "@/lib/lead-goal";
 import type { ReactNode } from "react";
 import { db } from "@/lib/pms/db";
 
@@ -360,7 +360,7 @@ export function SeoHealthPanel() {
     <div>
       <Box
         open
-        title={`Doel: ${LEAD_GOAL} organische leads per maand tegen ${formatGoalDate(LEAD_GOAL_DEADLINE)}`}
+        title={`Doel deze maand: ${goalFor()} organische leads (trap: ${LEAD_GOAL_LADDER})`}
         note="Organisch = de lead kwam via Google, Bing of een AI-assistent (bron van de bezoeker). Advertenties tellen niet mee. Zonder testleads."
       >
         <div className="flex flex-wrap gap-8">
@@ -370,7 +370,7 @@ export function SeoHealthPanel() {
           </div>
           <div>
             <p
-              className={`text-4xl font-light ${pace >= LEAD_GOAL ? "text-green-700" : "text-gold-ink"}`}
+              className={`text-4xl font-light ${pace >= goalFor() ? "text-green-700" : "text-gold-ink"}`}
             >
               {pace}
             </p>
@@ -725,12 +725,4 @@ export function SeoHealthPanel() {
       </Box>
     </div>
   );
-}
-
-function formatGoalDate(d: string) {
-  return new Date(`${d}T12:00:00Z`).toLocaleDateString("nl-BE", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
 }
