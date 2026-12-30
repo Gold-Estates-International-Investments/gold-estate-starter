@@ -647,6 +647,14 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   matching (e-mail, telefoon, naam, external_id) en een event-ID; de server stuurt dezelfde Lead
   via de Conversions API met gehashte gegevens (zelfde event-ID, Meta ontdubbelt). Alleen met
   marketingtoestemming en niet voor tests. Nakijken in Events Manager: matchscore Lead (was 7,8).
+- Meta telt minder leads dan GHL/GOAT (Bruno, 30 dec): wie de marketingcookies niet aanvaardt, wordt
+  niet aan Meta gemeld, in de vragenlijst, het Pure Sea-formulier én de chat. Nu: Lead vanuit elk
+  formulier na een Meta-advertentie, en een tag per lead met de reden (docs/meta-ads.md §6). Echte
+  aantallen altijd uit GHL/GOAT/PMS halen.
+- Eén verplicht vakje per formulier, nooit een tweede (Bruno, 30 dec). Of dat vakje ook volstaat om
+  de lead aan Meta te melden, hangt af van de nieuwe tekst: pas live na Bruno's akkoord.
+- Een lead met een fout gsm-nummer (00000000) moet altijd in GOAT komen, want mailen kan nog (Bruno,
+  30 dec). De formulieren vragen één keer om het nummer na te kijken en laten de lead daarna door.
 
 ## YouTube-kanaal en leadbron (Bruno, 23 dec. 2026)
 

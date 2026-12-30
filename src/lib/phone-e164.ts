@@ -54,6 +54,15 @@ const first = <T>(list: T[], find: (item: T) => string | null): string | null =>
   return null;
 };
 
+/**
+ * A number nobody can have ("00000000", "00123456"). The form asks once to check it
+ * (phone-ask.ts); sent again, the lead goes through, because an e-mail still reaches it.
+ */
+export function isImpossiblePhone(phone: string | null | undefined): boolean {
+  const digits = (phone ?? "").replace(/\D/g, "").replace(/^00/, "");
+  return digits.length < 8 || digits.length > 15 || /^(\d)\1+$/.test(digits) || /0{7}/.test(digits);
+}
+
 export function placePhone(
   phone: string | null | undefined,
   hint: PhoneHint = {},

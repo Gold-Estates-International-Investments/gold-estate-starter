@@ -137,7 +137,11 @@ export async function sendWebLead(input: Parameters<typeof buildWebLeadEvent>[0]
   const c = metaConfig();
   if (c.demo) return { sent: false, demo: true };
   try {
-    await post(c.datasetId, [await buildWebLeadEvent(input)], c.capiTestCode, 5_000);
+    const event = [await buildWebLeadEvent(input)];
+    // Once more after a hiccup at Meta; the event id keeps a double from counting twice.
+    await post(c.datasetId, event, c.capiTestCode, 4_000).catch(() =>
+      post(c.datasetId, event, c.capiTestCode, 4_000),
+    );
     return { sent: true, demo: false };
   } catch (err) {
     console.error("meta web lead failed", String((err as Error)?.message ?? err).slice(0, 200));

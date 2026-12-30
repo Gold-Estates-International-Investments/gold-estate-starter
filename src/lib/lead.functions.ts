@@ -138,11 +138,13 @@ const leadSchema = z.object({
       utm_term: z.string().max(200).optional(),
       fbp: z.string().max(300).optional(),
       fbc: z.string().max(600).optional(),
-      /** Event id of the questionnaire's pixel Lead; only made with marketing consent. */
+      /** Event id of the Lead for Meta; only made when the visitor agreed (trackers.ts). */
       event_id: z
         .string()
         .regex(/^[A-Za-z0-9-]{8,64}$/)
         .optional(),
+      /** May Meta hear about this lead: agreed, refused the cookies, or never chose. */
+      consent: z.enum(["yes", "refused", "none"]).optional(),
     })
     .optional(),
 });
@@ -216,6 +218,17 @@ export const sendLead = createServerFn({ method: "POST" })
       `${meta?.utm_content ?? ""} ${utm_campaign ?? ""}`,
     )?.[1];
     if (style) tags.push(`stijl-${style.toLowerCase()}`);
+    // A visitor from a Meta ad: whether Meta may hear about the lead. Explains per lead why Ads
+    // Manager shows fewer leads than HighLevel and GOAT.
+    const fromMeta = Boolean(meta?.campaign_id || meta?.ad_id || meta?.fbclid || meta?.fbc);
+    if (fromMeta && meta?.consent)
+      tags.push(
+        {
+          yes: "meta-toestemming",
+          refused: "meta-cookies-geweigerd",
+          none: "meta-geen-cookiekeuze",
+        }[meta.consent],
+      );
     // Departure airport as tags as well: HighLevel, XMS Messenger and GOAT all get them.
     if (airport) {
       tags.push(`luchthaven-${airport.code}`);
@@ -260,12 +273,14 @@ export const sendLead = createServerFn({ method: "POST" })
         );
       return true;
     };
-    // The questionnaire's Lead for the Conversions API, with the same event id as the pixel Lead
-    // and the hashed customer data the pixel lacks (docs/meta-ads.md §6). Only with marketing
-    // consent (the browser only sends an event id then), never for tests or held-back leads.
+    // The Lead for the Conversions API (docs/meta-ads.md §6): every questionnaire, and every other
+    // form when the visitor came through a Meta ad. Same event id as the pixel Lead of the
+    // questionnaires, with the hashed customer data the pixel lacks. Only when the visitor agreed
+    // (the browser only sends an event id then), never for tests or held-back leads.
     const metaLead = async (): Promise<string | null> => {
-      if (!(meta?.event_id && track && !guard.limited && form.startsWith("vragenlijst")))
-        return null;
+      if (!(meta?.event_id && track && !guard.limited)) return null;
+      if (!fromMeta && !form.startsWith("vragenlijst")) return null;
+      const { fbcFromClick } = await import("./meta/attribution");
       const { leadExternalId } = await import("./meta/capi");
       const { sendWebLead } = await import("./meta/capi.server");
       const externalId = id != null ? await leadExternalId(id) : null;
@@ -279,7 +294,8 @@ export const sendLead = createServerFn({ method: "POST" })
         url: page ? `${(await import("./site-url.server")).siteUrl()}${page}` : null,
         ip: req?.headers.get("cf-connecting-ip") ?? null,
         userAgent: req?.headers.get("user-agent") ?? null,
-        fbc: meta.fbc ?? null,
+        // Without the pixel cookie: the click id of the ad link (Meta's own format).
+        fbc: meta.fbc ?? fbcFromClick(meta.fbclid, meta.clicked_at ?? Date.now()),
         fbp: meta.fbp ?? null,
       });
       return externalId;

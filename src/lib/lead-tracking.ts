@@ -1,4 +1,5 @@
 import { formInfo } from "./forms";
+import { markMetaLeadSent } from "./trackers";
 /**
  * Form-tracking helper for the Gold Estates "Let's talk" lead form.
  *
@@ -141,6 +142,7 @@ export function withStoredPhone<T extends { phone: string }>(lead: T, result: un
 /** HighLevel → Form submissions: each form with its own ID and name (src/lib/forms.ts). */
 
 export function trackLeadSubmission(values: LeadFormValues, form: string = "contact") {
+  markMetaLeadSent();
   const trackingPayload = {
     type: "external_form_submission",
     timestamp: Date.now(),

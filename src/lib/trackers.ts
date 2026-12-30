@@ -240,14 +240,33 @@ export function trackChat(
   }
 }
 
+const META_LEAD_KEY = "ge-meta-lead";
+
+/** After an accepted form: this visitor is counted, a second form in this visit is no new Lead. */
+export function markMetaLeadSent() {
+  try {
+    sessionStorage.setItem(META_LEAD_KEY, "1");
+  } catch {
+    // Private mode: a second form may count again.
+  }
+}
+
+function metaLeadSent(): boolean {
+  try {
+    return sessionStorage.getItem(META_LEAD_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Event id for the questionnaire's Lead, shared by the pixel and the Conversions API (sendLead
- * sends the same Lead with hashed customer data; Meta keeps one). Only with marketing consent
- * and outside internal browsers; otherwise undefined and neither side sends a Lead.
+ * Event id for a Lead, shared by the pixel and the Conversions API (sendLead sends the same Lead
+ * with hashed customer data; Meta keeps one). Only with marketing consent, once per visit and
+ * outside internal browsers; otherwise undefined and no Lead is sent.
  */
 export function newMetaLeadEventId(): string | undefined {
   try {
-    if (isInternalBrowser()) return undefined;
+    if (isInternalBrowser() || metaLeadSent()) return undefined;
     if (!readConsent()?.marketing) return undefined;
     return crypto.randomUUID();
   } catch {
@@ -294,16 +313,18 @@ export function trackMetaLead(input: {
         win.fbq("init", TRACKING.metaPixelAds, match);
       }
     }
-    win.fbq(
-      "track",
-      "Lead",
-      {
-        content_name: input.form,
-        content_category: "vragenlijst",
-        ...(input.region ? { region: input.region } : {}),
-      },
-      ...(input.eventId ? [{ eventID: input.eventId }] : []),
-    );
+    // No event id with consent: this visitor's Lead was already counted in this visit.
+    if (input.eventId)
+      win.fbq(
+        "track",
+        "Lead",
+        {
+          content_name: input.form,
+          content_category: "vragenlijst",
+          ...(input.region ? { region: input.region } : {}),
+        },
+        { eventID: input.eventId },
+      );
     if (input.qualified)
       win.fbq(
         "trackCustom",
