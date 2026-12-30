@@ -647,6 +647,12 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
   matching (e-mail, telefoon, naam, external_id) en een event-ID; de server stuurt dezelfde Lead
   via de Conversions API met gehashte gegevens (zelfde event-ID, Meta ontdubbelt). Alleen met
   marketingtoestemming en niet voor tests. Nakijken in Events Manager: matchscore Lead (was 7,8).
+- Meta telt minder leads dan GHL/GOAT (Bruno, 30 dec): wie de marketingcookies niet aanvaardt, wordt
+  niet aan Meta gemeld, in de vragenlijst, het Pure Sea-formulier én de chat. Oplossing: optioneel
+  vakje in de campagneformulieren, Lead vanuit elk formulier na een Meta-advertentie, en een tag per
+  lead met de reden (docs/meta-ads.md §6). Echte aantallen altijd uit GHL/GOAT/PMS halen.
+- Onmogelijke gsm-nummers (00000000) worden geweigerd (30 dec): XMS Messenger weigert ze, waardoor
+  zo'n lead nooit in GOAT kwam (één lead, 23 dec).
 
 ## YouTube-kanaal en leadbron (Bruno, 23 dec. 2026)
 

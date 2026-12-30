@@ -3,7 +3,9 @@
  * where the visitor came from (referrer) and the UTM campaign of the first page of the visit.
  * Also the Meta ad the visit came from (campaign, ad set, ad, fbclid; docs/meta-ads.md §4).
  */
+import { readConsent } from "./consent";
 import { attributionFromParams, isMetaTraffic, type MetaAttribution } from "./meta/attribution";
+import { isInternalBrowser, newMetaLeadEventId } from "./trackers";
 
 const KEY = "ge-first-touch";
 
@@ -74,8 +76,22 @@ function remember() {
 }
 remember();
 
-/** Extra fields for sendLead: page, referrer and UTM (all optional). */
-export function leadContext() {
+/**
+ * Came through a Meta ad and did not accept marketing cookies: the campaign forms then ask in an
+ * optional box whether we may report the request to Meta (src/components/meta-consent.tsx).
+ */
+export function shouldAskMeta(): boolean {
+  if (typeof window === "undefined" || isInternalBrowser()) return false;
+  remember();
+  return Boolean(read()?.meta) && !readConsent()?.marketing;
+}
+
+/**
+ * Extra fields for sendLead: page, referrer and UTM (all optional). `asked`: the visitor ticked
+ * the box above. The Meta fields hold the event id of the Lead, so every form that spreads this
+ * reports its lead to Meta, not only the questionnaires.
+ */
+export function leadContext(asked = false) {
   if (typeof window === "undefined") return {};
   remember();
   const t = read();
@@ -85,16 +101,17 @@ export function leadContext() {
     utm_source: (t?.utm_source ?? "").slice(0, 100),
     utm_medium: (t?.utm_medium ?? "").slice(0, 100),
     utm_campaign: (t?.utm_campaign ?? "").slice(0, 100),
-    ...metaContext(t),
+    ...metaContext(t, asked),
   };
 }
 
 /** Meta fields for sendLead (only what is known; nothing when the visit was not from Meta). */
-function metaContext(t: FirstTouch | null) {
+function metaContext(t: FirstTouch | null, asked: boolean) {
   const m = t?.meta;
   const fbp = metaCookie("_fbp");
   const fbc = metaCookie("_fbc");
   if (!m && !fbp && !fbc) return {};
+  const consent = readConsent();
   const pick = (v: string | null | undefined) => v ?? undefined;
   return {
     meta: {
@@ -107,6 +124,15 @@ function metaContext(t: FirstTouch | null) {
       utm_term: pick(m?.utm_term),
       fbp,
       fbc,
+      event_id: newMetaLeadEventId(asked),
+      // Why a lead is missing in Ads Manager: becomes a tag on the lead (lead.functions.ts).
+      consent: isInternalBrowser()
+        ? undefined
+        : asked || consent?.marketing
+          ? ("yes" as const)
+          : consent
+            ? ("refused" as const)
+            : ("none" as const),
     },
   };
 }

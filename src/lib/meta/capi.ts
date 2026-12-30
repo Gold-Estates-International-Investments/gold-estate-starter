@@ -118,10 +118,11 @@ export const isEventId = (v: unknown): v is string =>
   typeof v === "string" && /^[A-Za-z0-9-]{8,64}$/.test(v);
 
 /**
- * The website "Lead" of the questionnaire for the Conversions API: the same event_id as the
- * pixel Lead in the browser (Meta keeps one of the two), but with the hashed e-mail, phone,
+ * The website "Lead" for the Conversions API: the same event_id as the pixel Lead of the
+ * questionnaires in the browser (Meta keeps one of the two), but with the hashed e-mail, phone,
  * first and last name, country and external_id the pixel event lacks. Only sent when the
- * visitor gave marketing consent (the browser only makes an event id then).
+ * visitor agreed (marketing cookies or the box in the form; the browser only makes an event id
+ * then).
  */
 export async function buildWebLeadEvent(input: {
   eventId: string;
@@ -166,6 +167,9 @@ export async function buildWebLeadEvent(input: {
     action_source: "website",
     ...(input.url ? { event_source_url: input.url } : {}),
     user_data: user,
-    custom_data: { content_name: input.form, content_category: "vragenlijst" },
+    custom_data: {
+      content_name: input.form,
+      content_category: input.form.startsWith("vragenlijst") ? "vragenlijst" : "website",
+    },
   };
 }

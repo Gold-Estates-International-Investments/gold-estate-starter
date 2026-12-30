@@ -7,6 +7,7 @@ import { BrigitteTour, NextSteps } from "@/components/landing/pure-sea-chat";
 import { ChatMark, PureSeaTalk } from "@/components/landing/pure-sea-talk";
 import { Stars } from "@/components/stars";
 import type { SocialStyle } from "@/components/pms/campaign-video";
+import { META_OK, MetaConsent } from "@/components/meta-consent";
 import { googleProfile } from "@/data/gold-estates";
 import { chatUrl, openTalk, PURE_SEA_CHAT } from "@/data/pure-sea-chat";
 import {
@@ -416,12 +417,13 @@ function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock 
       return;
     }
     const proof = await guard.proof();
-    const context = leadContext();
+    const askedMeta = !!form.querySelector<HTMLInputElement>(`input[name=${META_OK}]`)?.checked;
+    const context = leadContext(askedMeta);
     // The board's automatic airport says nothing about this visitor; only a chosen one goes along.
     const { airport, ...behaviour } = behaviourFields();
     // Everyone counts as a Lead; a fitting budget is reported on top (trackMetaLead,
     // "qualified"), so the ads can later be steered to people with the right budget.
-    const eventId = newMetaLeadEventId();
+    const eventId = newMetaLeadEventId(askedMeta);
     const request = {
       ...lead,
       ...proof,
@@ -625,6 +627,7 @@ function Request({ c, lang, stock }: { c: Copy; lang: PureSeaLang; stock: Stock 
             <input name="consent" type="checkbox" aria-invalid={bad === "consent"} />{" "}
             <ConsentText />
           </label>
+          <MetaConsent />
           {guard.widget}
           <p className="form-status" role="status">
             {status}

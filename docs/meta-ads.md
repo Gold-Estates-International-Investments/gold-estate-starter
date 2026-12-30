@@ -139,6 +139,14 @@ Gehasht (SHA-256, genormaliseerd): e-mail, gsm, voornaam, achternaam, land. Daar
 heeft een vast `event_id` (`pms-lead-<id>-<event>`), zodat Meta dubbels weggooit. Meta aanvaardt
 events tot 7 dagen oud; oudere worden als `too_old` genoteerd en niet verstuurd.
 
+**Lead van de website** (`sendWebLead`, meteen bij het versturen): elke vragenlijst en de chat van
+Pure Sea, en sinds 30 dec. elk ander formulier als de bezoeker via een Meta-advertentie kwam. Eén
+Lead per bezoek. Enkel met toestemming: marketingcookies aanvaard, of het optionele vakje in de
+campagneformulieren aangevinkt (`src/components/meta-consent.tsx`, enkel getoond aan wie via Meta
+kwam en de marketingcookies niet aanvaardde). Meta telt dus nooit gegarandeerd alle leads; het juiste
+aantal staat in GHL, GOAT en PMS → Meta. Per lead zegt een tag waarom Meta ze wel of niet kent:
+`meta-toestemming`, `meta-cookies-geweigerd` of `meta-geen-cookiekeuze`.
+
 Meta-formulierleads hebben geen toestemmingstekst in de PMS en worden dus **niet** verstuurd.
 Wil Bruno dat wel: in elk Meta-formulier een eigen toestemmingsvakje zetten; dan kan de PMS dat
 antwoord bewaren (open punt).

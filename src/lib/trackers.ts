@@ -240,15 +240,35 @@ export function trackChat(
   }
 }
 
-/**
- * Event id for the questionnaire's Lead, shared by the pixel and the Conversions API (sendLead
- * sends the same Lead with hashed customer data; Meta keeps one). Only with marketing consent
- * and outside internal browsers; otherwise undefined and neither side sends a Lead.
- */
-export function newMetaLeadEventId(): string | undefined {
+const META_LEAD_KEY = "ge-meta-lead";
+
+/** After an accepted form: this visitor is counted, a second form in this visit is no new Lead. */
+export function markMetaLeadSent() {
   try {
-    if (isInternalBrowser()) return undefined;
-    if (!readConsent()?.marketing) return undefined;
+    sessionStorage.setItem(META_LEAD_KEY, "1");
+  } catch {
+    // Private mode: a second form may count again.
+  }
+}
+
+function metaLeadSent(): boolean {
+  try {
+    return sessionStorage.getItem(META_LEAD_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Event id for a Lead, shared by the pixel and the Conversions API (sendLead sends the same Lead
+ * with hashed customer data; Meta keeps one). Only with marketing consent, or when the visitor
+ * ticked the box of the form for this one message (src/components/meta-consent.tsx, `asked`),
+ * once per visit and outside internal browsers; otherwise undefined and no Lead is sent.
+ */
+export function newMetaLeadEventId(asked = false): string | undefined {
+  try {
+    if (isInternalBrowser() || metaLeadSent()) return undefined;
+    if (!asked && !readConsent()?.marketing) return undefined;
     return crypto.randomUUID();
   } catch {
     return undefined;
@@ -294,16 +314,18 @@ export function trackMetaLead(input: {
         win.fbq("init", TRACKING.metaPixelAds, match);
       }
     }
-    win.fbq(
-      "track",
-      "Lead",
-      {
-        content_name: input.form,
-        content_category: "vragenlijst",
-        ...(input.region ? { region: input.region } : {}),
-      },
-      ...(input.eventId ? [{ eventID: input.eventId }] : []),
-    );
+    // No event id with consent: this visitor's Lead was already counted in this visit.
+    if (input.eventId)
+      win.fbq(
+        "track",
+        "Lead",
+        {
+          content_name: input.form,
+          content_category: "vragenlijst",
+          ...(input.region ? { region: input.region } : {}),
+        },
+        { eventID: input.eventId },
+      );
     if (input.qualified)
       win.fbq(
         "trackCustom",
