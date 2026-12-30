@@ -40,7 +40,9 @@ jobs:
             if (res.ok) {
               const r = JSON.parse(text);
               console.log(r.sent ? "Sent to XMS Messenger." : "XMS Messenger did not take it (see the PMS dashboard).");
-              console.log(JSON.stringify(r.digest?.partners ?? {}, null, 1));
+              // This log is public: counts only, never names or addresses of partners.
+              const counts = Object.entries(r.digest?.partners ?? {}).map(([k, v]) => [k, Array.isArray(v) ? v.length : v]);
+              console.log(JSON.stringify(Object.fromEntries(counts), null, 1));
               process.exit(r.sent ? 0 : 1);
             }
             console.log(`attempt ${i + 1}: ${res.status} ${text.slice(0, 200)}`);

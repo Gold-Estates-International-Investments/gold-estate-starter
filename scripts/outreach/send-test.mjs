@@ -21,4 +21,4 @@ const mail = compose({
 });
 
 const info = await transport().sendMail(mail);
-console.log(`Sent to ${to}: ${info.messageId} (${info.response})`);
+console.log(`Sent: ${info.messageId}`); // public log: no address
