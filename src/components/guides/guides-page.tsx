@@ -3,7 +3,9 @@
  * questions also go to search engines and AI assistants as FAQPage data.
  */
 import { useEffect, useState } from "react";
-import { splitArticle } from "@/components/blog/article-ask";
+import { AskInline, AskSection, splitArticle } from "@/components/blog/article-ask";
+import { ArticleTopActions } from "@/components/blog/article-guide";
+import type { ArticleCta } from "@/lib/blog-cta.server";
 import type { ReportLanding } from "@/lib/reports.server";
 import { ReportHero } from "./report-hero";
 import { usePostDate } from "@/components/blog/post-card";
@@ -227,7 +229,11 @@ export function GuideView({
   const home = localeHome(locale.code);
   const more = others.filter((o) => o.id !== g.id && pick(o.text, locale.code)).slice(0, 3);
   const pdf = pdfLocale(g, locale.code);
-  const [first, second] = pdf ? splitArticle(g.html, 0.33) : [g.html, ""];
+  const [first, second] = splitArticle(g.html, pdf ? 0.33 : 0.45);
+  // Conversion (30 Dec 2026): guides had no form and no WhatsApp, only a PDF; the pillar guides
+  // rank for "huis kopen ..." searches, so they get the same asks as a blog article: WhatsApp
+  // under the photo, the adviser's question halfway and the question form after the FAQ.
+  const ask = guideAsk(text.title);
   return (
     <main id="top" className="article-page guide-page">
       <article lang={getLocale(g.lang).htmlLang}>
@@ -287,15 +293,16 @@ export function GuideView({
             </figure>
           )
         )}
+        <ArticleTopActions guide={null} articleTitle={text.title} />
         <div id="lees" />
-        {pdf && second ? (
+        {second ? (
           <>
             <div
               className="article-body article-body-a"
               dangerouslySetInnerHTML={{ __html: first }}
             />
             <div className="article-body-ask" lang={locale.htmlLang}>
-              <DownloadBox onClick={() => setOpen(true)} />
+              {pdf ? <DownloadBox onClick={() => setOpen(true)} /> : <AskInline cta={ask} />}
             </div>
             <div
               className="article-body article-body-b"
@@ -321,6 +328,7 @@ export function GuideView({
             ))}
           </section>
         )}
+        <AskSection cta={ask} articleTitle={text.title} />
       </article>
 
       <aside className="article-cta">
@@ -359,6 +367,21 @@ export function GuideView({
       {open && <DownloadDialog guide={g} title={text.title} onClose={() => setOpen(false)} />}
     </main>
   );
+}
+
+/** The ask of a guide: the general question of its country (Dubai when the title says so). */
+function guideAsk(title: string): ArticleCta {
+  return {
+    question: null,
+    prefill: null,
+    country: /dubai|emiraten|emirates|émirats/i.test(title) ? "ae" : "es",
+    place: null,
+    homes: [],
+    places: [],
+    regions: [],
+    kind: "kopen",
+    guides: [],
+  };
 }
 
 // Menu and footer share one request per page load (it was fetched twice on every page).
