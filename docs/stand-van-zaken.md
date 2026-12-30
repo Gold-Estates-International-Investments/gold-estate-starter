@@ -350,6 +350,11 @@ Kosten per taak: **PMS → Kosten** (db/pms/083). Elk script noteert verbruik vi
   `POST /api/pms/team-login` (zelfde sleutel; niets wordt verwijderd, een eigenaar kan nooit uit).
   Beslist: wat gratis is blijft 90 dagen terug te zetten, het betalende Google-account gaat weg na
   een apart ja per persoon. Uitvoering en logboek staan in xms-messenger (`src/server/vertrek.ts`).
+- **Wie mag blokkeren** (29 dec., Bruno: "Ik wil dat zelf kunnen beheren"): PMS → Beheer → Wie mag
+  blokkeren, alleen voor de eigenaar. Bruno laat zelf personen toe of haalt ze weg; dat werkt meteen,
+  ook voor iemand zonder PMS-login. De lijst staat in XMS Messenger (`src/server/vertrek-rechten.ts`,
+  `xms_teamlid_access.vertrek`). Wie alleen dit recht heeft, kan geen teamleden aanmaken. Een
+  Google-account verwijderen blijft enkel voor Bruno. Eerst XMS Messenger publiceren, dan het PMS.
 - **Drive-toegangen** (24 dec., Bruno: "Ja, bouw de pagina"): PMS → Beheer → Drive-toegangen, alleen
   voor de eigenaar (`src/lib/pms/owner.ts`, ook andere beheerders zien ze niet). Open links en
   personen van zijn vier Google-accounts, met een logboek van 90 dagen om alles terug te zetten.

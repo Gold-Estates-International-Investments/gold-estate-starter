@@ -19,6 +19,7 @@ import {
   Sparkles,
   TrendingUp,
   UserCog,
+  UserX,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -213,6 +214,15 @@ export const PMS_NAV: PmsNavItem[] = [
     ownerOnly: true,
   },
   {
+    key: "blockers",
+    group: "admin",
+    to: "/pms-admin/wie-mag-blokkeren",
+    label: "Wie mag blokkeren",
+    icon: UserX,
+    motion: "pop",
+    ownerOnly: true,
+  },
+  {
     key: "account",
     group: "admin",
     to: "/pms-admin/account",
@@ -241,6 +251,7 @@ export function navGroup(items: PmsNavItem[], group: PmsGroup): PmsNavItem[] {
     "planning",
     "users",
     "drive",
+    "blockers",
     "signatures",
     "account",
   ];

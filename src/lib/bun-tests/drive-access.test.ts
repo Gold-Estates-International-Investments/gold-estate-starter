@@ -64,6 +64,15 @@ test("only the owner's confirmed login gets a pass", async () => {
   await expect(drivePassFor("owner")).rejects.toThrow("alleen voor de eigenaar");
 });
 
+test("a pass for Wie mag blokkeren: own purpose, owner only", async () => {
+  const [body] = (await drivePassFor("owner", "vertrek-rechten")).pass.split(".");
+  expect(JSON.parse(Buffer.from(body, "base64url").toString()).doel).toBe("vertrek-rechten");
+  user = { ...user, email: "someone@gold-estates.be" };
+  await expect(drivePassFor("someone", "vertrek-rechten")).rejects.toThrow("eigenaar");
+  const item = PMS_NAV.find((n) => n.key === "blockers");
+  expect(navAllowed({ isAdmin: true, can: () => true, session: { user } }, item)).toBe(false);
+});
+
 test("no pass without the shared secret", async () => {
   delete process.env["TEAM_ACCESS_TOKEN"];
   await expect(drivePassFor("owner")).rejects.toThrow("TEAM_ACCESS_TOKEN");

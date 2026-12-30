@@ -1,0 +1,27 @@
+/* PMS → Wie mag blokkeren (src/components/pms/blockers-page.tsx); the rest is .da-* in pms.css. */
+.da .da-row.is-who {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.da .da-row.is-who .da-act {
+  grid-column: auto;
+}
+.da-h2 {
+  margin: 22px 0 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.da-said {
+  min-height: 24px;
+  margin-top: 16px;
+  font-weight: 600;
+}
+.da-out {
+  margin-top: 18px;
+}
+.da-out summary {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 600;
+  color: var(--da-gold);
+  cursor: pointer;
+}
