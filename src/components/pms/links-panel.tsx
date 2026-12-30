@@ -10,6 +10,7 @@ import { checkProspectLinks } from "@/lib/pms/security.functions";
 import { proposal } from "@/lib/pms/partner-texts";
 import { AddForm, PageEditor } from "@/components/pms/links-forms";
 import { KINDS, MARKET, type Prospect } from "@/components/pms/links-shared";
+import { PartnerMailLog } from "@/components/pms/partner-mail-log";
 import { PartnerBenefits, PartnerResults } from "@/components/pms/partner-results";
 
 const REPLY_KINDS: Record<string, string> = {
@@ -178,6 +179,7 @@ export function LinksPanel() {
       {(add.error || update.error) && <SchemaHint error={(add.error ?? update.error)!} />}
 
       <PartnerResults />
+      <PartnerMailLog />
       <PartnerBenefits />
 
       <div className="overflow-x-auto bg-white">
