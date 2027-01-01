@@ -1,0 +1,70 @@
+# Our own first comment under each social post, and drafts of answers to comments of others
+# (db/pms/110, src/lib/pms/social-comments.server.ts and social-replies.server.ts). Answers are
+# never placed here: someone presses "Plaatsen" in the PMS. Does nothing unless switched on in PMS -> SEO & Content ->
+# Social. Started every hour in the daytime by the cron-job.org clock (PMS -> Planning).
+name: Social comments
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: social-comments
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  comments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Choose site
+        id: site
+        env:
+          DEFAULT_TARGET: ${{ vars.IMPORT_TARGET || secrets.IMPORT_TARGET }}
+          DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD || 'https://gold-estates.com' }}
+        run: |
+          target="$DEFAULT_TARGET"
+          if [ "$target" = "dev" ]; then url="$DEV"; else target=prod; url="$PROD"; fi
+          echo "Site ($target): ${url%/}"
+          echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+      - name: Place our own comments that are due and fetch new ones
+        id: run
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+        run: |
+          # This log is public: the answer holds only counts. No retry: a comment may be online.
+          curl -sS --fail-with-body --max-time 120 -X POST "$SITE_URL/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" \
+            -d '{"action":"social_comments"}' | tee out.json
+          echo "drafts=$(jq -r '.drafts // 0' out.json)" >> "$GITHUB_OUTPUT"
+          echo "failed=$(jq -r '.failed // 0' out.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.run.outputs.drafts != '0'
+      - uses: actions/setup-node@v4
+        if: steps.run.outputs.drafts != '0'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: scripts/pms-import/package-lock.json
+      - name: Draft the answers
+        if: steps.run.outputs.drafts != '0'
+        working-directory: scripts/pms-import
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          LLM_BACKEND: ${{ vars.LLM_BACKEND }}
+          CLAUDE_TOKEN_EXPIRES: ${{ vars.CLAUDE_TOKEN_EXPIRES }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          LLM_TRANSLATOR: ${{ vars.LLM_TRANSLATOR }}
+          CLAUDE_MONTH_CAP_USD: ${{ vars.CLAUDE_MONTH_CAP_USD }}
+          ANTHROPIC_WORKSPACE_ID: ${{ vars.ANTHROPIC_WORKSPACE_ID || secrets.ANTHROPIC_WORKSPACE_ID }}
+        run: npm ci && node social-replies.mjs
+      - name: Report a comment that could not be placed
+        if: steps.run.outputs.failed != '0'
+        run: exit 1

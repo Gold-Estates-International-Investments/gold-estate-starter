@@ -29,6 +29,7 @@ on:
       - Link audit
       - Place pages
       - Translation fix
+      - Social comments
     types: [completed]
   workflow_dispatch:
 
@@ -97,6 +98,8 @@ jobs:
               .format(new Date(env.RUN_AT)).split(":").map(Number);
             if (h >= 22 || h < 7) return true;
             const file = (env.RUN_FILE || "").split("/").pop().replace(/@.*$/, "").replace(/\.ya?ml$/, "");
+            // Every hour at :52 in the daytime.
+            if (file === "social-comments") return m >= 52 || m <= 2;
             const at = DAYTIME[file];
             if (!at) return false;
             const [th, tm] = at.split(":").map(Number);

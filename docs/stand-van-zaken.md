@@ -488,6 +488,14 @@ Interne notities in posts (1 jan. 2027: "Opmerking voor de beheerder" stond onli
 `src/lib/pms/social-text.ts` knipt ze weg en weigert een tekst met een losse link; de planner
 schrijft dan de volgende nacht een nieuwe. Mag nooit meer online komen.
 
+**Eigen eerste reactie onder socialposts** (gebouwd 1 jan 2027, Bruno keurt elke reactie eerst goed, beslist 1 jan): de planner schrijft
+per post een reactie met een vraag (Facebook en LinkedIn ook de link), na te kijken in PMS → SEO & Content →
+Social. Plaatsing 12 tot 50 minuten of later na de post via HighLevel (`src/lib/pms/social-comments.server.ts`,
+`db/pms/110`, taak "Eigen reacties onder posts"). Antwoorden op
+reacties van anderen: elk uur opgehaald, Claude schrijft een voorstel dat naar een WhatsApp-gesprek
+leidt, iemand drukt op Plaatsen (`src/lib/pms/social-replies.server.ts`). Niet op Google en niet op
+LinkedIn-profielen. In posts, reacties en antwoorden staan uitsluitend shortlinks (Bruno, 1 jan).
+
 **Link-in-bio-pagina** (1 jan. 2027, Bruno akkoord): gold-estates.com/links vervangt Linktree in de
 Instagram-bio. Toont vanzelf de 4 laatste Instagram-posts (tabel social_posts) en vaste knoppen;
 niet in Google. Kliks tellen per post (sp-…) en per knop (utm_campaign bio-…). Code:

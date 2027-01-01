@@ -11,6 +11,11 @@ import {
   PARTNER_ACTIONS,
   partnerRequestSchema,
 } from "@/lib/pms/partner-conversations.server";
+import {
+  handleSocialRequest,
+  SOCIAL_ACTIONS,
+  socialRequestSchema,
+} from "@/lib/pms/social-comments-run.server";
 
 /**
  * POST /api/pms/import — receives small batches from the importer
@@ -30,9 +35,20 @@ export const Route = createFileRoute("/api/pms/import")({
         } catch {
           return Response.json({ error: "Invalid JSON" }, { status: 400 });
         }
-        // The partner conversations have their own schema and file.
+        // The partner conversations and the social comments have their own schema and file.
         const action = String((body as { action?: unknown } | null)?.action ?? "");
         const partner = PARTNER_ACTIONS.has(action);
+        if (SOCIAL_ACTIONS.has(action)) {
+          const req = socialRequestSchema.safeParse(body);
+          if (!req.success) return Response.json({ error: "Invalid request" }, { status: 400 });
+          try {
+            return Response.json(await handleSocialRequest(req.data));
+          } catch (err) {
+            const message = err instanceof Error ? err.message : String(err);
+            console.error("[pms-import]", action, message);
+            return Response.json({ error: message }, { status: 500 });
+          }
+        }
         const parsed = partner
           ? partnerRequestSchema.safeParse(body)
           : importRequestSchema.safeParse(body);

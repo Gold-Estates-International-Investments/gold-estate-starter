@@ -6,6 +6,7 @@ export interface PlannedTask {
   key: string;
   label: string;
   workflow: string;
+  /** -1 = every hour (light tasks only). */
   hour: number;
   minute: number;
   /** cron-job.org week days (0 = Sunday … 6 = Saturday); [-1] = every day. */
@@ -246,5 +247,17 @@ export const TASKS: PlannedTask[] = [
     wdays: [-1],
     mdays: [-1],
     when: "elke nacht",
+  },
+  {
+    // Light: places approved first comments and fetches new comments (off unless set in the PMS).
+    key: "social-comments",
+    label: "Eigen reacties onder posts",
+    workflow: "social-comments.yml",
+    daytime: true,
+    hour: -1,
+    minute: 52,
+    wdays: [-1],
+    mdays: [-1],
+    when: "elk uur, om :52",
   },
 ];

@@ -247,6 +247,7 @@ export async function socialSave(rows: SocialRow[], dryRun: boolean) {
 
 type Account = {
   id: string;
+  originId?: string | undefined;
   platform: string;
   isExpired?: boolean | undefined;
   name?: string | undefined;
@@ -254,7 +255,7 @@ type Account = {
 };
 let accountsCache: { at: number; list: Account[] } | null = null;
 
-async function ghl(path: string, init: RequestInit = {}) {
+export async function ghl(path: string, init: RequestInit = {}) {
   const key = ghlKey();
   if (!key) throw new Error("GHL_PRIVATE_TOKEN ontbreekt");
   const res = await crmFetch(
@@ -275,6 +276,7 @@ export async function socialAccounts(): Promise<Account[]> {
   };
   const list = (r.results?.accounts ?? []).map((a) => ({
     id: a.id,
+    originId: a.originId,
     platform: a.platform,
     isExpired: a.isExpired,
     name: a.name,

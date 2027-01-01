@@ -96,6 +96,7 @@ records it under `supabase/migrations/` and regenerates
 | `107_short_links_rebrandly_last_click.sql` | Shortlinks: last Rebrandly click per goldestat.es link in `last_click_at`, test clicks of 18 Dec 2026 (13:10-13:25) removed, own counters recounted | no |
 | `108_partner_conversations.sql` | Partner conversations on `link_prospects`: who answered, what they want, Bruno's last mail, drafts and follow-ups (needs 096) | no |
 | `109_partner_benefits.sql` | Partner results per month (`link_found_at` on `link_prospects`, set by a trigger) and partner discounts for the Goldcard: `partner_benefits` (needs 108) | no |
+| `110_social_comments.sql` | Our own first comment under each social post (PMS → SEO & Content → Social): table `social_comments`, draft by the planner, staff approve or skip, placed by the site; off without the setting `social_comments`; comments of others with a drafted answer: `social_replies` (needs 073) | no |
 
 ## Notes
 
