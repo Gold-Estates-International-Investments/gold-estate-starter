@@ -488,6 +488,11 @@ Interne notities in posts (1 jan. 2027: "Opmerking voor de beheerder" stond onli
 `src/lib/pms/social-text.ts` knipt ze weg en weigert een tekst met een losse link; de planner
 schrijft dan de volgende nacht een nieuwe. Mag nooit meer online komen.
 
+**Link-in-bio-pagina** (1 jan. 2027, Bruno akkoord): gold-estates.com/links vervangt Linktree in de
+Instagram-bio. Toont vanzelf de 4 laatste Instagram-posts (tabel social_posts) en vaste knoppen;
+niet in Google. Kliks tellen per post (sp-…) en per knop (utm_campaign bio-…). Code:
+`src/lib/bio-page.ts`, `src/lib/bio-page.server.ts`, `src/routes/links.ts`.
+
 **SEO/AIO/GEO-actielijst** (7 dec., uit vergelijking met directimo.com; nog niets uitgevoerd,
 Bruno kiest wat eerst). Eerst 1, 3 en 8, daarna 2 en 5:
 
