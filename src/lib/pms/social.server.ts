@@ -10,6 +10,8 @@
  */
 import { crmFetch, ghlKey, TRACKING_IDS } from "@/lib/lead.server";
 import { siteUrl } from "@/lib/site-url.server";
+import { withShortLink } from "./social-links.server";
+import { cleanPostText } from "./social-text";
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -188,7 +190,19 @@ export interface SocialRow {
 export async function socialSave(rows: SocialRow[], dryRun: boolean) {
   const db = await admin();
   const out: Array<{ channel: string; ref: string; status: string; error?: string }> = [];
-  for (const row of rows) {
+  for (const planned of rows) {
+    const clean = cleanPostText(planned.channel, planned.text, planned.link);
+    if (!clean) {
+      // Not saved, so the planner writes a new text the next night.
+      out.push({
+        channel: planned.channel,
+        ref: planned.ref,
+        status: "geweigerd",
+        error: "interne notitie of losse link in de tekst",
+      });
+      continue;
+    }
+    const row = { ...planned, text: clean };
     const ins = await db
       .from("social_posts")
       .insert({ ...row, status: "gepland" })
@@ -205,7 +219,9 @@ export async function socialSave(rows: SocialRow[], dryRun: boolean) {
       await db.from("social_posts").delete().eq("id", id);
       continue;
     }
-    const sent = await pushToHighLevel(row).catch((err: unknown) => ({
+    // Facebook and LinkedIn: goldestat.es/… in the text instead of the long link.
+    const { text, id: shortId } = await withShortLink(db, row);
+    const sent = await pushToHighLevel({ ...row, text }).catch((err: unknown) => ({
       ok: false as const,
       error: String((err as Error)?.message ?? err).slice(0, 300),
     }));
@@ -213,9 +229,12 @@ export async function socialSave(rows: SocialRow[], dryRun: boolean) {
     if (sent.ok)
       await db
         .from("social_posts")
-        .update({ status: "verstuurd", ghl_post_id: sent.id, error: null })
+        .update({ text, status: "verstuurd", ghl_post_id: sent.id, error: null })
         .eq("id", id);
-    else await db.from("social_posts").delete().eq("id", id);
+    else {
+      await db.from("social_posts").delete().eq("id", id);
+      if (shortId) await db.from("short_links").delete().eq("id", shortId);
+    }
     out.push({
       channel: row.channel,
       ref: row.ref,
