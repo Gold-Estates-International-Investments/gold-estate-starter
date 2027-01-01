@@ -17,7 +17,7 @@ export const SHORT_HOSTS = ["goldestat.es", "www.goldestat.es"];
 const MAIN = "https://gold-estates.com";
 
 const BOT =
-  /bot|crawl|spider|slurp|preview|whatsapp|facebookexternalhit|facebot|telegram|skype|discord|embedly|quora|pinterest|vkshare|linkedin|headless|curl|wget|python|httpclient/i;
+  /bot|crawl|spider|slurp|preview|whatsapp|facebookexternalhit|facebot|telegram|skype|discord|embedly|quora|pinterest|vkshare|linkedinbot|headless|curl|wget|python|httpclient/i;
 
 interface LinkRow {
   id: number;

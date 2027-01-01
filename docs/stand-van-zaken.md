@@ -480,6 +480,10 @@ uit Rebrandly (SQL 104), pieter, en de WhatsApp-groepslinks groep en join (18 de
 toegevoegd). Bruno besliste op 18 dec.: het PMS houdt alleen goldestat.es. shrtt.link en qrco.be
 krijgen een eigen shortlinkdienst in XMS Messenger (aparte thread). go.shrtt.link is in gebruik
 (formulier achter goldestat.es/onboarding).
+Automatische posts op Facebook en LinkedIn (1 jan. 2027, Bruno): elke nieuwe post krijgt een eigen
+shortlink, bv. goldestat.es/zeker-kopen-plan-spanje, met de volledige link met UTM-codes erachter
+(`src/lib/pms/social-links.server.ts`, tag "socialpost"). Bestaande codes worden nooit overschreven
+(-2, -3, …). Instagram en Google Business hebben geen link in de tekst.
 
 **SEO/AIO/GEO-actielijst** (7 dec., uit vergelijking met directimo.com; nog niets uitgevoerd,
 Bruno kiest wat eerst). Eerst 1, 3 en 8, daarna 2 en 5:

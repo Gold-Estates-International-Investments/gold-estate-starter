@@ -10,6 +10,7 @@
  */
 import { crmFetch, ghlKey, TRACKING_IDS } from "@/lib/lead.server";
 import { siteUrl } from "@/lib/site-url.server";
+import { withShortLink } from "./social-links.server";
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -205,7 +206,9 @@ export async function socialSave(rows: SocialRow[], dryRun: boolean) {
       await db.from("social_posts").delete().eq("id", id);
       continue;
     }
-    const sent = await pushToHighLevel(row).catch((err: unknown) => ({
+    // Facebook and LinkedIn: goldestat.es/… in the text instead of the long link.
+    const { text, id: shortId } = await withShortLink(db, row);
+    const sent = await pushToHighLevel({ ...row, text }).catch((err: unknown) => ({
       ok: false as const,
       error: String((err as Error)?.message ?? err).slice(0, 300),
     }));
@@ -213,9 +216,12 @@ export async function socialSave(rows: SocialRow[], dryRun: boolean) {
     if (sent.ok)
       await db
         .from("social_posts")
-        .update({ status: "verstuurd", ghl_post_id: sent.id, error: null })
+        .update({ text, status: "verstuurd", ghl_post_id: sent.id, error: null })
         .eq("id", id);
-    else await db.from("social_posts").delete().eq("id", id);
+    else {
+      await db.from("social_posts").delete().eq("id", id);
+      if (shortId) await db.from("short_links").delete().eq("id", shortId);
+    }
     out.push({
       channel: row.channel,
       ref: row.ref,
