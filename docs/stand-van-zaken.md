@@ -665,6 +665,9 @@ Bij Claude (voorgesteld of afgesproken, nog te doen):
 
 - Kanaal: youtube.com/@GoldEstates. Links op het kanaal gebruiken utm_source=youtube,
   utm_medium=social, utm_campaign=kanaal, ook naar de vragenlijst die op Meta draait.
+- Sinds 1 jan. 2027 staan die links als shortlink op het kanaal: goldestat.es/gids-spanje, intake
+  (WhatsApp), gids-dubai, costa-blanca, aanbod en iconic. Enkel voor YouTube gebruiken, want ze tellen
+  als YouTube-lead; een ander kanaal krijgt een eigen code. Instagram blijft een rechtstreekse link.
 - Bron van een lead = de laatste campagnelink van dit bezoek. Wie eerst via Facebook kwam en nu via
   YouTube, is overal een YouTube-lead (PMS-aanvragen, GHL, notitie in GOAT, WhatsApp-melding).
 - Gezichten op camera: Pieter, Brigitte, Rosanna en Vanessa. Charlie doet niet meer mee.
