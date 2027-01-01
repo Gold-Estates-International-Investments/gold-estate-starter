@@ -640,6 +640,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
     dryRun: z.boolean(),
   }),
   z.object({ action: z.literal("social_history") }),
+  z.object({ action: z.literal("social_comments") }),
   z.object({
     action: z.literal("social_save"),
     dryRun: z.boolean().optional(),
@@ -655,6 +656,7 @@ export const importRequestSchema = z.discriminatedUnion("action", [
           images: z.array(z.string().url().max(1000)).max(10),
           scheduled_at: z.string().datetime({ offset: true }),
           voice: z.enum(["bedrijf", "eigenaar"]).optional(),
+          comment: z.string().max(1500).optional(),
           campaign: z
             .string()
             .regex(/^sp-[a-z0-9-]{4,70}$/)
@@ -1317,6 +1319,11 @@ export async function handleImport(req: ImportRequest): Promise<unknown> {
     case "social_history": {
       const { socialHistory } = await import("@/lib/pms/social.server");
       return socialHistory();
+    }
+
+    case "social_comments": {
+      const { socialComments } = await import("@/lib/pms/social.server");
+      return socialComments();
     }
 
     case "social_save": {

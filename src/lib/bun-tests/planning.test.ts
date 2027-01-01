@@ -111,6 +111,7 @@ describe("planning", () => {
       "weekly-mail",
       "daily-report",
       "partner-outreach",
+      "social-comments",
     ]);
   });
 

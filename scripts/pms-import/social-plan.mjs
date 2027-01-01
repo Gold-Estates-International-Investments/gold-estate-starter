@@ -544,12 +544,18 @@ const STYLE = {
   google:
     "Google Business: short (max 900 characters), factual, no hashtags, no emoji, no phone number; end with a call to action that matches the 'Meer informatie' button (do not repeat the URL).",
 };
-const schema = {
+const schema = (comment) => ({
   type: "object",
-  properties: { text: { type: "string" } },
-  required: ["text"],
+  properties: { text: { type: "string" }, ...(comment ? { comment: { type: "string" } } : {}) },
+  required: comment ? ["text", "comment"] : ["text"],
   additionalProperties: false,
-};
+});
+// Our own first comment under the post (db/pms/110), a draft for PMS → Social. Not on Google
+// Business (no comments) and not on the founder's LinkedIn profile (HighLevel can't manage it).
+const hasComment = (p) =>
+  p.channel !== "google" && !(p.channel === "linkedin" && p.voice === "eigenaar");
+const COMMENT = (p) =>
+  `\n\nAlso write "comment": the first comment that ${p.voice === "eigenaar" ? "he himself" : "we ourselves"} place under this post. 1-3 short sentences that sound like a person typing: one concrete, easy question about this exact subject that readers like to answer from their own plans or experience${p.channel === "instagram" ? "; no URL and no hashtags" : ", then the link given above on its own line; no hashtags"}. Do not repeat sentences of the post, no standard phrases ("Bij vragen mag je altijd…", "Laat het ons weten in de reacties"), no facts that are not given.`;
 
 // The founder's voice (his own wish): a farmer's son with a no-nonsense, hard-working builder's
 // way of talking, and a soft heart. His name comes from the PMS at run time, never from here.
@@ -578,12 +584,15 @@ async function write(p) {
     .stream({
       model: MODEL,
       max_tokens: 2000,
-      output_config: { effort: "low", format: { type: "json_schema", schema } },
+      output_config: {
+        effort: "low",
+        format: { type: "json_schema", schema: schema(hasComment(p)) },
+      },
       system: `${p.voice === "eigenaar" ? `${OWNER(targets.ownerFirst)}\n\n` : ""}You write social media posts for Gold Estates, a Belgian-run real estate company that helps Belgian and Dutch buyers buy homes in Spain and Dubai. Write in Dutch that reads well in Flanders and the Netherlands ("je"). No promises of returns, price growth or visas; never mention commissions, promotions or other companies. Only facts given to you.${HOUSE_STYLE}`,
       messages: [
         {
           role: "user",
-          content: `${p.voice === "eigenaar" ? OWNER_STYLE[p.channel] : STYLE[p.channel]}\nCall to action: ${CTA[p.kind]}. ${link ? "Use exactly the link given (it carries our tracking code). " : ""}The text is published automatically, word for word: write only the post itself, never a remark, note or instruction for whoever posts it.\n\n${about}`,
+          content: `${p.voice === "eigenaar" ? OWNER_STYLE[p.channel] : STYLE[p.channel]}\nCall to action: ${CTA[p.kind]}. ${link ? "Use exactly the link given (it carries our tracking code). " : ""}The text is published automatically, word for word: write only the post itself, never a remark, note or instruction for whoever posts it.\n\n${about}${hasComment(p) ? COMMENT(p) : ""}`,
         },
       ],
     })
@@ -594,7 +603,7 @@ async function write(p) {
       .filter((b) => b.type === "text")
       .map((b) => b.text)
       .join(""),
-  ).text;
+  );
 }
 
 // Every post its own code (utm_campaign "sp-…"): the site counts visits and leads per post.
@@ -611,7 +620,7 @@ for (const p of plan) {
 const rows = [];
 for (const p of plan) {
   try {
-    const text = await write(p);
+    const { text, comment } = await write(p);
     const it = p.item;
     rows.push({
       channel: p.channel,
@@ -629,6 +638,7 @@ for (const p of plan) {
       scheduled_at: p.at,
       campaign: p.campaign,
       voice: p.voice ?? "bedrijf",
+      ...(comment ? { comment: comment.slice(0, 1500) } : {}),
     });
   } catch (err) {
     console.warn(`${p.channel} ${p.item.ref}: no text (${err.message})`);
@@ -649,7 +659,9 @@ for (const [i, r] of res.results.entries()) {
 }
 if (DRY)
   for (const r of [...rows.slice(0, 2), ...rows.filter((x) => x.voice === "eigenaar").slice(0, 3)])
-    console.log(`\n--- ${r.channel}${r.voice === "eigenaar" ? " (oprichter)" : ""} ---\n${r.text}`);
+    console.log(
+      `\n--- ${r.channel}${r.voice === "eigenaar" ? " (oprichter)" : ""} ---\n${r.text}\n\n[eigen reactie] ${r.comment ?? "-"}`,
+    );
 if (process.env.GITHUB_STEP_SUMMARY)
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join("\n") + "\n");
 if (res.results.length && res.results.every((r) => r.status === "mislukt")) process.exitCode = 1;

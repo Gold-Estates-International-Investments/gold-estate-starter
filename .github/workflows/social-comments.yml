@@ -1,0 +1,41 @@
+# Our own first comment under each social post (db/pms/110, src/lib/pms/social-comments.server.ts):
+# places the comments that are due. Does nothing unless switched on in PMS -> SEO & Content ->
+# Social. Started every hour in the daytime by the cron-job.org clock (PMS -> Planning).
+name: Social comments
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: social-comments
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  comments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Choose site
+        id: site
+        env:
+          DEFAULT_TARGET: ${{ vars.IMPORT_TARGET || secrets.IMPORT_TARGET }}
+          DEV: ${{ vars.SITE_URL_DEV || secrets.SITE_URL_DEV || 'https://gold-estate-starter.vibepreview.app' }}
+          PROD: ${{ vars.SITE_URL_PROD || secrets.SITE_URL_PROD || 'https://gold-estates.com' }}
+        run: |
+          target="$DEFAULT_TARGET"
+          if [ "$target" = "dev" ]; then url="$DEV"; else target=prod; url="$PROD"; fi
+          echo "Site ($target): ${url%/}"
+          echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+      - name: Place the comments that are due
+        env:
+          SITE_URL: ${{ steps.site.outputs.url }}
+          IMPORT_TOKEN: ${{ secrets.IMPORT_TOKEN }}
+        run: |
+          # This log is public: the answer holds only counts. No retry: a comment may be online.
+          curl -sS --fail-with-body --max-time 120 -X POST "$SITE_URL/api/pms/import" \
+            -H "Authorization: Bearer $IMPORT_TOKEN" -H "content-type: application/json" \
+            -d '{"action":"social_comments"}' | tee out.json
+          [ "$(jq -r '.failed // 0' out.json)" = "0" ]

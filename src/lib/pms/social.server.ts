@@ -10,6 +10,7 @@
  */
 import { crmFetch, ghlKey, TRACKING_IDS } from "@/lib/lead.server";
 import { siteUrl } from "@/lib/site-url.server";
+import { placeComments, saveComment } from "./social-comments.server";
 import { withShortLink } from "./social-links.server";
 import { cleanPostText } from "./social-text";
 
@@ -184,6 +185,8 @@ export interface SocialRow {
   campaign?: string | undefined;
   /** "bedrijf": the Gold Estates pages; "eigenaar": the founder's own version (db/pms/074). */
   voice?: "bedrijf" | "eigenaar" | undefined;
+  /** Draft of our own first comment (db/pms/110). */
+  comment?: string | undefined;
 }
 
 /** Saves the plan and sends every new post to HighLevel. */
@@ -202,7 +205,8 @@ export async function socialSave(rows: SocialRow[], dryRun: boolean) {
       });
       continue;
     }
-    const row = { ...planned, text: clean };
+    const { comment, ...fields } = planned;
+    const row = { ...fields, text: clean };
     const ins = await db
       .from("social_posts")
       .insert({ ...row, status: "gepland" })
@@ -226,12 +230,13 @@ export async function socialSave(rows: SocialRow[], dryRun: boolean) {
       error: String((err as Error)?.message ?? err).slice(0, 300),
     }));
     // Not sent: forget the row, so the item is planned again next night.
-    if (sent.ok)
+    if (sent.ok) {
       await db
         .from("social_posts")
         .update({ text, status: "verstuurd", ghl_post_id: sent.id, error: null })
         .eq("id", id);
-    else {
+      await saveComment(db, { ...row, id, text }, comment);
+    } else {
       await db.from("social_posts").delete().eq("id", id);
       if (shortId) await db.from("short_links").delete().eq("id", shortId);
     }
@@ -243,6 +248,11 @@ export async function socialSave(rows: SocialRow[], dryRun: boolean) {
     });
   }
   return { results: out };
+}
+
+/** Our own first comments that are due (off unless the PMS setting allows it). */
+export async function socialComments() {
+  return placeComments(await admin(), ghl, LOC());
 }
 
 type Account = {
