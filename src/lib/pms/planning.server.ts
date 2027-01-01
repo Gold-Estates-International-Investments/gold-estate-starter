@@ -222,10 +222,10 @@ function jobBody(
   };
 }
 
-const taskSchedule = (t: Pick<PlannedTask, "hour" | "hours" | "minute" | "wdays" | "mdays">) => ({
+const taskSchedule = (t: Pick<PlannedTask, "hour" | "minute" | "wdays" | "mdays">) => ({
   timezone: TZ,
   expiresAt: 0,
-  hours: t.hours ?? [t.hour],
+  hours: [t.hour],
   minutes: [t.minute],
   wdays: t.wdays,
   mdays: t.mdays,
@@ -262,7 +262,7 @@ export async function createMissing(): Promise<{ created: string[]; left: number
       nextExecution: null,
       schedule: {
         timezone: TZ,
-        hours: t.hours ?? [t.hour],
+        hours: [t.hour],
         minutes: [t.minute],
         wdays: t.wdays,
         mdays: t.mdays,
@@ -293,8 +293,6 @@ export async function updateJob(
     job.schedule = {
       ...taskSchedule({
         hour: change.hour,
-        // A task that runs several times a day keeps its hours; only the minute changes.
-        ...(current.schedule.hours.length > 1 ? { hours: current.schedule.hours } : {}),
         minute: change.minute,
         wdays: current.schedule.wdays,
         mdays: current.schedule.mdays,
@@ -312,11 +310,7 @@ export async function updateJob(
             nextExecution: change.hour !== undefined ? null : j.nextExecution,
             schedule:
               change.hour !== undefined && change.minute !== undefined
-                ? {
-                    ...j.schedule,
-                    hours: j.schedule.hours.length > 1 ? j.schedule.hours : [change.hour],
-                    minutes: [change.minute],
-                  }
+                ? { ...j.schedule, hours: [change.hour], minutes: [change.minute] }
                 : j.schedule,
           },
     ),

@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { db } from "@/lib/pms/db";
+import { placeSocialReply } from "@/lib/pms/social-replies.functions";
 
 /**
  * PMS → SEO & Content → Social: our own first comment under each post (db/pms/110,
@@ -122,6 +125,154 @@ function CommentCard({ c, canEdit }: { c: Comment; canEdit: boolean }) {
         </p>
       )}
     </li>
+  );
+}
+
+interface Reply {
+  id: number;
+  channel: string;
+  voice: string;
+  author: string | null;
+  comment: string;
+  commented_at: string;
+  post_text: string | null;
+  post_url: string | null;
+  context: string | null;
+  reply: string | null;
+  status: string;
+  error: string | null;
+}
+
+function ReplyCard({ r, canEdit }: { r: Reply; canEdit: boolean }) {
+  const qc = useQueryClient();
+  const place = useServerFn(placeSocialReply);
+  const [text, setText] = useState(r.reply ?? "");
+  const done = () => void qc.invalidateQueries({ queryKey: ["pms", "social-replies"] });
+  const send = useMutation({
+    mutationFn: async () => {
+      const x = await place({ data: { id: r.id, text: text.trim() } });
+      if (!x.ok) throw new Error(x.error);
+    },
+    onSettled: done,
+  });
+  const skip = useMutation({
+    mutationFn: async () => {
+      const x = await db.from("social_replies").update({ status: "overgeslagen" }).eq("id", r.id);
+      if (x.error) throw x.error;
+    },
+    onSettled: done,
+  });
+  const busy = send.isPending || skip.isPending;
+  const error = send.error ?? skip.error;
+  const id = `social-reply-${r.id}`;
+  return (
+    <li className="border border-line p-3">
+      <div className="text-xs text-muted-foreground">
+        {CHANNEL[r.channel] ?? r.channel}
+        {r.voice === "eigenaar" ? " · jouw account" : ""} ·{" "}
+        {new Date(r.commented_at).toLocaleString("nl-BE", {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "Europe/Brussels",
+        })}
+        {r.post_url && (
+          <>
+            {" · "}
+            <a
+              href={r.post_url}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex items-center gap-1 underline"
+            >
+              Post openen <ExternalLink className="size-3" />
+            </a>
+          </>
+        )}
+      </div>
+      <p className="mt-2 whitespace-pre-line text-sm">
+        <strong className="font-medium">{r.author ?? "Onbekend"}:</strong> {r.comment}
+      </p>
+      <details className="mt-1 text-xs">
+        <summary className="cursor-pointer text-muted-foreground">Post en eerdere reacties</summary>
+        {r.context && <p className="mt-1 whitespace-pre-line">{r.context}</p>}
+        <p className="mt-1 whitespace-pre-line text-muted-foreground">{r.post_text}</p>
+      </details>
+      {r.status === "mislukt" ? (
+        <p className="mt-2 text-sm text-[#b3261e]">
+          Plaatsen is mislukt. Kijk op het kanaal of het antwoord er staat. {r.error}
+        </p>
+      ) : canEdit ? (
+        <>
+          <label htmlFor={id} className="mt-2 block text-xs text-muted-foreground">
+            {r.reply === null ? "Het voorstel volgt nog, zelf typen kan al" : "Ons antwoord"}
+          </label>
+          <textarea
+            id={id}
+            className="mt-1 w-full border border-line bg-white p-2 text-base sm:text-sm"
+            rows={3}
+            maxLength={1000}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={`${button} bg-ink text-white`}
+              disabled={busy || text.trim().length < 2}
+              onClick={() => send.mutate()}
+            >
+              {send.isPending ? "Bezig…" : "Plaatsen"}
+            </button>
+            <button type="button" className={button} disabled={busy} onClick={() => skip.mutate()}>
+              Overslaan
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="mt-2 whitespace-pre-line text-sm">{r.reply}</p>
+      )}
+      {error && <p className="mt-1 text-xs text-[#b3261e]">{(error as Error).message}</p>}
+    </li>
+  );
+}
+
+/** Comments of other people that wait for an answer. */
+export function SocialReplies() {
+  const auth = usePmsAuth();
+  const list = useQuery({
+    queryKey: ["pms", "social-replies"],
+    queryFn: async () => {
+      const r = await db
+        .from("social_replies")
+        .select("*")
+        .in("status", ["concept", "mislukt"])
+        .order("commented_at", { ascending: false })
+        .limit(50);
+      if (r.error) throw r.error;
+      return (r.data ?? []) as Reply[];
+    },
+  });
+  if (list.error) return null;
+  const rows = list.data ?? [];
+  return (
+    <section className="border border-line bg-white p-4">
+      <h3 className="font-medium">Reacties van anderen{rows.length ? ` (${rows.length})` : ""}</h3>
+      <p className="mt-1 max-w-3xl text-xs text-muted-foreground">
+        Elk uur overdag komen nieuwe reacties hier binnen, met een voorstel van Claude. Een antwoord
+        gaat pas online als je op Plaatsen drukt. Reacties op je eigen LinkedIn-profiel beantwoord
+        je op LinkedIn zelf.
+      </p>
+      <ul className="mt-3 grid gap-3 lg:grid-cols-2">
+        {rows.map((r) => (
+          <ReplyCard key={`${r.id}-${r.reply === null}`} r={r} canEdit={auth.isEditor} />
+        ))}
+      </ul>
+      {!list.isLoading && !rows.length && (
+        <p className="mt-3 text-sm text-muted-foreground">Alles is beantwoord.</p>
+      )}
+    </section>
   );
 }
 

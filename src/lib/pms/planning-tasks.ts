@@ -6,9 +6,8 @@ export interface PlannedTask {
   key: string;
   label: string;
   workflow: string;
+  /** -1 = every hour (light tasks only). */
   hour: number;
-  /** Light daytime task that runs several times a day; `hour` is the first one. */
-  hours?: number[] | undefined;
   minute: number;
   /** cron-job.org week days (0 = Sunday … 6 = Saturday); [-1] = every day. */
   wdays: number[];
@@ -250,16 +249,15 @@ export const TASKS: PlannedTask[] = [
     when: "elke nacht",
   },
   {
-    // Light: places the approved first comments under our posts (off unless set in the PMS).
+    // Light: places approved first comments and fetches new comments (off unless set in the PMS).
     key: "social-comments",
     label: "Eigen reacties onder posts",
     workflow: "social-comments.yml",
     daytime: true,
-    hour: 8,
-    hours: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21],
+    hour: -1,
     minute: 52,
     wdays: [-1],
     mdays: [-1],
-    when: "elk uur van 08:52 tot 21:52",
+    when: "elk uur, om :52",
   },
 ];

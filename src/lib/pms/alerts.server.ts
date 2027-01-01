@@ -59,7 +59,7 @@ export async function openAlerts(): Promise<OpsAlert[]> {
 
 const EXCLUDED_ALERT_EMAILS = new Set(["pmellema@brandnow.nl"]);
 
-async function adminEmails(): Promise<string[]> {
+export async function adminEmails(): Promise<string[]> {
   const db = await admin();
   const set = await db.from("pms_settings").select("value").eq("key", "alert_email").maybeSingle();
   const own = (set.data as { value?: unknown } | null)?.value;

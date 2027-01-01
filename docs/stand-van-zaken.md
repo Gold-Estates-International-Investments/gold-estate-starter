@@ -488,10 +488,13 @@ Interne notities in posts (1 jan. 2027: "Opmerking voor de beheerder" stond onli
 `src/lib/pms/social-text.ts` knipt ze weg en weigert een tekst met een losse link; de planner
 schrijft dan de volgende nacht een nieuwe. Mag nooit meer online komen.
 
-**Eigen eerste reactie onder socialposts** (gebouwd 1 jan 2027, staat UIT tot Bruno kiest): de planner schrijft
+**Eigen eerste reactie onder socialposts** (gebouwd 1 jan 2027, Bruno keurt elke reactie eerst goed, beslist 1 jan): de planner schrijft
 per post een reactie met een vraag (Facebook en LinkedIn ook de link), na te kijken in PMS → SEO & Content →
 Social. Plaatsing 12 tot 50 minuten of later na de post via HighLevel (`src/lib/pms/social-comments.server.ts`,
-`db/pms/110`, taak "Eigen reacties onder posts"). Nog niet gebouwd: antwoorden op reacties van anderen.
+`db/pms/110`, taak "Eigen reacties onder posts"). Antwoorden op
+reacties van anderen: elk uur opgehaald, Claude schrijft een voorstel dat naar een WhatsApp-gesprek
+leidt, iemand drukt op Plaatsen (`src/lib/pms/social-replies.server.ts`). Niet op Google en niet op
+LinkedIn-profielen. In posts, reacties en antwoorden staan uitsluitend shortlinks (Bruno, 1 jan).
 
 **SEO/AIO/GEO-actielijst** (7 dec., uit vergelijking met directimo.com; nog niets uitgevoerd,
 Bruno kiest wat eerst). Eerst 1, 3 en 8, daarna 2 en 5:

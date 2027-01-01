@@ -155,6 +155,9 @@ test("the draft gets the post's shortlink; no comment where it can't be placed",
       text: "Welke streek past bij jouw plannen, en waarom?\nhttps://goldestat.es/a-b",
     },
   ]);
+  // Without a shortlink: the question alone, never the long link.
+  await saveComment(db, { ...post, text: "Geen shortlink" }, text);
+  assert.equal(inserted.pop()?.["text"], "Welke streek past bij jouw plannen, en waarom?");
   await saveComment(db, { ...post, channel: "google" }, text);
   await saveComment(db, post, undefined);
   assert.equal(inserted.length, 1);

@@ -33,11 +33,11 @@ export async function saveComment(
   if (!comment || !canComment(post.channel, post.voice)) return;
   const clean = cleanComment(post.channel, comment, post.link);
   if (!clean) return;
-  // The same shortlink as in the post.
+  // Only the post's shortlink, never the long link (Bruno, 1 Jan 2027).
   const short = post.text.match(/https:\/\/goldestat\.es\/[a-z0-9-]+/)?.[0];
   const r = await db.from("social_comments").insert({
     post_id: post.id,
-    text: short ? clean.replaceAll(post.link, short) : clean,
+    text: clean.replaceAll(post.link, short ?? "").trim(),
   });
   if (r.error) console.error("[social comment]", r.error.message);
 }

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink } from "lucide-react";
-import { SocialComments } from "@/components/pms/social-comments";
+import { SocialComments, SocialReplies } from "@/components/pms/social-comments";
 import { usePmsAuth } from "@/lib/pms/auth";
 import { db } from "@/lib/pms/db";
 import { SchemaHint } from "@/lib/pms/schema-hint";
@@ -259,6 +259,7 @@ export function SocialPanel() {
         eigen bericht in jouw stijl. Ze staan daarna in de Social Planner van HighLevel, die ze
         publiceert. Een bericht aanpassen of schrappen doe je daar.
       </p>
+      <SocialReplies />
       <SocialComments />
       <AccountChoice />
       <BestTimes stats={stats.data ?? []} />

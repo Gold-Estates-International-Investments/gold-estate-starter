@@ -638,7 +638,7 @@ for (const p of plan) {
       scheduled_at: p.at,
       campaign: p.campaign,
       voice: p.voice ?? "bedrijf",
-      ...(comment ? { comment: comment.slice(0, 1500) } : {}),
+      comment: comment?.slice(0, 1500),
     });
   } catch (err) {
     console.warn(`${p.channel} ${p.item.ref}: no text (${err.message})`);
@@ -649,7 +649,19 @@ if (!rows.length) {
   console.log("No posts written this run; nothing to save.");
   process.exit(0);
 }
-const res = await api({ action: "social_save", dryRun: DRY, rows });
+const res = await api({
+  action: "social_save",
+  dryRun: DRY,
+  rows: rows.map(({ comment: _, ...row }) => row),
+});
+// Our own first comments: drafts, found back by the post's own link code. Never stops the posts.
+const comments = rows.flatMap((r) =>
+  r.comment ? [{ campaign: r.campaign, comment: r.comment }] : [],
+);
+if (!DRY && comments.length)
+  await api({ action: "social_comments_save", rows: comments }).catch((err) =>
+    console.warn(`comments not saved: ${err.message.slice(0, 160)}`),
+  );
 const summary = [`## Social planner${DRY ? " (test: niets verstuurd)" : ""}`, ""];
 for (const [i, r] of res.results.entries()) {
   const row = rows[i];
