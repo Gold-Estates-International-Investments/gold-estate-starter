@@ -496,6 +496,11 @@ reacties van anderen: elk uur opgehaald, Claude schrijft een voorstel dat naar e
 leidt, iemand drukt op Plaatsen (`src/lib/pms/social-replies.server.ts`). Niet op Google en niet op
 LinkedIn-profielen. In posts, reacties en antwoorden staan uitsluitend shortlinks (Bruno, 1 jan).
 
+**Link-in-bio-pagina** (1 jan. 2027, Bruno akkoord): gold-estates.com/links vervangt Linktree in de
+Instagram-bio. Toont vanzelf de 4 laatste Instagram-posts (tabel social_posts) en vaste knoppen;
+niet in Google. Kliks tellen per post (sp-…) en per knop (utm_campaign bio-…). Code:
+`src/lib/bio-page.ts`, `src/lib/bio-page.server.ts`, `src/routes/links.ts`.
+
 **SEO/AIO/GEO-actielijst** (7 dec., uit vergelijking met directimo.com; nog niets uitgevoerd,
 Bruno kiest wat eerst). Eerst 1, 3 en 8, daarna 2 en 5:
 
