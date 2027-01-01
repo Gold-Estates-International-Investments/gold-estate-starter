@@ -11,6 +11,7 @@
 import { crmFetch, ghlKey, TRACKING_IDS } from "@/lib/lead.server";
 import { siteUrl } from "@/lib/site-url.server";
 import { withShortLink } from "./social-links.server";
+import { cleanPostText } from "./social-text";
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -189,7 +190,19 @@ export interface SocialRow {
 export async function socialSave(rows: SocialRow[], dryRun: boolean) {
   const db = await admin();
   const out: Array<{ channel: string; ref: string; status: string; error?: string }> = [];
-  for (const row of rows) {
+  for (const planned of rows) {
+    const clean = cleanPostText(planned.channel, planned.text, planned.link);
+    if (!clean) {
+      // Not saved, so the planner writes a new text the next night.
+      out.push({
+        channel: planned.channel,
+        ref: planned.ref,
+        status: "geweigerd",
+        error: "interne notitie of losse link in de tekst",
+      });
+      continue;
+    }
+    const row = { ...planned, text: clean };
     const ins = await db
       .from("social_posts")
       .insert({ ...row, status: "gepland" })

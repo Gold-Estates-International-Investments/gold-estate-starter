@@ -566,12 +566,14 @@ const OWNER_STYLE = {
 
 async function write(p) {
   const it = p.item;
+  // Instagram gets no link at all: with one, the writer added a note about it under the post.
+  const link = p.channel === "instagram" ? "" : `Link: ${it.link}`;
   const about =
     p.kind === "carousel"
-      ? `A carousel of four homes we offer:\n${it.homes.map((h) => `- ${h.title} (${h.place}, from €${Math.round(h.price).toLocaleString("nl-BE")}${h.beds ? `, ${h.beds} slaapkamers` : ""})`).join("\n")}\nLink: ${it.link}`
+      ? `A carousel of four homes we offer:\n${it.homes.map((h) => `- ${h.title} (${h.place}, from €${Math.round(h.price).toLocaleString("nl-BE")}${h.beds ? `, ${h.beds} slaapkamers` : ""})`).join("\n")}\n${link}`
       : p.kind === "property"
-        ? `A home we offer: ${it.title}, ${it.place}, from €${Math.round(it.price).toLocaleString("nl-BE")}${it.beds ? `, ${it.beds} slaapkamers` : ""}${it.m2 ? `, ${Math.round(it.m2)} m²` : ""}. Link: ${it.link}`
-        : `A new ${p.kind === "guide" ? "free guide" : "blog article"} on our site: "${it.title}". ${it.excerpt}\nLink: ${it.link}`;
+        ? `A home we offer: ${it.title}, ${it.place}, from €${Math.round(it.price).toLocaleString("nl-BE")}${it.beds ? `, ${it.beds} slaapkamers` : ""}${it.m2 ? `, ${Math.round(it.m2)} m²` : ""}. ${link}`
+        : `A new ${p.kind === "guide" ? "free guide" : "blog article"} on our site: "${it.title}". ${it.excerpt}\n${link}`;
   const msg = await anthropic.messages
     .stream({
       model: MODEL,
@@ -581,7 +583,7 @@ async function write(p) {
       messages: [
         {
           role: "user",
-          content: `${p.voice === "eigenaar" ? OWNER_STYLE[p.channel] : STYLE[p.channel]}\nCall to action: ${CTA[p.kind]}. Use exactly the link given (it carries our tracking code).\n\n${about}`,
+          content: `${p.voice === "eigenaar" ? OWNER_STYLE[p.channel] : STYLE[p.channel]}\nCall to action: ${CTA[p.kind]}. ${link ? "Use exactly the link given (it carries our tracking code). " : ""}The text is published automatically, word for word: write only the post itself, never a remark, note or instruction for whoever posts it.\n\n${about}`,
         },
       ],
     })
