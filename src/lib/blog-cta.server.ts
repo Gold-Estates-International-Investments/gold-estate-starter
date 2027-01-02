@@ -132,28 +132,54 @@ export async function articleCta(urlId: number, lang: string, title: string): Pr
     kind: target?.kind ?? (country === "ae" ? "investeren" : place ? "regio" : "levensstijl"),
     guides: await kopenGuides(country === "ae" ? "ae" : "es", want),
     pdfGuide: await pdfGuide(country === "ae" ? "ae" : "es", want),
-    pillars: await pillarGuides(country, want),
+    pillars: await pillarGuides(country, want, [title, ...places, ...(target?.regions ?? [])]),
   };
 }
 
 /** The published pillar guides (cover guides/pillar-<key>.jpg) of the article's country. */
-async function pillarGuides(country: "es" | "ae" | "both", lang: string) {
+async function pillarGuides(country: "es" | "ae" | "both", lang: string, about: string[] = []) {
   if (lang !== "nl" && lang !== "nl-be") return [];
   try {
     const [{ guidesIndex }, { guidePath }] = await Promise.all([
       import("./guides.server"),
       import("@/i18n"),
     ]);
-    const out: Array<{ title: string; href: string; ae: boolean }> = [];
+    // The pillars about the article's places or regions first (2 Jan 2027: with 20+ pillars,
+    // always linking the first four left the newer ones without links from the blog).
+    const fold = (x: string) =>
+      x
+        .toLowerCase()
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "");
+    const hint = fold(about.join(" "));
+    const out: Array<{ title: string; href: string; ae: boolean; score: number }> = [];
     for (const g of await guidesIndex()) {
       const key = /\/guides\/pillar-([a-z-]+)\./.exec(g.image)?.[1];
       if (!key) continue;
       const ae = key.includes("dubai");
       if (country !== "both" && ae !== (country === "ae")) continue;
       const text = g.text[lang] ?? g.text[lang === "nl" ? "nl-be" : "nl"];
-      if (text) out.push({ title: text.title, href: guidePath(lang, text.slug), ae });
+      const generic = new Set([
+        "huis",
+        "kopen",
+        "appartement",
+        "spanje",
+        "dubai",
+        "in",
+        "aan",
+        "zee",
+      ]);
+      const score = key
+        .split("-")
+        .filter((w) => w.length > 3 && !generic.has(w))
+        .reduce((n, w) => n + (hint.includes(w) ? 1 : 0), 0);
+      if (text) out.push({ title: text.title, href: guidePath(lang, text.slug), ae, score });
     }
-    return out.slice(0, 4).map(({ title, href }) => ({ title, href }));
+    return out
+      .map((x, i) => ({ ...x, i }))
+      .sort((a, b) => b.score - a.score || a.i - b.i)
+      .slice(0, 4)
+      .map(({ title, href }) => ({ title, href }));
   } catch {
     return [];
   }

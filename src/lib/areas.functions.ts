@@ -47,12 +47,16 @@ export const getTownPage = createServerFn({ method: "GET" })
     setResponseHeaders(new Headers({ "cache-control": CACHE }));
     // The introduction names nearby towns: a few links to them (src/lib/autolinks.ts).
     if (!page.text?.intro) return page;
-    const { withLinks } = await import("./autolinks.server");
+    const { withLinks, regionPillarLine } = await import("./autolinks.server");
     const { townPath } = await import("./areas");
-    const intro = await withLinks(page.text.intro, data.code, {
+    const linked = await withLinks(page.text.intro, data.code, {
       self: townPath(data.code, r, page.name),
       max: 3,
     });
+    // Plus a link to the region's pillar guide (Dutch pages), unless the text already has it.
+    const line = await regionPillarLine(data.code, r.key);
+    const href = /href="([^"]+)"/.exec(line)?.[1];
+    const intro = line && href && !linked.includes(href) ? `${linked}${line}` : linked;
     return { ...page, text: { ...page.text, intro } };
   });
 
